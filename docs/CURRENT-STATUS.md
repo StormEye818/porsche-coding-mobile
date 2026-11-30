@@ -1,6 +1,6 @@
 # 当前状态与待办
 
-> 最后核对：2026-11-30，代码基线 `2ba86ac`。
+> 最后核对：2026-11-30，代码基线 `4bd4663`。
 >
 > 本文件是当前状态的唯一入口。`HANDOFF.md`、`TAKEOVER*.md`、
 > `GAP-INVENTORY-20261112.md` 等保留为历史记录、取证过程和方法说明；
@@ -37,13 +37,14 @@ fixture 或合成帧假绿，不是额外的用户功能：
 
 ### 2.2 README 信息分层
 
-[`docs/PLAN-README-优化-20261130.md`](./PLAN-README-优化-20261130.md) 的 10 项清单仍全部未勾选：
+[`docs/PLAN-README-优化-20261130.md`](./PLAN-README-优化-20261130.md)
+的 10 项清单已完成：
 
-- 新建 `USER-GUIDE.md`、`DEVELOPMENT.md`、`ARCHITECTURE.md`、`SAFETY.md`。
-- 统计 README 各章节并精简 README。
-- 更新内部链接，检查公开页面和发版脚本依赖。
-- 运行 Markdown 链接检查和禁用词门禁。
-- 确认迁移后的文档全部进入 Git 跟踪。
+- README 仅保留项目定位、功能、车型、适配器摘要、快速开始、安装摘要、安全摘要和导航。
+- 用户操作、开发构建、技术架构、安全边界分别迁入
+  `USER-GUIDE.md`、`DEVELOPMENT.md`、`ARCHITECTURE.md`、`SAFETY.md`。
+- README 依赖检查确认通道门禁仍读取到所需事实；Markdown 相对链接和锚点 35 处全部有效。
+- `verify-channel-gate` 与 `verify-forbidden-words` 已通过。
 
 本组只调整文档结构，不改变产品行为。
 
