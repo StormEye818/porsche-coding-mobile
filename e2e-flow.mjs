@@ -1071,7 +1071,8 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
     for (const req of v.expected) {
       await e16.request(req, 2000).catch(() => 'NO DATA');
     }
-    const actualFrames = m16.txLog.filter((c) => !c.startsWith('AT'));
+    // 适配器配置命令（AT/ST）不是车辆帧，不计入回放向量
+    const actualFrames = m16.txLog.filter((c) => !/^(AT|ST)/.test(c));
     const framesMatch = v.expected.length > 0
       && actualFrames.length === v.expected.length
       && v.expected.every((frame, i) => actualFrames[i] === frame);

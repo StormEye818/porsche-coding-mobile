@@ -1,6 +1,6 @@
 # 当前状态与待办
 
-> 最后核对：2026-11-30，代码基线 `73e9b98`。
+> 最后核对：2026-12-01，代码基线 `73e9b98`（issue #2 修复尚未提交）。
 >
 > 本文件是当前状态的唯一入口。`HANDOFF.md`、`TAKEOVER*.md`、
 > `GAP-INVENTORY-20261112.md` 等保留为历史记录、取证过程和方法说明；
@@ -12,7 +12,7 @@
 
 | ID | 问题 | 当前状态 | 验收边界 |
 |---|---|---|---|
-| #2 / R-05 | OBDLink/ELM327 在非标准 CAN 地址下不会自动配置正确的流控地址 | 根因已定位；手工 `STCFCPA 70D,777` 可绕过，应用尚未产品化 | 新连接无需手工命令即可完整收到 `22F1A2` 的 `10 ... + 21 ...`；全程只用读取服务 |
+| #2 / R-05 | OBDLink/ELM327 在非标准 CAN 地址下不会自动配置正确的流控地址 | 方案定稿（ADR-0004），代码完成并通过全量回归；待 OBDLink MX+ 实车验收 | 新连接无需手工命令即可完整收到 `22F1A2` 的 `10 ... + 21 ...`；全程只用读取服务 |
 | #3 / R-06 | `BCM_hinten_9x1_GT4` 身份已命中，但 `2200xx` 编码 DID 全部返回 NRC31 | 身份映射已完成；服务/DID 数据仍不可用 | 给出有证据的读取服务与 DID 集，不再整组 NRC31；无法确认时必须 fail-closed |
 
 已关闭：#4 Android 12+ 蓝牙运行时权限闪退。修复提交 `ffb27ee`，2026-11-30 完成推送、真机验收并关闭 issue。
@@ -20,6 +20,7 @@
 关联文档：
 
 - [`docs/TODO-ELM327-FLOW-CONTROL-COMPAT-20261130.md`](./TODO-ELM327-FLOW-CONTROL-COMPAT-20261130.md)
+- [`docs/adr/0004-flow-control-mode1-with-fallback.md`](./adr/0004-flow-control-mode1-with-fallback.md)
 - [`docs/realcar/2026-11-30-981-BCM-hinten-identcmd.md`](./realcar/2026-11-30-981-BCM-hinten-identcmd.md)
 - [`docs/TODO-BLUETOOTH-PERMISSION-20261130.md`](./TODO-BLUETOOTH-PERMISSION-20261130.md)
 
@@ -48,6 +49,19 @@ fixture 或合成帧假绿，不是额外的用户功能：
 - `verify-channel-gate` 与 `verify-forbidden-words` 已通过。
 
 本组只调整文档结构，不改变产品行为。
+
+### 2.3 适配器流控矩阵实测（issue #2 后继）
+
+issue #2 的验收在 OBDLink MX+ 上完成。以下设备当前没有硬件，登记为后继待办；
+代码与模拟 fixture 先行覆盖三条行为路径，硬件到位后按同一只读判据实测：
+
+| 设备 | 关注点 | 判据 |
+|---|---|---|
+| vLinker MS（ELM327 v2.3，声称兼容 ST 命令集） | 模式 1 是否生效；地址对回落是否可用 | 同一只读身份读收齐 `10 ... + 21 ...`，业务日志 path 记录正确 |
+| 通用 ELM327 v1.5 / v2.1 克隆 | 是否实现 `ATFCSM1` | 同上 |
+| 无 ST 扩展的简化克隆 | 两条路径都不可用时是否明确告警 | 中止进模块，文案为“适配器可能不支持自定义流控” |
+
+结果回写本文件，并同步 issue #2 的后续说明。
 
 ## 3. 已退出当前待办的历史项
 

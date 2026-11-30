@@ -653,6 +653,9 @@ export class Coder {
     this._defaultDiagProfile = { verified: false, reason: '当前 ECU 写流未验证' };
     this.diagProfile = this._defaultDiagProfile;
     this._addressReady = false;   // 当前 ATSP/ATSH/ATCRA 是否已下发到适配器
+    // 适配器流控路径（ADR-0004）：mode1=ELM327 模式 1（默认）；pair=ST 自定义流控地址对。
+    // 会话级记忆：模式 1 首次实测失败并回落成功后，本连接后续模块直接走地址对；断开即清。
+    this.fcPath = 'mode1';
     this._writeBusy = false;   // 写事务排他（审计 #20）
     // ★ 2026-11-12 逐 ECU 原厂会话上下文（data/sysdata-comm.json → src/oem-session-table.js）：
     //   原厂并非一律 10 89（981 实测 32 个模块是 10 03）。未设置上下文时 oemSession=null，
@@ -747,10 +750,46 @@ export class Coder {
         `绑定 0x${this.tx.toString(16).toUpperCase()}/0x${this.rx.toString(16).toUpperCase()} 失败：${e.message}` +
         '（适配器没有确认 ATSH/ATCRA —— 检查 EA 通道/固件是否支持该命令）');
     }
-    // 流控头随模块地址走：多帧读写时适配器内建 FC 要用**当前模块的请求 ID**。
-    // （只在 init 里设一次不够 —— 换模块后 FC 头是上一个模块的）
-    await this.elm.cmd(`ATFCSH${this.tx.toString(16).toUpperCase()}`, 1500).catch(() => {});
+    // 流控随模块地址走（ADR-0004）：物理寻址一律显式配置 FC 目标（模式 1 或地址对）；
+    // 功能寻址（VIN/7DF）由 readVinByObd 先切回模式 0。
+    await this._applyPhysicalFlowControl();
     this._addressReady = true;
+  }
+
+  /** 当前协议是否为 ISO-TP CAN（ATSP6–9）；非 ISO-TP 不配置 CAN 流控。 */
+  _isIsoTp() {
+    return [6, 7, 8, 9].includes(Number(this.protocol));
+  }
+
+  /** 物理寻址下发流控配置；回执未 OK 不中断，最终由身份读实测判定。 */
+  async _applyPhysicalFlowControl() {
+    if (!this._isIsoTp() || typeof this.elm?.setFlowControlPhysical !== 'function') return;
+    const id = (v) => Number(v).toString(16).toUpperCase().padStart(Number(v) > 0x7ff ? 8 : 3, '0');
+    try {
+      const r = this.fcPath === 'pair'
+        ? await this.elm.setFlowControlPair(this.tx, this.rx, 1500)
+        : await this.elm.setFlowControlPhysical(this.tx, 1500);
+      const what = this.fcPath === 'pair'
+        ? `地址对 ${id(this.tx)}/${id(this.rx)}`
+        : `模式1 FCSH=${id(this.tx)}`;
+      this._say(`  流控 → ${what}${r?.ok ? '' : '（回执未确认）'}`);
+    } catch (e) {
+      this._say(`  流控配置失败（${e.message}）—— 身份读将按实测结果判定`);
+    }
+  }
+
+  /**
+   * 身份截断后的地址对回落（ADR-0004）：清空并添加当前模块的地址对。
+   * 只有 ST 回执 OK 才把会话路径切到 pair；是否真正生效由调用方重试判定。
+   */
+  async applyFlowControlPairFallback() {
+    if (typeof this.elm?.setFlowControlPair !== 'function') {
+      return { ok: false, unsupported: true };
+    }
+    const r = await this.elm.setFlowControlPair(this.tx, this.rx, 1500);
+    if (r?.ok) this.fcPath = 'pair';
+    this._say(`  流控生效判定 → 模式1未生效，尝试自定义流控地址对（${r?.pair || '无回执'}）`);
+    return r;
   }
 
   /**
@@ -1299,6 +1338,11 @@ export class Coder {
       await atCmdOk(this.elm, 'ATSH7DF', 2000).catch(() => {});
       await this.elm.cmd('ATCRA', 1500).catch(() => {});
       this._addressReady = false;
+      // 功能寻址：FC 必须按 RxID-8 自动计算，先清地址对并切回模式 0（ADR-0004）。
+      if (typeof this.elm.setFlowControlAuto === 'function') {
+        await this.elm.setFlowControlAuto(1500).catch(() => {});
+        this._say('  流控 → 模式0（功能寻址 7DF，FC 按 RxID-8 自动）');
+      }
       // ① 原厂 APK 同款请求
       tried.push('210905');
       try {

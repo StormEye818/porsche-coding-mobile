@@ -9,6 +9,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Coder } from '../src/coder.js';
+import { Elm327 } from '../src/elm327.js';
+import { MockAdapter } from '../src/mock-adapter.js';
 import {
   readModuleIdentity,
   identityReadFailureMessage,
@@ -72,8 +74,77 @@ console.log('\n[1] 真实 Coder.uds 回放 22F1A2');
     identityReadFailureMessage(result));
 }
 
-console.log('\n[2] enterSystem 接线与失败即中止');
+console.log('\n[1b] 流控生效判定与地址对回落（ADR-0004）');
 {
+  const IDENT_BLOCK = Uint8Array.from([0x30, 0x35, 0x30, 0x30, 0x31, 0x38]); // "050018"
+  const make = (opts, tx = 0x70D, rx = 0x777) => {
+    const m = new MockAdapter({ latencyMs: 0, blocks: { 0xF1A2: IDENT_BLOCK }, ...opts });
+    const e = new Elm327(m, { timeoutMs: 1000 });
+    const coder = new Coder(e, { tx, rx, ecuName: 'BCM_hinten' });
+    return { m, e, coder };
+  };
+  {
+    // 模式 1 被忽略、自定义地址对可用（OBDLink 形态）
+    const { m, e, coder } = make({ fcCapability: 'pair' });
+    await e.prepareLink();
+    await coder.setAddress(0x70D, 0x777, 'BCM_hinten', { family: 'uds' });
+    const result = await readModuleIdentity(coder, 'uds', 1000);
+    ok('模式1未生效 → 地址对回落收齐身份',
+      result.status === 'ok' && result.dsn === '050018', JSON.stringify(result));
+    ok('回落标记与回执', result.fallbackTried === true && result.fallbackReceipts?.ok === true);
+    ok('会话路径切到 pair', coder.fcPath === 'pair', coder.fcPath);
+    const sends = m.txLog.map((s) => String(s).toUpperCase());
+    ok('物理寻址下发模式1', sends.includes('ATFCSH70D') && sends.includes('ATFCSM1'));
+    ok('回落先清后建地址对',
+      sends.includes('STCFCPC') && sends.includes('STCFCPA 70D,777'));
+    ok('回落切回模式0让地址对生效',
+      sends.lastIndexOf('ATFCSM0') > sends.indexOf('STCFCPA 70D,777'));
+    ok('身份读只重试一次', sends.filter((s) => s === '22F1A2').length === 2,
+      String(sends.filter((s) => s === '22F1A2').length));
+  }
+  {
+    // 两条路径都不可用、无 ST 扩展：明确归因为适配器能力
+    const { e, coder } = make({ fcCapability: 'none', stExt: false });
+    await e.prepareLink();
+    await coder.setAddress(0x70D, 0x777, 'BCM_hinten', { family: 'uds' });
+    const result = await readModuleIdentity(coder, 'uds', 1000);
+    ok('两条路径都失败返回 truncated', result.status === 'truncated', JSON.stringify(result));
+    ok('失败标记回落已尝试', result.fallbackTried === true);
+    ok('错误文案归因适配器能力',
+      /适配器可能不支持自定义流控/.test(identityReadFailureMessage(result)),
+      identityReadFailureMessage(result));
+    ok('ST 回执失败不误记 pair 路径', coder.fcPath === 'mode1', coder.fcPath);
+  }
+  {
+    // 标准 +8 地址：非自定义适配器靠模式0自动规则仍可完整接收
+    const { m, e, coder } = make({ fcCapability: 'none', stExt: false }, 0x7E0, 0x7E8);
+    await e.prepareLink();
+    await coder.setAddress(0x7E0, 0x7E8, 'DME', { family: 'uds' });
+    const result = await readModuleIdentity(coder, 'uds', 1000);
+    ok('标准地址无回落也能收齐', result.status === 'ok' && result.dsn === '050018');
+    ok('标准地址不触发回落',
+      !result.fallbackTried
+      && m.txLog.filter((s) => String(s).toUpperCase() === '22F1A2').length === 1);
+  }
+  {
+    // 地址对会话中读 VIN：先切模式0，结束后恢复地址对
+    const { m, e, coder } = make({ fcCapability: 'pair' });
+    await e.prepareLink();
+    await coder.setAddress(0x70D, 0x777, 'BCM_hinten', { family: 'uds' });
+    coder.fcPath = 'pair';
+    const before = m.txLog.length;
+    await coder.readVinByObd({ timeoutMs: 120 });
+    const after = m.txLog.slice(before).map((s) => String(s).toUpperCase());
+    const iClear = after.indexOf('STCFCPC');
+    const iMode0 = after.indexOf('ATFCSM0');
+    const iVin = after.indexOf('210905');
+    ok('功能寻址前切模式0', iClear >= 0 && iMode0 > iClear && iVin > iMode0,
+      after.slice(0, 12).join(' | '));
+    ok('VIN 后恢复地址对配置', after.slice(Math.max(iVin, 0)).includes('STCFCPA 70D,777'));
+  }
+}
+
+console.log('\n[2] enterSystem 接线与失败即中止');{
   ok('app.js 导入生产身份读取函数',
     /import\s*\{[^}]*readModuleIdentity[^}]*\}\s*from\s*'\.\/module-identity-read\.js'/.test(APP_SRC));
   ok('app.js 使用 enterFamily 调用生产身份读取函数',
