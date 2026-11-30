@@ -21,6 +21,38 @@
 
 源数据与运行时副本不能反向覆盖。修改必须先落在 `data/`，再同步到生成目录。
 
+## Android 构建必须使用 Java 21
+
+Android Gradle 工程的编译目标要求 Java 21。shell 中存在 `JAVA_HOME=17` 或其它版本时，
+直接运行 Gradle 会报：
+
+```text
+error: invalid source release: 21
+```
+
+本机已安装 Homebrew JDK 21：
+
+```bash
+export JAVA21_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export JAVA_HOME="$JAVA21_HOME"
+```
+
+构建脚本会优先使用 `JAVA21_HOME`，否则自动查找本机 JDK 21，并校验主版本确实为 21。
+即使当前 shell 的 `JAVA_HOME` 指向其它版本，也会被跳过。
+
+```bash
+bash scripts/build-android.sh
+```
+
+需要直接运行 Gradle 时：
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+(cd android && ./gradlew assembleDebug)
+```
+
 ## `npm run sync` 做什么
 
 `scripts/sync.mjs` 的普通执行路径会：

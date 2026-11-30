@@ -3,12 +3,42 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Java（gradle 需要；不依赖 shell 环境）
-if [ -z "${JAVA_HOME:-}" ]; then
-  for J in /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home \
-           /opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home; do
-    [ -d "$J" ] && export JAVA_HOME="$J" && break
+# Android Gradle 工程要求 Java 21。即使 shell 已有 JAVA_HOME=17/26，
+# 也必须显式切换到本机 JDK 21；优先使用 JAVA21_HOME 覆盖。
+resolve_java21() {
+  local candidate major
+  local candidates=()
+  if [ -n "${JAVA21_HOME:-}" ]; then candidates+=("$JAVA21_HOME"); fi
+  if [ -n "${JAVA_HOME:-}" ]; then candidates+=("$JAVA_HOME"); fi
+  if [ -x /usr/libexec/java_home ]; then
+    candidates+=("$(/usr/libexec/java_home -v 21 2>/dev/null || true)")
+  fi
+  candidates+=(
+    /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+    /opt/homebrew/Cellar/openjdk@21/*/libexec/openjdk.jdk/Contents/Home
+  )
+  for candidate in "${candidates[@]}"; do
+    [ -n "$candidate" ] || continue
+    [ -x "$candidate/bin/java" ] || continue
+    major=$("$candidate/bin/java" -version 2>&1 \
+      | awk -F'"' '/version/ { split($2, v, "."); print v[1]; exit }')
+    if [ "$major" = "21" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
   done
+  return 1
+}
+
+if ! JAVA_HOME="$(resolve_java21)"; then
+  echo "❌ Android 构建要求 Java 21，但未找到可用的 JDK 21" >&2
+  echo "   可显式设置：JAVA21_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home" >&2
+  exit 1
+fi
+export JAVA_HOME
+echo "Java 21: $JAVA_HOME"
+if [ "${1:-}" = "--check-java" ]; then
+  exit 0
 fi
 
 echo "── 1/4 同步 web 产物 ──"
