@@ -2,7 +2,9 @@
 
 ## 状态
 
-- **已修复，自动化与真机验收通过；待提交并关闭 issue。**
+- **已修复、已推送并关闭 issue。**
+- 修复提交：`ffb27ee`。
+- GitHub issue #4 状态：`CLOSED / completed`，关闭时间 2026-11-30。
 - 影响平台：Android 12+。
 - 实测设备：`TB350FU`，Android `targetSdk=36`。
 - 触发操作：点击「连接自检」。
