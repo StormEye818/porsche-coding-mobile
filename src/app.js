@@ -2866,7 +2866,7 @@ async function enterSystem(sys) {
       // 识别帧按族选：KWP=1A 9F（5A xx）、UDS=22 F1 A2（62 F1 A2）——
       // 2026-11-10：此前固定发 1A9F，UDS 模块（43/47）必然「未返回 1A9F」，身份永远验不了。
       const identCmd = enterFamily === 'kwp' ? '1A9F' : '22F1A2';
-      const r = await coder.uds(identCmd, 3000, { allowEmpty: true });
+      const r = await coder.uds(identCmd, timeoutFor('SHORT'), { allowEmpty: true });
       const b = Array.from(r.body || []);
       const payload = b[0] === 0x5a ? b.slice(2) : (b[0] === 0x62 ? b.slice(3) : b);
       dsn = payload.filter((c) => c >= 0x20 && c < 0x7f)

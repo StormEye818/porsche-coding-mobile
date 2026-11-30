@@ -31,7 +31,7 @@
 - **待挖尽**：9 个 GAG 全量 record 解码（gag_codec.py），产出每条 record 的「命令字节 / flag / 超时 / 流控 / 文本键」语义。重点是 22F1A2/1A9F/22F19E/221409/221102/1003/3E00 及所有写/例程帧在各 GAG 中的定义。
 
 ### 1.4 上位机层（E2）
-analysis/ 下 91 个 py 脚本 + 56 个 JSON 产物 + x431-研究成果/X431docs/research：逐文件说明它在链路中的作用，反推 431 App 侧（JADX/smali）的裁决逻辑。重点：showAddress/live map、NRC 分类、变体裁决、fail-closed 的实际调用点。
+analysis/ 下 91 个 py 脚本 + 56 个 JSON 产物 + docs/x431-research/X431docs/research：逐文件说明它在链路中的作用，反推 431 App 侧（JADX/smali）的裁决逻辑。重点：showAddress/live map、NRC 分类、变体裁决、fail-closed 的实际调用点。
 
 ## 2. 链路阶段矩阵（横向对齐，纵向挖到每个文件）
 
@@ -85,18 +85,18 @@ analysis/ 下 91 个 py 脚本 + 56 个 JSON 产物 + x431-研究成果/X431docs
 - 关键复核发现：Ghidra image base = 真实 VA + 0x10000，比对 decomp 覆盖时必须减，否则假报未覆盖——已纳入 P1 打回规格。
 
 ### 2026-11-24 二轮审核（P1 打回项）
-- **P1b 25 so 逐函数账本**：PASS（打回项已补齐）。24 个 <so>.functions.md + FUNCTIONS_MASTER.md + gen_functions_ledger.py 真实落盘；7762 业务函数逐行记账 1:1（0 抽样），4248 编译器运行时符号带剔除依据（STL 2362/EHABI 1252/RTTI 217/aeabi 196/libgcc 86/整数除 69/寄存器恢复 65/personality 1）；L9008 链路函数逐指令 151 个、带判字节坐标 6872 个、薄壳 890 个仍逐条记账。独立抽查坐标复跑命中：libSTD ReadDpuSnInfo@0x20ad4 的 cmp r1,#0x61@0x20b44 + bne@0x20b46；libCARINFO ReadCarInfo@0xc8a0；libACTF 薄壳尾跳。禁用结案词扫描 0 命中。**P1 状态：穷尽**（29 so = 4 已挖 decomp 100% + 必挖 11 逐指令 + 25 so 7762 逐函数）。
+- **P1b 25 so 逐函数账本**：PASS（打回项已补齐）。24 个 <so>.functions.md + FUNCTIONS_MASTER.md + gen_functions_ledger.py 真实落盘；7756 业务函数逐行记账 1:1（0 抽样），4254 编译器运行时/工具符号带剔除依据（STL 2362/EHABI 1252/RTTI 217/aeabi 196/libgcc 86/整数除 69/寄存器恢复 65/personality 1/C++ libgcc 6）；L9008 链路函数逐指令 151 个、带判字节坐标 6872 个、薄壳 890 个仍逐条记账。独立抽查坐标复跑命中：libSTD ReadDpuSnInfo@0x20ad4 的 cmp r1,#0x61@0x20b44 + bne@0x20b46；libCARINFO ReadCarInfo@0xc8a0；libACTF 薄壳尾跳。禁用结案词扫描 0 命中。**P1 状态：穷尽**（29 so = 4 已挖 decomp 100% + 必挖 11 逐指令 + 25 so 7756 逐函数）。
 - 审核方法说明：账本为 markdown 表格（`| 0x... |`），统计行数须用表格行匹配而非 `^0x`，首轮统计 0 是统计口径错误非账本缺陷，已纠正。
 
 ### 2026-11-24 三轮审核（P4 上位机层）
-- **P4 上位机/分析层**：PASS。产物 6 文件真实落盘；覆盖数独立核对：analysis/*.py 91/91、根工具 10/10、analysis/*.json 56/56、research 9/9、smali 4 重点 4/4、9 阶段交叉 9/9，0 抽样。坐标复跑命中：BaseSpeciaFunctionListAdapter.smali getFeedbackCmd 的 div-int+add-int/lit8 0x50(+80)、DiagnoseDataSrc.smali showAddress 的 "4000" 常量@4057。JADX 产物路径真实存在（~/DoubaoWork/.../x431-android-emulator/app/decomp/，50264 smali）。禁用词扫描 3 处命中经核查均为自审声明/历史文档转述标注（"0 处使用…结案"），非结案词，合规。核心结论：showAddress 是 native→Java 纯搬运（印证 E-05）、特殊功能数据驱动（SPECFG.INI）、ykey 根密钥链闭合（libDEVICEID.so@0x70D4）。
-- **四片基础全部穷尽**：P1(29 so，7762 业务函数逐函数) / P2(89 BIN) / P3(10 GAG，709867 record) / P4(101 py + 56 json + research + smali)。可派 P5 交叉总账。
+- **P4 上位机/分析层**：PASS。产物 6 文件真实落盘；覆盖数独立核对：analysis/*.py 92/92、根工具 10/10、analysis/*.json 56/56、research 9/9、smali 4 重点 4/4、9 阶段交叉 9/9，0 抽样。坐标复跑命中：BaseSpeciaFunctionListAdapter.smali getFeedbackCmd 的 div-int+add-int/lit8 0x50(+80)、DiagnoseDataSrc.smali showAddress 的 "4000" 常量@4057。当前 smali 原文位于项目根目录 `x431-jadx-50220smali-20261126/`，`apktool.yml` 为 `com.cnlaunch.x431.pro3S` 7.05.033(188)，共 50,220 个 `.smali`。禁用词扫描 3 处命中经核查均为自审声明/历史文档转述标注（"0 处使用…结案"），非结案词，合规。核心结论：showAddress 是 native→Java 纯搬运（印证 E-05）、特殊功能数据驱动（SPECFG.INI）、ykey 根密钥链闭合（libDEVICEID.so@0x70D4）；CAN 地址结论只适用于诊断地址链路，不采用“整个 smali 全树不存在某数值”的过强表述。
+- **四片基础全部穷尽**：P1(29 so，7756 业务函数逐函数) / P2(89 BIN) / P3(10 GAG，709867 record) / P4(102 py + 56 json + research + 50,220 smali)。可派 P5 交叉总账。
 
 ### 2026-11-24 终审（P5 交叉总账 → 0 待挖达成）
 - **P5**：PASS。三件交付 CROSS_TOTAL.md(9 阶段×四层，9/9 穷尽+E0) / BOUNDARY.md(两边界独立复核) / MASTER.md(0 待挖声明) 真实落盘。
 - 独立复核命中：边界① smali 全树 ATCFC/ATFCSD/ATCRA/ATCAF grep 实测 0 命中、GAG_COMMAND 3139 record 流控字段 0；边界② 请求键 c4053000/ff001409 在 29 .so 中 0 命中；0待挖声明与两边界合法归类(c)一致。
 - 两边界裁决：ISO-TP 流控/CF/半包 = 铁律(c)合法包外边界（三路证据，无该挖文件段）；请求键→CAN **已订正为静态表**（PORSCHE_SYS_DATA.BIN comm 表 <<5 @0x5F49=0x7E0 + 路由表 u32 直存，详见 §10；旧"运行时而非静态"裁决已撤销）。均非"没挖尽"。
-- **契约 §5「0 待挖」达成**：29 so(7762 业务函数逐函数) / 89 BIN / 10 GAG 709867 record / 101 py + 56 json + 9 research + 4 smali / 9 阶段 × 四层交叉，全部穷尽 + E0 坐标；「待挖/不清楚/需实车/需抓包」= 0。
+- **契约 §5「0 待挖」达成**：29 so(7756 业务函数逐函数) / 89 BIN / 10 GAG 709867 record / 102 py + 56 json + 9 research + 50,220 smali / 9 阶段 × 四层交叉，全部穷尽 + E0 坐标；「待挖/不清楚/需实车/需抓包」= 0。
 - 我方 app 偏离清单（P5 §3）：真 bug 3（写帧 DID 高字节 / NRC 误绑 / FF 截断，均已在 v0.8.3 前修复）、偏离 1（三类闸门默认关=431）、自创加固 3（KEEPALIVE 2500 OUR_DESIGN 等）、未覆盖 3（SPECFG.INI 清单实体 / getFeedbackCmd / OBD 静态地址，均为合法边界）。
 - **下一步（用户要求）**：现在才进入 app 审计——拿总账逐条对照 src/，列全部真 bug/偏离/自创/未覆盖，再统一修复。
 
@@ -104,7 +104,7 @@ analysis/ 下 91 个 py 脚本 + 56 个 JSON 产物 + x431-研究成果/X431docs
 ### 差距自述（诚实）
 之前 P1-P5 是「文件级/函数级账本 + 逐决策点」，不是逐行：
 - 4 个 decomp 共 938607 行，之前只读了决策点涉及的几百行；
-- 25 so 7762 函数是签名级账本（仅 151 CHAIN 逐指令）；
+- 25 so 7756 业务函数是签名级账本（仅 151 CHAIN 逐指令）；
 - GAG 70 万 record 只解码不逐条理解语义（每 GAG 抽样 12 条）；
 - 大 BIN 上千万条记录只读结构不读每条内容。
 故 P5「0 待挖」不成立，已打回：请求键→CAN 静态映射专项重挖(pin-addr-static-remap)。

@@ -305,6 +305,8 @@ export class LinkDoctor {
    * @deprecated 2026-10-22 起不再从 run() 调用：自检只做 L1–L4，
    *   模块触达移到 enterSystem（地址查表 + 按需探测）。
    *   保留此方法仅供手动排查；新代码不要依赖它。
+   *   本方法中的 NRC-only 口径是旧 L5 规则，不适用于当前
+   *   enterSystem/sweep 的“探测阶段 NRC=地址在场可绑”语义。
    */
   async probeModules() {
     const found = [];

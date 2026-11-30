@@ -436,11 +436,16 @@
         "file": "src/app.js",
         "role": "REQUEST",
         "anchor": "await coder.uds(`${sidHex}${lidHex}${backupHex.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });"
+      },
+      {
+        "file": "src/app.js",
+        "role": "SHORT",
+        "anchor": "const r = await coder.uds(identCmd, timeoutFor('SHORT'), { allowEmpty: true });"
       }
     ],
     "counts": {
       "src/coder.js": 19,
-      "src/app.js": 4
+      "src/app.js": 5
     },
     "notMigrated": [
       {

@@ -46,7 +46,12 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
-const E0_ROOT = join(ROOT, '..', 'porsche-mapper', 'ref');
+const E0_ROOT = [
+  process.env.E0_ROOT,
+  join(ROOT, '..', 'porsche-mapper', 'ref'),
+  join(ROOT, '..', '02-431-original'),
+].filter(Boolean).find((candidate) => existsSync(candidate))
+  || join(ROOT, '..', 'porsche-mapper', 'ref');
 // ★ 阶段 D1：QA 自身也用**生产消费者** on 真实 bind-plan 重算覆盖，
 //   不 import 被测 align431-eval/audit 的任何求值函数（src/ 是生产代码，不是 gate）。
 const { selectAddrRows } = await import(new URL('../src/sweep.js', import.meta.url).href);

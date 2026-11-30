@@ -14,8 +14,10 @@
 import { dirname, join, resolve } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { resolveE0Root } from './align431-eval.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const E0_ROOT = resolveE0Root(ROOT);
 const ARCH_FILE = 'docs/ARCH-全链路真实对齐-20261120.md';
 const ROWS_FILE = 'tools/align431-rows.json';
 const OUT_FILE = 'data/align431-evidence-registry.json';
@@ -136,10 +138,10 @@ function mapFilePath(name) {
  */
 function localPath(token) {
   if (token.startsWith('${E0_ROOT}/')) {
-    return join(ROOT, '..', 'porsche-mapper', 'ref', token.slice('${E0_ROOT}/'.length));
+    return join(E0_ROOT, token.slice('${E0_ROOT}/'.length));
   }
   if (/^(?:decoded|analysis|porche-v24\.58)\//.test(token)) {
-    return join(ROOT, '..', 'porsche-mapper', 'ref', token);
+    return join(E0_ROOT, token);
   }
   if (/^(?:data|src|tools|ref|docs)\//.test(token)) {
     return join(ROOT, token);

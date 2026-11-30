@@ -313,6 +313,12 @@ UI 对齐 431 四级树形流程，25 车型系统覆盖率 77.7%。模拟模式
 
 → **目前没有第二版 X431，多版本 diff 做不了。** 想验 diff 流程只能用 primftpd 那 4 版（对本项目无意义）。
 
+> **2026-11-26 当前 P4 口径更正**：项目根目录补充的 smali 原文是
+> `x431-jadx-50220smali-20261126/`，`apktool.yml` 记录为
+> `com.cnlaunch.x431.pro3S` **7.05.033(188)**，共 **50,220** 个 `.smali`。
+> 上表 7.03.023(166) 是 2026-10-15 首次素材甄别的历史记录，不再作为
+> 当前 P4 原文版本。
+
 ### 🎯 已勘察成果 → `~/mes-reverse/rea-evidence/x431-apk-findings.md` 【B侧工具，非431证据】
 
 **「编程/特殊功能清单级对齐」的权威数据源找到了**，别再从 `MENU.BIN` 反推：
@@ -3607,11 +3613,14 @@ RE-TRACEABILITY-20261109.md §四（寻址行 VA+伪码+我方位置）。
 0x0C08 年键产物：vint{0x0317,0x0603-0x060A,0x0338}→低字节族→proto=1 后 9 行全非诊断段（0x6B-0x1AA），attr 0x0C03 消歧 0 命中=**年键解不出**；0x0B08/0x0E08 年键产物=0x0117 族（0x77A-0x7C0 簇，真车 NO DATA 证伪）；0x02F9/0x02F8/0x02F6/0x0494 等 KWP 代表B internal**表A 全文件 0 行** ⇒ **两代键差=表A 缺 KWP 代 internal 行**（非漏解 KWP 代；两代低字节桥均不闭合）。
 「9 候选待 L5」=ECU_ADDR 的 OBD 标准位猜测（0x7E0-0x7E7），不含 0x0C08。两链（年键/发现链）均不产出静态 tx ⇒ 0x0C08 维持未决。
 
-**2026-11-09(4) Java 建链段收口（③'/⑤ 定案）**：APK smali（DoubaoWork …/app/decomp）转写——
+**2026-11-09(4) Java 建链段收口（③'/⑤ 定案）**：APK smali 转写；
+2026-11-26 已按项目根目录 `x431-jadx-50220smali-20261126/`
+（7.05.033/188）重新复核——
 OrderMontage packingFullCommand=55 AA VCI 封装（命令字透传）；CToJavaImplements=0x60 类 VCI 命令模板
 （60 01 FF FF …，与原生 SetAddress 60 22 03 同族）；DiagnoseDataSrc.showAddress("4000")=native→Java
 地址列表 UI 上报，选择经 returnDiagData/feedbackUICommand 回传。**地址/连接码不由 Java 生成**
-（smali 无 T1/T2 表/0x7E0/0x710/0x72E；不查 Java 侧库）——③'=映射为原生发现循环产物，照抄级收口。
+（诊断地址链路无 T1/T2 表或 Java 静态 CAN 生成；不查 Java 侧库；完整第三方代码中可出现普通
+0x7E0/0x710/0x72E 数值，不能写成“全树不存在”）——③'=映射为原生发现循环产物，照抄级收口。
 ⑤ 定案：14B u16=A 低16 打包形态（0x18da6 movs r3,#4 一次读 4B=A 整字段），非独立字段，
 值=请求键坐标（「tx 表」→「A 键坐标表」定性更正）。
 

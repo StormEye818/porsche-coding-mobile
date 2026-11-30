@@ -264,16 +264,29 @@ const misMarked = (codingV2.params || []).filter((p) => p.readSid === 0x22
   && didMap.has(makeKey(p)) && p.provable === 'OUR_DESIGN/derived');
 if (misMarked.length) fail(`V2_PROVABLE_MISMARKED total=${misMarked.length}`);
 // 反例注入：撤掉一条不可证条目的 sidPairOk:false → 共享判据必须转红。
+// 全部条目补证后 unprovable=0 是合法终态；此时用合成 fixture 保持负例覆盖。
 const sample = unprovableRows[0];
 if (!sample) {
-  fail('V2_COUNTEREXAMPLE no unprovable row found');
+  const fixture = {
+    id: 'synthetic-v2-unprovable',
+    readSid: 0x22,
+    writeSid: 0x2e,
+    lid: 0xab,
+    provable: 'OUR_DESIGN/derived',
+    sidPairOk: false,
+    writeBlockedReason: 'synthetic fail-closed fixture',
+  };
+  if (unprovableBad(fixture)) fail('V2_COUNTEREXAMPLE synthetic blocked fixture rejected');
+  const injected = { ...fixture, sidPairOk: true };
+  if (!unprovableBad(injected)) fail('V2_COUNTEREXAMPLE gate stayed GREEN after sidPairOk:true');
+  else console.log('COUNTEREXAMPLE_V2 PASS synthetic sidPairOk:false -> true');
 } else {
   const injected = { ...sample, sidPairOk: true };
   if (!unprovableBad(injected)) fail('V2_COUNTEREXAMPLE gate stayed GREEN after sidPairOk:true');
   else console.log(`COUNTEREXAMPLE_V2 PASS ${sample.id} sidPairOk:false -> true`);
 }
 console.log(`V2_UNPROVABLE total=${unprovableRows.length} annotated=${unprovableRows.length - unprovableBadRows.length}`
-  + ` misMarked=${misMarked.length} writeGateBlocked=1`);
+  + ` misMarked=${misMarked.length} writeGateBlocked=${unprovableRows.length}`);
 
 if (process.exitCode) {
   console.log('CODING_DID_INTEGRITY_FAIL');
