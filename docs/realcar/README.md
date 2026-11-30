@@ -12,6 +12,8 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-11-30-981-BCM-hinten-identcmd.md` | 诊断交接 | 2015 981 进入「后端电子设备」时 `22F1A2` 多帧截断被 `identCmd` 作用域错误掩盖；含修复待办与验收项 |
+| `docs/realcar/2026-11-30-981-BCM-hinten-v084-vehicle.txt` | 修复版实车只读记录 | 定位 OBDLink 默认流控地址错误；`STCFCPA 70D, 777` 后取得 `050018` 并命中 GT4 |
 | `docs/realcar/2026-11-20-981-BCM-hinten-v080.txt` | 实车原始日志 | 2015 Boxster/Cayman 981，VIN `WP0AB2981FK180962`，进「后端电子设备」失败 |
 | `tools/vectors/realcar-981-bcm-20261120.json` | 实车结构化向量 | 从原始日志逐帧抽出，标 `grade:E1 / sampleOnly:true` |
 | `docs/realcar/2026-11-20-991-IC-sim-v080.txt` | 模拟原始日志 | 2016 911（991）模拟模式进 IC 失败 |

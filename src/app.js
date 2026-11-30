@@ -14,6 +14,7 @@
  */
 import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
+import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { makeProvider, pickVariant } from './seedkey.js';
@@ -2897,26 +2898,29 @@ async function enterSystem(sys) {
   //   13 项写对齐行为实跑判定）。模拟模式不再自带「免验证」特权：写闸门只有一条路径。
   //   coder.js:1087 的 setAddress 兜底（换地址后置 verified:false）保持不变。
   coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
-  // ★ 身份验证（终审④⑤：无 P200 启发式、无缓存比对）：读 1A9F 做运行时文本匹配
-  //   （名字注册表原语，GetSubSysDataAddr 同款）；命中→提升 verified；不命中→保持现状。
+  // ★ 身份应答必须完整。空应答、传输失败或多帧截断都中止进入，不能用半包
+  //   继续猜变体；真实错误保留给 UI/Logcat，禁止退化成变量引用错误。
+  const identityRead = await readModuleIdentity(coder, enterFamily, timeoutFor('SHORT'));
+  if (identityRead.status !== 'ok') {
+    state.identityUnresolved = true;
+    state.identityVerdict = {
+      verdict: identityRead.status,
+      text: '',
+      error: identityRead.error,
+    };
+    state.currentAddr = null;
+    coder.hasModuleAddress = false;
+    const why = identityReadFailureMessage(identityRead);
+    log(`  ❌ ${why}`, 'err');
+    if (identityRead.error?.raw) {
+      log(`  · 身份原始应答：${identityRead.error.raw}`, 'warn');
+    }
+    hideLoading();
+    toast('err', `${sys.label} 身份读取失败`, why);
+    return false;
+  }
   {
-    let dsn = '';
-    try {
-      // 识别帧按族选：KWP=1A 9F（5A xx）、UDS=22 F1 A2（62 F1 A2）——
-      // 2026-11-10：此前固定发 1A9F，UDS 模块（43/47）必然「未返回 1A9F」，身份永远验不了。
-      const identCmd = enterFamily === 'kwp' ? '1A9F' : '22F1A2';
-      const r = await coder.uds(identCmd, timeoutFor('SHORT'), { allowEmpty: true });
-      const b = Array.from(r.body || []);
-      const payload = b[0] === 0x5a ? b.slice(2) : (b[0] === 0x62 ? b.slice(3) : b);
-      dsn = payload.filter((c) => c >= 0x20 && c < 0x7f)
-        .map((c) => String.fromCharCode(c)).join('').trim();
-      if (dsn) {
-        // setAddress 已清除上一模块证据；预识别命中的当前模块文本立即入账，
-        // 供后面的 seed/key 名字分派使用，不能继续读旧 lastIdent。
-        coder.identByCmd[identCmd] = dsn;
-        coder.lastIdent = dsn;
-      }
-    } catch { /* 不致命 */ }
+    const dsn = identityRead.dsn;
     if (dsn && identTextMatch(dsn, sys.label, varNames, modRecs, sys.modules)) {
       log(`  ✅ 身份文本匹配（识别串「${dsn.slice(0, 24)}」）`, 'ok');
       // 阶段 B：模拟车的身份文本匹配只升证据说明，不改 state/provable —— 不冒充真车 R 级。
@@ -2928,8 +2932,6 @@ async function enterSystem(sys) {
       }
     } else if (dsn) {
       log(`  · 识别串「${dsn.slice(0, 24)}」未匹配名字注册表，地址证据保持 ${addr.state || 'candidate'}`, 'warn');
-    } else {
-      log(`  · 该模块未返回识别帧（${identCmd}），地址证据保持 ${addr.state || 'candidate'}`, 'warn');
     }
   }
   // ⚠️ 换模块必须重选 seed/key 变体（2026-10-17 审计 D1）：
