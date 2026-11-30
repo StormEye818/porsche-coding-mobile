@@ -440,7 +440,7 @@
       {
         "file": "src/app.js",
         "role": "SHORT",
-        "anchor": "const r = await coder.uds(identCmd, timeoutFor('SHORT'), { allowEmpty: true });"
+        "anchor": "const identityRead = await readModuleIdentity(coder, enterFamily, timeoutFor('SHORT'));"
       }
     ],
     "counts": {

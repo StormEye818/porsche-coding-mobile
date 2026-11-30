@@ -514,7 +514,13 @@ function scanCmdFor(category, token) {
 
 // ─────────────────────────── 41 行基线 ───────────────────────────
 const gapLines = readText(GAP_FILE).split('\n');
-const baselineSegment = gapLines.slice(GAP_LINE_START - 1, GAP_LINE_END);
+const gapSectionIndex = gapLines.findIndex((line) => line.trim() === '## 2. 逐阶段清点表');
+if (gapSectionIndex < 0) throw new Error('GAP §2 标题缺失，拒绝产出');
+const gapTableSeparatorIndex = gapLines.findIndex(
+  (line, index) => index > gapSectionIndex && /^\|(?:\s*:?-{3,}:?\s*\|){4}$/.test(line.trim()));
+if (gapTableSeparatorIndex < 0) throw new Error('GAP §2 表头缺失，拒绝产出');
+const gapTableFirstRowIndex = gapTableSeparatorIndex + 1;
+const baselineSegment = gapLines.slice(gapTableFirstRowIndex, gapTableFirstRowIndex + BASELINE_COUNT);
 if (baselineSegment.length !== BASELINE_COUNT) {
   throw new Error(`GAP §2 基线行数应为 ${BASELINE_COUNT}，实得 ${baselineSegment.length}`);
 }

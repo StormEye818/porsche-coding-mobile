@@ -427,11 +427,18 @@ let highRiskCovered = [];
   const base = rows.baseline || {};
   const baseRows = rows.baselineRows || [];
   const gap = (readText('GAP-INVENTORY-20261112.md') || '').split('\n');
+  const gapSectionIndex = gap.findIndex((line) => line.trim() === '## 2. 逐阶段清点表');
+  const gapTableSeparatorIndex = gap.findIndex(
+    (line, index) => index > gapSectionIndex && /^\|(?:\s*:?-{3,}:?\s*\|){4}$/.test(line.trim()));
+  const gapTableRows = gapTableSeparatorIndex >= 0
+    ? gap.slice(gapTableSeparatorIndex + 1, gapTableSeparatorIndex + 1 + baseRows.length)
+    : [];
   // 编号逐行保留 41..81，原文逐字相等（Q1 强制）。
   const lines = baseRows.map((r) => r.baselineLine).sort((a, b) => a - b);
   const numberingOk = lines.length === 41 && lines[0] === 41 && lines[lines.length - 1] === 81
     && lines.every((n, i) => n === 41 + i);
-  const textOk = baseRows.every((r) => gap[r.baselineLine - 1] === r.originalText);
+  const textOk = gapTableRows.length === baseRows.length
+    && baseRows.every((r, i) => gapTableRows[i] === r.originalText);
   const flagsOk = base.deleteZero === true && base.mergeZero === true
     && base.originalNumberingPreserved === true;
   // 断言完整性：本文件独立重算 rowId=assertion 摘要（不复用 assertionIntegrity）。
