@@ -13,6 +13,7 @@
  * 连接与适配器通信参考同门工具；车上的读写走本项目协议层（coder.js）。
  */
 import { timeoutFor } from './comm-timeouts.js';
+import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { makeProvider, pickVariant } from './seedkey.js';
@@ -932,12 +933,16 @@ function $(id) {
   return cache[id];
 }
 const logEl = $('log');
+let logcatSink = null;
+let logTraceId = 'none';
+let logModuleId = 'none';
 const log = (m, cls = 'info') => {
   const d = document.createElement('div');
   d.className = cls;
   d.textContent = m;
   logEl.appendChild(d);
   logEl.scrollTop = logEl.scrollHeight;
+  if (logcatSink) logcatSink.emit(cls, m);
 };
 
 /**
@@ -1100,8 +1105,36 @@ const state = {
   identityUnresolved: false,  // 身份/变体未识别 → fail-closed：不自动兜底装备变体、拒写
 };
 
+function currentModelDatasetId() {
+  try {
+    return modelsCatalog?.models?.[currentModel]?.slug || 'none';
+  } catch {
+    return 'none';
+  }
+}
+
+function beginLogTrace() {
+  logTraceId = createTraceId();
+  logModuleId = 'none';
+  return logTraceId;
+}
+
+function clearLogTrace() {
+  logTraceId = 'none';
+  logModuleId = 'none';
+}
+
+logcatSink = createConsoleLogcatSink({
+  getContext: () => ({
+    model: currentModelDatasetId(),
+    module: logModuleId,
+    traceId: logTraceId,
+  }),
+});
+
 // ---------- ① 连接 ----------
 $('btnDoctor').onclick = async () => {;
+  beginLogTrace();
   $('btnDoctor').disabled = true;
   // ⚠️ 自检期间屏蔽其它操作（2026-10-22）：此前用户在自检中点「自动搜索」，
   //    coder 还没建（doctor.run() 才返回），误报「未连接适配器」——
@@ -1212,6 +1245,7 @@ $('btnSim').onclick = async () => {;
   if (coder && simMode) {
     // 已在模拟 → 退出
     doctor = elm = coder = null; simMode = false; simMock = null;
+    clearLogTrace();
     $('linkBadge').textContent = '未连接';
     $('linkBadge').className = 'badge';
     $('btnDisc').disabled = true; $('btnScan').disabled = true;
@@ -1225,6 +1259,7 @@ $('btnSim').onclick = async () => {;
   if (doctor) { try { await doctor.close(); } catch {} doctor = null; }
   if (elm && typeof elm.close === 'function') { try { await elm.close(); } catch {} }
   elm = null; coder = null;
+  beginLogTrace();
   // ★ 2026-11-07 wire 级仿真拓扑（治本：测试必须走真探测路径，不再占位直进）：
   //   DME@0x7E0 回识别文本；IC@0x7C0 **不回 1A9F**（真车 KWP 静默模块）但回 22 14 09/22 11 02；
   //   邻居 BCM 各回各的文本（防误认）；未列地址=NO DATA。
@@ -1263,6 +1298,7 @@ $('btnDisc').onclick = async () => {;
   if (elm && typeof elm.close === 'function') { try { await elm.close(); } catch {} }
   doctor = elm = coder = null;
   simMode = false;
+  clearLogTrace();
   $('linkBadge').textContent = '未连接';
   $('linkBadge').className = 'badge';
   $('btnDisc').disabled = true;
@@ -1320,6 +1356,7 @@ function decodeVinYear(vin, modelId = null) {
 
 // ---------- 自动搜索（读 VIN / 车名 判车型年款）----------
 async function autoSearch(opts = {}) {
+  logModuleId = 'none';
   log('—— 自动搜索：读 VIN / 车名 ——', 'info');
   if (!coder) {
     toast('err', '未连接适配器', '请先点「连接自检」，接上 vLinker 后再自动搜索');
@@ -2642,6 +2679,7 @@ async function readBlocksForItems(items) {
 /** 退出模块：回到系统列表（参考诊断仪的做法是断开模块会话） */
 function exitSystem() {
   const name = coder?.ecuName || '模块';
+  logModuleId = 'none';
   if (coder) {
     // 10 03 = 回默认会话；KWP 模块明确拒这个子功能（实车 7F 10 12）→ 不发，省一帧与一条 NRC。
     if (coder.family !== 'kwp') {
@@ -2744,6 +2782,7 @@ function simAddrEvidence(row, detail) {
 
 async function enterSystem(sys) {
   if (!needLink()) return false;
+  logModuleId = 'unknown';
   // ★ 模拟模式：mock 回出候选模块的默认变体识别串 —— 对齐真车 ODX 识别链，
   //   自动识别变体、进模块不弹选择（对齐 参考诊断仪 体感，2026-11-04）。
   // 本模块的目录变体名（模拟识别串 + 变体匹配选行共用，2026-11-05）
@@ -3256,6 +3295,7 @@ async function enterSystem(sys) {
   if (active) {
     const { mod, mi } = active;
     activeMod = mod; activeMi = mi;
+    logModuleId = activeMod;
     const catMods = mi.variants || [];
     if (catMods.length > 1) {
       state.multiVariantModules.add(mod);
@@ -3482,16 +3522,24 @@ async function onSelect(it) {
       stack.push({ level: 'onlineitem', title: it.raw, data: it.raw });
       break;
     case 'group': stack.push({ level: 'group', title: it.raw.label, data: it.raw }); break;
-    case 'model': currentModel = it.raw.label; stack.push({ level: 'model', title: it.raw.label, data: it.raw }); break;
+    case 'model':
+      currentModel = it.raw.label;
+      logModuleId = 'none';
+      stack.push({ level: 'model', title: it.raw.label, data: it.raw });
+      break;
     case 'fn': stack.push({ level: 'fn', title: it.raw.id, data: it.raw }); break;
     case 'sys': {
       // 进模块：切地址 + 一次性读全部编码（对齐参考诊断仪）
       enterSystem(it.raw).then((ok) => {
         if (ok) { stack.push({ level: 'sys', title: it.raw.label, data: it.raw }); renderNav(); }
-        else log(`  进入「${it.raw.label}」未完成 —— 留在当前页`, 'warn');
+        else {
+          logModuleId = 'none';
+          log(`  进入「${it.raw.label}」未完成 —— 留在当前页`, 'warn');
+        }
       }).catch((e) => {
         // 兜底：enterSystem 已保证不抛，这里只是双保险
         hideLoading();
+        logModuleId = 'none';
         toast('err', `进入「${it.raw.label}」失败`, e?.message || String(e));
       });
       return;
@@ -3621,6 +3669,7 @@ function pushModel(m) {
   //    （stub 只有 {code,label}，fnItems(m) 会读 m.functions || [] → 0 项 → 进不了系统选择）。
   //    2026-10-17 审计 B1：自动搜索识别成功却走到死胡同。
   _navLockTs = Date.now();   // 短窗口吞掉弹窗穿透/重绘后的 ghost-click（2026-11-04）
+  logModuleId = 'none';
   if (currentModel !== m.label) {
     state.selectedVariant = {};
     currentBlocks = {};
