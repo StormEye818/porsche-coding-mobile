@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Porsche 981 编码工具（vLinker MS 专用）",
   "scripts": {
+    "postinstall": "patch-package",
     "pretest": "node scripts/verify-03-decompiled.mjs",
     "sync": "node scripts/sync.mjs",
     "verify:03-decompiled": "node scripts/verify-03-decompiled.mjs",
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.0.0",
     "esbuild": "^0.25.0",
+    "patch-package": "^8.0.1",
     "playwright": "^1.65.0"
   },
   "allowScripts": {

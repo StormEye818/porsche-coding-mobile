@@ -222,6 +222,7 @@ const mfiSpy = {
   // read({address}) 数据队列：每元素是一次 read() 原样交出的整缓冲字符串（不丢字节）
   const readQueue = [];
   const pluginSpy = {
+    checkBluetoothPermissions: async () => { calls.push('checkBluetoothPermissions'); return { granted: true }; },
     isEnabled: async () => { calls.push('isEnabled'); return { enabled: true }; },
     // ★ 周边扫描 tripwire：discover 自检路径一旦调 scan 就会被下面断言抓到
     scan: async () => { calls.push('scan'); return { devices: [{ name: 'FB0P-无关设备', address: 'FF:FF:FF:FF:FF:FF' }] }; },
@@ -282,6 +283,135 @@ const mfiSpy = {
   setPlatform(null);
 }
 
+// ── ⑤a Android 12+ SPP 运行时权限：检查先于任何原生设备读取，拒绝必须 fail-closed ──
+{
+  setPlatform('android');
+  const paired = [{ name: 'OBDLink MX+ 53935', address: 'AA:BB:CC:DD:EE:FF' }];
+  const runDiscover = async (plugin, engine = 'spp') => {
+    BtPort._setPluginForTest(plugin);
+    let result = null, error = null;
+    try {
+      result = await BtPort.discover({ engine, platform: 'android' });
+    } catch (e) {
+      error = e;
+    }
+    return { result, error };
+  };
+
+  {
+    const calls = [];
+    const r = await runDiscover({
+      checkBluetoothPermissions: async () => {
+        calls.push('checkBluetoothPermissions');
+        return { granted: true };
+      },
+      isEnabled: async () => ({ enabled: true }),
+      getPairedDevices: async () => { calls.push('getPairedDevices'); return { devices: paired }; },
+      scan: async () => { calls.push('scan'); return { devices: [] }; },
+    });
+    ok('权限对象 {granted:true}：检查一次后只读取一次已配对设备',
+      !r.error && r.result.devices[0]?.address === paired[0].address
+      && calls.filter((c) => c === 'checkBluetoothPermissions').length === 1
+      && calls.filter((c) => c === 'getPairedDevices').length === 1
+      && calls.indexOf('checkBluetoothPermissions') < calls.indexOf('getPairedDevices')
+      && !calls.includes('scan'), calls.join(' '));
+  }
+
+  {
+    const calls = [];
+    const r = await runDiscover({
+      checkBluetoothPermissions: async () => true,
+      isEnabled: async () => ({ enabled: true }),
+      getPairedDevices: async () => { calls.push('getPairedDevices'); return { devices: [] }; },
+    });
+    ok('权限布尔 true：兼容旧插件返回形态并继续发现',
+      !r.error && Array.isArray(r.result.devices) && calls.includes('getPairedDevices'));
+  }
+
+  for (const denied of [{ granted: false }, false]) {
+    const calls = [];
+    const r = await runDiscover({
+      checkBluetoothPermissions: async () => denied,
+      isEnabled: async () => ({ enabled: true }),
+      getPairedDevices: async () => { calls.push('getPairedDevices'); return { devices: paired }; },
+    });
+    ok(`权限结果 ${JSON.stringify(denied)}：BT_PERMISSION_DENIED 且 getPairedDevices 零调用`,
+      r.error instanceof PortError && r.error.code === 'BT_PERMISSION_DENIED'
+      && calls.length === 0 && /系统设置|权限/.test(r.error.fix),
+      `${r.error?.code} · calls=${calls.join(',')}`);
+  }
+
+  {
+    const calls = [];
+    const r = await runDiscover({
+      checkBluetoothPermissions: async () => { throw new Error('Bluetooth permission denied'); },
+      isEnabled: async () => ({ enabled: true }),
+      getPairedDevices: async () => { calls.push('getPairedDevices'); return { devices: paired }; },
+    });
+    ok('权限 API reject(permission denied)：转 BT_PERMISSION_DENIED 且零原生读取',
+      r.error instanceof PortError && r.error.code === 'BT_PERMISSION_DENIED' && calls.length === 0,
+      `${r.error?.code} · calls=${calls.join(',')}`);
+  }
+
+  {
+    const calls = [];
+    const r = await runDiscover({
+      checkBluetoothPermissions: async () => { throw new Error('bridge exploded'); },
+      isEnabled: async () => ({ enabled: true }),
+      getPairedDevices: async () => { calls.push('getPairedDevices'); return { devices: paired }; },
+    });
+    ok('权限 API 自身异常：可读 BT_PERMISSION_CHECK 且零原生读取',
+      r.error instanceof PortError && r.error.code === 'BT_PERMISSION_CHECK'
+      && /bridge exploded/.test(r.error.message) && calls.length === 0,
+      `${r.error?.code} · ${r.error?.message} · calls=${calls.join(',')}`);
+  }
+
+  {
+    const calls = [];
+    const r = await runDiscover({
+      isEnabled: async () => ({ enabled: true }),
+      getPairedDevices: async () => { calls.push('getPairedDevices'); return { devices: paired }; },
+    });
+    ok('旧插件缺权限 API：明确 BT_PERMISSION_CHECK_UNAVAILABLE 且零原生读取',
+      r.error instanceof PortError && r.error.code === 'BT_PERMISSION_CHECK_UNAVAILABLE'
+      && calls.length === 0, `${r.error?.code} · calls=${calls.join(',')}`);
+  }
+
+  {
+    const calls = [];
+    const denied = await runDiscover({
+      checkBluetoothPermissions: async () => ({ granted: false }),
+      isEnabled: async () => ({ enabled: true }),
+      getPairedDevices: async () => ({ devices: paired }),
+    }, 'auto');
+    ok('auto 通道权限拒绝不被 BLE 降级掩盖', denied.error?.code === 'BT_PERMISSION_DENIED',
+      denied.error?.code || 'no error');
+
+    BtPort._setPluginForTest({
+      checkBluetoothPermissions: async () => ({ granted: false }),
+      isEnabled: async () => ({ enabled: true }),
+      isConnected: async () => { calls.push('isConnected'); return { connected: false }; },
+      connect: async () => { calls.push('connect'); },
+    });
+    let connectError = null;
+    try {
+      await new BtPort({
+        engine: 'spp',
+        device: { name: 'OBDLink MX+', address: 'AA:BB:CC:DD:EE:FF' },
+        platform: 'android',
+      }).connect();
+    } catch (e) {
+      connectError = e;
+    }
+    ok('SPP 连接权限拒绝：isConnected/connect 均零调用',
+      connectError instanceof PortError && connectError.code === 'BT_PERMISSION_DENIED'
+      && calls.length === 0, `${connectError?.code} · calls=${calls.join(',')}`);
+  }
+
+  BtPort._setPluginForTest(null);
+  setPlatform(null);
+}
+
 // ── ⑤d 真·半包分片防回归：read() 原样交出整缓冲，经真 Elm327 不丢字节、不超时 ──
 // 复刻实车日志：ATI\rELM327 v1.4b\r\r> 被分片塞进 read() 队列。
 // 旧路径（startNotifications + readUntil('\r') 的 delete(0,index+1) 多删 1 字符）
@@ -292,6 +422,7 @@ const mfiSpy = {
   const calls = [];
   const readQueue = [];
   const pluginSpy = {
+    checkBluetoothPermissions: async () => ({ granted: true }),
     isEnabled: async () => ({ enabled: true }),
     isConnected: async () => ({ connected: false }),
     connect: async () => { calls.push('connect'); },
@@ -325,6 +456,7 @@ const mfiSpy = {
   const calls = [];
   const originalReason = 'Connection rejected: device busy (bonded but busy)';
   const pluginSpy = {
+    checkBluetoothPermissions: async () => ({ granted: true }),
     isEnabled: async () => ({ enabled: true }),
     isConnected: async () => ({ connected: false }),
     connect: async () => { calls.push('connect'); throw new Error(originalReason); },
@@ -354,6 +486,7 @@ const mfiSpy = {
   BtPort._setSppPollMsForTest(2);
   const calls = [];
   BtPort._setPluginForTest({
+    checkBluetoothPermissions: async () => ({ granted: true }),
     isEnabled: async () => ({ enabled: true }),
     isConnected: async () => ({ connected: true }), // 上轮遗留已连
     connect: async () => { calls.push('connect'); },
@@ -372,6 +505,7 @@ const mfiSpy = {
 
   // isConnected 本身不可用（web 插件 not implemented / 接口缺失）→ 插件缺失，不伪装成连接错误
   BtPort._setPluginForTest({
+    checkBluetoothPermissions: async () => ({ granted: true }),
     isEnabled: async () => ({ enabled: true }),
     isConnected: async () => { throw new Error('Method not implemented.'); },
     connect: async () => { throw new Error('should not reach'); },
@@ -599,6 +733,17 @@ const mfiSpy = {
   const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
   ok('SPP 插件依赖已记版本（MIT，@ascentio-it/capacitor-bluetooth-serial@8.0.1）',
     pkg.includes('"@ascentio-it/capacitor-bluetooth-serial": "8.0.1"'));
+  ok('蓝牙插件权限补丁会随 npm install 持久应用',
+    pkg.includes('"postinstall": "patch-package"') && pkg.includes('"patch-package": "^8.0.1"'));
+  const pluginPatch = readFileSync(
+    new URL('../patches/@ascentio-it+capacitor-bluetooth-serial+8.0.1.patch', import.meta.url),
+    'utf8');
+  ok('插件原生 fail-closed 且权限检查/已配对读取授权后继续原调用',
+    pluginPatch.includes('+        if (rejectIfDisabled(call))')
+    && pluginPatch.includes('+                case "checkBluetoothPermissions":')
+    && pluginPatch.includes('+                case "getPairedDevices":')
+    && pluginPatch.includes('+                    call.resolve(result);')
+    && pluginPatch.includes('+                    getPairedDevices(call);'));
 }
 
 console.log(`\n===== 通道分流门禁：${pass} passed / ${fail} failed =====`);

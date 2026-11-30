@@ -1,0 +1,27 @@
+diff --git a/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/plugin/BluetoothSerialPlugin.java b/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/plugin/BluetoothSerialPlugin.java
+index 595f686..34621b8 100644
+--- a/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/plugin/BluetoothSerialPlugin.java
++++ b/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/plugin/BluetoothSerialPlugin.java
+@@ -238,8 +238,7 @@ public class BluetoothSerialPlugin extends Plugin {
+             call.reject("Bluetooth not supported on this device");
+             return;
+         }
+-        if (!bluetoothAdapter.isEnabled()) {
+-            call.reject("Bluetooth is disabled");
++        if (rejectIfDisabled(call)) {
+             return;
+         }
+         Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+@@ -535,6 +534,12 @@ public class BluetoothSerialPlugin extends Plugin {
+                 case "connect":
+                     connect(call);
+                     break;
++                case "checkBluetoothPermissions":
++                    call.resolve(result);
++                    break;
++                case "getPairedDevices":
++                    getPairedDevices(call);
++                    break;
+                 case "enable":
+                 default:
+                     enable(call);
