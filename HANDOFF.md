@@ -1,5 +1,7 @@
-> 🔴 **接手的 agent 请先读 [`TAKEOVER.md`](./TAKEOVER.md)** —— 那是入口，含精确剩余清单、工具链、
-> rotate+combine 语义、验证纪律、推进顺序。本文件是**按时间追加的完整历史**，查具体踩坑时 grep，别通读。
+> 🔴 **接手的 agent 请先读 [`docs/CURRENT-STATUS.md`](./docs/CURRENT-STATUS.md)** —— 那是当前状态与
+> 待办的唯一入口。之后读 [`TAKEOVER.md`](./TAKEOVER.md) 了解工具链、rotate+combine 语义、验证纪律和
+> 历史推进方法。本文件是**按时间追加的完整历史**，查具体踩坑时 grep，别通读；
+> 其中旧“待办/未决”状态不得直接计入当前清单。
 
 # Porsche Coder 项目交接文档
 
