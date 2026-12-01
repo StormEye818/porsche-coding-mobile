@@ -1291,7 +1291,7 @@ export class Coder {
   /**
    * OBD 通道读 VIN（`21 09 05`，备选 `09 02`）。
    *
-   * 逆取结论（2026-11-11 复核更新）：
+   * 证据复核结论（2026-11-11 更新）：
    *   - 原厂 `DiagnoseService.open_readVinByObd()` **零参数**，把 `21 09 05` 交给
    *     「一对多发送」(ONE_TO_MORE) 的 VCI 盒；目的 CAN ID 不在 APK 字面量里。
    *   - 但**链路描述字在包内有硬编码**：`PorscheReadVehicleVin` 先写
