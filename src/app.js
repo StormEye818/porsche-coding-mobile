@@ -1098,7 +1098,12 @@ const state = {
   vin: '',                    // 实测 VIN（地址缓存按车键控用，2026-11-04）
   currentAddr: null,          // 当前进入模块的地址证据
   identityUnresolved: false,  // 身份/变体未识别 → fail-closed：不自动兜底装备变体、拒写
+  identityVerdict: null,      // 本次进模块的身份裁决结果 {verdict,text,frames,...}；null=尚未裁决
 };
+
+// ★ 2026-12-09 独立 QA：身份裁决为这些值时「本模块身份未确认」→ fail-closed 拒写（见 doWrite）。
+//   match / twin-match 放行；null（本次未走身份裁决）不拦，保持既有路径兼容。
+const IDV_BLOCKING = new Set(['mismatch', 'truncated', 'unknown']);
 
 // ---------- ① 连接 ----------
 $('btnDoctor').onclick = async () => {;
@@ -3137,6 +3142,7 @@ async function enterSystem(sys) {
   let dsnModule = '';
   let dsnVariant = '';
   state.identityUnresolved = false;   // 每次进模块重算，不继承上一次的 fail-closed 标记
+  state.identityVerdict = null;       // ★ 同上：裁决结果同样不继承——否则上一模块的 mismatch 会误拒本模块
   {
     const names = [...new Set([...(sys.modules || []), ...(varNames || []), sys.label]
       .filter(Boolean).map((x) => String(x)))];
@@ -3180,9 +3186,9 @@ async function enterSystem(sys) {
         //   逐候选发帧 → probeDecision → 采纳/换候选）。此处只如实记录裁决结果；
         //   变体落定由下方 autoPickVariant / 件号表独立裁决，二者都不中时按
         //   identityUnresolved fail-closed（不猜变体、不加载编码块、不放行写入）。
-        //   依据：阶段0 §2.3.1「431 包内无通配/默认身份条目」+ §2.5「不应在身份未匹配时
-        //   自创默认变体兜底」；§4.2 Q3-4「431 在不匹配时走 fail-closed/落默认/继续」
-        //   静态不可证，故此处不替 431 假定任何兜底动作。
+        //   依据：阶段0 §2.3.1「参考诊断仪 包内无通配/默认身份条目」+ §2.5「不应在身份未匹配时
+        //   自创默认变体兜底」；§4.2 Q3-4「参考诊断仪 在不匹配时走 fail-closed/落默认/继续」
+        //   静态不可证，故此处不替 参考诊断仪 假定任何兜底动作。
         log(`  ⚠ 身份文本「${idv.text.slice(0, 24)}」不匹配 —— 绑定后不换候选（孪生组命中才接受，不承诺左右）`, 'warn');
         state.identityVerdict = { verdict: 'mismatch', text: idv.text, frames, moduleIdentCount: mi.count, partNumber };
       } else {
@@ -3289,10 +3295,18 @@ async function enterSystem(sys) {
         if (picked && !picked.ambiguous) {
           state.selectedVariant[mod] = picked.name;
           log(`  🧩 ${mod} 变体（零件号命中）：${picked.name}（${picked.how}，件号 ${coder.lastPartNo || coder.lastHwPart}）`, 'ok');
+        } else if (picked) {
+          // ★ 2026-12-09 独立 QA：零件号多候选 = 无法确定变体 → fail-closed（不猜首候选）。
+          //   原实现构造 how='零件号多候选（…）——按首候选落定'，该文案不含「未识别/
+          //   无识别文本」关键词 → 落进下面的 else 分支静默取首候选落定并放行写入。
+          //   依据：阶段0 §2.3.1「参考诊断仪 包内无通配/默认身份条目」+ §2.5「不应在身份未匹配
+          //   时自创默认变体兜底」——多候选即未确定，首候选属自创兜底。
+          //   items 保持空 → 不加载编码块；写闸门按 identityUnresolved 拒写
+          //   （用户显式选变体的路径不受影响）。
+          state.identityUnresolved = true;
+          log(`  🧩 ${mod} 零件号多候选（${picked.ambiguous.join(' / ')}）—— 按 fail-closed 不加载编码块（不猜变体）`, 'warn');
         } else {
-          const auto = picked
-            ? { name: picked.name, how: `零件号多候选（${picked.ambiguous.join(' / ')}）——按首候选落定` }
-            : autoPickVariant(mi, coder.lastIdent);
+          const auto = autoPickVariant(mi, coder.lastIdent);
           if (/未识别|无识别文本/.test(auto.how)) {
             // ★ E0 缺陷3：参考诊断仪 未识别 = 未编程/未编码态（无编码 LID 集的独立变体），
             //   不是「挑一个装备变体」。旧实现 autoPickVariant(mi,'') 默认落 *_GT5 并放行写入，
@@ -3950,6 +3964,19 @@ async function doWrite(p, v) {
     toast('err', '拒绝写入', '变体未识别，按 fail-closed 不加载编码块（不猜变体）；请手动选择变体后再写');
     return;
   }
+  // ★ 2026-12-09 独立 QA：身份裁决 fail-closed。
+  //   state.identityVerdict 此前只写不读（死状态），导致两处旁路：
+  //   ① identityAdjudicate 抛错被 catch 吞成 unknown，但 identityUnresolved 仍为 false
+  //      → 继续加载编码块、写入也未阻断（catch 分支注释只承诺「不阻断只读」）；
+  //   ② 识别串 mismatch / truncated 时，变体名一旦由 autoPickVariant 落定即可写入。
+  //   现按裁决结果拒写。依据：阶段0 §2.3.1「参考诊断仪 包内无通配/默认身份条目」+ §2.5
+  //   「不应在身份未匹配时自创默认变体兜底」。
+  //   用户显式设置 state.selectedVariant[p.module] 仍可用（fail-closed 只拦自动兜底）。
+  const idvVerdict = state.identityVerdict?.verdict;
+  if (IDV_BLOCKING.has(idvVerdict) && !state.selectedVariant?.[p.module]) {
+    toast('err', '拒绝写入', `身份裁决为 ${idvVerdict}（本模块身份未确认），按 fail-closed 拒写；请手动选择变体后再写`);
+    return;
+  }
   // 地址证据闸门：默认关（原厂无此闸）；`setSafety({addrState:true})` 才启用（见 addrSafeForAction）。
   if (!addrSafeForAction()) return;
   if (!coder.seedKeyProvider) {
@@ -3977,16 +4004,19 @@ async function doWrite(p, v) {
     if (same) {
       log(`  🧩 ${p.module} 各变体字节映射一致 —— 解锁写入（默认变体映射即可用）`, 'ok');
     } else {
-      // ★ 2026-11-05 对齐 参考诊断仪 写政策：变体未确认**不锁写** —— 按默认变体
-      //   （*_BaseSys 约定）落定后放行，错映射风险由回读校验兜底（参考诊断仪 同款）。
+      // ★ 2026-12-09 独立 QA：映射不一致 + 变体未确认 → 拒写（不猜默认变体）。
+      //   原实现 autoPickVariant(mi0,'') 传**空识别串** → how='无识别文本，用默认变体'
+      //   → 直接 state.selectedVariant[p.module] = def 放行写入；注释称「参考诊断仪 同款」，
+      //   但阶段0 §2.3.1 已确证 参考诊断仪 包内无通配/默认身份条目、§2.5「不应在身份未匹配时
+      //   自创默认变体兜底」——该注释无依据。
+      //   写错变体 = 写错字节；回读校验只能事后发现，无法防止写错。
+      //   保留同构（same=true）解锁：全变体签名（lid/byte/bit/bitsize/name/min/max/enum）
+      //   完全一致时用哪个变体都等价，不属猜测。
       const mi0 = (modelsCatalog?.models?.[currentModel]?.modules || []).find((m) => m.module === p.module);
-      const def = mi0 ? autoPickVariant(mi0, '').name : '';
-      if (!def) {
-        toast('err', `「${p.name}」变体无法落定`, `${p.module} 没有任何变体映射 —— 无法构造字节，写入中止`);
-        return;
-      }
-      state.selectedVariant[p.module] = def;
-      log(`  🧩 ${p.module} 变体未确认 —— 按默认变体 ${def} 写入（回读校验兜底）`, 'warn');
+      const cand = mi0 ? autoPickVariant(mi0, '').name : '';
+      toast('err', `「${p.name}」变体未确认`,
+        `${p.module} 各变体字节映射不一致且未确认变体 —— 按 fail-closed 拒写（不猜默认变体${cand ? `，候选 ${cand}` : ''}）；请手动选择变体后再写`);
+      return;
     }
   }
   // canWrite 总闸：只读项（记录无 3B/2E）+ 缺 LID —— 这两条有 原厂证据，永远生效；
