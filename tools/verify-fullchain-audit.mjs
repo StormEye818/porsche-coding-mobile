@@ -663,9 +663,23 @@ console.log('\n[7] 修复②：绑定后身份裁决（22F19E/1A9B + identMatch�
       badEcho.verdict === 'unknown' && badEcho.texts.length === 0, JSON.stringify(badEcho.texts));
   }
 
-  // app.js 接线钉死：mismatch → 换下一候选；twin-match → 不承诺左右
-  ok('app.js 绑定后身份裁决已接线（mismatch→换下一候选；孪生→不承诺左右）',
-    /identityAdjudicate\(/.test(app) && /换下一候选/.test(app) && /不承诺左右/.test(app));
+  // app.js 接线钉死：mismatch → 标注不换候选（绑定后）；twin-match → 不承诺左右。
+  // ★ 2026-12-09 升级：原断言只查 /换下一候选/ 字符串是否存在，无法发现
+  //   「日志承诺换候选、代码只写 state 并不换」的口头承诺与行为脱节。
+  //   现提取 mismatch 分支体做结构断言 + 反例注入：
+  //   ① 分支内不得出现「换下一候选」承诺文案；
+  //   ② 分支内不得出现候选切换赋值（active/entries/recognized/dsnModule/dsnVariant）。
+  const mmStart = app.indexOf("if (idv.verdict === 'mismatch'");
+  const mmEnd = mmStart >= 0 ? app.indexOf('} else {', mmStart) : -1;
+  const mmBranch = mmStart >= 0 && mmEnd > mmStart ? app.slice(mmStart, mmEnd) : '';
+  ok('app.js 绑定后身份裁决已接线（mismatch→标注不换候选；孪生→不承诺左右）',
+    /identityAdjudicate\(/.test(app)
+    && /不换候选/.test(app)
+    && /不承诺左右/.test(app)
+    && mmBranch.length > 0
+    && !/换下一候选/.test(mmBranch)
+    && !/\b(active|entries|recognized|dsnModule|dsnVariant)\s*=[^=]/.test(mmBranch),
+    `mmBranch=${mmBranch.length}B`);
 }
 
 // ─────────────────────────────────────────────────────────────────

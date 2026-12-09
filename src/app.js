@@ -3176,7 +3176,14 @@ async function enterSystem(sys) {
         log(`  · 身份四元提示：raw ${idv.rawCollision} 同值异名（SWA2 / BV_*），按名字串+件号分列，不合并`, 'info');
       }
       if (idv.verdict === 'mismatch' || fourTuple.verdict === 'mismatch') {
-        log(`  ⚠ 身份文本「${idv.text.slice(0, 24)}」不匹配 → 换下一候选（不承诺左右：孪生组命中才接受）`, 'warn');
+        // ★ 绑定后已在模块内，**不能**换候选——换候选属探测阶段（probeAddressFor
+        //   逐候选发帧 → probeDecision → 采纳/换候选）。此处只如实记录裁决结果；
+        //   变体落定由下方 autoPickVariant / 件号表独立裁决，二者都不中时按
+        //   identityUnresolved fail-closed（不猜变体、不加载编码块、不放行写入）。
+        //   依据：阶段0 §2.3.1「431 包内无通配/默认身份条目」+ §2.5「不应在身份未匹配时
+        //   自创默认变体兜底」；§4.2 Q3-4「431 在不匹配时走 fail-closed/落默认/继续」
+        //   静态不可证，故此处不替 431 假定任何兜底动作。
+        log(`  ⚠ 身份文本「${idv.text.slice(0, 24)}」不匹配 —— 绑定后不换候选（孪生组命中才接受，不承诺左右）`, 'warn');
         state.identityVerdict = { verdict: 'mismatch', text: idv.text, frames, moduleIdentCount: mi.count, partNumber };
       } else {
         state.identityVerdict = { verdict: idv.verdict, text: idv.text, frames, moduleIdentCount: mi.count, partNumber };
