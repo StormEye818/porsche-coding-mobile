@@ -25,8 +25,17 @@ DID 由 7B prefix **现场重算**，不信任任何已存 DID：
    若多条精确记录重算出不同 DID → 判为歧义，**跳过不改**。
 2. **唯一回退**：无 ``(byte, bit)`` 精确匹配，但该 chain 下所有 0x22 记录重算出的
    DID 完全一致 → 采用该 DID。
-3. **其余一律跳过**：查不到 chain、该 chain 下无 0x22 记录、或 DID 不唯一 →
+3. **跨变体唯一回退**（v0.8.5 阶段 1 补丁）：本变体查不到该 chain 时，按
+   ``(platform, module, chain)`` 聚合**同模块全部变体**的 0x22 真值；若 DID 唯一
+   且现值恰为 ``target & 0xFF``（纯高字节丢失）→ 采用该 DID。
+   **只修纯高字节丢失**；现值不是 ``target & 0xFF`` 的一律不改并计数上报，
+   避免把「变体归属语义不同」误当成 DID 错误。
+4. **其余一律跳过**：查不到 chain、该 chain 下无 0x22 记录、或 DID 不唯一 →
    **保留现值不动**。
+
+**背景**：阶段 1 首版只做 1/2/4，把「本变体查不到真值」一律跳过，于是
+**变体错挂**（chain 实际属于同模块另一变体的合法段）的高字节丢失条目被漏修——
+实测 67,305 条 / 1853 文件，全部是纯高字节丢失（其他不符 0 条）。
 
 **KWP（readSid 0x21 / 0x1A）绝不触碰**——套 16 位会写坏帧。
 
@@ -76,12 +85,19 @@ def did_from_prefix(pre: bytes, read_sid: int) -> int:
     return pre[3] if len(pre) > 3 else 0
 
 
-def build_index(truth: Dict) -> Dict[Tuple[str, str, str, str], List[Tuple[int, int, int]]]:
-    """把真值压成 ``(plat, mod, var, chain) -> [(byte, bit, did), ...]``。
+def build_index(truth: Dict) -> Tuple[Dict[Tuple[str, str, str, str], List[Tuple[int, int, int]]],
+                                     Dict[Tuple[str, str, str], set]]:
+    """把真值压成两层索引。
+
+    Returns:
+        ``(index, cross)``：
+        * ``index``  ``(plat, mod, var, chain) -> [(byte, bit, did), ...]``
+        * ``cross``  ``(plat, mod, chain) -> {did, ...}``（同模块跨变体聚合）
 
     只保留 readSid==0x22 的记录——本脚本只重算 0x22 条目。
     """
     index: Dict[Tuple[str, str, str, str], List[Tuple[int, int, int]]] = defaultdict(list)
+    cross: Dict[Tuple[str, str, str], set] = defaultdict(set)
     for plat, mods in truth.items():
         for mod, variants in mods.items():
             for var, chains in variants.items():
@@ -90,9 +106,10 @@ def build_index(truth: Dict) -> Dict[Tuple[str, str, str, str], List[Tuple[int, 
                         pre = bytes.fromhex(prefix_hex)
                         if len(pre) < 7 or pre[0] != 0x22:
                             continue
-                        index[(plat, mod, var, chain)].append(
-                            (byte, bit, did_from_prefix(pre, pre[0])))
-    return index
+                        did = did_from_prefix(pre, pre[0])
+                        index[(plat, mod, var, chain)].append((byte, bit, did))
+                        cross[(plat, mod, chain)].add(did)
+    return index, cross
 
 
 def resolve(entries: List[Tuple[int, int, int]], byte: int,
@@ -127,8 +144,8 @@ def main() -> int:
         return 1
 
     truth = json.loads(TRUTH.read_text(encoding='utf-8'))
-    index = build_index(truth)
-    print(f'真值 0x22 chain 键数: {len(index)}')
+    index, cross = build_index(truth)
+    print(f'真值 0x22 chain 键数: {len(index)} · 跨变体键数: {len(cross)}')
 
     stats: Counter = Counter()
     changed_files = 0
@@ -161,6 +178,26 @@ def main() -> int:
             entries = index.get(key)
             if not entries:
                 stats['no_truth'] += 1
+                # 跨变体唯一回退：本变体无此 chain，但同模块其他变体有唯一 DID。
+                ck = (item.get('platform'), item.get('module'), item.get('chain'))
+                cands = cross.get(ck)
+                if not cands:
+                    stats['cross_none'] += 1
+                    continue
+                if len(cands) != 1:
+                    stats['cross_ambiguous'] += 1
+                    continue
+                target = next(iter(cands))
+                old = item.get('lid')
+                if old == target:
+                    stats['cross_already_correct'] += 1
+                    continue
+                if old == (target & 0xFF):
+                    stats['cross_fix_highbyte_lost'] += 1
+                    replacements[i] = target
+                else:
+                    # 现值不是纯高字节丢失 → 可能是变体语义不同，不改，仅上报。
+                    stats['cross_other_mismatch'] += 1
                 continue
             target, reason = resolve(entries, item.get('byte'), item.get('bit'))
             stats[f'reason_{reason}'] += 1
@@ -207,6 +244,11 @@ def main() -> int:
     print(f'  歧义跳过(精确)       : {stats["reason_ambiguous_exact"]}')
     print(f'  歧义跳过(chain)      : {stats["reason_ambiguous_chain"]}')
     print(f'  查不到真值(保留现值) : {stats["no_truth"]}')
+    print(f'    ├ 跨变体无此 chain : {stats["cross_none"]}')
+    print(f'    ├ 跨变体 DID 歧义  : {stats["cross_ambiguous"]}')
+    print(f'    ├ 跨变体本已正确   : {stats["cross_already_correct"]}')
+    print(f'    ├ 跨变体高字节丢失 : {stats["cross_fix_highbyte_lost"]}')
+    print(f'    └ 跨变体其他不符   : {stats["cross_other_mismatch"]}（不改，需人工裁决）')
     print(f'  本已正确             : {stats["already_correct"]}')
     print(f'  修复:高字节丢失      : {stats["fix_highbyte_lost"]}')
     print(f'  修复:其他            : {stats["fix_other"]}')
