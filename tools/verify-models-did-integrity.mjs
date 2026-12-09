@@ -45,15 +45,27 @@ const MODELS_REL = 'data/models';
 const failures = [];
 const fail = (msg) => { failures.push(msg); };
 
-/** 从 7B prefix 重算 DID / LID —— 门禁的核心判据，独立于任何已存值。 */
+/**
+ * 从 7B prefix 重算 DID / LID —— 门禁的核心判据，独立于任何已存值。
+ *
+ * 位数规则由**真值表全量实测**钉死（tools/allmodel-did-truth.json，869,570 条记录）：
+ *   readSid 0x1a / 0x21 → **8 位** prefix[3]（pid_hi 恒为 0x00，实测 8390/8390）
+ *   readSid 0x22 / 0x2e / 0x2f / 0x31 → **16 位** (prefix[4]<<8)|prefix[3]
+ *
+ * 注意：0x2e(writeDataByIdentifier) / 0x31(RoutineControl) 的 pid 同样是 16 位，
+ * 旧判据把它们按 8 位算，导致 395 条丢高字节。
+ */
+const KWP_SIDS = new Set([0x21, 0x1a]);
 function didFromPrefix(pre, readSid) {
-  if (readSid === 0x22 && pre.length >= 7) return (pre[4] << 8) | pre[3];
+  if (!KWP_SIDS.has(readSid) && pre.length >= 7) return (pre[4] << 8) | pre[3];
   return pre.length > 3 ? pre[3] : 0;
 }
 
 /** 载入真值，压成 key -> [{byte,bit,prefix}]。key 用 \u0000 连接避免歧义。
- *  同时建**跨变体**索引 (plat,mod,chain) -> Set<did>，用于「变体错挂」判红。
- *  @returns {{index: Map, cross: Map}|null}
+ *  同时建两层回退索引（均**按 readSid 分组**，0x22 与 0x2e/0x31 位数不同不可混）：
+ *    cross     (plat,mod,chain,rs)  -> Set<did>   同模块跨变体
+ *    crossPlat (plat,chain,rs)      -> Set<did>   跨模块
+ *  @returns {{index: Map, cross: Map, crossPlat: Map}|null}
  */
 function loadTruth() {
   const p = join(ROOT, TRUTH_REL);
@@ -64,6 +76,7 @@ function loadTruth() {
   const truth = JSON.parse(readFileSync(p, 'utf8'));
   const index = new Map();
   const cross = new Map();
+  const crossPlat = new Map();
   for (const [plat, mods] of Object.entries(truth)) {
     for (const [mod, variants] of Object.entries(mods)) {
       for (const [variant, chains] of Object.entries(variants)) {
@@ -73,18 +86,22 @@ function loadTruth() {
             byte, bit, pre: Buffer.from(prefixHex, 'hex'),
           }));
           index.set(key, list);
-          // 跨变体聚合：只收 readSid=0x22 记录的 DID。
-          const ck = [plat, mod, chain].join('\u0000');
-          let set = cross.get(ck);
-          if (!set) { set = new Set(); cross.set(ck, set); }
           for (const e of list) {
-            if (e.pre[0] === 0x22) set.add(didFromPrefix(e.pre, 0x22));
+            const d = didFromPrefix(e.pre, e.pre[0]);
+            const ck = [plat, mod, chain, e.pre[0]].join('\u0000');
+            let set = cross.get(ck);
+            if (!set) { set = new Set(); cross.set(ck, set); }
+            set.add(d);
+            const pk = [plat, chain, e.pre[0]].join('\u0000');
+            let pset = crossPlat.get(pk);
+            if (!pset) { pset = new Set(); crossPlat.set(pk, pset); }
+            pset.add(d);
           }
         }
       }
     }
   }
-  return { index, cross };
+  return { index, cross, crossPlat };
 }
 
 /**
@@ -94,11 +111,22 @@ function loadTruth() {
  * 拿 0x1A/0x21 的 KWP 记录来算 DID（反之亦然），否则会把单字节 LID 误当成
  * 16 位 DID 判红。
  *
- * @returns {{did:number|null, reason:string}}
+ * 若该 chain 在 431 里有记录、但**没有任何一条** readSid 与条目一致 → 这是
+ * **SID 写错**（实测：我方 0x21 / 431 0x1a 共 74 条），必须判红而不是放过。
+ *
+ * @returns {{did:number|null, reason:string, truthSids?:number[]}}
  */
 function resolve(allEntries, byte, bit, readSid) {
   const entries = allEntries.filter((e) => e.pre[0] === readSid);
-  if (!entries.length) return { did: null, reason: 'no_sid_match' };
+  if (!entries.length) {
+    const truthSids = [...new Set(allEntries.map((e) => e.pre[0]))];
+    // 区分两种情况：
+    //  (1) byte.bit 精确命中、只是 SID 不同 → **真的 SID 写错**，判红；
+    //  (2) byte.bit 也命中不了 → 我方多了 431 该变体没有的条目（归属偏差），
+    //      DID 无从验证，单列 orphan 桶、不判红但必须明示。
+    const exactAny = allEntries.filter((e) => e.byte === byte && e.bit === bit);
+    return { did: null, reason: exactAny.length ? 'sid_mismatch' : 'orphan_entry', truthSids };
+  }
   const exact = entries.filter((e) => e.byte === byte && e.bit === bit)
     .map((e) => didFromPrefix(e.pre, e.pre[0]));
   if (exact.length) {
@@ -113,20 +141,30 @@ function resolve(allEntries, byte, bit, readSid) {
 
 /**
  * 扫描全部 data/models 下各 slug 目录的 json 并比对。
+ *
+ * **所有 readSid 一律走判据**（旧版只管 0x22/0x21/0x1A，其余 10,431 条完全漏检，
+ * 实测把 readSid=0x2e 的 lid 改成 9999 门禁仍 PASS）。
+ *
  * @param {Map} index 真值索引（本变体）
- * @param {Map} cross 跨变体索引 (plat,mod,chain) -> Set<did>
+ * @param {Map} cross 跨变体索引 (plat,mod,chain,readSid) -> Set<did>
  * @param {object} [inject] 反例注入：{file, match, mutate}
  */
-function scan(index, cross, inject) {
+function scan(index, cross, crossPlat, inject) {
   const stats = {
-    files: 0, items: 0, items22: 0, kwp: 0,
+    files: 0, items: 0, items22: 0, kwp: 0, otherSid: 0,
     verified: 0, mismatch: 0, noTruth: 0, ambiguous: 0,
+    sidMismatch: 0, orphan: 0,
     kwpOver255: 0,
-    // 跨变体层（本变体查不到真值时）
+    // 回退层 1：同模块跨变体
     crossNone: 0, crossAmbiguous: 0, crossUnique: 0, crossMismatch: 0,
+    // 回退层 2：跨模块
+    platAmbiguous: 0, platUnique: 0, platMismatch: 0, platKwpSkipped: 0,
   };
   const samples = [];
   const crossSamples = [];
+  const sidSamples = [];
+  const orphanSamples = [];
+  const platSamples = [];
   const dir = join(ROOT, MODELS_REL);
   const slugs = readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isDirectory()).map((d) => d.name).sort();
@@ -140,60 +178,96 @@ function scan(index, cross, inject) {
       let injected = false;
       for (const it of obj.items || []) {
         stats.items++;
-        const rs = it.readSid;
+        let rs = it.readSid;
 
-        // 反例注入：只作用一次，命中即改写内存中的 lid（不写盘）。
+        // 反例注入：只作用一次，命中即改写内存中的 lid / readSid（不写盘）。
         if (inject && !injected && rel === inject.file
             && rs === inject.match.readSid
             && it.module === inject.match.module
             && it.variant === inject.match.variant
             && it.chain === inject.match.chain) {
-          it.lid = inject.mutate(it);
+          const mutated = inject.mutate(it);
+          if (mutated && typeof mutated === 'object') Object.assign(it, mutated);
+          else it.lid = mutated;
           injected = true;
+          rs = it.readSid; // 注入可能改了 readSid，必须重读，否则 SID 判据测不到
         }
 
-        if (rs === 0x22) {
-          stats.items22++;
-          const key = [it.platform, it.module, it.variant, it.chain].join('\u0000');
-          const entries = index.get(key);
-          if (!entries) {
-            stats.noTruth++;
-            // ---- 跨变体层：本变体无此 chain，同模块其他变体有唯一 DID 则判红 ----
-            const cset = cross.get([it.platform, it.module, it.chain].join('\u0000'));
-            if (!cset) { stats.crossNone++; continue; }
+        const isKwp = KWP_SIDS.has(rs);
+        if (rs === 0x22) stats.items22++;
+        else if (isKwp) stats.kwp++;
+        else stats.otherSid++;
+
+        if (isKwp && it.lid > 0xff) {
+          stats.kwpOver255++;
+          if (samples.length < 10) {
+            samples.push(`${rel} KWP lid>0xff ${it.module}/${it.variant}/${it.chain} lid=${it.lid}`);
+          }
+        }
+
+        const key = [it.platform, it.module, it.variant, it.chain].join('\u0000');
+        const entries = index.get(key);
+        if (!entries) {
+          stats.noTruth++;
+          // ---- 回退层 1：本变体无此 chain，同模块其他变体有唯一 DID 则判红 ----
+          const cset = cross.get([it.platform, it.module, it.chain, rs].join('\u0000'));
+          if (cset) {
             if (cset.size !== 1) { stats.crossAmbiguous++; continue; }
             stats.crossUnique++;
             const expect = [...cset][0];
             if (it.lid !== expect) {
               stats.crossMismatch++;
               if (crossSamples.length < 10) {
-                crossSamples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} lid=0x${it.lid.toString(16)} expect=0x${expect.toString(16)}`);
+                crossSamples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} rs=0x${rs.toString(16)} lid=0x${it.lid.toString(16)} expect=0x${expect.toString(16)}`);
               }
             }
             continue;
           }
-          const { did, reason } = resolve(entries, it.byte, it.bit, rs);
-          if (did === null) { stats.ambiguous++; continue; }
-          stats.verified++;
-          if (it.lid !== did) {
-            stats.mismatch++;
-            if (samples.length < 10) {
-              samples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} lid=${it.lid} expect=${did} (${reason})`);
+          // ---- 回退层 2：同模块也无此 chain，跨模块唯一 DID 则判红 ----
+          // KWP(0x1a/0x21) 的 LID 是**模块局部**的：不同模块完全可以有不同 LID，
+          // 跨模块不可比（实测 45 条 0x7000049C 我方 0x9f vs 跨模块 0x9c 属正常）。
+          // 只有 0x22/0x2e/0x31 的 pid 是全局 DID/routineId，跨模块唯一才可信。
+          if (isKwp) { stats.platKwpSkipped++; continue; }
+          const pset = crossPlat.get([it.platform, it.chain, rs].join('\u0000'));
+          if (!pset) { stats.crossNone++; continue; }
+          if (pset.size !== 1) { stats.platAmbiguous++; continue; }
+          stats.platUnique++;
+          const pexpect = [...pset][0];
+          if (it.lid !== pexpect) {
+            stats.platMismatch++;
+            if (platSamples.length < 10) {
+              platSamples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} rs=0x${rs.toString(16)} lid=0x${it.lid.toString(16)} expect=0x${pexpect.toString(16)}`);
             }
           }
-        } else if (rs === 0x21 || rs === 0x1A) {
-          stats.kwp++;
-          if (it.lid > 0xff) {
-            stats.kwpOver255++;
-            if (samples.length < 10) {
-              samples.push(`${rel} KWP lid>0xff ${it.module}/${it.variant}/${it.chain} lid=${it.lid}`);
-            }
+          continue;
+        }
+        const r = resolve(entries, it.byte, it.bit, rs);
+        if (r.reason === 'sid_mismatch') {
+          stats.sidMismatch++;
+          if (sidSamples.length < 10) {
+            sidSamples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} 我方rs=0x${rs.toString(16)} 431rs=[${r.truthSids.map((s) => '0x' + s.toString(16)).join(',')}]`);
+          }
+          continue;
+        }
+        if (r.reason === 'orphan_entry') {
+          stats.orphan++;
+          if (orphanSamples.length < 10) {
+            orphanSamples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} 我方rs=0x${rs.toString(16)} 431该变体无此 byte.bit（431该chain的rs=[${r.truthSids.map((s) => '0x' + s.toString(16)).join(',')}]）`);
+          }
+          continue;
+        }
+        if (r.did === null) { stats.ambiguous++; continue; }
+        stats.verified++;
+        if (it.lid !== r.did) {
+          stats.mismatch++;
+          if (samples.length < 10) {
+            samples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} rs=0x${rs.toString(16)} lid=${it.lid} expect=${r.did} (${r.reason})`);
           }
         }
       }
     }
   }
-  return { stats, samples, crossSamples };
+  return { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples };
 }
 
 function main() {
@@ -203,45 +277,68 @@ function main() {
     console.log('\nIS_PASS: NO');
     process.exit(1);
   }
-  const { index, cross } = loaded;
-  console.log(`真值 0x22 chain 键数: ${index.size} · 跨变体键数: ${cross.size}`);
+  const { index, cross, crossPlat } = loaded;
+  console.log(`真值 chain 键数: ${index.size} · 跨变体键数(按SID分组): ${cross.size}`);
 
-  const { stats, samples, crossSamples } = scan(index, cross, null);
+  const { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples } = scan(index, cross, crossPlat, null);
   console.log('\n=== 实跑（未注入） ===');
   console.log(`扫描文件            : ${stats.files}`);
   console.log(`条目总数            : ${stats.items}`);
-  console.log(`readSid=0x22 条目   : ${stats.items22}`);
-  console.log(`  已逐条复核        : ${stats.verified}`);
+  console.log(`  readSid=0x22      : ${stats.items22}`);
+  console.log(`  KWP(0x21/0x1A)    : ${stats.kwp}`);
+  console.log(`  其他 readSid      : ${stats.otherSid}`);
+  console.log(`已逐条复核(全 SID)  : ${stats.verified}`);
   console.log(`  不符（必须为 0）  : ${stats.mismatch}`);
+  console.log(`  SID 写错（必须为0）: ${stats.sidMismatch}`);
+  console.log(`  归属偏差(431该变体无此byte.bit,不判红): ${stats.orphan}`);
   console.log(`  查不到真值        : ${stats.noTruth}`);
-  console.log(`    ├ 跨变体唯一→判红: ${stats.crossUnique}`);
+  console.log(`    ├ 同模块跨变体唯一→判红: ${stats.crossUnique}`);
   console.log(`    │  └ 不符(必须0) : ${stats.crossMismatch}`);
-  console.log(`    ├ 跨变体歧义(不判红): ${stats.crossAmbiguous}`);
-  console.log(`    └ 跨变体无此chain(不判红): ${stats.crossNone}`);
+  console.log(`    ├ 同模块跨变体歧义(不判红): ${stats.crossAmbiguous}`);
+  console.log(`    ├ 跨模块唯一→判红: ${stats.platUnique}`);
+  console.log(`    │  └ 不符(必须0) : ${stats.platMismatch}`);
+  console.log(`    ├ 跨模块歧义(不判红): ${stats.platAmbiguous}`);
+  console.log(`    ├ KWP 跨模块不可比(不判红): ${stats.platKwpSkipped}`);
+  console.log(`    └ 完全无此chain(不判红): ${stats.crossNone}`);
   console.log(`  歧义跳过(不判红)  : ${stats.ambiguous}`);
-  console.log(`KWP(0x21/0x1A) 条目 : ${stats.kwp}`);
-  console.log(`  lid>0xff（必须为0）: ${stats.kwpOver255}`);
+  console.log(`KWP lid>0xff（必须0）: ${stats.kwpOver255}`);
   if (samples.length) {
     console.log('\n不符样例:');
     for (const s of samples) console.log(`  ${s}`);
   }
+  if (sidSamples.length) {
+    console.log('\nSID 写错样例:');
+    for (const s of sidSamples) console.log(`  ${s}`);
+  }
+  if (orphanSamples.length) {
+    console.log('\n归属偏差样例:');
+    for (const s of orphanSamples) console.log(`  ${s}`);
+  }
   if (crossSamples.length) {
-    console.log('\n跨变体不符样例:');
+    console.log('\n同模块跨变体不符样例:');
     for (const s of crossSamples) console.log(`  ${s}`);
+  }
+  if (platSamples.length) {
+    console.log('\n跨模块不符样例:');
+    for (const s of platSamples) console.log(`  ${s}`);
   }
 
   if (stats.mismatch > 0) fail(`DID_MISMATCH count=${stats.mismatch}`);
+  if (stats.sidMismatch > 0) fail(`SID_MISMATCH count=${stats.sidMismatch}`);
   if (stats.crossMismatch > 0) fail(`CROSS_VARIANT_DID_MISMATCH count=${stats.crossMismatch}`);
+  if (stats.platMismatch > 0) fail(`CROSS_MODULE_DID_MISMATCH count=${stats.platMismatch}`);
   if (stats.kwpOver255 > 0) fail(`KWP_LID_OVER_255 count=${stats.kwpOver255}`);
   if (stats.verified === 0) fail('NO_ENTRIES_VERIFIED（真值表与 data/models 无交集，门禁形同虚设）');
   if (stats.crossUnique === 0) fail('NO_CROSS_ENTRIES（跨变体层无任何条目可判，门禁跨变体判据形同虚设）');
+  if (stats.platUnique === 0) fail('NO_PLAT_ENTRIES（跨模块层无任何条目可判，门禁跨模块判据形同虚设）');
+  if (stats.otherSid === 0) fail('NO_OTHER_SID（其他 readSid 无条目，盲区修复形同虚设）');
 
   // ---- 反例注入 (c)：把一条已复核 0x22 条目的 lid 改回 prefix[3] 低字节 ----
   const probe = findProbe(index);
   if (!probe) {
     fail('INJECT_NO_PROBE（找不到可用于反例注入的条目）');
   } else {
-    const inj = scan(index, cross, {
+    const inj = scan(index, cross, crossPlat, {
       file: probe.rel,
       match: { readSid: 0x22, module: probe.module, variant: probe.variant, chain: probe.chain },
       mutate: () => probe.lowByte,
@@ -260,7 +357,7 @@ function main() {
   if (!kwpProbe) {
     console.log('\n=== 反例注入 (d)：无 KWP 条目可用，跳过 ===');
   } else {
-    const inj2 = scan(index, cross, {
+    const inj2 = scan(index, cross, crossPlat, {
       file: kwpProbe.rel,
       match: { readSid: kwpProbe.readSid, module: kwpProbe.module, variant: kwpProbe.variant, chain: kwpProbe.chain },
       mutate: () => 0x1234,
@@ -278,7 +375,7 @@ function main() {
   if (!crossProbe) {
     fail('INJECT_NO_CROSS_PROBE（找不到可用于跨变体反例注入的条目）');
   } else {
-    const inj3 = scan(index, cross, {
+    const inj3 = scan(index, cross, crossPlat, {
       file: crossProbe.rel,
       match: { readSid: 0x22, module: crossProbe.module, variant: crossProbe.variant, chain: crossProbe.chain },
       mutate: () => crossProbe.lowByte,
@@ -292,8 +389,42 @@ function main() {
     }
   }
 
+  // ---- 反例注入 (f)：把一条「其他 readSid」条目的 lid 改成错值（盲区一自证） ----
+  const otherProbe = findOtherSidProbe(index);
+  if (!otherProbe) {
+    fail('INJECT_NO_OTHER_SID_PROBE（找不到可用于其他 readSid 反例注入的条目）');
+  } else {
+    const inj4 = scan(index, cross, crossPlat, {
+      file: otherProbe.rel,
+      match: { readSid: otherProbe.readSid, module: otherProbe.module, variant: otherProbe.variant, chain: otherProbe.chain },
+      mutate: () => 9999,
+    });
+    console.log('\n=== 反例注入 (f)：其他 readSid 的 lid 改成 9999 ===');
+    console.log(`注入目标: ${otherProbe.rel} ${otherProbe.module}/${otherProbe.variant}/${otherProbe.chain} rs=0x${otherProbe.readSid.toString(16)}`);
+    console.log(`  正确 DID=${otherProbe.did} → 注入 lid=9999`);
+    console.log(`  注入后不符数: ${inj4.stats.mismatch}（必须 > 0）`);
+    if (inj4.stats.mismatch === 0) {
+      fail('INJECT_OTHER_SID_NOT_DETECTED（其他 readSid 注入未转红，盲区一未修复）');
+    }
+  }
+
+  // ---- 反例注入 (g)：把一条条目的 readSid 改成 431 不认的 SID（SID 判据自证） ----
+  if (otherProbe) {
+    const inj5 = scan(index, cross, crossPlat, {
+      file: otherProbe.rel,
+      match: { readSid: otherProbe.readSid, module: otherProbe.module, variant: otherProbe.variant, chain: otherProbe.chain },
+      mutate: () => ({ readSid: 0x99 }),
+    });
+    console.log('\n=== 反例注入 (g)：readSid 改成 431 不认的 0x99 ===');
+    console.log(`注入目标: ${otherProbe.rel} ${otherProbe.module}/${otherProbe.variant}/${otherProbe.chain}`);
+    console.log(`  注入后 SID 写错数: ${inj5.stats.sidMismatch}（必须 > 0）`);
+    if (inj5.stats.sidMismatch === 0) {
+      fail('INJECT_SID_NOT_DETECTED（readSid 错误注入未转红，SID 判据不可证伪）');
+    }
+  }
+
   console.log('\n=== 口径声明 ===');
-  console.log(`不可证条目（跨变体歧义/无此 chain + 本变体歧义）: ${stats.crossAmbiguous + stats.crossNone + stats.ambiguous}`);
+  console.log(`不可证条目（跨变体歧义 + 跨模块歧义/KWP不可比 + 无此chain + 本变体歧义 + 归属偏差）: ${stats.crossAmbiguous + stats.platAmbiguous + stats.platKwpSkipped + stats.crossNone + stats.ambiguous + stats.orphan}`);
   console.log('门禁 PASS ≠ 全部条目已上车验证；仅表示可定位条目（含跨变体唯一真值）逐条复核通过。');
 
   if (failures.length) {
@@ -354,11 +485,37 @@ function findCrossProbe(index, cross) {
       for (const it of obj.items || []) {
         if (it.readSid !== 0x22) continue;
         if (index.get([it.platform, it.module, it.variant, it.chain].join('\u0000'))) continue;
-        const cset = cross.get([it.platform, it.module, it.chain].join('\u0000'));
+        const cset = cross.get([it.platform, it.module, it.chain, it.readSid].join('\u0000'));
         if (!cset || cset.size !== 1) continue;
         const did = [...cset][0];
         if (did <= 0xff || it.lid !== did) continue;
         return { rel, module: it.module, variant: it.variant, chain: it.chain, did, lowByte: did & 0xff };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 找一条**非 0x22 / 非 KWP** 且本变体有真值的条目（盲区一的自证目标）。
+ * 旧版门禁对这些 readSid 完全不校验，实测把 lid 改成 9999 仍 PASS。
+ */
+function findOtherSidProbe(index) {
+  const dir = join(ROOT, MODELS_REL);
+  for (const slug of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    for (const file of readdirSync(join(dir, slug)).filter((f) => f.endsWith('.json')).sort()) {
+      const rel = `${MODELS_REL}/${slug}/${file}`;
+      const obj = JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
+      for (const it of obj.items || []) {
+        const rs = it.readSid;
+        if (rs === 0x22 || KWP_SIDS.has(rs)) continue;
+        const entries = index.get([it.platform, it.module, it.variant, it.chain].join('\u0000'));
+        if (!entries) continue;
+        const r = resolve(entries, it.byte, it.bit, rs);
+        // 必须 byte.bit **精确**命中（reason==='exact'）：否则注入改 readSid 后会落进
+        // orphan 桶而不是 sid_mismatch，测不出 SID 判据。
+        if (r.did === null || r.reason !== 'exact' || it.lid !== r.did) continue;
+        return { rel, readSid: rs, module: it.module, variant: it.variant, chain: it.chain, did: r.did };
       }
     }
   }
