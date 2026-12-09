@@ -1058,7 +1058,7 @@
    "risk": "low"
   },
   {
-   "id": "Carrera GT:SDI9_1_981_2_7L_ULEV:0x300004EA$0xA00006EB:0.3",
+   "id": "Carrera GT:SDI9_1_981_2_7L_ULEV:0x300004EA$0xA00006EB:0.0",
    "model": "Carrera GT",
    "platform": "CS1",
    "module": "DME_BDE_Continental",
@@ -1070,7 +1070,7 @@
    ],
    "name": "日",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -1083,7 +1083,7 @@
    "kind": "number"
   },
   {
-   "id": "Carrera GT:SDI9_1_981_2_7L_ULEV:0x300004EA$0xF0006BAF:0.3",
+   "id": "Carrera GT:SDI9_1_981_2_7L_ULEV:0x300004EA$0xF0006BAF:0.0",
    "model": "Carrera GT",
    "platform": "CS1",
    "module": "DME_BDE_Continental",
@@ -1095,7 +1095,7 @@
    ],
    "name": "月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

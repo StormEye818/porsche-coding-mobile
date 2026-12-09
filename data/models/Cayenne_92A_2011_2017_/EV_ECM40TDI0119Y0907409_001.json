@@ -3017,7 +3017,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0028334$0xF0000FB6:0.5",
+   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0028334$0xF0000FB6:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3029,7 +3029,7 @@
    ],
    "name": "制造商 - 试验台编号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3042,7 +3042,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0028334$0x400056F2:0.5",
+   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0028334$0x400056F2:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3054,7 +3054,7 @@
    ],
    "name": "制造商序列号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3067,7 +3067,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0028353:0.5",
+   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0028353:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3078,7 +3078,7 @@
    ],
    "name": "冷却空气活门，上部冷却液散热器，软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3368,7 +3368,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0013462:0.5",
+   "id": "Cayenne-92A（2011 - 2017）:EV_ECM40TDI0119Y0907409_001:0xF0013462:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3379,7 +3379,7 @@
    ],
    "name": "发动机代码",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

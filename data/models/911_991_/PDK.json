@@ -61,7 +61,7 @@
    "level": "source-defined"
   },
   {
-   "id": "911（991）:PDK:0xF00145BB:0.5",
+   "id": "911（991）:PDK:0xF00145BB:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Getriebesteuerung_PDK",
@@ -72,7 +72,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -85,7 +85,7 @@
    "kind": "number"
   },
   {
-   "id": "911（991）:PDK:0x50002C98$0xA00006EB:0.3",
+   "id": "911（991）:PDK:0x50002C98$0xA00006EB:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Getriebesteuerung_PDK",
@@ -97,7 +97,7 @@
    ],
    "name": "日",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -110,7 +110,7 @@
    "kind": "number"
   },
   {
-   "id": "911（991）:PDK:0x50002C98$0xF0006BAF:0.3",
+   "id": "911（991）:PDK:0x50002C98$0xF0006BAF:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Getriebesteuerung_PDK",
@@ -122,7 +122,7 @@
    ],
    "name": "月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -135,7 +135,7 @@
    "kind": "number"
   },
   {
-   "id": "911（991）:PDK:0x50002C98$0xF0007324:0.3",
+   "id": "911（991）:PDK:0x50002C98$0xF0007324:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Getriebesteuerung_PDK",
@@ -147,7 +147,7 @@
    ],
    "name": "年",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -381,7 +381,7 @@
    "level": "source-defined"
   },
   {
-   "id": "911（991）:PDK:0xF00145BB:0.5",
+   "id": "911（991）:PDK:0xF00145BB:0.0",
    "model": "911（991）",
    "platform": "CS1",
    "module": "Getriebesteuerung_PDK",
@@ -392,7 +392,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -405,7 +405,7 @@
    "kind": "number"
   },
   {
-   "id": "911（991）:PDK:0x50002C98$0xA00006EB:0.3",
+   "id": "911（991）:PDK:0x50002C98$0xA00006EB:0.0",
    "model": "911（991）",
    "platform": "CS1",
    "module": "Getriebesteuerung_PDK",
@@ -417,7 +417,7 @@
    ],
    "name": "日",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -430,7 +430,7 @@
    "kind": "number"
   },
   {
-   "id": "911（991）:PDK:0x50002C98$0xF0006BAF:0.3",
+   "id": "911（991）:PDK:0x50002C98$0xF0006BAF:0.0",
    "model": "911（991）",
    "platform": "CS1",
    "module": "Getriebesteuerung_PDK",
@@ -442,7 +442,7 @@
    ],
    "name": "月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -455,7 +455,7 @@
    "kind": "number"
   },
   {
-   "id": "911（991）:PDK:0x50002C98$0xF0007324:0.3",
+   "id": "911（991）:PDK:0x50002C98$0xF0007324:0.0",
    "model": "911（991）",
    "platform": "CS1",
    "module": "Getriebesteuerung_PDK",
@@ -467,7 +467,7 @@
    ],
    "name": "年",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

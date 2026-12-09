@@ -141,7 +141,7 @@
    "level": "source-defined"
   },
   {
-   "id": "911（991）:Allrad_BaseSys:0xF50017E5$0xF0006BAF:0.3",
+   "id": "911（991）:Allrad_BaseSys:0xF50017E5$0xF0006BAF:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Allrad",
@@ -153,7 +153,7 @@
    ],
    "name": "月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -166,7 +166,7 @@
    "kind": "number"
   },
   {
-   "id": "911（991）:Allrad_BaseSys:0xF50017E5$0xA00006EB:0.3",
+   "id": "911（991）:Allrad_BaseSys:0xF50017E5$0xA00006EB:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Allrad",
@@ -178,7 +178,7 @@
    ],
    "name": "日",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

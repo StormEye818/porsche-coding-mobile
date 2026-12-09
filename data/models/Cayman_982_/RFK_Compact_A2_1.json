@@ -3694,7 +3694,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Cayman（982）:RFK_Compact_A2_1:0xF00145BB$0xF0007B3C:0.5",
+   "id": "Cayman（982）:RFK_Compact_A2_1:0xF00145BB$0xF0007B3C:0.0",
    "model": "Cayman（982）",
    "platform": "9X1",
    "module": "Rueckfahrkamera_II",
@@ -3706,7 +3706,7 @@
    ],
    "name": "版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

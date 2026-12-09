@@ -749,7 +749,7 @@
    "risk": "high"
   },
   {
-   "id": "GT3（996）:PSM_a1:0xF00145BB:0.5",
+   "id": "GT3（996）:PSM_a1:0xF00145BB:0.0",
    "model": "GT3（996）",
    "platform": "9X1",
    "module": "PSM",
@@ -760,7 +760,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -2189,7 +2189,7 @@
    "risk": "high"
   },
   {
-   "id": "GT3（996）:PSM_a1:0xF00145BB:0.5",
+   "id": "GT3（996）:PSM_a1:0xF00145BB:0.0",
    "model": "GT3（996）",
    "platform": "918S",
    "module": "PSM",
@@ -2200,7 +2200,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -5195,7 +5195,7 @@
    "risk": "high"
   },
   {
-   "id": "GT3（996）:PSM_a1:0xF00145BB:0.5",
+   "id": "GT3（996）:PSM_a1:0xF00145BB:0.0",
    "model": "GT3（996）",
    "platform": "CS1",
    "module": "PSM",
@@ -5206,7 +5206,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

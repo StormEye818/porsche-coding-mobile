@@ -1034,7 +1034,7 @@
    "risk": "low"
   },
   {
-   "id": "Panamera-971（2017-2024）:SDI_8_1_V8_Turbo_EU4_MJB:0x20003292$0xA00006EB:0.3",
+   "id": "Panamera-971（2017-2024）:SDI_8_1_V8_Turbo_EU4_MJB:0x20003292$0xA00006EB:0.0",
    "model": "Panamera-971（2017-2024）",
    "platform": "E2",
    "module": "DME_BDE_Continental",
@@ -1046,7 +1046,7 @@
    ],
    "name": "日",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -1059,7 +1059,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-971（2017-2024）:SDI_8_1_V8_Turbo_EU4_MJB:0x20003292$0xF0006BAF:0.3",
+   "id": "Panamera-971（2017-2024）:SDI_8_1_V8_Turbo_EU4_MJB:0x20003292$0xF0006BAF:0.0",
    "model": "Panamera-971（2017-2024）",
    "platform": "E2",
    "module": "DME_BDE_Continental",
@@ -1071,7 +1071,7 @@
    ],
    "name": "月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

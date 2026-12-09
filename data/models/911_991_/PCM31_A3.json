@@ -2112,7 +2112,7 @@
    "level": "source-defined"
   },
   {
-   "id": "911（991）:PCM31_A3:0x40004043:0.2",
+   "id": "911（991）:PCM31_A3:0x40004043:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Head_Unit",
@@ -2123,7 +2123,7 @@
    ],
    "name": "MOST 系统主系统",
    "byte": 0,
-   "bit": 2,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

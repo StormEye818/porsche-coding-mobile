@@ -3482,7 +3482,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF001A867$0xF0000FB6:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF001A867$0xF0000FB6:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3494,7 +3494,7 @@
    ],
    "name": "制造商 - 试验台编号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3507,7 +3507,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF001A867$0x400056F2:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF001A867$0x400056F2:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3519,7 +3519,7 @@
    ],
    "name": "制造商序列号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3532,7 +3532,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028332$0xF0000FB6:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028332$0xF0000FB6:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3544,7 +3544,7 @@
    ],
    "name": "制造商 - 试验台编号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3557,7 +3557,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028332$0x400056F2:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028332$0x400056F2:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3569,7 +3569,7 @@
    ],
    "name": "制造商序列号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3582,7 +3582,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028333$0xF0000FB6:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028333$0xF0000FB6:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3594,7 +3594,7 @@
    ],
    "name": "制造商 - 试验台编号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3607,7 +3607,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028333$0x400056F2:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028333$0x400056F2:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3619,7 +3619,7 @@
    ],
    "name": "制造商序列号",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3682,7 +3682,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028341:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028341:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3693,7 +3693,7 @@
    ],
    "name": "冷却空气活门，下部冷却液散热器，软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3798,7 +3798,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028347:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF0028347:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3809,7 +3809,7 @@
    ],
    "name": "冷却空气活门，增压空气冷却器，左侧，软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3914,7 +3914,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF002834D:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_Werksdatensatzvariante:0xF002834D:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_EnginContrModul1UDS",
@@ -3925,7 +3925,7 @@
    ],
    "name": "冷却空气活门，增压空气冷却器，右侧，软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

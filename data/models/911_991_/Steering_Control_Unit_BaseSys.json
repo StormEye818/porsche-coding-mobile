@@ -325,7 +325,7 @@
    "level": "source-defined"
   },
   {
-   "id": "911（991）:Steering_Control_Unit_BaseSys:0xF00145BB:0.5",
+   "id": "911（991）:Steering_Control_Unit_BaseSys:0xF00145BB:0.0",
    "model": "911（991）",
    "platform": "9X1",
    "module": "Steering_Control_Unit",
@@ -336,7 +336,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -2330,7 +2330,7 @@
    "level": "source-defined"
   },
   {
-   "id": "911（991）:Steering_Control_Unit_BaseSys:0xF00145BB:0.5",
+   "id": "911（991）:Steering_Control_Unit_BaseSys:0xF00145BB:0.0",
    "model": "911（991）",
    "platform": "CS1",
    "module": "Steering_Control_Unit",
@@ -2341,7 +2341,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

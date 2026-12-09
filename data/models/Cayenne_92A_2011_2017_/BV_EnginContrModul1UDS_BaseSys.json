@@ -3275,7 +3275,7 @@
    }
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000008:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000008:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3286,7 +3286,7 @@
    ],
    "name": "喷油嘴校正值1",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3299,7 +3299,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000C:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000C:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3310,7 +3310,7 @@
    ],
    "name": "喷油嘴校正值2",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3323,7 +3323,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000D:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000D:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3334,7 +3334,7 @@
    ],
    "name": "喷油嘴校正值3",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3347,7 +3347,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000E:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000E:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3358,7 +3358,7 @@
    ],
    "name": "喷油嘴校正值4",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3371,7 +3371,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000F:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF000000F:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3382,7 +3382,7 @@
    ],
    "name": "喷油嘴校正值5",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3395,7 +3395,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000010:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000010:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3406,7 +3406,7 @@
    ],
    "name": "喷油嘴校正值6",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3419,7 +3419,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000011:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000011:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3430,7 +3430,7 @@
    ],
    "name": "喷油嘴校正值7",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -3443,7 +3443,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000012:0.4",
+   "id": "Cayenne-92A（2011 - 2017）:BV_EnginContrModul1UDS_BaseSys:0xF0000012:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_EnginContrModul1UDS",
@@ -3454,7 +3454,7 @@
    ],
    "name": "喷油嘴校正值8",
    "byte": 0,
-   "bit": 4,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

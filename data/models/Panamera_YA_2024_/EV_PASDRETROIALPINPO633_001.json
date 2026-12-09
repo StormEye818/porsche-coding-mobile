@@ -662,7 +662,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_PASDRETROIALPINPO633_001:0xF00145BB:0.5",
+   "id": "Panamera-YA（自2024年款起）:EV_PASDRETROIALPINPO633_001:0xF00145BB:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_ActuaForStrucBorneSoundUDS",
@@ -673,7 +673,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -732,7 +732,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_PASDRETROIALPINPO633_001:0x50003CDD:0.3",
+   "id": "Panamera-YA（自2024年款起）:EV_PASDRETROIALPINPO633_001:0x50003CDD:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_ActuaForStrucBorneSoundUDS",
@@ -743,7 +743,7 @@
    ],
    "name": "3_月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -756,7 +756,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-YA（自2024年款起）:EV_PASDRETROIALPINPO633_001:0x40005A64:0.3",
+   "id": "Panamera-YA（自2024年款起）:EV_PASDRETROIALPINPO633_001:0x40005A64:0.0",
    "model": "Panamera-YA（自2024年款起）",
    "platform": "E3",
    "module": "BV_ActuaForStrucBorneSoundUDS",
@@ -767,7 +767,7 @@
    ],
    "name": "20_出现故障 - 时间戳 - 4_天",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

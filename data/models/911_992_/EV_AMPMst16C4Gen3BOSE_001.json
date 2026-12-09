@@ -2146,7 +2146,7 @@
    }
   },
   {
-   "id": "911（992）:EV_AMPMst16C4Gen3BOSE_001:0xF00145BB:0.5",
+   "id": "911（992）:EV_AMPMst16C4Gen3BOSE_001:0xF00145BB:0.0",
    "model": "911（992）",
    "platform": "992",
    "module": "BV_SoundSysteUDS",
@@ -2157,7 +2157,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

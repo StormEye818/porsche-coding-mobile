@@ -2119,7 +2119,7 @@
    "risk": "low"
   },
   {
-   "id": "Macan:PCM31_A3_2:0xF002832A:0.2",
+   "id": "Macan:PCM31_A3_2:0xF002832A:0.0",
    "model": "Macan",
    "platform": "CAJUN",
    "module": "Head_Unit",
@@ -2130,7 +2130,7 @@
    ],
    "name": "MOST 系统主系统",
    "byte": 0,
-   "bit": 2,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

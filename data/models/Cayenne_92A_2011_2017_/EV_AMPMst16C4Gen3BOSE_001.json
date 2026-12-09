@@ -2238,7 +2238,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:EV_AMPMst16C4Gen3BOSE_001:0xF00145BB:0.5",
+   "id": "Cayenne-92A（2011 - 2017）:EV_AMPMst16C4Gen3BOSE_001:0xF00145BB:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_SoundSysteUDS",
@@ -2249,7 +2249,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -11394,7 +11394,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-92A（2011 - 2017）:BV_SoundSysteUDS_BaseSys:0xF0000FAE$0xF0000F14:0.5",
+   "id": "Cayenne-92A（2011 - 2017）:BV_SoundSysteUDS_BaseSys:0xF0000FAE$0xF0000F14:0.0",
    "model": "Cayenne-92A（2011 - 2017）",
    "platform": "G2",
    "module": "BV_SoundSysteUDS",
@@ -11406,7 +11406,7 @@
    ],
    "name": "引导加载程序",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

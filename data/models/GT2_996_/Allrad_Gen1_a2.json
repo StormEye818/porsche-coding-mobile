@@ -150,7 +150,7 @@
    "level": "source-defined"
   },
   {
-   "id": "GT2（996）:Allrad_Gen1_a2:0xF50017E5$0xF0006BAF:0.3",
+   "id": "GT2（996）:Allrad_Gen1_a2:0xF50017E5$0xF0006BAF:0.0",
    "model": "GT2（996）",
    "platform": "9X1",
    "module": "Allrad",
@@ -162,7 +162,7 @@
    ],
    "name": "月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -175,7 +175,7 @@
    "kind": "number"
   },
   {
-   "id": "GT2（996）:Allrad_Gen1_a2:0xF50017E5$0xA00006EB:0.3",
+   "id": "GT2（996）:Allrad_Gen1_a2:0xF50017E5$0xA00006EB:0.0",
    "model": "GT2（996）",
    "platform": "9X1",
    "module": "Allrad",
@@ -187,7 +187,7 @@
    ],
    "name": "日",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

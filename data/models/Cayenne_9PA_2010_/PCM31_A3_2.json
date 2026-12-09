@@ -2146,7 +2146,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Cayenne-9PA（至2010年款止）:PCM31_A3_2:0x20003AAA:0.2",
+   "id": "Cayenne-9PA（至2010年款止）:PCM31_A3_2:0x20003AAA:0.0",
    "model": "Cayenne-9PA（至2010年款止）",
    "platform": "G1",
    "module": "Head_Unit",
@@ -2157,7 +2157,7 @@
    ],
    "name": "MOST 网络 PCM",
    "byte": 0,
-   "bit": 2,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

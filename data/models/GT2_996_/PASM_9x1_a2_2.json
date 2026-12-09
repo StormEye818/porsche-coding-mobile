@@ -207,7 +207,7 @@
    "level": "source-defined"
   },
   {
-   "id": "GT2（996）:PASM_9x1_a2_2:0xF00145BB:0.5",
+   "id": "GT2（996）:PASM_9x1_a2_2:0xF00145BB:0.0",
    "model": "GT2（996）",
    "platform": "9X1",
    "module": "PASM_PADM",
@@ -218,7 +218,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

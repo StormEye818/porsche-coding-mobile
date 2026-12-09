@@ -1106,7 +1106,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Cayenne-9PA（至2010年款止）:DME_BDE_Continental_BaseSys:0x20003292$0xA00006EB:0.3",
+   "id": "Cayenne-9PA（至2010年款止）:DME_BDE_Continental_BaseSys:0x20003292$0xA00006EB:0.0",
    "model": "Cayenne-9PA（至2010年款止）",
    "platform": "G1",
    "module": "DME_BDE_Continental",
@@ -1118,7 +1118,7 @@
    ],
    "name": "日",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -1131,7 +1131,7 @@
    "kind": "number"
   },
   {
-   "id": "Cayenne-9PA（至2010年款止）:DME_BDE_Continental_BaseSys:0x20003292$0xF0006BAF:0.3",
+   "id": "Cayenne-9PA（至2010年款止）:DME_BDE_Continental_BaseSys:0x20003292$0xF0006BAF:0.0",
    "model": "Cayenne-9PA（至2010年款止）",
    "platform": "G1",
    "module": "DME_BDE_Continental",
@@ -1143,7 +1143,7 @@
    ],
    "name": "月",
    "byte": 0,
-   "bit": 3,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,

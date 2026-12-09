@@ -553,7 +553,7 @@
    "level": "source-defined"
   },
   {
-   "id": "Panamera-971（2017-2024）:RDK_BaseSys:0xF00145BB:0.5",
+   "id": "Panamera-971（2017-2024）:RDK_BaseSys:0xF00145BB:0.0",
    "model": "Panamera-971（2017-2024）",
    "platform": "E2",
    "module": "RDK",
@@ -564,7 +564,7 @@
    ],
    "name": "软件版本",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
@@ -602,7 +602,7 @@
    "kind": "number"
   },
   {
-   "id": "Panamera-971（2017-2024）:RDK_BaseSys:0x4000561A:0.5",
+   "id": "Panamera-971（2017-2024）:RDK_BaseSys:0x4000561A:0.0",
    "model": "Panamera-971（2017-2024）",
    "platform": "E2",
    "module": "RDK",
@@ -613,7 +613,7 @@
    ],
    "name": "诊断软件编号 （DSN）",
    "byte": 0,
-   "bit": 5,
+   "bit": 0,
    "bitsize": 1,
    "min": 0,
    "max": 1,
