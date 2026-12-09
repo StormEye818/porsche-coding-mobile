@@ -3367,5 +3367,53 @@
     "0x01": "启用"
    }
   }
- ]
+ ,
+  {
+   "id": "Carrera GT:Steering_Control_Unit_BaseSys:0x4000561A:0.0",
+   "model": "Carrera GT",
+   "platform": "CS1",
+   "module": "Steering_Control_Unit",
+   "variant": "Steering_Control_Unit_BaseSys",
+   "chain": "0x4000561A",
+   "path": [
+    "0x4000561A"
+   ],
+   "name": "0x4000561A",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61858,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Carrera GT:Steering_Control_Unit_BaseSys:0xF000FBA3$0xF0000018:0.0",
+   "model": "Carrera GT",
+   "platform": "CS1",
+   "module": "Steering_Control_Unit",
+   "variant": "Steering_Control_Unit_BaseSys",
+   "chain": "0xF000FBA3$0xF0000018",
+   "path": [
+    "0xF000FBA3$0xF0000018"
+   ],
+   "name": "0xF000FBA3$0xF0000018",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61836,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }

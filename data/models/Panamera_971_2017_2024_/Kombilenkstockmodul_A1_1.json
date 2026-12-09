@@ -1757,5 +1757,29 @@
    "sidPairOk": false,
    "level": "source-defined",
    "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:Kombilenkstockmodul_A1_1:0x4000505A:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "Lenkstockschalter",
+   "variant": "Kombilenkstockmodul_A1_1",
+   "chain": "0x4000505A",
+   "path": [
+    "多功能方向盘：Porsche 零件号"
+   ],
+   "name": "多功能方向盘：Porsche 零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 1630,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
   }]
 }

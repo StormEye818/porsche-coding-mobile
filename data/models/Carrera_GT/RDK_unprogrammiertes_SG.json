@@ -2907,5 +2907,29 @@
     "0x01": "是"
    }
   }
- ]
+ ,
+  {
+   "id": "Carrera GT:RDK_unprogrammiertes_SG:0x4000561A:0.0",
+   "model": "Carrera GT",
+   "platform": "CS1",
+   "module": "RDK",
+   "variant": "RDK_unprogrammiertes_SG",
+   "chain": "0x4000561A",
+   "path": [
+    "0x4000561A"
+   ],
+   "name": "0x4000561A",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61858,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }

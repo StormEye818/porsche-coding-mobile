@@ -4291,5 +4291,159 @@
    "sidPairOk": false,
    "level": null,
    "kind": "number"
+  },
+  {
+   "id": "911（992）:EV_ECM30TFS992PA9A2Evo:0xF0000078$0xF0010824:0.0#1",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "EV_ECM30TFS992PA9A2Evo",
+   "chain": "0xF0000078$0xF0010824",
+   "path": [
+    "定时链更换后的时间偏差，进气气缸列2"
+   ],
+   "name": "定时链更换后的时间偏差，进气气缸列2",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 16,
+   "min": 0,
+   "max": 65535,
+   "maxText": null,
+   "lid": 16764,
+   "readSid": 34,
+   "writeSid": 46,
+   "sidPairOk": true,
+   "level": "source-defined",
+   "kind": "number"
+  },
+  {
+   "id": "911（992）:EV_ECM30TFS992PA9A2Evo:0xF0000078$0xF0010824:0.0#2",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "EV_ECM30TFS992PA9A2Evo",
+   "chain": "0xF0000078$0xF0010824",
+   "path": [
+    "定时链更换后的时间偏差，进气气缸列2"
+   ],
+   "name": "定时链更换后的时间偏差，进气气缸列2",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 16,
+   "min": 0,
+   "max": 65535,
+   "maxText": null,
+   "lid": 16774,
+   "readSid": 34,
+   "writeSid": 46,
+   "sidPairOk": true,
+   "level": "source-defined",
+   "kind": "number"
+  },
+  {
+   "id": "911（992）:EV_ECM30TFS992PA9A2Evo:0xF000007C$0xF0010824:0.0#1",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "EV_ECM30TFS992PA9A2Evo",
+   "chain": "0xF000007C$0xF0010824",
+   "path": [
+    "链条延长，进气有效初始值，气缸列2"
+   ],
+   "name": "链条延长，进气有效初始值，气缸列2",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 8,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 16780,
+   "readSid": 34,
+   "writeSid": 46,
+   "sidPairOk": true,
+   "level": "source-defined",
+   "kind": "switch",
+   "enum": {
+    "0x00": "未激活",
+    "0x01": "激活"
+   },
+   "risk": "low"
+  },
+  {
+   "id": "911（992）:EV_ECM30TFS992PA9A2Evo:0xF000007C$0xF0010824:0.0#2",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "EV_ECM30TFS992PA9A2Evo",
+   "chain": "0xF000007C$0xF0010824",
+   "path": [
+    "链条延长，进气有效初始值，气缸列2"
+   ],
+   "name": "链条延长，进气有效初始值，气缸列2",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 8,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 16781,
+   "readSid": 34,
+   "writeSid": 46,
+   "sidPairOk": true,
+   "level": "source-defined",
+   "kind": "switch",
+   "enum": {
+    "0x00": "未激活",
+    "0x01": "激活"
+   },
+   "risk": "low"
+  },
+  {
+   "id": "911（992）:EV_ECM30TFS992PA9A2Evo:0xF0000080$0xF0010824:0.0#1",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "EV_ECM30TFS992PA9A2Evo",
+   "chain": "0xF0000080$0xF0010824",
+   "path": [
+    "链条延长，进气有效初始值次数，气缸列2"
+   ],
+   "name": "链条延长，进气有效初始值次数，气缸列2",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 8,
+   "min": 0,
+   "max": 255,
+   "maxText": null,
+   "lid": 16777,
+   "readSid": 34,
+   "writeSid": 46,
+   "sidPairOk": true,
+   "level": "source-defined",
+   "kind": "number"
+  },
+  {
+   "id": "911（992）:EV_ECM30TFS992PA9A2Evo:0xF0000080$0xF0010824:0.0#2",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "EV_ECM30TFS992PA9A2Evo",
+   "chain": "0xF0000080$0xF0010824",
+   "path": [
+    "链条延长，进气有效初始值次数，气缸列2"
+   ],
+   "name": "链条延长，进气有效初始值次数，气缸列2",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 8,
+   "min": 0,
+   "max": 255,
+   "maxText": null,
+   "lid": 16776,
+   "readSid": 34,
+   "writeSid": 46,
+   "sidPairOk": true,
+   "level": "source-defined",
+   "kind": "number"
   }]
 }

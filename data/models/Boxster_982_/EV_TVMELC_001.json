@@ -2885,5 +2885,125 @@
    "sidPairOk": false,
    "level": "source-defined"
   }
- ]
+ ,
+  {
+   "id": "Boxster（982）:EV_TVMELC_001:0x30000812:0.0",
+   "model": "Boxster（982）",
+   "platform": "9X1",
+   "module": "BV_TVTunerUDS",
+   "variant": "EV_TVMELC_001",
+   "chain": "0x30000812",
+   "path": [
+    "Porsche 零件号"
+   ],
+   "name": "Porsche 零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61831,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Boxster（982）:EV_TVMELC_001:0x4000561A:0.0",
+   "model": "Boxster（982）",
+   "platform": "9X1",
+   "module": "BV_TVTunerUDS",
+   "variant": "EV_TVMELC_001",
+   "chain": "0x4000561A",
+   "path": [
+    "诊断软件编号 （DSN）"
+   ],
+   "name": "诊断软件编号 （DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61817,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  },
+  {
+   "id": "Boxster（982）:EV_TVMELC_001:0x40005620:0.0",
+   "model": "Boxster（982）",
+   "platform": "9X1",
+   "module": "BV_TVTunerUDS",
+   "variant": "EV_TVMELC_001",
+   "chain": "0x40005620",
+   "path": [
+    "硬件零件号"
+   ],
+   "name": "硬件零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61841,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Boxster（982）:EV_TVMELC_001:0xA00005F0:0.0",
+   "model": "Boxster（982）",
+   "platform": "9X1",
+   "module": "BV_TVTunerUDS",
+   "variant": "EV_TVMELC_001",
+   "chain": "0xA00005F0",
+   "path": [
+    "车辆识别号"
+   ],
+   "name": "车辆识别号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61840,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Boxster（982）:EV_TVMELC_001:0xF00145BB:0.0",
+   "model": "Boxster（982）",
+   "platform": "9X1",
+   "module": "BV_TVTunerUDS",
+   "variant": "EV_TVMELC_001",
+   "chain": "0xF00145BB",
+   "path": [
+    "软件版本"
+   ],
+   "name": "软件版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61833,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  }]
 }

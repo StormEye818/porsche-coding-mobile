@@ -4953,5 +4953,29 @@
    "sidPairOk": false,
    "level": "source-defined",
    "kind": "number"
+  },
+  {
+   "id": "Macan:RFK_Compact_A2_1:0xF00145B9:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "Rueckfahrkamera_II",
+   "variant": "RFK_Compact_A2_1",
+   "chain": "0xF00145B9",
+   "path": [
+    "硬件版本"
+   ],
+   "name": "硬件版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61859,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
   }]
 }

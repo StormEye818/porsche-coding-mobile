@@ -1323,5 +1323,77 @@
     "0x01": "打开"
    }
   }
- ]
+ ,
+  {
+   "id": "Carrera GT:PSM_a1:0x4000561A:0.0",
+   "model": "Carrera GT",
+   "platform": "CS1",
+   "module": "PSM",
+   "variant": "PSM_a1",
+   "chain": "0x4000561A",
+   "path": [
+    "0x4000561A"
+   ],
+   "name": "0x4000561A",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61858,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Carrera GT:PSM_a1:0x50003931:0.0",
+   "model": "Carrera GT",
+   "platform": "CS1",
+   "module": "PSM",
+   "variant": "PSM_a1",
+   "chain": "0x50003931",
+   "path": [
+    "0x50003931"
+   ],
+   "name": "0x50003931",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61829,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Carrera GT:PSM_a1:0x50003932:0.0",
+   "model": "Carrera GT",
+   "platform": "CS1",
+   "module": "PSM",
+   "variant": "PSM_a1",
+   "chain": "0x50003932",
+   "path": [
+    "0x50003932"
+   ],
+   "name": "0x50003932",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61839,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }

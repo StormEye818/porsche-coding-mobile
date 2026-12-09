@@ -2119,5 +2119,53 @@
     "0x01": "drive_by_combustion_engine"
    }
   }
- ]
+ ,
+  {
+   "id": "918 Spyder:PADM_9x1_a2_1:0x40003F70:0.0",
+   "model": "918 Spyder",
+   "platform": "918S",
+   "module": "PASM_PADM",
+   "variant": "PADM_9x1_a2_1",
+   "chain": "0x40003F70",
+   "path": [
+    "诊断软件编号（DSN）"
+   ],
+   "name": "诊断软件编号（DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61858,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "918 Spyder:PADM_9x1_a2_1:0xF0007657:0.0",
+   "model": "918 Spyder",
+   "platform": "918S",
+   "module": "PASM_PADM",
+   "variant": "PADM_9x1_a2_1",
+   "chain": "0xF0007657",
+   "path": [
+    "数据记录"
+   ],
+   "name": "数据记录",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61826,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  }]
 }

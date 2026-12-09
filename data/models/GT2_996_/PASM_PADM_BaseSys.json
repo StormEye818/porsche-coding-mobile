@@ -3846,5 +3846,101 @@
     "0x01": "drive_by_combustion_engine"
    }
   }
- ]
+ ,
+  {
+   "id": "GT2（996）:PASM_PADM_BaseSys:0x40003F70:0.0",
+   "model": "GT2（996）",
+   "platform": "918S",
+   "module": "PASM_PADM",
+   "variant": "PASM_PADM_BaseSys",
+   "chain": "0x40003F70",
+   "path": [
+    "诊断软件编号（DSN）"
+   ],
+   "name": "诊断软件编号（DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61858,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "GT2（996）:PASM_PADM_BaseSys:0xF0007657:0.0",
+   "model": "GT2（996）",
+   "platform": "918S",
+   "module": "PASM_PADM",
+   "variant": "PASM_PADM_BaseSys",
+   "chain": "0xF0007657",
+   "path": [
+    "数据记录"
+   ],
+   "name": "数据记录",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61826,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "GT2（996）:PASM_PADM_BaseSys:0x4000561A:0.0",
+   "model": "GT2（996）",
+   "platform": "9X1",
+   "module": "PASM_PADM",
+   "variant": "PASM_PADM_BaseSys",
+   "chain": "0x4000561A",
+   "path": [
+    "诊断软件编号 （DSN）"
+   ],
+   "name": "诊断软件编号 （DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61858,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  },
+  {
+   "id": "GT2（996）:PASM_PADM_BaseSys:0xF0007657:0.0#1",
+   "model": "GT2（996）",
+   "platform": "9X1",
+   "module": "PASM_PADM",
+   "variant": "PASM_PADM_BaseSys",
+   "chain": "0xF0007657",
+   "path": [
+    "0xF0007657"
+   ],
+   "name": "0xF0007657",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61826,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }
