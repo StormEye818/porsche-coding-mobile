@@ -7621,5 +7621,197 @@
     "0x01": "关闭"
    }
   }
- ]
+ ,
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0x40001065$0xA00006EB:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0x40001065$0xA00006EB",
+   "path": [
+    "0x40001065$0xA00006EB"
+   ],
+   "name": "0x40001065$0xA00006EB",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61787,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0x40001065$0xF0006BAF:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0x40001065$0xF0006BAF",
+   "path": [
+    "0x40001065$0xF0006BAF"
+   ],
+   "name": "0x40001065$0xF0006BAF",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61787,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0x40001065$0xF0007324:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0x40001065$0xF0007324",
+   "path": [
+    "0x40001065$0xF0007324"
+   ],
+   "name": "0x40001065$0xF0007324",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61787,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0x40002295:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0x40002295",
+   "path": [
+    "Porsche 硬件零件号"
+   ],
+   "name": "Porsche 硬件零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61841,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0x4000523B:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0x4000523B",
+   "path": [
+    "保时捷零件号"
+   ],
+   "name": "保时捷零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61831,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0xF00145B9:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0xF00145B9",
+   "path": [
+    "硬件版本"
+   ],
+   "name": "硬件版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61859,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0xF00145BB:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0xF00145BB",
+   "path": [
+    "软件版本"
+   ],
+   "name": "软件版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61833,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  },
+  {
+   "id": "911（992）:BV_EnginContrModul1UDS_BaseSys:0xF001A0AC:0.0",
+   "model": "911（992）",
+   "platform": "992",
+   "module": "BV_EnginContrModul1UDS",
+   "variant": "BV_EnginContrModul1UDS_BaseSys",
+   "chain": "0xF001A0AC",
+   "path": [
+    "车辆识别号 （VIN）"
+   ],
+   "name": "车辆识别号 （VIN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61840,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  }]
 }
