@@ -203,19 +203,32 @@ def main() -> int:
                 raise SystemExit(f'FATAL {fp.name}: 替换区间重叠 [{a1},{b1}) vs [{a2},{b2})')
 
         text = original
-        for a, b, val in sorted(edits, reverse=True):
-            text = text[:a] + val + text[b:]
+        # 正序重建并同步维护新区间 —— 替换值长度可能变化（lid 1 位→3 位等），
+        # 不能用原区间去屏蔽新文本，否则「目标字段之外逐字节相等」会被误判。
+        buf: List[str] = []
+        new_edits: List[Tuple[int, int, str]] = []
+        pos = 0
+        prev = 0
+        for a, b, val in sorted(edits):
+            buf.append(original[prev:a])
+            pos += a - prev
+            new_edits.append((pos, pos + len(val), val))
+            buf.append(val)
+            pos += len(val)
+            prev = b
+        buf.append(original[prev:])
+        text = ''.join(buf)
 
         # 强不变量 2：除目标字段外逐字节相等
         def mask(s: str, es: List[Tuple[int, int, str]]) -> str:
-            out, prev = [], 0
+            out, p = [], 0
             for a, b, _ in sorted(es):
-                out.append(s[prev:a])
-                prev = b
-            out.append(s[prev:])
+                out.append(s[p:a])
+                p = b
+            out.append(s[p:])
             return ''.join(out)
 
-        if mask(original, edits) != mask(text, edits):
+        if mask(original, edits) != mask(text, new_edits):
             raise SystemExit(f'FATAL {fp.name}: 目标字段之外文本被改动')
 
         # 强不变量 3 / 4
