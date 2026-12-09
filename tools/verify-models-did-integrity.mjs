@@ -131,12 +131,16 @@ function resolve(allEntries, byte, bit, readSid) {
     .map((e) => didFromPrefix(e.pre, e.pre[0]));
   if (exact.length) {
     const uniq = new Set(exact);
-    if (uniq.size === 1) return { did: exact[0], reason: 'exact' };
-    return { did: null, reason: 'ambiguous_exact' };
+    // byte.bit 精确命中 → bbOk=true（数据位置与 431 一致）
+    if (uniq.size === 1) return { did: exact[0], reason: 'exact', bbOk: true };
+    return { did: null, reason: 'ambiguous_exact', bbOk: true };
   }
+  // ★ byte.bit 未命中任何记录：DID 只能靠 chain 唯一性回退，此时**数据位置与 431 不符**。
+  //   truthBB 给出 431 该 chain 该 readSid 下真实存在的全部 byte.bit，供判红与修复。
+  const truthBB = [...new Set(entries.map((e) => `${e.byte}.${e.bit}`))].sort();
   const all = new Set(entries.map((e) => didFromPrefix(e.pre, e.pre[0])));
-  if (all.size === 1) return { did: didFromPrefix(entries[0].pre, entries[0].pre[0]), reason: 'unique_fallback' };
-  return { did: null, reason: 'ambiguous_chain' };
+  if (all.size === 1) return { did: didFromPrefix(entries[0].pre, entries[0].pre[0]), reason: 'unique_fallback', bbOk: false, truthBB };
+  return { did: null, reason: 'ambiguous_chain', bbOk: false, truthBB };
 }
 
 /**
@@ -154,6 +158,7 @@ function scan(index, cross, crossPlat, inject) {
     files: 0, items: 0, items22: 0, kwp: 0, otherSid: 0,
     verified: 0, mismatch: 0, noTruth: 0, ambiguous: 0,
     sidMismatch: 0, orphan: 0,
+    bbMismatch: 0,
     kwpOver255: 0,
     // 回退层 1：同模块跨变体
     crossNone: 0, crossAmbiguous: 0, crossUnique: 0, crossMismatch: 0,
@@ -165,6 +170,7 @@ function scan(index, cross, crossPlat, inject) {
   const sidSamples = [];
   const orphanSamples = [];
   const platSamples = [];
+  const bbSamples = [];
   const dir = join(ROOT, MODELS_REL);
   const slugs = readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isDirectory()).map((d) => d.name).sort();
@@ -263,11 +269,18 @@ function scan(index, cross, crossPlat, inject) {
           if (samples.length < 10) {
             samples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} rs=0x${rs.toString(16)} lid=${it.lid} expect=${r.did} (${r.reason})`);
           }
+        } else if (r.bbOk === false) {
+          // ★ DID 恰好对、但 byte.bit 与 431 不符：旧门禁只比 DID，实测这类条目
+          //   全部漏检（全平台 6,122 条，最大在 9X7）。数据位置错 = 读错字节，必须判红。
+          stats.bbMismatch++;
+          if (bbSamples.length < 10) {
+            bbSamples.push(`${rel} ${it.module}/${it.variant}/${it.chain} rs=0x${rs.toString(16)} 我方b${it.byte}.${it.bit} 431该rs有[${(r.truthBB || []).join(',')}] lid=0x${it.lid.toString(16)}`);
+          }
         }
       }
     }
   }
-  return { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples };
+  return { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples, bbSamples };
 }
 
 function main() {
@@ -280,7 +293,7 @@ function main() {
   const { index, cross, crossPlat } = loaded;
   console.log(`真值 chain 键数: ${index.size} · 跨变体键数(按SID分组): ${cross.size}`);
 
-  const { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples } = scan(index, cross, crossPlat, null);
+  const { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples, bbSamples } = scan(index, cross, crossPlat, null);
   console.log('\n=== 实跑（未注入） ===');
   console.log(`扫描文件            : ${stats.files}`);
   console.log(`条目总数            : ${stats.items}`);
@@ -289,6 +302,7 @@ function main() {
   console.log(`  其他 readSid      : ${stats.otherSid}`);
   console.log(`已逐条复核(全 SID)  : ${stats.verified}`);
   console.log(`  不符（必须为 0）  : ${stats.mismatch}`);
+  console.log(`  byte.bit 不符（必须为0）: ${stats.bbMismatch}`);
   console.log(`  SID 写错（必须为0）: ${stats.sidMismatch}`);
   console.log(`  归属偏差(431该变体无此byte.bit,不判红): ${stats.orphan}`);
   console.log(`  查不到真值        : ${stats.noTruth}`);
@@ -322,8 +336,13 @@ function main() {
     console.log('\n跨模块不符样例:');
     for (const s of platSamples) console.log(`  ${s}`);
   }
+  if (bbSamples.length) {
+    console.log('\nbyte.bit 不符样例（DID 恰好对、数据位置错）:');
+    for (const s of bbSamples) console.log(`  ${s}`);
+  }
 
   if (stats.mismatch > 0) fail(`DID_MISMATCH count=${stats.mismatch}`);
+  if (stats.bbMismatch > 0) fail(`BYTEBIT_MISMATCH count=${stats.bbMismatch}`);
   if (stats.sidMismatch > 0) fail(`SID_MISMATCH count=${stats.sidMismatch}`);
   if (stats.crossMismatch > 0) fail(`CROSS_VARIANT_DID_MISMATCH count=${stats.crossMismatch}`);
   if (stats.platMismatch > 0) fail(`CROSS_MODULE_DID_MISMATCH count=${stats.platMismatch}`);
@@ -423,6 +442,25 @@ function main() {
     }
   }
 
+  // ---- 反例注入 (h)：把一条 byte.bit 精确命中的条目改到 431 该 chain 没有的位置（byte.bit 判据自证） ----
+  const bbProbe = findByteBitProbe(index);
+  if (!bbProbe) {
+    fail('INJECT_NO_BYTEBIT_PROBE（找不到可用于 byte.bit 反例注入的条目）');
+  } else {
+    const inj6 = scan(index, cross, crossPlat, {
+      file: bbProbe.rel,
+      match: { readSid: bbProbe.readSid, module: bbProbe.module, variant: bbProbe.variant, chain: bbProbe.chain },
+      mutate: () => ({ byte: bbProbe.badByte, bit: bbProbe.badBit }),
+    });
+    console.log('\n=== 反例注入 (h)：byte.bit 改成 431 该 chain 该 rs 不存在的位置 ===');
+    console.log(`注入目标: ${bbProbe.rel} ${bbProbe.module}/${bbProbe.variant}/${bbProbe.chain} rs=0x${bbProbe.readSid.toString(16)}`);
+    console.log(`  注入 byte.bit → b${bbProbe.badByte}.${bbProbe.badBit}（431 该 rs 真实有 [${bbProbe.truthBB.join(',')}]）`);
+    console.log(`  注入后 byte.bit 不符数: ${inj6.stats.bbMismatch}（必须 > 0）`);
+    if (inj6.stats.bbMismatch === 0) {
+      fail('INJECT_BYTEBIT_NOT_DETECTED（byte.bit 错误注入未转红，byte.bit 判据不可证伪）');
+    }
+  }
+
   console.log('\n=== 口径声明 ===');
   console.log(`不可证条目（跨变体歧义 + 跨模块歧义/KWP不可比 + 无此chain + 本变体歧义 + 归属偏差）: ${stats.crossAmbiguous + stats.platAmbiguous + stats.platKwpSkipped + stats.crossNone + stats.ambiguous + stats.orphan}`);
   console.log('门禁 PASS ≠ 全部条目已上车验证；仅表示可定位条目（含跨变体唯一真值）逐条复核通过。');
@@ -516,6 +554,53 @@ function findOtherSidProbe(index) {
         // orphan 桶而不是 sid_mismatch，测不出 SID 判据。
         if (r.did === null || r.reason !== 'exact' || it.lid !== r.did) continue;
         return { rel, readSid: rs, module: it.module, variant: it.variant, chain: it.chain, did: r.did };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 找一条 **byte.bit 精确命中且 DID 正确** 的条目作为 byte.bit 反例注入目标。
+ *
+ * 注入条件必须同时满足，否则注入后落不进 bbMismatch 桶（判据就测不出来）：
+ *   ① 当前 reason==='exact'（byte.bit 精确命中）且 it.lid === r.did（DID 正确）；
+ *   ② 该 chain 该 readSid 下 **DID 唯一** —— 注入错 byte.bit 后 resolve 会走
+ *      unique_fallback（DID 仍唯一），才会进 bbMismatch；若 DID 不唯一则落
+ *      ambiguous_chain（did===null，不判红），测不出判据；
+ *   ③ 能构造一个 431 该 chain 该 readSid 下**不存在**的 byte.bit。
+ */
+function findByteBitProbe(index) {
+  const dir = join(ROOT, MODELS_REL);
+  for (const slug of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    for (const file of readdirSync(join(dir, slug)).filter((f) => f.endsWith('.json')).sort()) {
+      const rel = `${MODELS_REL}/${slug}/${file}`;
+      const obj = JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
+      for (const it of obj.items || []) {
+        const rs = it.readSid;
+        const entries = index.get([it.platform, it.module, it.variant, it.chain].join('\u0000'));
+        if (!entries) continue;
+        const same = entries.filter((e) => e.pre[0] === rs);
+        if (!same.length) continue;
+        const r = resolve(entries, it.byte, it.bit, rs);
+        if (r.did === null || r.reason !== 'exact' || it.lid !== r.did) continue;
+        // 注入后必须仍能回退出唯一 DID
+        const dids = new Set(same.map((e) => didFromPrefix(e.pre, rs)));
+        if (dids.size !== 1) continue;
+        const bbSet = new Set(same.map((e) => `${e.byte}.${e.bit}`));
+        const truthBB = [...bbSet].sort();
+        let badByte = -1;
+        let badBit = -1;
+        for (let b = 0; b < 64 && badByte < 0; b++) {
+          for (let t = 0; t < 8 && badByte < 0; t++) {
+            if (!bbSet.has(`${b}.${t}`)) { badByte = b; badBit = t; }
+          }
+        }
+        if (badByte < 0) continue;
+        return {
+          rel, readSid: rs, module: it.module, variant: it.variant, chain: it.chain,
+          did: r.did, badByte, badBit, truthBB,
+        };
       }
     }
   }
