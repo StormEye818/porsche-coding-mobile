@@ -4543,5 +4543,128 @@
     "0x01": "已安装"
    }
   }
- ]
+ ,
+  {
+   "id": "Panamera-971（2017-2024）:Rueckfahrkamera_II_BaseSys:0x30000812$0xF0000018:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "Rueckfahrkamera_II",
+   "variant": "Rueckfahrkamera_II_BaseSys",
+   "chain": "0x30000812$0xF0000018",
+   "path": [
+    "Porsche 零件号",
+    "编号"
+   ],
+   "name": "编号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61831,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:Rueckfahrkamera_II_BaseSys:0x4000561A:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "Rueckfahrkamera_II",
+   "variant": "Rueckfahrkamera_II_BaseSys",
+   "chain": "0x4000561A",
+   "path": [
+    "诊断软件编号 （DSN）"
+   ],
+   "name": "诊断软件编号 （DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61854,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:Rueckfahrkamera_II_BaseSys:0x40005620$0xF0000018:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "Rueckfahrkamera_II",
+   "variant": "Rueckfahrkamera_II_BaseSys",
+   "chain": "0x40005620$0xF0000018",
+   "path": [
+    "硬件零件号",
+    "编号"
+   ],
+   "name": "编号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61841,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:Rueckfahrkamera_II_BaseSys:0xF00145B9:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "Rueckfahrkamera_II",
+   "variant": "Rueckfahrkamera_II_BaseSys",
+   "chain": "0xF00145B9",
+   "path": [
+    "硬件版本"
+   ],
+   "name": "硬件版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61859,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:Rueckfahrkamera_II_BaseSys:0xF00145BB$0xF0007B3C:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "Rueckfahrkamera_II",
+   "variant": "Rueckfahrkamera_II_BaseSys",
+   "chain": "0xF00145BB$0xF0007B3C",
+   "path": [
+    "软件版本",
+    "版本"
+   ],
+   "name": "版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61833,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  }]
 }

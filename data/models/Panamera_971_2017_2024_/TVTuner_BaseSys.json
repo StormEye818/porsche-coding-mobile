@@ -598,5 +598,173 @@
     "0x01": "LED 力量检测"
    }
   }
- ]
+ ,
+  {
+   "id": "Panamera-971（2017-2024）:TVTuner_BaseSys:0x40003F70:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "TVTuner",
+   "variant": "TVTuner_BaseSys",
+   "chain": "0x40003F70",
+   "path": [
+    "诊断软件编号（DSN）"
+   ],
+   "name": "诊断软件编号（DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 159,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:TVTuner_BaseSys:0x40005620:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "TVTuner",
+   "variant": "TVTuner_BaseSys",
+   "chain": "0x40005620",
+   "path": [
+    "硬件零件号"
+   ],
+   "name": "硬件零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 145,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:TVTuner_BaseSys:0xF0022283:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "TVTuner",
+   "variant": "TVTuner_BaseSys",
+   "chain": "0xF0022283",
+   "path": [
+    "0xF0022283"
+   ],
+   "name": "0xF0022283",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 149,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Panamera-971（2017-2024）:TVTuner_BaseSys:0xF0022284:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "TVTuner",
+   "variant": "TVTuner_BaseSys",
+   "chain": "0xF0022284",
+   "path": [
+    "0xF0022284"
+   ],
+   "name": "0xF0022284",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 149,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Panamera-971（2017-2024）:TVTuner_BaseSys:0xF0022285:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "TVTuner",
+   "variant": "TVTuner_BaseSys",
+   "chain": "0xF0022285",
+   "path": [
+    "0xF0022285"
+   ],
+   "name": "0xF0022285",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 149,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Panamera-971（2017-2024）:TVTuner_BaseSys:0xF0022286:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "TVTuner",
+   "variant": "TVTuner_BaseSys",
+   "chain": "0xF0022286",
+   "path": [
+    "0xF0022286"
+   ],
+   "name": "0xF0022286",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 149,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Panamera-971（2017-2024）:TVTuner_BaseSys:0xF0022287:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "TVTuner",
+   "variant": "TVTuner_BaseSys",
+   "chain": "0xF0022287",
+   "path": [
+    "0xF0022287"
+   ],
+   "name": "0xF0022287",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 149,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }

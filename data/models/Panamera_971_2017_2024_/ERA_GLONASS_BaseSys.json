@@ -2956,5 +2956,104 @@
     "0x02": "CVBS 通道 1 + 2 启动（视频输出启用）"
    }
   }
- ]
+ ,
+  {
+   "id": "Panamera-971（2017-2024）:ERA_GLONASS_BaseSys:0x30000812$0xF0000018:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "ERA_GLONASS",
+   "variant": "ERA_GLONASS_BaseSys",
+   "chain": "0x30000812$0xF0000018",
+   "path": [
+    "Porsche 零件号",
+    "编号"
+   ],
+   "name": "编号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61831,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:ERA_GLONASS_BaseSys:0x40002295$0xF0000018:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "ERA_GLONASS",
+   "variant": "ERA_GLONASS_BaseSys",
+   "chain": "0x40002295$0xF0000018",
+   "path": [
+    "Porsche 硬件零件号",
+    "编号"
+   ],
+   "name": "编号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61841,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Panamera-971（2017-2024）:ERA_GLONASS_BaseSys:0x80003631:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "ERA_GLONASS",
+   "variant": "ERA_GLONASS_BaseSys",
+   "chain": "0x80003631",
+   "path": [
+    "0x80003631"
+   ],
+   "name": "0x80003631",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61847,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Panamera-971（2017-2024）:ERA_GLONASS_BaseSys:0xF00145BB$0xF0007B3C:0.0",
+   "model": "Panamera-971（2017-2024）",
+   "platform": "E2",
+   "module": "ERA_GLONASS",
+   "variant": "ERA_GLONASS_BaseSys",
+   "chain": "0xF00145BB$0xF0007B3C",
+   "path": [
+    "软件版本",
+    "版本"
+   ],
+   "name": "版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61833,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  }]
 }

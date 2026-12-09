@@ -94339,5 +94339,30 @@
    "level": "source-defined",
    "kind": "number"
   }
- ]
+ ,
+  {
+   "id": "Panamera-YA（自2024年款起）:EV_MUTI_001:0xF00145BB$0xF0000F14:0.0",
+   "model": "Panamera-YA（自2024年款起）",
+   "platform": "E3",
+   "module": "BV_InforContrUnit1UDS",
+   "variant": "EV_MUTI_001",
+   "chain": "0xF00145BB$0xF0000F14",
+   "path": [
+    "软件版本",
+    "引导加载程序"
+   ],
+   "name": "引导加载程序",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61867,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  }]
 }

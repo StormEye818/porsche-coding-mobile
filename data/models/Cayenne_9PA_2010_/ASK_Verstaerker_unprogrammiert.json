@@ -1815,5 +1815,101 @@
     "0x01": "是"
    }
   }
- ]
+ ,
+  {
+   "id": "Cayenne-9PA（至2010年款止）:ASK_Verstaerker_unprogrammiert:0x40003F70:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "Verstaerker",
+   "variant": "ASK_Verstaerker_unprogrammiert",
+   "chain": "0x40003F70",
+   "path": [
+    "诊断软件编号（DSN）"
+   ],
+   "name": "诊断软件编号（DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 159,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Cayenne-9PA（至2010年款止）:ASK_Verstaerker_unprogrammiert:0x40005620:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "Verstaerker",
+   "variant": "ASK_Verstaerker_unprogrammiert",
+   "chain": "0x40005620",
+   "path": [
+    "硬件零件号"
+   ],
+   "name": "硬件零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 145,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Cayenne-9PA（至2010年款止）:ASK_Verstaerker_unprogrammiert:0x4000585A:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "Verstaerker",
+   "variant": "ASK_Verstaerker_unprogrammiert",
+   "chain": "0x4000585A",
+   "path": [
+    "0x4000585A"
+   ],
+   "name": "0x4000585A",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 135,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Cayenne-9PA（至2010年款止）:ASK_Verstaerker_unprogrammiert:0xF000FBA3:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "Verstaerker",
+   "variant": "ASK_Verstaerker_unprogrammiert",
+   "chain": "0xF000FBA3",
+   "path": [
+    "0xF000FBA3"
+   ],
+   "name": "0xF000FBA3",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 146,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }

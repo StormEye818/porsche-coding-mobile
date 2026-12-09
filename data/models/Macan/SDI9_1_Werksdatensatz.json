@@ -2498,5 +2498,54 @@
    "level": "source-defined",
    "kind": "number"
   }
- ]
+ ,
+  {
+   "id": "Macan:SDI9_1_Werksdatensatz:0x40003BB3:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "DME_BDE_Continental",
+   "variant": "SDI9_1_Werksdatensatz",
+   "chain": "0x40003BB3",
+   "path": [
+    "0x40003BB3"
+   ],
+   "name": "0x40003BB3",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 154,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Macan:SDI9_1_Werksdatensatz:0xA00007CE:0.0#1",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "DME_BDE_Continental",
+   "variant": "SDI9_1_Werksdatensatz",
+   "chain": "0xA00007CE",
+   "path": [
+    "生产编号"
+   ],
+   "name": "生产编号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 96,
+   "min": 0,
+   "max": null,
+   "maxText": "79228162514264337593543950335",
+   "lid": 158,
+   "readSid": 26,
+   "writeSid": 46,
+   "sidPairOk": true,
+   "level": "source-defined",
+   "kind": "number",
+   "risk": "low"
+  }]
 }

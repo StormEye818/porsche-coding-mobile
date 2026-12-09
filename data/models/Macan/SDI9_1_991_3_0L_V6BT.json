@@ -1088,5 +1088,29 @@
    "kind": "number",
    "risk": "low"
   }
- ]
+ ,
+  {
+   "id": "Macan:SDI9_1_991_3_0L_V6BT:0x40003BB3:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "DME_BDE_Continental",
+   "variant": "SDI9_1_991_3_0L_V6BT",
+   "chain": "0x40003BB3",
+   "path": [
+    "0x40003BB3"
+   ],
+   "name": "0x40003BB3",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 154,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }

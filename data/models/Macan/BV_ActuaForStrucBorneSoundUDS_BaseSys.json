@@ -3416,5 +3416,53 @@
    "level": "source-defined",
    "kind": "number"
   }
- ]
+ ,
+  {
+   "id": "Macan:BV_ActuaForStrucBorneSoundUDS_BaseSys:0x30000812:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "BV_ActuaForStrucBorneSoundUDS",
+   "variant": "BV_ActuaForStrucBorneSoundUDS_BaseSys",
+   "chain": "0x30000812",
+   "path": [
+    "Porsche 零件号"
+   ],
+   "name": "Porsche 零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61831,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Macan:BV_ActuaForStrucBorneSoundUDS_BaseSys:0x40002295:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "BV_ActuaForStrucBorneSoundUDS",
+   "variant": "BV_ActuaForStrucBorneSoundUDS_BaseSys",
+   "chain": "0x40002295",
+   "path": [
+    "0x40002295"
+   ],
+   "name": "0x40002295",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61841,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  }]
 }

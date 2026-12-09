@@ -3057,5 +3057,102 @@
     "0x01": "可用"
    }
   }
- ]
+ ,
+  {
+   "id": "Cayenne-9PA（至2010年款止）:PDC_10_Kanal_A2_5:0x40003F70:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "PDC",
+   "variant": "PDC_10_Kanal_A2_5",
+   "chain": "0x40003F70",
+   "path": [
+    "诊断软件编号（DSN）"
+   ],
+   "name": "诊断软件编号（DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61858,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Cayenne-9PA（至2010年款止）:PDC_10_Kanal_A2_5:0x4000523B$0xF0000018:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "PDC",
+   "variant": "PDC_10_Kanal_A2_5",
+   "chain": "0x4000523B$0xF0000018",
+   "path": [
+    "0x4000523B$0xF0000018"
+   ],
+   "name": "0x4000523B$0xF0000018",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61831,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Cayenne-9PA（至2010年款止）:PDC_10_Kanal_A2_5:0x40005620$0xF0000018:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "PDC",
+   "variant": "PDC_10_Kanal_A2_5",
+   "chain": "0x40005620$0xF0000018",
+   "path": [
+    "硬件零件号",
+    "编号"
+   ],
+   "name": "编号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61841,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Cayenne-9PA（至2010年款止）:PDC_10_Kanal_A2_5:0xF00145BB:0.0",
+   "model": "Cayenne-9PA（至2010年款止）",
+   "platform": "G1",
+   "module": "PDC",
+   "variant": "PDC_10_Kanal_A2_5",
+   "chain": "0xF00145BB",
+   "path": [
+    "软件版本"
+   ],
+   "name": "软件版本",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61833,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  }]
 }

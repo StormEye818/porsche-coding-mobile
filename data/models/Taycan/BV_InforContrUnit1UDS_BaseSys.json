@@ -4558,5 +4558,30 @@
    "kind": "number",
    "risk": "low"
   }
- ]
+ ,
+  {
+   "id": "Taycan:BV_InforContrUnit1UDS_BaseSys:0xF0000FAE$0xF0000F14:0.0",
+   "model": "Taycan",
+   "platform": "J1",
+   "module": "BV_InforContrUnit1UDS",
+   "variant": "BV_InforContrUnit1UDS_BaseSys",
+   "chain": "0xF0000FAE$0xF0000F14",
+   "path": [
+    "软件模块版本",
+    "引导加载程序"
+   ],
+   "name": "引导加载程序",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61867,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  }]
 }

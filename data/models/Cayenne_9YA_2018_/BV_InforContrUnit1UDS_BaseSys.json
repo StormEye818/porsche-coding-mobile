@@ -4581,5 +4581,54 @@
    "kind": "number",
    "risk": "low"
   }
- ]
+ ,
+  {
+   "id": "Cayenne-9YA（自2018年款起）:BV_InforContrUnit1UDS_BaseSys:0x4000448F:0.0",
+   "model": "Cayenne-9YA（自2018年款起）",
+   "platform": "G3",
+   "module": "BV_InforContrUnit1UDS",
+   "variant": "BV_InforContrUnit1UDS_BaseSys",
+   "chain": "0x4000448F",
+   "path": [
+    "控制单元标识符"
+   ],
+   "name": "控制单元标识符",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61854,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Cayenne-9YA（自2018年款起）:BV_InforContrUnit1UDS_BaseSys:0xF00145BB$0xF0000F14:0.0",
+   "model": "Cayenne-9YA（自2018年款起）",
+   "platform": "G3",
+   "module": "BV_InforContrUnit1UDS",
+   "variant": "BV_InforContrUnit1UDS_BaseSys",
+   "chain": "0xF00145BB$0xF0000F14",
+   "path": [
+    "软件版本",
+    "引导加载程序"
+   ],
+   "name": "引导加载程序",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 61867,
+   "readSid": 34,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": "number"
+  }]
 }

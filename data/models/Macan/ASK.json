@@ -11965,5 +11965,101 @@
    "level": "source-defined",
    "kind": "number"
   }
- ]
+ ,
+  {
+   "id": "Macan:ASK:0x30000812:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "Verstaerker",
+   "variant": "ASK",
+   "chain": "0x30000812",
+   "path": [
+    "Porsche 零件号"
+   ],
+   "name": "Porsche 零件号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 145,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Macan:ASK:0x40003F70:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "Verstaerker",
+   "variant": "ASK",
+   "chain": "0x40003F70",
+   "path": [
+    "诊断软件编号（DSN）"
+   ],
+   "name": "诊断软件编号（DSN）",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 159,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  },
+  {
+   "id": "Macan:ASK:0x4000585A:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "Verstaerker",
+   "variant": "ASK",
+   "chain": "0x4000585A",
+   "path": [
+    "0x4000585A"
+   ],
+   "name": "0x4000585A",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 135,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": null,
+   "kind": "number"
+  },
+  {
+   "id": "Macan:ASK:0xF000FBA3:0.0",
+   "model": "Macan",
+   "platform": "CAJUN",
+   "module": "Verstaerker",
+   "variant": "ASK",
+   "chain": "0xF000FBA3",
+   "path": [
+    "序列号"
+   ],
+   "name": "序列号",
+   "byte": 0,
+   "bit": 0,
+   "bitsize": 1,
+   "min": 0,
+   "max": 1,
+   "maxText": null,
+   "lid": 146,
+   "readSid": 26,
+   "writeSid": 0,
+   "sidPairOk": false,
+   "level": "source-defined",
+   "kind": null
+  }]
 }
