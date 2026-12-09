@@ -264,14 +264,29 @@ def extract(decoded_dir: Path) -> Tuple[Dict, Counter]:
                     stats['variant_ptr_oob'] += 1
                     continue
                 pools = struct.unpack_from('<5I', blob, var_ptr)
-                non_zero = [x for x in pools if x != 0]
-                # 非零 pool 必须落在 (var_ptr, nxt_ptr) 且单调递增。
-                if not all(var_ptr < x < nxt_ptr for x in non_zero):
-                    stats['pools_reject'] += 1
-                    continue
-                if non_zero != sorted(non_zero):
-                    stats['pools_reject'] += 1
-                    continue
+                # 逐 pool 判定有效性：只有落在 (var_ptr, nxt_ptr) 且严格递增的才当作段偏移，
+                # 其余非零值视为该段为空。
+                #
+                # 旧格式平台（9X6/9X7/E1）的 pools 布局与新格式（9X1 等）不同：
+                #   pools[3] 是递增**序号**（0x1/0x2/0x3 …），不是偏移；
+                #   pools[4] 指向文件后部的**全局共享区**（超出本变体段、但仍在文件内）。
+                # 早先「任一非零 pool 越界就整变体 reject」会把这些平台整个丢掉：
+                # 9X6 只剩 10 条、9X7/E1 直接 0 条，真值表因此严重不完整，
+                # 导致我方这三个平台的 21,598 条条目完全无法被门禁验证。
+                #
+                # 新判据是旧判据的严格超集：旧判据通过的变体，其全部 pool 都落在
+                # (var_ptr, nxt_ptr) 且单调递增，eff 必等于 pools，既有真值逐条不变。
+                eff: List[int] = []
+                last = var_ptr
+                for x in pools:
+                    if x != 0 and var_ptr < x < nxt_ptr and x > last:
+                        eff.append(x)
+                        last = x
+                    else:
+                        if x != 0:
+                            stats['pool_dropped'] += 1
+                        eff.append(0)
+                pools = tuple(eff)
 
                 for seg_idx in range(5):
                     seg_start = pools[seg_idx]
