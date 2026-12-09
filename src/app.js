@@ -3118,17 +3118,36 @@ async function enterSystem(sys) {
         + ` → 回退主会话 10 89（证据表 ${Object.keys(OEM_SESSION_BY_SYSID).length} 条），不猜`, 'warn');
     }
   }
-  let sessDead = 0;
+  let sessFail = null;
   try {
     // 不显式传 session → 按证据逐帧执行原厂进模块序列（无序列证据时自动保持既有族流）。
     await coder.enterSession(undefined, { family: enterFamily, oemSequence: true });
   } catch (e) {
-    if (/无应答|NO DATA/i.test(String(e.message))) sessDead++;
-    log(`  (会话未建成：${e.message} —— ${sessDead ? '通讯失败' : '序列继续'})`, 'warn');
+    // ★ 2026-12-09 按原厂三态判据收紧（取证已证）：
+    //   原厂把发送结果分三态 —— 负（通讯失败/无应答/超时）→ 中止返回 -1；
+    //   0（NRC，首字节 0x7f）→ 单次备选或跳下一候选，每步最多一次备选；
+    //   1（正响应）→ 续跑。**没有「吞掉失败继续下发」这条路**。
+    //   机器码：MptSystemEnter@libPORSCHE_SYSP.so:0x3309a cmp.w sl,#0 → 0x3309e blt
+    //   0x3317e → 0x3317e mov.w r0,#-1；零态 0x330a0 beq 0x33166 → 0x3316e adds r6,#1
+    //   → 0x33174 cmp r6,r0 → 0x33176 blt.w 0x33000（跳候选，候选切换在绑定层）。
+    //   原实现用 /无应答|NO DATA/ 正则匹配**错误文案**二分：NRC 与超时落进「序列继续」，
+    //   既吞掉失败、又依赖文案（脆弱）。coder 层已实现 0x12 单次备选
+    //   （_switchSessionOnNrc12，无下一模板号即 fail-closed），能到此层的异常即备选用尽。
+    //   边界：MptSystemEnter 发帧走 vtable/GOT，其帧体是否含会话帧属**函数级**证据
+    //   （帧级待静态管线闭合），故此处不声称帧级对齐。
+    sessFail = e;
+    const nrc = e instanceof CodingError ? e.nrc : null;
+    log(`  (会话未建成：${e.message} —— `
+      + `${nrc == null ? '通讯失败·无应答/超时' : `NRC 0x${nrc.toString(16)}·备选已用尽`}，`
+      + '按原厂三态判据中止，不吞掉失败继续)', 'warn');
   }
-  if (sessDead) {
+  if (sessFail) {
     hideLoading();
-    toast('err', `${sys.label} 通讯失败`, '1.车辆电压 2.VCI连接 3.固件/线路');
+    const nrc = sessFail instanceof CodingError ? sessFail.nrc : null;
+    toast('err', `${sys.label} ${nrc == null ? '通讯失败' : '会话被拒'}`,
+      nrc == null
+        ? '1.车辆电压 2.VCI连接 3.固件/线路'
+        : `ECU 回 NRC 0x${nrc.toString(16)}；原厂每步最多一次备选，备选用尽即中止（不无会话继续）`);
     return false;
   }
 
@@ -4806,7 +4825,22 @@ async function showSysExtra(f) {
             //   0x04=0x03 的发 key 侧，按 UDS 奇偶约定归一到奇数 level。
             const lvlByte = parseInt(raw.slice(2, 4), 16);
             const lvl = (lvlByte & 1) ? lvlByte : (lvlByte - 1);
-            await coder.securityAccessEx({ level: lvl, kwp: sid === 0x17 }).catch(() => {});
+            // ★ 2026-12-09：去掉 .catch(() => {}) —— 安全访问失败**不得静默吞掉**。
+            //   取证已证的原厂判据：
+            //   ① seed/key 失败与普通 NRC 同走首字节 0x7f 判定
+            //      （libPORSCHE_COMM.so:0x12902 cmp r1,#0x7f → 0x12906 moveq r5,#0）；
+            //   ② 0x35/0x36 **无专用分支** —— .text 段内 0x11/0x33/0x35/0x36 立即数比较 0 命中
+            //      （3 处 0x35 命中经 llvm-objdump -h 核实均在 .text 段外）；
+            //   ③ SendSysSeedKey@libPORSCHE_READWRITE.so:0xf9dd2 cmp r0,#0 → 0xf9dd4 blt
+            //      0xf9df6 → 0xf9df6 mov.w r0,#-1，level 一次读自 [r6+0x28] **无改写**
+            //      → 原厂**不做换 level 重试**（重试错 key 会吃 0x35 直到 0x36 锁死）。
+            //   故：让异常逃出内层 try，交外层 catch 统一中止序列。27/17 不在
+            //   isRead(/^(21|22|19|1A)/) 内，不会被当「读」跳过。
+            //   coder 层 securityAccessEx 本身已 fail-closed（空 seed/宽度不符/空 key 均抛错，
+            //   空 key 绝不外发），问题只在调用点吞错。
+            //   边界：序列驱动层的 abort/skip/continue 裁决仍属**未做**（待静态管线闭合），
+            //   此处按「失败即中止」的保守实现，不声称帧级对齐。
+            await coder.securityAccessEx({ level: lvl, kwp: sid === 0x17 });
           } else {
             await coder.uds(raw, timeoutFor('REQUEST'), { allowEmpty: isRead(raw) });
           }
