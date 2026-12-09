@@ -875,56 +875,6 @@
    "level": "source-defined"
   },
   {
-   "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001FB49$0xF001FB4C:1.0",
-   "model": "GT2（996）",
-   "platform": "9X1",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001FB49$0xF001FB4C",
-   "path": [
-    "读取/写入参数",
-    "调节偏差"
-   ],
-   "name": "调节偏差",
-   "byte": 1,
-   "bit": 0,
-   "bitsize": 8,
-   "min": 0,
-   "max": 255,
-   "maxText": null,
-   "lid": 2,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "number"
-  },
-  {
-   "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001FB49$0xF001FB4B:2.0",
-   "model": "GT2（996）",
-   "platform": "9X1",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001FB49$0xF001FB4B",
-   "path": [
-    "读取/写入参数",
-    "调节特征"
-   ],
-   "name": "调节特征",
-   "byte": 2,
-   "bit": 0,
-   "bitsize": 8,
-   "min": 0,
-   "max": 255,
-   "maxText": null,
-   "lid": 2,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "number"
-  },
-  {
    "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001FB49$0xF00217BB:9.0",
    "model": "GT2（996）",
    "platform": "9X1",
@@ -1395,66 +1345,6 @@
    }
   },
   {
-   "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x40005063:0.4",
-   "model": "GT2（996）",
-   "platform": "918S",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x40005063",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "大灯清洗系统"
-   ],
-   "name": "大灯清洗系统",
-   "byte": 0,
-   "bit": 4,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "已安装"
-   }
-  },
-  {
-   "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x30001555:0.5",
-   "model": "GT2（996）",
-   "platform": "918S",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x30001555",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "语音控制"
-   ],
-   "name": "语音控制",
-   "byte": 0,
-   "bit": 5,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "已安装"
-   }
-  },
-  {
    "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001FB49$0x400050C1:0.0",
    "model": "GT2（996）",
    "platform": "918S",
@@ -1866,38 +1756,6 @@
    "sidPairOk": true,
    "level": "source-defined",
    "kind": "number"
-  },
-  {
-   "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x30000539:0.0",
-   "model": "GT2（996）",
-   "platform": "918S",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x30000539",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "Tiptronic（手自一体变速器）"
-   ],
-   "name": "Tiptronic（手自一体变速器）",
-   "byte": 0,
-   "bit": 0,
-   "bitsize": 2,
-   "min": 0,
-   "max": 3,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "enum",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "配备Tiptronic（手自一体变速器）",
-    "0x02": "Tiptronic（手自一体变速器）航行",
-    "0x03": "未定义"
-   }
   },
   {
    "id": "GT2（996）:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0xF001FB63:0.2",

@@ -875,56 +875,6 @@
    "level": "source-defined"
   },
   {
-   "id": "Boxster（981）:Lenkstockschalter_BaseSys:0xF001FB49$0xF001FB4C:1.0",
-   "model": "Boxster（981）",
-   "platform": "9X1",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001FB49$0xF001FB4C",
-   "path": [
-    "读取/写入参数",
-    "调节偏差"
-   ],
-   "name": "调节偏差",
-   "byte": 1,
-   "bit": 0,
-   "bitsize": 8,
-   "min": 0,
-   "max": 255,
-   "maxText": null,
-   "lid": 2,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "number"
-  },
-  {
-   "id": "Boxster（981）:Lenkstockschalter_BaseSys:0xF001FB49$0xF001FB4B:2.0",
-   "model": "Boxster（981）",
-   "platform": "9X1",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001FB49$0xF001FB4B",
-   "path": [
-    "读取/写入参数",
-    "调节特征"
-   ],
-   "name": "调节特征",
-   "byte": 2,
-   "bit": 0,
-   "bitsize": 8,
-   "min": 0,
-   "max": 255,
-   "maxText": null,
-   "lid": 2,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "number"
-  },
-  {
    "id": "Boxster（981）:Lenkstockschalter_BaseSys:0xF001FB49$0xF00217BB:9.0",
    "model": "Boxster（981）",
    "platform": "9X1",

@@ -3586,32 +3586,6 @@
    }
   },
   {
-   "id": "918 Spyder:Airbag_A2_7:0xF001F517$0xF001F959$0x500009B8:11.0",
-   "model": "918 Spyder",
-   "platform": "918S",
-   "module": "Airbag",
-   "variant": "Airbag_A2_7",
-   "chain": "0xF001F517$0xF001F959$0x500009B8",
-   "path": [
-    "编码值",
-    "CAN错误保持延迟时间",
-    "延迟时间，CAN 故障存储"
-   ],
-   "name": "延迟时间，CAN 故障存储",
-   "byte": 11,
-   "bit": 0,
-   "bitsize": 6,
-   "min": 0,
-   "max": 63,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "number"
-  },
-  {
    "id": "918 Spyder:Airbag_A2_7:0xF001F994$0xF001F995$0xF001F998:0.2",
    "model": "918 Spyder",
    "platform": "918S",

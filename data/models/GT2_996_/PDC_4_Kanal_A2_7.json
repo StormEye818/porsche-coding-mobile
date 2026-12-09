@@ -892,68 +892,6 @@
    "risk": "low"
   },
   {
-   "id": "GT2（996）:PDC_4_Kanal_A2_7:0xF001F517$0xF0020E33$0x40003600:2.3",
-   "model": "GT2（996）",
-   "platform": "9X1",
-   "module": "PDC",
-   "variant": "PDC_4_Kanal_A2_7",
-   "chain": "0xF001F517$0xF0020E33$0x40003600",
-   "path": [
-    "编码值",
-    "车辆变量",
-    "发动机"
-   ],
-   "name": "发动机",
-   "byte": 2,
-   "bit": 3,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "Turbo",
-    "0x01": "自然进气"
-   },
-   "risk": "high"
-  },
-  {
-   "id": "GT2（996）:PDC_4_Kanal_A2_7:0xF001F517$0xF0020E33$0xA00005B1:2.4",
-   "model": "GT2（996）",
-   "platform": "9X1",
-   "module": "PDC",
-   "variant": "PDC_4_Kanal_A2_7",
-   "chain": "0xF001F517$0xF0020E33$0xA00005B1",
-   "path": [
-    "编码值",
-    "车辆变量",
-    "国家/地区"
-   ],
-   "name": "国家/地区",
-   "byte": 2,
-   "bit": 4,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "ECE",
-    "0x01": "未定义"
-   },
-   "risk": "low"
-  },
-  {
    "id": "GT2（996）:PDC_4_Kanal_A2_7:0xF001F517$0xF0020E33$0x80004B07:2.5",
    "model": "GT2（996）",
    "platform": "9X1",

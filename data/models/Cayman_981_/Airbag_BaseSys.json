@@ -1840,36 +1840,6 @@
    }
   },
   {
-   "id": "Cayman（981）:Airbag_BaseSys:0xF001F517$0xF001F92E$0x50000104:7.6",
-   "model": "Cayman（981）",
-   "platform": "9X1",
-   "module": "Airbag",
-   "variant": "Airbag_BaseSys",
-   "chain": "0xF001F517$0xF001F92E$0x50000104",
-   "path": [
-    "编码值",
-    "编码字节7 - 座椅安全带带扣/座椅位置传感器",
-    "驾驶员座椅位置传感器"
-   ],
-   "name": "驾驶员座椅位置传感器",
-   "byte": 7,
-   "bit": 6,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "关闭",
-    "0x01": "打开"
-   }
-  },
-  {
    "id": "Cayman（981）:Airbag_BaseSys:0xF001F517$0x500035B3$0x500009B3:8.5",
    "model": "Cayman（981）",
    "platform": "9X1",

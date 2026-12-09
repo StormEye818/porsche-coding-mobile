@@ -826,66 +826,6 @@
    "level": "source-defined"
   },
   {
-   "id": "918 Spyder:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x40005063:0.4",
-   "model": "918 Spyder",
-   "platform": "918S",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x40005063",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "大灯清洗系统"
-   ],
-   "name": "大灯清洗系统",
-   "byte": 0,
-   "bit": 4,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "已安装"
-   }
-  },
-  {
-   "id": "918 Spyder:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x30001555:0.5",
-   "model": "918 Spyder",
-   "platform": "918S",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x30001555",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "语音控制"
-   ],
-   "name": "语音控制",
-   "byte": 0,
-   "bit": 5,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "已安装"
-   }
-  },
-  {
    "id": "918 Spyder:Lenkstockschalter_BaseSys:0xF001FB49$0x400050C1:0.0",
    "model": "918 Spyder",
    "platform": "918S",
@@ -1327,38 +1267,6 @@
    "sidPairOk": true,
    "level": "source-defined",
    "kind": "number"
-  },
-  {
-   "id": "918 Spyder:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x30000539:0.0",
-   "model": "918 Spyder",
-   "platform": "918S",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x30000539",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "Tiptronic（手自一体变速器）"
-   ],
-   "name": "Tiptronic（手自一体变速器）",
-   "byte": 0,
-   "bit": 0,
-   "bitsize": 2,
-   "min": 0,
-   "max": 3,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "enum",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "配备Tiptronic（手自一体变速器）",
-    "0x02": "Tiptronic（手自一体变速器）航行",
-    "0x03": "未定义"
-   }
   },
   {
    "id": "918 Spyder:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0xF001FB63:0.2",

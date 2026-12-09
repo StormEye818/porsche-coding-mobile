@@ -1166,66 +1166,6 @@
    }
   },
   {
-   "id": "Cayman（981）:PSM_a2_1:0xF001F559$0xF001E19F$0xF001F562:1.4",
-   "model": "Cayman（981）",
-   "platform": "9X1",
-   "module": "PSM",
-   "variant": "PSM_a2_1",
-   "chain": "0xF001F559$0xF001E19F$0xF001F562",
-   "path": [
-    "功能编码",
-    "编码字节2",
-    "PTV: 保时捷扭矩矢量分配"
-   ],
-   "name": "PTV: 保时捷扭矩矢量分配",
-   "byte": 1,
-   "bit": 4,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1537,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "关闭",
-    "0x01": "打开"
-   }
-  },
-  {
-   "id": "Cayman（981）:PSM_a2_1:0xF001F559$0xF001E19F$0xF001F563:1.5",
-   "model": "Cayman（981）",
-   "platform": "9X1",
-   "module": "PSM",
-   "variant": "PSM_a2_1",
-   "chain": "0xF001F559$0xF001E19F$0xF001F563",
-   "path": [
-    "功能编码",
-    "编码字节2",
-    "配线线束监控"
-   ],
-   "name": "配线线束监控",
-   "byte": 1,
-   "bit": 5,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1537,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "关闭",
-    "0x01": "打开"
-   }
-  },
-  {
    "id": "Cayman（981）:PSM_a2_1:0xF001F559$0xF001E19F$0xF001F569:1.0",
    "model": "Cayman（981）",
    "platform": "9X1",

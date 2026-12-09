@@ -141,56 +141,6 @@
    "level": "source-defined"
   },
   {
-   "id": "911（991）:Allrad_Gen2_a1:0xF50017E5$0xF0006BAF:0.3",
-   "model": "911（991）",
-   "platform": "9X1",
-   "module": "Allrad",
-   "variant": "Allrad_Gen2_a1",
-   "chain": "0xF50017E5$0xF0006BAF",
-   "path": [
-    "编程日期",
-    "月"
-   ],
-   "name": "月",
-   "byte": 0,
-   "bit": 3,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 61849,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "number"
-  },
-  {
-   "id": "911（991）:Allrad_Gen2_a1:0xF50017E5$0xA00006EB:0.3",
-   "model": "911（991）",
-   "platform": "9X1",
-   "module": "Allrad",
-   "variant": "Allrad_Gen2_a1",
-   "chain": "0xF50017E5$0xA00006EB",
-   "path": [
-    "编程日期",
-    "日"
-   ],
-   "name": "日",
-   "byte": 0,
-   "bit": 3,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 61849,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "number"
-  },
-  {
    "id": "911（991）:Allrad_Gen2_a1:0xA00005F0$0xF0000018:0.8",
    "model": "911（991）",
    "platform": "9X1",

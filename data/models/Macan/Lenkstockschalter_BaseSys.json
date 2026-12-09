@@ -859,66 +859,6 @@
    }
   },
   {
-   "id": "Macan:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x40005063:0.4",
-   "model": "Macan",
-   "platform": "CAJUN",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x40005063",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "大灯清洗系统"
-   ],
-   "name": "大灯清洗系统",
-   "byte": 0,
-   "bit": 4,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "已安装"
-   }
-  },
-  {
-   "id": "Macan:Lenkstockschalter_BaseSys:0xF001F517$0xF001BEE6$0x30001555:0.5",
-   "model": "Macan",
-   "platform": "CAJUN",
-   "module": "Lenkstockschalter",
-   "variant": "Lenkstockschalter_BaseSys",
-   "chain": "0xF001F517$0xF001BEE6$0x30001555",
-   "path": [
-    "编码值",
-    "编码字节1",
-    "语音控制"
-   ],
-   "name": "语音控制",
-   "byte": 0,
-   "bit": 5,
-   "bitsize": 1,
-   "min": 0,
-   "max": 1,
-   "maxText": null,
-   "lid": 1536,
-   "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
-   "level": "source-defined",
-   "kind": "switch",
-   "enum": {
-    "0x00": "未安装",
-    "0x01": "已安装"
-   }
-  },
-  {
    "id": "Macan:Lenkstockschalter_BaseSys:0xF001F517$0xF001E19F$0x400050C0:1.2",
    "model": "Macan",
    "platform": "CAJUN",
