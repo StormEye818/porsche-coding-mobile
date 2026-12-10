@@ -9,7 +9,7 @@
 
 真值来源
 --------
-``LID-SID-MAP.json`` 的 7B ``prefix`` 字段，按统一语义重算::
+``tools/coding-did-truth.json`` 的 7B ``prefix`` 字段，按统一语义重算::
 
     did = (struct.unpack_from('<I', pre, 3)[0] & 0xffff) if readSid == 0x22 else pre[3]
 
@@ -19,7 +19,7 @@
 
 用法::
 
-    python3 tools/fix-did-highbyte.py                 # 执行补丁（默认真值源在 mapper 仓外）
+    python3 tools/fix-did-highbyte.py                 # 执行补丁（默认真值源随包）
     python3 tools/fix-did-highbyte.py --dry-run       # 只统计，不写盘
     python3 tools/fix-did-highbyte.py --lid-sid-map PATH
 
@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Dict, Iterator, List, Tuple
 
 ROOT: Path = Path(__file__).resolve().parent.parent
-DEFAULT_TRUTH: Path = Path('/Users/se818/porsche-mapper/ref/analysis/LID-SID-MAP.json')
+DEFAULT_TRUTH: Path = ROOT / 'tools' / 'coding-did-truth.json'
 
 # 受保护的快照/审计文件：patch 前后必须与 HEAD 逐字节相同。
 FROZEN_FILES: Tuple[str, ...] = (

@@ -46,7 +46,12 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
-const E0_ROOT = join(ROOT, '..', 'porsche-mapper', 'ref');
+const E0_ROOT = [
+  process.env.E0_ROOT,
+  join(ROOT, '..', 'porsche-mapper', 'ref'),
+  join(ROOT, '..', '02-431-original'),
+].filter(Boolean).find((candidate) => existsSync(candidate))
+  || join(ROOT, '..', 'porsche-mapper', 'ref');
 // ★ 阶段 D1：QA 自身也用**生产消费者** on 真实 bind-plan 重算覆盖，
 //   不 import 被测 align431-eval/audit 的任何求值函数（src/ 是生产代码，不是 gate）。
 const { selectAddrRows } = await import(new URL('../src/sweep.js', import.meta.url).href);
@@ -422,11 +427,18 @@ let highRiskCovered = [];
   const base = rows.baseline || {};
   const baseRows = rows.baselineRows || [];
   const gap = (readText('GAP-INVENTORY-20261112.md') || '').split('\n');
+  const gapSectionIndex = gap.findIndex((line) => line.trim() === '## 2. 逐阶段清点表');
+  const gapTableSeparatorIndex = gap.findIndex(
+    (line, index) => index > gapSectionIndex && /^\|(?:\s*:?-{3,}:?\s*\|){4}$/.test(line.trim()));
+  const gapTableRows = gapTableSeparatorIndex >= 0
+    ? gap.slice(gapTableSeparatorIndex + 1, gapTableSeparatorIndex + 1 + baseRows.length)
+    : [];
   // 编号逐行保留 41..81，原文逐字相等（Q1 强制）。
   const lines = baseRows.map((r) => r.baselineLine).sort((a, b) => a - b);
   const numberingOk = lines.length === 41 && lines[0] === 41 && lines[lines.length - 1] === 81
     && lines.every((n, i) => n === 41 + i);
-  const textOk = baseRows.every((r) => gap[r.baselineLine - 1] === r.originalText);
+  const textOk = gapTableRows.length === baseRows.length
+    && baseRows.every((r, i) => gapTableRows[i] === r.originalText);
   const flagsOk = base.deleteZero === true && base.mergeZero === true
     && base.originalNumberingPreserved === true;
   // 断言完整性：本文件独立重算 rowId=assertion 摘要（不复用 assertionIntegrity）。

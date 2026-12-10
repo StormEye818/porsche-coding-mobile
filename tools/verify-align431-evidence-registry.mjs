@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { resolveE0Root } from './align431-eval.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SCHEMA_FILE = 'tools/align431-evidence-schema.json';
@@ -30,7 +31,7 @@ const LEDGER_PATTERNS = [
   /^###\s+(E-\d{2})\s+/gm,
   /^###\s+(PE-\d{2})\s*[｜|]/gm,
 ];
-const E0_ROOT = join(ROOT, '..', 'porsche-mapper', 'ref');
+const E0_ROOT = resolveE0Root(ROOT);
 const COMMAND_TIMEOUT_MS = 20000;
 
 /** @type {string[]} */

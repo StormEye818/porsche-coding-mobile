@@ -124,6 +124,15 @@ export class MockAdapter extends Emitter {
     this.delay78 = opts.delay78 || null;
     this._d78 = null;                 // { sid, pending, nrcLeft, keepAliveNrc } —— 挂起中的原请求
     this._delayHint = 0;              // 下一次应答的额外延迟（ms），由 #uds 设置
+    // ★ 2026-11-30 流控能力仿真（ADR-0004 回归）：
+    //   · 'auto'（默认）——自动流控始终可用，保持既有用例与模拟车行为不变
+    //   · 'pair'       ——只有匹配的自定义地址对才回连续帧；用于“模式 1 不生效”的适配器
+    //   · 'none'       ——只有标准 Rx-8 自动规则可用；用于两条路径都失败的克隆
+    //   stExt=false 时 ST 命令回 `?`（无 ST 扩展）。
+    this.fcCapability = opts.fcCapability || 'auto';
+    this.stExt = opts.stExt !== false;
+    this.stFcPairs = [];              // [{ tx, rx }] 已配置的自定义流控地址对
+    this.fcAt = { mode: 0, header: null };
     this.name = 'vLinker MS (模拟)';
   }
 
@@ -181,8 +190,31 @@ export class MockAdapter extends Emitter {
       if (up.startsWith('ATSH')) { this.address.tx = parseInt(cmd.slice(4), 16) || 0x7E0; return 'OK'; }
       if (up.startsWith('ATCRA')) { this.address.rx = parseInt(cmd.slice(5), 16) || 0x7E8; return 'OK'; }
       if (up.startsWith('ATSP')) { this.at.protocol = +cmd.slice(4) || 6; return 'OK'; }
+      if (up.startsWith('ATFCSH')) { this.fcAt.header = parseInt(cmd.slice(6), 16) || null; return 'OK'; }
+      if (up.startsWith('ATFCSM')) {
+        // 'none' 适配器对 FCSM1 回 OK 但内部仍是模式 0（只保留 Rx-8 自动规则）
+        if (this.fcCapability !== 'none') this.fcAt.mode = +cmd.slice(6) || 0;
+        return 'OK';
+      }
+      if (up.startsWith('ATFCSD')) {
+        const n = cmd.slice(6).trim().split(/\s+/).filter(Boolean).length;
+        return n >= 1 && n <= 5 ? 'OK' : '?';
+      }
       if (up.startsWith('ATDPN')) return 'A6';
       if (up.startsWith('ATDP')) return 'AUTO, ISO 15765-4 (CAN 11/500)';
+      return 'OK';
+    }
+    // ST 扩展（OBDLink/STN 命令集）：流控地址对与设备识别
+    if (up.startsWith('ST')) {
+      if (!this.stExt) return '?';
+      if (up.startsWith('STCFCPC')) { this.stFcPairs = []; return 'OK'; }
+      if (up.startsWith('STCFCPA')) {
+        const m = up.match(/STCFCPA\s+([0-9A-F]+)\s*,?\s*([0-9A-F]+)/);
+        if (!m) return '?';
+        this.stFcPairs.push({ tx: parseInt(m[1], 16), rx: parseInt(m[2], 16) });
+        return 'OK';
+      }
+      if (up.startsWith('STI')) return 'STN1170 v5.6.2';
       return 'OK';
     }
     // ★ 重放模式：非 AT 请求按脚本逐条回放用户日志应答（原文，不再伪造）
@@ -618,11 +650,33 @@ export class MockAdapter extends Emitter {
    * 打 ISO-TP 帧 —— 字节之间**必须空格分隔**（parseResp 按空白切 token）。
    * 单帧 ≤7 字节；更长走首帧 + 连续帧。
    */
+  /** 当前流控配置能否让接收方继续发连续帧（ADR-0004 的三种适配器能力）。 */
+  #fcAvailable() {
+    const autoRule = () => this.address.rx - this.address.tx === 8;
+    if (this.fcCapability === 'auto') return true;
+    if (this.fcCapability === 'none') return autoRule();
+    // 'pair'：模式 1 被忽略；有地址对按表匹配，无地址对回到 Rx-8 自动规则
+    if (this.stFcPairs.length) {
+      return this.stFcPairs.some((p) => p.tx === this.address.tx && p.rx === this.address.rx);
+    }
+    return autoRule();
+  }
+
+  /** 截断应答：只返回首帧原文（与真车“无 FC 时 ECU 不再发连续帧”一致）。 */
+  #truncateFirstFrame(payload) {
+    const id = this.address.rx.toString(16).padStart(this.address.rx > 0x7ff ? 8 : 3, '0');
+    const b = (v) => (v & 0xff).toString(16).padStart(2, '0');
+    const ff = [0x10 | ((payload.length >> 8) & 0x0f), payload.length & 0xff, ...payload.slice(0, 6)];
+    return id + ' ' + ff.map(b).join(' ');
+  }
+
   #frame(payload) {
     // 11-bit 用 3 位 CAN ID、29-bit 用 8 位 —— 与真车 ELM 的输出一致
     const id = this.address.rx.toString(16).padStart(this.address.rx > 0x7ff ? 8 : 3, '0');
     const b = (v) => (v & 0xff).toString(16).padStart(2, '0');
     const line = (arr) => id + ' ' + arr.map(b).join(' ');
+    // 多帧应答但适配器流控配置不足以让 ECU 继续发：只回首帧（不伪造完整载荷）。
+    if (payload.length > 7 && !this.#fcAvailable()) return this.#truncateFirstFrame(payload);
     // ★ 真车 ATCAF1：适配器已剥离 PCI、自行重组，输出是「每行 ≤7 字节的纯数据」。
     //   这正是 2026-10-29 审计 P0-1 的场景：旧解析器会把数据首字节当 PCI。
     if (this.caf === 1) {

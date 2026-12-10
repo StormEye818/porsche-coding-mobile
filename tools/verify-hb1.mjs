@@ -175,9 +175,18 @@ L.push('=== HB-1 十条硬断言（PRD §3.1 HB-1 / §7 T5） ===');
 
 // ── 09 三处阳性 VA 坐标复跑退出码 0 ─────────────────────────────────
 {
-  const SO = '/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58';
+  const SO_CANDIDATES = [
+    'ref/x431-porsche-v24.58/V24.58',
+    '../02-431-original/porche-v24.58/V24.58',
+  ];
+  const SO = SO_CANDIDATES.find((d) => existsSync(d));
+  if (!SO) {
+    ok('HB1-T5-09 三处阳性 VA 坐标独立复跑（字节命中 / 退出码 0）',
+      false, 'source-directory-missing');
+  }
   // 包内文件名可能带厂商前缀：按短名解析实际文件，源码不写死前缀
   const resolveSo = (name) => {
+    if (!SO) return name;
     const direct = `${SO}/${name}`;
     return existsSync(direct) ? direct : `${SO}/lib${name}`;
   };
@@ -187,7 +196,7 @@ L.push('=== HB-1 十条硬断言（PRD §3.1 HB-1 / §7 T5） ===');
     { name: 'PORSCHE_SYSP.so:0x56CBD (串池)', so: resolveSo('PORSCHE_SYSP.so'), va: 0x56CBD, expect: '39583600453100' },
   ];
   const results = [];
-  for (const p of probes) {
+  for (const p of SO ? probes : []) {
     try {
       // 独立 Node 字节复跑（等价于 disasm-elf.py 的 VA→文件偏移），退出码 0 即命中
       const out = execFileSync(process.execPath, ['-e',

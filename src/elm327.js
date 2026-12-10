@@ -165,9 +165,62 @@ export class Elm327 {
       await this.cmd(a, 2000);
     }
     // 流控走适配器内建（ATCFC1 + FC 配方）——手动注入会在收应答窗口触发 STOPPED。
+    // 连接期默认回到自动模式（FC 按 RxID-8）：功能寻址 VIN 依赖这条规则。
+    // 物理模块寻址由 coder.address() 再切到模式 1 或自定义地址对（ADR-0004）。
     await this.cmd('ATCFC1', 1500);
-    await this.cmd('ATFCSD 30 00 00 00 00 00 00 00', 1500);
+    await this.cmd('ATFCSD 30 00 00', 1500);
+    await this.clearFlowControlPairs(1500);
     await this.cmd('ATFCSM0', 1500);
+  }
+
+  /** CAN ID 文本：11 位 3 位、29 位 8 位（ATFCSH / STCFCPA 的入参口径）。 */
+  _idHex(id) {
+    const n = Number(id) || 0;
+    return n.toString(16).toUpperCase().padStart(n > 0x7ff ? 8 : 3, '0');
+  }
+
+  /** 清空自定义流控地址对（ST 扩展）。非 STN 回 `?`，不是错误。 */
+  async clearFlowControlPairs(timeoutMs = 1500) {
+    try {
+      return String(await this.cmd('STCFCPC', timeoutMs, { noDelay: true }) || '').trim();
+    } catch {
+      return '';
+    }
+  }
+
+  /**
+   * 物理寻址的流控配置（ELM327 模式 1）。
+   *
+   * `ATFCSH` 只对模式 1 生效，`ATFCSM1` 必须在 `ATFCSH` 之后。回执不作硬门槛：
+   * 最终以身份读能否收齐多帧为准（module-identity-read 的流控生效判定）。
+   */
+  async setFlowControlPhysical(tx, timeoutMs = 1500) {
+    // FCSM1 要求先定义 FC 数据；连接期可能被 ATZ/重置清掉，这里按需重发（幂等）。
+    const fcsd = String(await this.cmd('ATFCSD 30 00 00', timeoutMs, { noDelay: true }) || '').trim();
+    const fcsh = String(await this.cmd(`ATFCSH${this._idHex(tx)}`, timeoutMs, { noDelay: true }) || '').trim();
+    const fcsm = String(await this.cmd('ATFCSM1', timeoutMs, { noDelay: true }) || '').trim();
+    return { ok: /\bOK\b/i.test(fcsd) && /\bOK\b/i.test(fcsh) && /\bOK\b/i.test(fcsm), fcsd, fcsh, fcsm };
+  }
+
+  /** 功能寻址的流控配置：先清地址对，再回模式 0（FC 按 RxID-8 自动）。 */
+  async setFlowControlAuto(timeoutMs = 1500) {
+    const clear = await this.clearFlowControlPairs(timeoutMs);
+    const fcsm = String(await this.cmd('ATFCSM0', timeoutMs, { noDelay: true }) || '').trim();
+    return { ok: /\bOK\b/i.test(fcsm), clear, fcsm };
+  }
+
+  /** 添加一对自定义流控地址（ST 扩展）：先清空、加对，再回模式 0 让地址对表生效。 */
+  async setFlowControlPair(tx, rx, timeoutMs = 1500) {
+    const clear = await this.clearFlowControlPairs(timeoutMs);
+    const pairCmd = `STCFCPA ${this._idHex(tx)},${this._idHex(rx)}`;
+    let pair = '';
+    try {
+      pair = String(await this.cmd(pairCmd, timeoutMs, { noDelay: true }) || '').trim();
+    } catch {
+      pair = '';
+    }
+    const fcsm = String(await this.cmd('ATFCSM0', timeoutMs, { noDelay: true }) || '').trim();
+    return { ok: /\bOK\b/i.test(pair) && /\bOK\b/i.test(fcsm), clear, pair, fcsm, pairCmd };
   }
 
   /**

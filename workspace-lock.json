@@ -1,0 +1,92 @@
+{
+  "schema": "porsche-coder/workspace-lock/v1",
+  "lock_id": "porsche-coder-workspace-20261125",
+  "created_on": "2026-11-25",
+  "repository": {
+    "path": ".",
+    "role": "canonical-application-repository"
+  },
+  "workspace_root": {
+    "path": "..",
+    "relative_to": "repository"
+  },
+  "policy": {
+    "external_inputs": "read-only",
+    "drift_result": "fail",
+    "update_rule": "Re-run the recorded verification, review the resulting diff, and update this lock deliberately. Never refresh hashes merely to make a drift check pass."
+  },
+  "external_inputs": [
+    {
+      "name": "02-431-original",
+      "path": "../02-431-original",
+      "role": "original-431-evidence",
+      "verification_status": "verified",
+      "verified_on": "2026-11-25",
+      "manifest": {
+        "path": "../02-431-original/SHA256SUMS-02-20261125.txt",
+        "sha256": "9372867c203cd112d3ecccafd3e566a89c9b6e4a083543c2e12590f3b2fdb57d",
+        "entries": 466,
+        "format": "sha256sum",
+        "entry_base": "external_input"
+      },
+      "review_reports": [
+        {
+          "path": "../02-431-original/docs/VERIFICATION-02-20261125.md",
+          "sha256": "bfa91cc8e47ae479507c5ffb281b8984e778f52f0e0ed200bf4a10b54d2ad7c1"
+        },
+        {
+          "path": "../02-431-original/docs/VERIFICATION-02-20261125.zh-CN.md",
+          "sha256": "e38007962f53e11e5cfd4996d19b686c4c46e3f7c939e44dde3131defffa0bd0"
+        }
+      ]
+    },
+    {
+      "name": "03-decompiled",
+      "path": "../03-decompiled",
+      "role": "decompiled-evidence",
+      "verification_status": "verified",
+      "verified_on": "2026-11-25",
+      "manifest": {
+        "path": "../03-decompiled/SHA256SUMS-03-20261125.txt",
+        "sha256": "d7c001c5f2728e18b631c15e6db6336fa7f9ef69405cdf4119b7f960eda0800a",
+        "entries": 58,
+        "format": "sha256sum",
+        "entry_base": "workspace_root"
+      },
+      "review_reports": [
+        {
+          "path": "../03-decompiled/docs/VERIFICATION-03-20261125.zh-CN.md",
+          "sha256": "e526d97bb27353495c56a1385d54147c7ee03fdc4f24f65394ca9ae4adb7ee21"
+        },
+        {
+          "path": "../03-decompiled/docs/reference/COVERAGE-METRICS.md",
+          "sha256": "8cce38578e1eab5f87d0b41a117b115481df71425707491b64f325e50923ddb1"
+        }
+      ]
+    },
+    {
+      "name": "04-ledgers",
+      "path": "../04-ledgers",
+      "role": "cross-stage-ledgers",
+      "verification_status": "verified",
+      "verified_on": "2026-11-25",
+      "manifest": {
+        "path": "../04-ledgers/SHA256SUMS-04-20261125.txt",
+        "sha256": "0fe89cf723db2d801fa41a0916f51fdb365099bce9a5da6647063d57b7e549dd",
+        "entries": 2153,
+        "format": "sha256sum",
+        "entry_base": "workspace_root"
+      },
+      "review_reports": [
+        {
+          "path": "../04-ledgers/docs/VERIFICATION-04-20261125.zh-CN.md",
+          "sha256": "bcd4ce89cfd00090f1ba48a0b87e9f93549450477138519c80d87f5c4f6bea7a"
+        },
+        {
+          "path": "../04-ledgers/docs/planning/REMEDIATION-PLAN-04-20261125.zh-CN.md",
+          "sha256": "75420d0e75b46f6233aac75564d447fd46d1b0532b65e99acd04f17517fedd5a"
+        }
+      ]
+    }
+  ]
+}

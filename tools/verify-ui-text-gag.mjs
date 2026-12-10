@@ -25,8 +25,17 @@ import { fileURLToPath } from 'node:url';
 import { TWIN_GROUPS } from '../src/probe.js';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const BIN = '/Users/se818/porsche-mapper/ref/decoded/GAG_TEXT_CN.GAG.bin';
-const REF = '/Users/se818/porsche-mapper/ref';
+// The handoff keeps the original tool library beside 01-repo; older
+// workspaces also expose it under ref/. Resolve the first complete pair
+// without embedding a machine-specific home directory.
+const REF_CANDIDATES = [
+  join(ROOT, 'ref'),
+  join(ROOT, '..', '02-431-original'),
+];
+const REF = REF_CANDIDATES.find((candidate) =>
+  existsSync(join(candidate, 'gag_codec.py'))
+  && existsSync(join(candidate, 'decoded', 'GAG_TEXT_CN.GAG.bin')));
+const BIN = REF ? join(REF, 'decoded', 'GAG_TEXT_CN.GAG.bin') : '';
 
 const lines = [];
 let pass = 0;

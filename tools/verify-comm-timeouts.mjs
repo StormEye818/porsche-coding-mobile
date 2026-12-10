@@ -32,7 +32,7 @@
  *
  * 另外守：
  * ⑤ `timeoutFor()` 未知/空角色一律抛错（不静默兜底）
- * ⑥ category ① 已迁移的 23 个调用点 anchor 全在、每文件 `timeoutFor(` 条数精确相等
+ * ⑥ category ① 已迁移的 24 个调用点 anchor 全在、每文件 `timeoutFor(` 条数精确相等
  * ⑦ `src/elm327.js` 零 `timeoutFor(`（适配器 AT 读窗口属类别 ③）
  * ⑧a 已接线值必须 ∈ {5000, 8000, 16000}
  * ⑧b 任何不在那三个里的候选值只许出现在 `unresolvedCandidates`，**且不得被
@@ -254,7 +254,7 @@ const countBad = Object.entries(mig.counts || {}).filter(([f, n]) => {
   return got !== n;
 }).map(([f, n]) => `${f}: 实得 ${(srcOf(f).match(/timeoutFor\(/g) || []).length} ≠ 表内 ${n}`);
 ok(`⑥ category ① 迁移不回退：${sites.length} 个 anchor 全在、且每文件 timeoutFor( 条数精确相等`,
-  sites.length === 23 && siteBad.length === 0 && countBad.length === 0,
+  sites.length === 24 && siteBad.length === 0 && countBad.length === 0,
   siteBad.length || countBad.length
     ? [...siteBad, ...countBad].slice(0, 3).join(' | ')
     : `${sites.length} 处 · counts=${JSON.stringify(mig.counts)}`);

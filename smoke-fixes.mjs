@@ -1423,7 +1423,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
       // LinkDoctor 现在走 Elm327.prepareLink() 这一套公共配方；fake 里按同样命令序列实现。
       prepareLink: async function () {
         for (const a of ['ATE0', 'ATL0', 'ATS0', 'ATAL', 'ATH1', 'ATCAF1', 'ATSTFF', 'ATAT0',
-          'ATCFC1', 'ATFCSD 30 00 00 00 00 00 00 00', 'ATFCSM0']) await this.cmd(a);
+          'ATCFC1', 'ATFCSD 30 00 00', 'STCFCPC', 'ATFCSM0']) await this.cmd(a);
       },
     };
     await d.lockProtocol();
@@ -1431,7 +1431,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
     ok('LinkDoctor 发 ATAL（长消息）', has('ATAL'));
     ok('LinkDoctor 发 ATSTFF（长超时）', has('ATSTFF'));
     ok('LinkDoctor 发 ATAT0（固定定时）', has('ATAT0'));
-    ok('LinkDoctor 发流控三件套', has('ATCFC1') && has('ATFCSD 30 00 00 00 00 00 00 00') && has('ATFCSM0'));
+    ok('LinkDoctor 发流控三件套', has('ATCFC1') && has('ATFCSD 30 00 00') && has('STCFCPC') && has('ATFCSM0'));
     ok('LinkDoctor 探测后恢复 ATSP6/ATH1/ATS0',
        has('ATSP6') && has('ATH1') && has('ATS0'));
   }

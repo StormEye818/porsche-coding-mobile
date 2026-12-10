@@ -116,8 +116,24 @@ export function sortedKeys(obj) {
  *   ctx.e2eStdout = string                        内存模拟 e2e 实跑输出
  * 未传 ctx 时全部走磁盘，结果与 T01-T03 完全一致。
  * ────────────────────────────────────────────────────────────────── */
+/**
+ * Resolve the source-package root without embedding a machine-specific home
+ * directory. The standalone workspace keeps it under porsche-mapper/ref; the
+ * handoff keeps the same bytes in 02-431-original beside 01-repo.
+ * @param {string} realRoot repository root
+ * @returns {string} selected source-package root
+ */
+export function resolveE0Root(realRoot) {
+  const candidates = [
+    process.env.E0_ROOT,
+    join(realRoot, '..', 'porsche-mapper', 'ref'),
+    join(realRoot, '..', '02-431-original'),
+  ].filter(Boolean);
+  return candidates.find((candidate) => existsSync(candidate)) || candidates[1];
+}
+
 /** E0 原始包根（从仓库相对位置推导，绝不写进输出）。 */
-export const E0_ROOT = join(REAL_ROOT, '..', 'porsche-mapper', 'ref');
+export const E0_ROOT = resolveE0Root(REAL_ROOT);
 /** 纳管向量目录（相对仓库根）。 */
 export const VECTOR_DIR = 'tools/align431-vectors';
 /** ★ 阶段 E：强制纳管的 8 组回放向量（mustReplay:true，缺一不可；批次 C 增 11-22 NRC31 现场）。 */

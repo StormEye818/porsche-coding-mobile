@@ -13,6 +13,8 @@
  * 连接与适配器通信参考同门工具；车上的读写走本项目协议层（coder.js）。
  */
 import { timeoutFor } from './comm-timeouts.js';
+import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
+import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { makeProvider, pickVariant } from './seedkey.js';
@@ -932,12 +934,16 @@ function $(id) {
   return cache[id];
 }
 const logEl = $('log');
+let logcatSink = null;
+let logTraceId = 'none';
+let logModuleId = 'none';
 const log = (m, cls = 'info') => {
   const d = document.createElement('div');
   d.className = cls;
   d.textContent = m;
   logEl.appendChild(d);
   logEl.scrollTop = logEl.scrollHeight;
+  if (logcatSink) logcatSink.emit(cls, m);
 };
 
 /**
@@ -1105,8 +1111,36 @@ const state = {
 //   match / twin-match 放行；null（本次未走身份裁决）不拦，保持既有路径兼容。
 const IDV_BLOCKING = new Set(['mismatch', 'truncated', 'unknown']);
 
+function currentModelDatasetId() {
+  try {
+    return modelsCatalog?.models?.[currentModel]?.slug || 'none';
+  } catch {
+    return 'none';
+  }
+}
+
+function beginLogTrace() {
+  logTraceId = createTraceId();
+  logModuleId = 'none';
+  return logTraceId;
+}
+
+function clearLogTrace() {
+  logTraceId = 'none';
+  logModuleId = 'none';
+}
+
+logcatSink = createConsoleLogcatSink({
+  getContext: () => ({
+    model: currentModelDatasetId(),
+    module: logModuleId,
+    traceId: logTraceId,
+  }),
+});
+
 // ---------- ① 连接 ----------
 $('btnDoctor').onclick = async () => {;
+  beginLogTrace();
   $('btnDoctor').disabled = true;
   // ⚠️ 自检期间屏蔽其它操作（2026-10-22）：此前用户在自检中点「自动搜索」，
   //    coder 还没建（doctor.run() 才返回），误报「未连接适配器」——
@@ -1217,6 +1251,7 @@ $('btnSim').onclick = async () => {;
   if (coder && simMode) {
     // 已在模拟 → 退出
     doctor = elm = coder = null; simMode = false; simMock = null;
+    clearLogTrace();
     $('linkBadge').textContent = '未连接';
     $('linkBadge').className = 'badge';
     $('btnDisc').disabled = true; $('btnScan').disabled = true;
@@ -1230,6 +1265,7 @@ $('btnSim').onclick = async () => {;
   if (doctor) { try { await doctor.close(); } catch {} doctor = null; }
   if (elm && typeof elm.close === 'function') { try { await elm.close(); } catch {} }
   elm = null; coder = null;
+  beginLogTrace();
   // ★ 2026-11-07 wire 级仿真拓扑（治本：测试必须走真探测路径，不再占位直进）：
   //   DME@0x7E0 回识别文本；IC@0x7C0 **不回 1A9F**（真车 KWP 静默模块）但回 22 14 09/22 11 02；
   //   邻居 BCM 各回各的文本（防误认）；未列地址=NO DATA。
@@ -1268,6 +1304,7 @@ $('btnDisc').onclick = async () => {;
   if (elm && typeof elm.close === 'function') { try { await elm.close(); } catch {} }
   doctor = elm = coder = null;
   simMode = false;
+  clearLogTrace();
   $('linkBadge').textContent = '未连接';
   $('linkBadge').className = 'badge';
   $('btnDisc').disabled = true;
@@ -1325,6 +1362,7 @@ function decodeVinYear(vin, modelId = null) {
 
 // ---------- 自动搜索（读 VIN / 车名 判车型年款）----------
 async function autoSearch(opts = {}) {
+  logModuleId = 'none';
   log('—— 自动搜索：读 VIN / 车名 ——', 'info');
   if (!coder) {
     toast('err', '未连接适配器', '请先点「连接自检」，接上 vLinker 后再自动搜索');
@@ -2647,6 +2685,7 @@ async function readBlocksForItems(items) {
 /** 退出模块：回到系统列表（参考诊断仪的做法是断开模块会话） */
 function exitSystem() {
   const name = coder?.ecuName || '模块';
+  logModuleId = 'none';
   if (coder) {
     // 10 03 = 回默认会话；KWP 模块明确拒这个子功能（实车 7F 10 12）→ 不发，省一帧与一条 NRC。
     if (coder.family !== 'kwp') {
@@ -2749,6 +2788,7 @@ function simAddrEvidence(row, detail) {
 
 async function enterSystem(sys) {
   if (!needLink()) return false;
+  logModuleId = 'unknown';
   // ★ 模拟模式：mock 回出候选模块的默认变体识别串 —— 对齐真车 ODX 识别链，
   //   自动识别变体、进模块不弹选择（对齐 参考诊断仪 体感，2026-11-04）。
   // 本模块的目录变体名（模拟识别串 + 变体匹配选行共用，2026-11-05）
@@ -2863,26 +2903,29 @@ async function enterSystem(sys) {
   //   13 项写对齐行为实跑判定）。模拟模式不再自带「免验证」特权：写闸门只有一条路径。
   //   coder.js:1087 的 setAddress 兜底（换地址后置 verified:false）保持不变。
   coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
-  // ★ 身份验证（终审④⑤：无 P200 启发式、无缓存比对）：读 1A9F 做运行时文本匹配
-  //   （名字注册表原语，GetSubSysDataAddr 同款）；命中→提升 verified；不命中→保持现状。
+  // ★ 身份应答必须完整。空应答、传输失败或多帧截断都中止进入，不能用半包
+  //   继续猜变体；真实错误保留给 UI/Logcat，禁止退化成变量引用错误。
+  const identityRead = await readModuleIdentity(coder, enterFamily, timeoutFor('SHORT'));
+  if (identityRead.status !== 'ok') {
+    state.identityUnresolved = true;
+    state.identityVerdict = {
+      verdict: identityRead.status,
+      text: '',
+      error: identityRead.error,
+    };
+    state.currentAddr = null;
+    coder.hasModuleAddress = false;
+    const why = identityReadFailureMessage(identityRead);
+    log(`  ❌ ${why}`, 'err');
+    if (identityRead.error?.raw) {
+      log(`  · 身份原始应答：${identityRead.error.raw}`, 'warn');
+    }
+    hideLoading();
+    toast('err', `${sys.label} 身份读取失败`, why);
+    return false;
+  }
   {
-    let dsn = '';
-    try {
-      // 识别帧按族选：KWP=1A 9F（5A xx）、UDS=22 F1 A2（62 F1 A2）——
-      // 2026-11-10：此前固定发 1A9F，UDS 模块（43/47）必然「未返回 1A9F」，身份永远验不了。
-      const identCmd = enterFamily === 'kwp' ? '1A9F' : '22F1A2';
-      const r = await coder.uds(identCmd, 3000, { allowEmpty: true });
-      const b = Array.from(r.body || []);
-      const payload = b[0] === 0x5a ? b.slice(2) : (b[0] === 0x62 ? b.slice(3) : b);
-      dsn = payload.filter((c) => c >= 0x20 && c < 0x7f)
-        .map((c) => String.fromCharCode(c)).join('').trim();
-      if (dsn) {
-        // setAddress 已清除上一模块证据；预识别命中的当前模块文本立即入账，
-        // 供后面的 seed/key 名字分派使用，不能继续读旧 lastIdent。
-        coder.identByCmd[identCmd] = dsn;
-        coder.lastIdent = dsn;
-      }
-    } catch { /* 不致命 */ }
+    const dsn = identityRead.dsn;
     if (dsn && identTextMatch(dsn, sys.label, varNames, modRecs, sys.modules)) {
       log(`  ✅ 身份文本匹配（识别串「${dsn.slice(0, 24)}」）`, 'ok');
       // 阶段 B：模拟车的身份文本匹配只升证据说明，不改 state/provable —— 不冒充真车 R 级。
@@ -2894,8 +2937,6 @@ async function enterSystem(sys) {
       }
     } else if (dsn) {
       log(`  · 识别串「${dsn.slice(0, 24)}」未匹配名字注册表，地址证据保持 ${addr.state || 'candidate'}`, 'warn');
-    } else {
-      log(`  · 该模块未返回识别帧（${identCmd}），地址证据保持 ${addr.state || 'candidate'}`, 'warn');
     }
   }
   // ⚠️ 换模块必须重选 seed/key 变体（2026-10-17 审计 D1）：
@@ -3288,6 +3329,7 @@ async function enterSystem(sys) {
   if (active) {
     const { mod, mi } = active;
     activeMod = mod; activeMi = mi;
+    logModuleId = activeMod;
     const catMods = mi.variants || [];
     if (catMods.length > 1) {
       state.multiVariantModules.add(mod);
@@ -3522,16 +3564,24 @@ async function onSelect(it) {
       stack.push({ level: 'onlineitem', title: it.raw, data: it.raw });
       break;
     case 'group': stack.push({ level: 'group', title: it.raw.label, data: it.raw }); break;
-    case 'model': currentModel = it.raw.label; stack.push({ level: 'model', title: it.raw.label, data: it.raw }); break;
+    case 'model':
+      currentModel = it.raw.label;
+      logModuleId = 'none';
+      stack.push({ level: 'model', title: it.raw.label, data: it.raw });
+      break;
     case 'fn': stack.push({ level: 'fn', title: it.raw.id, data: it.raw }); break;
     case 'sys': {
       // 进模块：切地址 + 一次性读全部编码（对齐参考诊断仪）
       enterSystem(it.raw).then((ok) => {
         if (ok) { stack.push({ level: 'sys', title: it.raw.label, data: it.raw }); renderNav(); }
-        else log(`  进入「${it.raw.label}」未完成 —— 留在当前页`, 'warn');
+        else {
+          logModuleId = 'none';
+          log(`  进入「${it.raw.label}」未完成 —— 留在当前页`, 'warn');
+        }
       }).catch((e) => {
         // 兜底：enterSystem 已保证不抛，这里只是双保险
         hideLoading();
+        logModuleId = 'none';
         toast('err', `进入「${it.raw.label}」失败`, e?.message || String(e));
       });
       return;
@@ -3661,6 +3711,7 @@ function pushModel(m) {
   //    （stub 只有 {code,label}，fnItems(m) 会读 m.functions || [] → 0 项 → 进不了系统选择）。
   //    2026-10-17 审计 B1：自动搜索识别成功却走到死胡同。
   _navLockTs = Date.now();   // 短窗口吞掉弹窗穿透/重绘后的 ghost-click（2026-11-04）
+  logModuleId = 'none';
   if (currentModel !== m.label) {
     state.selectedVariant = {};
     currentBlocks = {};

@@ -56,6 +56,56 @@ function sppPlugin() {
   return _pluginCache;
 }
 
+const BT_PERMISSION_FIX =
+  '请在系统弹窗允许「附近设备」权限；若系统不再弹窗，请前往“设置 → 应用 → Porsche Coder → 权限 → 附近设备”手动开启，再点「连接自检」。';
+
+function permissionGranted(result) {
+  return result === true || result?.granted === true;
+}
+
+function permissionDeniedError() {
+  return new PortError(
+    `蓝牙权限未授权。${BT_PERMISSION_FIX}`,
+    BT_PERMISSION_FIX,
+    'BT_PERMISSION_DENIED');
+}
+
+/**
+ * SPP 原厂插件在 Android 12+ 读取已配对设备前要求附近设备运行时权限。
+ * 权限检查必须在任何原生设备读取前完成；失败时不得继续触达 SPP。
+ */
+async function ensureSppPermissions() {
+  const p = sppPlugin();
+  if (typeof p?.checkBluetoothPermissions !== 'function') {
+    throw new PortError(
+      '蓝牙权限检查接口不可用',
+      '请安装包含新版蓝牙插件（或已应用补丁）的完整构建；当前构建不会冒险读取原生蓝牙设备。',
+      'BT_PERMISSION_CHECK_UNAVAILABLE');
+  }
+
+  let result;
+  try {
+    result = await p.checkBluetoothPermissions();
+  } catch (e) {
+    const msg = String(e?.message || e);
+    if (pluginMethodMissing(e)) {
+      throw new PortError(
+        '蓝牙权限检查接口不可用',
+        '请安装包含新版蓝牙插件（或已应用补丁）的完整构建；当前构建不会冒险读取原生蓝牙设备。',
+        'BT_PERMISSION_CHECK_UNAVAILABLE');
+    }
+    if (/permission.*(?:denied|not granted|not authorized)|need\s+android\.permission\.bluetooth/i.test(msg)) {
+      throw permissionDeniedError();
+    }
+    throw new PortError(
+      `蓝牙权限检查失败：${msg}`,
+      '确认系统蓝牙正常后重试；若问题持续，请到应用权限页检查“附近设备”权限。',
+      'BT_PERMISSION_CHECK');
+  }
+
+  if (!permissionGranted(result)) throw permissionDeniedError();
+}
+
 /** 插件本身没实现 / 接口缺失（web 桩、旧构建）才归为插件缺失；其余是真实连接错误。 */
 function pluginMethodMissing(e) {
   const msg = String(e?.message || e);
@@ -131,6 +181,7 @@ function makeSppEngine({ address, name }, { onData, onClosed }) {
     address,
     name,
     async connect() {
+      await ensureSppPermissions();
       const p = sppPlugin();
       // 先问连接状态：已连（上轮遗留/记住设备直连）则跳过 connect 直接进读轮询。
       // isConnected 本身不可用（web 插件 not implemented / 接口缺失）→ 插件缺失。
@@ -347,6 +398,7 @@ export class BtPort {
             lastErr = new PortError('蓝牙串口插件不可用', '', 'BT_PLUGIN_MISSING');
             continue;
           }
+          await ensureSppPermissions();
           // ★ 2026-11-18：只走 getPairedDevices（bonded）—— scan/startDiscovery 是
           //   周边扫描，会把无关设备扫进列表（用户实测 FB0P…/D20…），自检路径禁用。
           const r = await sppPlugin().getPairedDevices();
@@ -388,6 +440,10 @@ export class BtPort {
         };
       } catch (e) {
         lastErr = e;
+        if (e?.code === 'BT_PERMISSION_DENIED' || e?.code === 'BT_PERMISSION_CHECK') {
+          // 权限拒绝是确定的用户/系统状态，不能静默切到另一条蓝牙通道掩盖原因。
+          throw e;
+        }
         if (e?.name === 'NotFoundError') {
           // 用户关掉了选择器
           throw new PortError('未选择蓝牙设备', '重新点「连接自检」并在系统弹窗里选中接头。', 'BT_CANCELLED');

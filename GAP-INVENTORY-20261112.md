@@ -8,6 +8,21 @@
 > `HANDOFF` 全部「待办/待修/未决/未证」、`RE-*` 未决清单（TRACEABILITY/ICADDR/DISCOVERY）、
 > `BUCKET-LISTS` 未决、代码 TODO 注释（src/*.js **0 条**）、`analysis/sa2` 留档。
 
+> 🔴 **当前状态（2026-11-30）：本文不是当前待办清单。**
+> 当前产品问题、实车门禁和文档任务见 [`docs/CURRENT-STATUS.md`](./docs/CURRENT-STATUS.md)。
+>
+> §3 的 D-1～D-5 已由后续逐行审计收口，现行 `tools/align431-rows.json` 对应行均为 `verdict: A`：
+>
+> | 历史项 | 现行处置 |
+> |---|---|
+> | D-1 | 原厂 sessionless 证据收口；老代 KWP 不建立 UDS 会话 |
+> | D-2 | 79/79 例程字节坐标；`D2_RID_79_79` |
+> | D-3 | `itemIdsBackfill` 已落地、500 截断归零；`D3_ID_UNION` |
+> | D-4 | VIN 两链统一；`VIN_CHAIN_CONSISTENT` |
+> | D-5 | 现值 13873/13873 正确；“34 条”为历史值，不清洗 |
+>
+> 下文的 A/B/C/D 统计和 §3 表格保留原样，仅用于还原 2026-11-12 的判断过程。
+
 ---
 
 ## 0. 总判
