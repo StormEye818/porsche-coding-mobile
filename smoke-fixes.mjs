@@ -156,7 +156,15 @@ console.log('\n[3] Coder address / session');
   //    改成按 `sent` 增长自适应回 prompt（和测试 [1] 同款）。
   p.replied = 0;
   const auto = setInterval(() => {
-    if (p.sent.length > p.replied) { p.replied = p.sent.length; p.emit('OK\r>'); }
+    if (p.sent.length > p.replied) {
+      const last = String(p.sent[p.replied]).replace(/\r/g, '').toUpperCase();
+      p.replied = p.sent.length;
+      // ★ 模式 1 物理流控只对 STN/OBDLink 下发（2026-12-10 适配器门控，STI 探型号）。
+      //   本段要验的是「模式 1 生效时 ATFCSH 用模块地址」，所以 mock 必须报 STN 型号；
+      //   只回 OK 会被门控正确判为非 STN（山寨固件对任何命令都回 OK）。
+      //   非 STN 走模式 0 的路径由 tools/verify-module-identity-read.mjs 专门断言。
+      p.emit(/^STI/.test(last) ? 'STN1170 v5.6.2\r>' : 'OK\r>');
+    }
   }, 5);
   const ap = c.address().catch(() => {});
   await ap;

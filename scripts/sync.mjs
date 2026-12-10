@@ -330,6 +330,7 @@ if (!process.argv.includes('--refill')) {
     ['menu-index.json', '菜单索引中间表（仅离线 rebuild/fix 脚本引用）'],
     ['model-map.json', '车型映射中间表（喂 tools/export-all-model-sysids.py）'],
     ['module-map.json', '模块映射中间表（仅离线 build-module-map.py 等引用）'],
+    ['oem-enter-431-truth.json', '进模块帧序列指纹（tools/build-oem-enter-431-truth.py 从原始包独立解析；门禁 verify-oem-enter-vs-refdiag 消费；运行时从不 fetch）'],
     ['params-981.json', '981 参数中间表（全仓无运行时/src 引用）'],
     ['platform-type-map.json', '平台→type 映射表（build-platform-type-map.mjs 产物，喂导出链）'],
     ['sysdata-root-table.json', 'sysdata 根表中间产物（tools/export-sysdata-routing.py 产物）'],
