@@ -761,10 +761,25 @@ export class Coder {
     return [6, 7, 8, 9].includes(Number(this.protocol));
   }
 
-  /** 物理寻址下发流控配置；回执未 OK 不中断，最终由身份读实测判定。 */
+  /**
+   * 物理寻址下发流控配置；回执未 OK 不中断，最终由身份读实测判定。
+   *
+   * ★ 适配器门控：模式 1（ATFCSM1 + ATFCSH）与 ST 地址对回落**只在已证实支持
+   *   ST 扩展的适配器上启用**（OBDLink/STN 系，STI 探得型号）。
+   *   其余适配器保持连接期默认的模式 0（FC 按 RxID-8），不改既有行为 ——
+   *   模式 1 只在 OBDLink MX+ 上有实车证据（2026-12-01），vLinker MS 等未实测。
+   */
   async _applyPhysicalFlowControl() {
     if (!this._isIsoTp() || typeof this.elm?.setFlowControlPhysical !== 'function') return;
     const id = (v) => Number(v).toString(16).toUpperCase().padStart(Number(v) > 0x7ff ? 8 : 3, '0');
+    if (typeof this.elm?.probeStnCapability === 'function') {
+      const cap = await this.elm.probeStnCapability(1500);
+      if (!cap?.ok) {
+        this._say(`  流控 → 模式0（适配器非 STN/OBDLink：STI=${JSON.stringify(cap?.raw || '')}，`
+          + '模式1未在该硬件实测，保持既有行为）');
+        return;
+      }
+    }
     try {
       const r = this.fcPath === 'pair'
         ? await this.elm.setFlowControlPair(this.tx, this.rx, 1500)
@@ -786,6 +801,9 @@ export class Coder {
     if (typeof this.elm?.setFlowControlPair !== 'function') {
       return { ok: false, unsupported: true };
     }
+    // ★ 不按 STN 能力门控：截断后的地址对回落是**原有行为**，对所有适配器保持不变
+    //   （发 ST 命令 → 非 STN 回 `?` → ok=false → 不切 pair → 重试 → 仍截断则诚实
+    //   归因「适配器可能不支持自定义流控」）。门控只作用于主动下发的模式 1。
     const r = await this.elm.setFlowControlPair(this.tx, this.rx, 1500);
     if (r?.ok) this.fcPath = 'pair';
     this._say(`  流控生效判定 → 模式1未生效，尝试自定义流控地址对（${r?.pair || '无回执'}）`);

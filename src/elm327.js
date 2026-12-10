@@ -179,6 +179,34 @@ export class Elm327 {
     return n.toString(16).toUpperCase().padStart(n > 0x7ff ? 8 : 3, '0');
   }
 
+  /**
+   * 探测适配器是否为 STN/OBDLink 系（ST 扩展命令集）。
+   *
+   * 为什么必须单独探：`ATI` 分不开 —— OBDLink MX+ 的 ATI 回 `ELM327 v1.4b`，
+   * 与山寨 ELM327 完全一样。只有 `STI` 能区分：STN 系回 `STN1170 v5.6.2` 之类，
+   * 非 STN 回 `?`。
+   *
+   * 用途：模式 1（ATFCSM1 + ATFCSH）与 ST 地址对回落只在**已证实支持 ST 扩展**
+   * 的适配器上启用；其余适配器保持连接期默认的模式 0（FC 按 RxID-8），
+   * 不改其既有行为 —— 模式 1 未在非 OBDLink 硬件上实测过。
+   *
+   * 回 `?` / 空 / 抛错一律判为不支持，不猜。
+   */
+  async probeStnCapability(timeoutMs = 1500) {
+    if (this._stnCap !== undefined) return this._stnCap;
+    let raw = '';
+    try {
+      raw = String(await this.cmd('STI', timeoutMs, { noDelay: true }) || '').trim();
+    } catch {
+      raw = '';
+    }
+    // 非 STN 设备回 `?`；山寨固件可能对任何命令都回 OK —— 故要求回执含 STN 型号特征，
+    // 不以「回 OK」当作支持（否则会把不支持洗成看似正常）。
+    const isStn = /STN\s*\d+/i.test(raw) || /OBDLINK/i.test(raw);
+    this._stnCap = { ok: isStn, raw };
+    return this._stnCap;
+  }
+
   /** 清空自定义流控地址对（ST 扩展）。非 STN 回 `?`，不是错误。 */
   async clearFlowControlPairs(timeoutMs = 1500) {
     try {

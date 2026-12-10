@@ -95,6 +95,8 @@ console.log('\n[1b] 流控生效判定与地址对回落（ADR-0004）');
     ok('会话路径切到 pair', coder.fcPath === 'pair', coder.fcPath);
     const sends = m.txLog.map((s) => String(s).toUpperCase());
     ok('物理寻址下发模式1', sends.includes('ATFCSH70D') && sends.includes('ATFCSM1'));
+    ok('STN 适配器先探 STI 再下发模式1',
+      sends.indexOf('STI') >= 0 && sends.indexOf('STI') < sends.indexOf('ATFCSM1'));
     ok('回落先清后建地址对',
       sends.includes('STCFCPC') && sends.includes('STCFCPA 70D,777'));
     ok('回落切回模式0让地址对生效',
@@ -104,7 +106,7 @@ console.log('\n[1b] 流控生效判定与地址对回落（ADR-0004）');
   }
   {
     // 两条路径都不可用、无 ST 扩展：明确归因为适配器能力
-    const { e, coder } = make({ fcCapability: 'none', stExt: false });
+    const { m: m2, e, coder } = make({ fcCapability: 'none', stExt: false });
     await e.prepareLink();
     await coder.setAddress(0x70D, 0x777, 'BCM_hinten', { family: 'uds' });
     const result = await readModuleIdentity(coder, 'uds', 1000);
@@ -114,6 +116,12 @@ console.log('\n[1b] 流控生效判定与地址对回落（ADR-0004）');
       /适配器可能不支持自定义流控/.test(identityReadFailureMessage(result)),
       identityReadFailureMessage(result));
     ok('ST 回执失败不误记 pair 路径', coder.fcPath === 'mode1', coder.fcPath);
+    // ★ 适配器门控：非 STN/OBDLink 不得主动下发模式 1（模式 1 只在 OBDLink MX+ 有实车证据）
+    const nonStnSends = m2.txLog.map((x) => String(x).toUpperCase());
+    ok('非 STN 适配器不下发模式1',
+      !nonStnSends.includes('ATFCSM1') && !nonStnSends.some((x) => x.startsWith('ATFCSH')),
+      JSON.stringify(nonStnSends.filter((x) => x.startsWith('ATFCS'))));
+    ok('非 STN 适配器仍探测 STI', nonStnSends.includes('STI'));
   }
   {
     // 标准 +8 地址：非自定义适配器靠模式0自动规则仍可完整接收
