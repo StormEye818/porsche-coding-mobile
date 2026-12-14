@@ -10,7 +10,7 @@
   "replayFile": "tools/align431-vectors/REPLAY_PSM.replay.json",
   "sourceLogFile": "tools/align431-vectors/REPLAY_PSM.source.json",
   "sourceLogSha256": "ea10ba9be1724a3c94885a0cc983ee618e8d9ccf21a098e2364363afe409e283",
-  "expectedSha256": "f84f5acadbda1d346a667617d031b101cadd8cc5fe7be34b8e536402f5266737",
+  "expectedSha256": "53c354ec4415f075108a3d08d177e8ff276eaa42c9960139451b52d66de38669",
   "replaySha256": "2f073c9633ad5329d53d98ee440ab0c8fedc5d3ea789707e212b72304f355f4a",
   "diffCmd": "node e2e-flow.mjs | grep -F 'VECTOR REPLAY_PSM '",
   "injection": {
@@ -22,5 +22,5 @@
     "e1Generalized": "把 REPLAY_PSM.sampleOnly 改 false/grade S → provableTag 必须转红",
     "e2eOutside": "把 REPLAY_PSM 从 e2e 执行面移除 → runtimeProbeVector 必须转红"
   },
-  "sha256": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3"
+  "sha256": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a"
 }

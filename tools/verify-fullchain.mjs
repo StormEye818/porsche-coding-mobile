@@ -45,6 +45,9 @@ const ok = (name, cond, detail = '') => {
   console.log(`  ok   ${name}${detail ? ` — ${detail}` : ''}`);
 };
 const sendable = new Set(OEM_SENDABLE_SID);
+// 参考诊断仪读服务位宽分类（机器码级，见下方 [1] 注释）
+const READ_WIDE_SIDS = new Set([0x22, 0x31]);   // 恒 2 字节 BE
+const READ_KWP_SIDS = new Set([0x1a, 0x21]);    // 按值：<0x100 → 1 字节；≥0x100 → 2 字节 BE
 
 // ── [1] 静态全量覆盖 ───────────────────────────────────────────
 console.log('\n[1] 全车型 / 模块 / 变体静态覆盖');
@@ -53,7 +56,8 @@ const modelDirs = readdirSync(MODEL_DIR).filter((d) => statSync(join(MODEL_DIR, 
 const stat = {
   models: modelDirs.length, variants: 0, items: 0, writable: 0,
   badFrame: [], noSysId: [], noSequence: [], noAddress: [],
-  readSidDist: {}, writeSidDist: {},
+  readSidDist: {}, writeSidDist: {}, lowByteDrop: [], wide9x7: [],
+  writeAnomalyA: [], writeAnomalyB: [], writeAnomalyWritable: [],
 };
 for (const dir of modelDirs) {
   const files = readdirSync(join(MODEL_DIR, dir)).filter((f) => f.endsWith('.json'));
@@ -78,11 +82,39 @@ for (const dir of modelDirs) {
       stat.readSidDist[`0x${rs.toString(16)}`] = (stat.readSidDist[`0x${rs.toString(16)}`] || 0) + 1;
       stat.writeSidDist[`0x${ws.toString(16)}`] = (stat.writeSidDist[`0x${ws.toString(16)}`] || 0) + 1;
       if (canWrite(it)) stat.writable++;
-      // 帧形态硬约束：LID 必须放得进读/写服务的帧位宽（22/2E 用 16 位，21/1A/3B 用 8 位）。
-      const wideRead = rs === 0x22 ? lid > 0xffff : lid > 0xff;
-      const wideWrite = canWrite(it) && (ws === 0x2e ? lid > 0xffff : lid > 0xff);
+      // 帧形态硬约束：LID 必须放得进参考诊断仪对该 SID 实际使用的帧位宽。
+      // 位宽规则按机器码定，不是「按 SID 一刀切」：
+      //   libPORSCHE_COMM.so:0x138c0 OdxSendUdsReadSidPidCmdStand
+      //     0x13918  0x22/0x31 共用 16 位路径（无值判断）      → 恒 2 字节 BE
+      //     0x13900 cmp r6,#0xff / 0x13968 cmp.w r6,#0x100      → 0x1a/0x21 按值：<0x100 发 1 字节、≥0x100 发 2 字节 BE
+      //   libPORSCHE_READWRITE.so:0xfded4 SendUdsWriteSidPidCmd
+      //     0xfdf22 cmp.w sl,#0x2e / 0xfdf28 存 hi+lo           → 0x2E 恒 2 字节 BE
+      //     0xfdf7e cmp.w sl,#0x3b / 0xfdf84 单次 strb r6       → 0x3B 恒取低字节（不判范围）
+      // 故读/写路径的成帧上限一律是 0xffff；0x3B 写只取低字节，不构成成帧越界。
+      const hasRead = READ_WIDE_SIDS.has(rs) || READ_KWP_SIDS.has(rs);
+      const wideRead = hasRead && lid > 0xffff;
+      const wideWrite = canWrite(it) && ws === 0x2e && lid > 0xffff;
       if (wideRead || wideWrite) {
         stat.badFrame.push(`${dir}/${file} rs=0x${rs.toString(16)} ws=0x${ws.toString(16)} lid=${lid}`);
+      }
+      // 0x3B 写且 lid>0xff 的记录按平台分两类（参考诊断仪两个写包装，schema.js writeLidBytes）：
+      //   通用版 SendUdsWriteSidPidCmd@0xfded4：只取低字节 → 高字节被丢弃属原厂行为，逐条登记钉死。
+      //   9x7 版 SendUdsWriteSidPidCmdFor9x7@0x1084c4：pid>=0x100 取 **2B BE**，不丢高字节。
+      if (canWrite(it) && ws === 0x3b && lid > 0xff) {
+        const plat = String(it.platform || '').toUpperCase();
+        if (plat === '9X7') stat.wide9x7.push(`${it.module}/${it.variant}/0x${lid.toString(16)}`);
+        else stat.lowByteDrop.push(`${plat}/${it.module}/${it.variant}/0x${lid.toString(16)}`);
+      }
+      // 写服务异常分类（逐类钉死，替代原「≥99.9% 百分比」—— 百分比对集合变化不敏感）：
+      //   A 类 prefix `1A 10 2E`：参考诊断仪记录里 prefix[1]=0x10 不是写服务，prefix[2]=0x2E 才是。
+      //        431 取写服务时究竟按 [1] 还是 [2] **仍不可证**（见任务清单），故我方保持
+      //        fail-closed（不可写），不做猜测性放行。
+      //   B 类 无 prefix 的非编码记录（readSid=0 或 lid=0）：本就无写服务。
+      if (ws !== 0x3b && ws !== 0x2e && ws !== 0) {
+        const tag = `${dir}/${file} ws=0x${ws.toString(16)} rs=0x${rs.toString(16)} lid=${lid}`;
+        if (ws === 0x10 && rs === 0x1a && lid > 0) stat.writeAnomalyA.push(tag);
+        else stat.writeAnomalyB.push(tag);
+        if (canWrite(it)) stat.writeAnomalyWritable.push(tag);
       }
     }
   }
@@ -92,6 +124,15 @@ ok(`遍历 ${stat.models} 车型 / ${stat.variants} 变体 / ${stat.items} 条�
   `models=${stat.models} variants=${stat.variants} items=${stat.items}`);
 ok('全部记录读写帧可按记录成帧（0 条 LID 位宽越界）', stat.badFrame.length === 0,
   stat.badFrame.length ? stat.badFrame.slice(0, 3).join(' | ') : `可写记录=${stat.writable}`);
+ok('0x3B 写取低字节的记录集合已钉死（61 条 · 单一平台 E1 · 单一 DID 0xd007）',
+  stat.lowByteDrop.length === 61
+    && stat.lowByteDrop.every((s) => s.startsWith('E1/') && s.endsWith('/0xd007')),
+  `条数=${stat.lowByteDrop.length}`
+    + (stat.lowByteDrop.length ? ` 样例=${stat.lowByteDrop.slice(0, 2).join(' | ')}` : ''));
+ok('9X7 平台 0x3B 写 pid>=0x100 走 2B BE（848 条 · 不丢高字节）',
+  stat.wide9x7.length === 848,
+  `条数=${stat.wide9x7.length}`
+    + (stat.wide9x7.length ? ` 样例=${stat.wide9x7.slice(0, 2).join(' | ')}` : ''));
 ok('能解析到 sysId 的模块全部有原厂进模块序列', stat.noSequence.length === 0,
   stat.noSequence.length ? stat.noSequence.slice(0, 3).join(' | ') : `未解析 sysId 的变体=${stat.noSysId.length}`);
 ok('能解析到 sysId 的模块全部有 bind-plan 地址候选', stat.noAddress.length === 0,
@@ -100,13 +141,22 @@ ok('能解析到 sysId 的模块全部有 bind-plan 地址候选', stat.noAddres
 const share = (dist, keys) => Object.entries(dist)
   .reduce((a, [k, n]) => a + (keys.includes(k) ? n : 0), 0);
 const readMain = share(stat.readSidDist, ['0x21', '0x22', '0x1a', '0x0']);
-const writeMain = share(stat.writeSidDist, ['0x3b', '0x2e', '0x0']);
 ok('读服务主流 21/22/1A/0 覆盖 ≥99.9%（异常值走表级回落）',
   readMain / stat.items >= 0.999,
   `主流=${readMain}/${stat.items} 异常=${stat.items - readMain} 种数=${Object.keys(stat.readSidDist).length}`);
-ok('写服务主流 3B/2E/0 覆盖 ≥99.9%（异常值不进写帧）',
-  writeMain / stat.items >= 0.999,
-  `主流=${writeMain}/${stat.items} 异常=${stat.items - writeMain} 种数=${Object.keys(stat.writeSidDist).length}`);
+ok('写服务异常记录全部不进写帧（canWrite=false，fail-closed）',
+  stat.writeAnomalyWritable.length === 0,
+  stat.writeAnomalyWritable.length
+    ? `越权可写 ${stat.writeAnomalyWritable.length} 条：${stat.writeAnomalyWritable.slice(0, 3).join(' | ')}`
+    : `A 类=${stat.writeAnomalyA.length} B 类=${stat.writeAnomalyB.length} 全部不可写`);
+ok('写服务异常 A 类（readSid=0x1A / writeSid=0x10）已清零 —— 431 真值里 0x10 不是写服务，全部已按模块·变体级真值修正',
+  stat.writeAnomalyA.length === 0,
+  `条数=${stat.writeAnomalyA.length}`
+    + (stat.writeAnomalyA.length ? ` 样例=${stat.writeAnomalyA.slice(0, 2).join(' | ')}` : ''));
+ok('写服务异常 B 类（无 prefix 的非编码记录）集合已钉死',
+  stat.writeAnomalyB.length === 396,
+  `条数=${stat.writeAnomalyB.length}`
+    + (stat.writeAnomalyB.length ? ` 样例=${stat.writeAnomalyB.slice(0, 2).join(' | ')}` : ''));
 
 // 平台级：14 平台全部能给出车型识别结果；未定案的 4 个平台显式降级，不冒充已打通。
 {
@@ -149,7 +199,7 @@ for (const rep of REPS) {
   let err = '';
   try {
     await c.enterSession(undefined, { oemSequence: true, skipIdent: true });
-    const frames = m.txLog.filter((x) => !x.startsWith('AT'));
+    const frames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
     assert.deepEqual(frames, expected, `${rep.label} 进模块帧序不一致`);
     // 写路径：seed/key provider + mock 已验证 profile（真车由对齐矩阵闸门判定）。
     c.seedKeyProvider = {
@@ -269,7 +319,7 @@ console.log('\n[5] 老代 KWP 写路径（原厂不建会话）');
   const before = await c.readBlock(0x21, 0x21);
   const newV = extractField(before, p) === 0x5a ? 0x3c : 0x5a;
   await c.applyChange(p, newV, { dryRun: false });
-  const frames = m.txLog.filter((x) => !x.startsWith('AT'));
+  const frames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
   ok('老代写路径不发任何 10 xx 会话帧（不再回退 10 89）',
     !frames.some((f) => /^10[0-9A-F]{2}$/.test(f)), frames.join(','));
   ok('老代写路径仍能完成写 → 回读闭环',
@@ -304,7 +354,7 @@ console.log('\n[5] 老代 KWP 写路径（原厂不建会话）');
   mSeq.txLog.length = 0;
   try { await cSeq.enterSession(undefined, { family: 'uds', oemSequence: true }); }
   catch { /* 末尾会话无回执按发帧序列判定 */ }
-  const framesSeq = mSeq.txLog.filter((x) => !x.startsWith('AT'));
+  const framesSeq = mSeq.txLog.filter((x) => !/^(AT|ST)/.test(x));
   ok('进模块启用原厂序列模式（实跑发帧，非源码正则）',
     framesSeq.length >= 3 && framesSeq.some((f) => /^10[0-9A-F]{2}$/i.test(f)),
     framesSeq.join(','));
@@ -318,7 +368,7 @@ console.log('\n[5] 老代 KWP 写路径（原厂不建会话）');
   const rec = { name: 'x', lid: 0x30, readSid: 0x22, writeSid: 0x2e, byte: 0, bit: 0, bitsize: 8 };
   try { await cW.applyChange(rec, 1, { dryRun: false }); }
   catch { /* 空回执按发帧判定 */ }
-  const wFrames = mW.txLog.filter((x) => !x.startsWith('AT'));
+  const wFrames = mW.txLog.filter((x) => !/^(AT|ST)/.test(x));
   // 实跑契约：写序列首帧是会话帧、全程不含写前编排/识别链帧
   // （runWritePrologue 若被硬挂进写路径，会插入 1A9F/22F19E/22F1A2 等识别帧）。
   ok('无分派表时按原厂主写模板放行、不把写前编排硬挂进写路径（实跑发帧序列）',

@@ -10,13 +10,12 @@
  * 真值源：tools/allmodel-did-truth.json（由 tools/alldata-parse.py 从 14 个
  * *_ALLDATA.BIN 提取的 7B prefix）。门禁**从 prefix 现场重算** DID，
  * 不信任任何已存的 DID 值：
- *   readSid === 0x22 → DID = (prefix[4] << 8) | prefix[3]
- *   readSid ∈ {0x21, 0x1A} → 单字节 prefix[3]（KWP 套 16 位会写坏帧）
+ *   **所有 readSid** → DID = (prefix[4] << 8) | prefix[3]
+ *   （位宽是**帧构造**的事，不是 DID 值的事：见下方「位宽」段）
  *
  * 断言：
- *   (a) 每条 readSid=0x22 且能在真值表按 (platform,module,variant,chain,byte,bit)
- *       定位的条目，lid 必须等于 prefix 重算值 —— 不等即红；
- *   (b) 每条 readSid ∈ {0x21,0x1A} 的条目 lid ≤ 0xff；
+ *   (a) 每条能在真值表按 (platform,module,variant,chain,byte,bit) 定位的条目，
+ *       lid 必须等于 prefix 重算值 —— 不等即红；
  *   (c) 反例注入：把某条 0x22 条目的 lid 改回 prefix[3] 低字节，判据必须转红；
  *   (d) 反例注入：把某条 KWP 条目的 lid 改成 16 位值，判据必须转红；
  *   (e) 反例注入：把某条**跨变体**条目的 lid 改回低字节，判据必须转红。
@@ -46,18 +45,28 @@ const failures = [];
 const fail = (msg) => { failures.push(msg); };
 
 /**
- * 从 7B prefix 重算 DID / LID —— 门禁的核心判据，独立于任何已存值。
+ * 从 7B prefix 重算 DID —— 门禁的核心判据，独立于任何已存值。
  *
- * 位数规则由**真值表全量实测**钉死（tools/allmodel-did-truth.json，869,570 条记录）：
- *   readSid 0x1a / 0x21 → **8 位** prefix[3]（pid_hi 恒为 0x00，实测 8390/8390）
- *   readSid 0x22 / 0x2e / 0x2f / 0x31 → **16 位** (prefix[4]<<8)|prefix[3]
+ * ★ 2026-12-10 修订：旧规则「0x1a/0x21 一律取 prefix[3] 单字节」**是错的**，
+ *   其前提「pid_hi 恒为 0x00，实测 8390/8390」已被真值表推翻 —— 实测 77 条
+ *   0x1a/0x21 条目 prefix[4] ≠ 0（0x87 / 0xD0 / 0xF0）。
  *
- * 注意：0x2e(writeDataByIdentifier) / 0x31(RoutineControl) 的 pid 同样是 16 位，
- * 旧判据把它们按 8 位算，导致 395 条丢高字节。
+ *   铁证（两条独立）：① 参考诊断仪 OdxSendUdsReadSidPidCmdStand@libPORSCHE_COMM.so
+ *   :0x138c0 机器码里 0x1a/0x21 **按 pid 值**分支（`cmp r6,#0x100` / `cmp r6,#0xff`），
+ *   pid ≥ 0x100 时发 2 字节 BE；② 9X7 PAS 同一模块同变体里并存
+ *   `1a…9a000000`（版本：）与 `1a…9a870000`（ELV 数据记录版本），chain 不同 ——
+ *   若 prefix[4] 不算 DID，这两条就是同一 DID 指向两个 chain，不成立。
+ *
+ *   故 DID **值**一律 (prefix[4]<<8)|prefix[3]；**位宽**由帧构造按 SID+值决定：
+ *     读 0x22 / 0x31        → 恒 2 字节 BE
+ *     读 0x1a / 0x21        → pid < 0x100 发 1 字节，≥ 0x100 发 2 字节 BE
+ *     写 0x2E               → 恒 2 字节 BE
+ *     写 0x3B               → 恒取低字节（参考诊断仪 0xfdf84 单次 `strb r6`，不判范围）
+ *   位宽实现见 src/coder.js _readBlockImpl / writeBlock。
  */
 const KWP_SIDS = new Set([0x21, 0x1a]);
-function didFromPrefix(pre, readSid) {
-  if (!KWP_SIDS.has(readSid) && pre.length >= 7) return (pre[4] << 8) | pre[3];
+function didFromPrefix(pre, _readSid) {
+  if (pre.length >= 7) return (pre[4] << 8) | pre[3];
   return pre.length > 3 ? pre[3] : 0;
 }
 
@@ -166,6 +175,7 @@ function scan(index, cross, crossPlat, inject) {
     platAmbiguous: 0, platUnique: 0, platMismatch: 0, platKwpSkipped: 0,
   };
   const samples = [];
+  const mismatchSamples = [];
   const crossSamples = [];
   const sidSamples = [];
   const orphanSamples = [];
@@ -266,8 +276,8 @@ function scan(index, cross, crossPlat, inject) {
         stats.verified++;
         if (it.lid !== r.did) {
           stats.mismatch++;
-          if (samples.length < 10) {
-            samples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} rs=0x${rs.toString(16)} lid=${it.lid} expect=${r.did} (${r.reason})`);
+          if (mismatchSamples.length < 10) {
+            mismatchSamples.push(`${rel} ${it.module}/${it.variant}/${it.chain} b${it.byte}.${it.bit} rs=0x${rs.toString(16)} lid=${it.lid} expect=${r.did} (${r.reason})`);
           }
         } else if (r.bbOk === false) {
           // ★ DID 恰好对、但 byte.bit 与 431 不符：旧门禁只比 DID，实测这类条目
@@ -280,7 +290,7 @@ function scan(index, cross, crossPlat, inject) {
       }
     }
   }
-  return { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples, bbSamples };
+  return { stats, samples, mismatchSamples, crossSamples, sidSamples, platSamples, orphanSamples, bbSamples };
 }
 
 function main() {
@@ -293,7 +303,7 @@ function main() {
   const { index, cross, crossPlat } = loaded;
   console.log(`真值 chain 键数: ${index.size} · 跨变体键数(按SID分组): ${cross.size}`);
 
-  const { stats, samples, crossSamples, sidSamples, platSamples, orphanSamples, bbSamples } = scan(index, cross, crossPlat, null);
+  const { stats, samples, mismatchSamples, crossSamples, sidSamples, platSamples, orphanSamples, bbSamples } = scan(index, cross, crossPlat, null);
   console.log('\n=== 实跑（未注入） ===');
   console.log(`扫描文件            : ${stats.files}`);
   console.log(`条目总数            : ${stats.items}`);
@@ -317,8 +327,12 @@ function main() {
   console.log(`  歧义跳过(不判红)  : ${stats.ambiguous}`);
   console.log(`KWP lid>0xff（必须0）: ${stats.kwpOver255}`);
   if (samples.length) {
-    console.log('\n不符样例:');
+    console.log('\nKWP lid>0xff 样例（宽 KWP，pid>=0x100 发 2 字节属合法）:');
     for (const s of samples) console.log(`  ${s}`);
+  }
+  if (mismatchSamples.length) {
+    console.log('\nDID 不符样例:');
+    for (const s of mismatchSamples) console.log(`  ${s}`);
   }
   if (sidSamples.length) {
     console.log('\nSID 写错样例:');
@@ -346,7 +360,12 @@ function main() {
   if (stats.sidMismatch > 0) fail(`SID_MISMATCH count=${stats.sidMismatch}`);
   if (stats.crossMismatch > 0) fail(`CROSS_VARIANT_DID_MISMATCH count=${stats.crossMismatch}`);
   if (stats.platMismatch > 0) fail(`CROSS_MODULE_DID_MISMATCH count=${stats.platMismatch}`);
-  if (stats.kwpOver255 > 0) fail(`KWP_LID_OVER_255 count=${stats.kwpOver255}`);
+  // ★ 2026-12-10：KWP lid>0xff **不再判红** —— 0x1a/0x21 的 pid 本就可以 ≥ 0x100
+  //   （参考诊断仪按值发 2 字节）。该计数只作口径展示；正确性由上面的
+  //   DID_MISMATCH 判（lid 必须等于 prefix 重算的 16 位值）。
+  if (stats.kwpOver255 > 0) {
+    console.log(`KWP lid>0xff（合法，pid≥0x100 发 2 字节）: ${stats.kwpOver255}`);
+  }
   if (stats.verified === 0) fail('NO_ENTRIES_VERIFIED（真值表与 data/models 无交集，门禁形同虚设）');
   if (stats.crossUnique === 0) fail('NO_CROSS_ENTRIES（跨变体层无任何条目可判，门禁跨变体判据形同虚设）');
   if (stats.platUnique === 0) fail('NO_PLAT_ENTRIES（跨模块层无任何条目可判，门禁跨模块判据形同虚设）');
@@ -371,21 +390,24 @@ function main() {
     }
   }
 
-  // ---- 反例注入 (d)：把一条 KWP 条目的 lid 改成 16 位值 ----
-  const kwpProbe = findKwpProbe();
+  // ---- 反例注入 (d)：把一条**宽 KWP**（pid≥0x100）条目的 lid 退回 8 位低字节 ----
+  //   这正是 2026-12-10 修掉的 bug 形态：旧规则「KWP 一律取 prefix[3]」把高字节丢了。
+  //   注入后 DID_MISMATCH 必须 > 0，否则说明门禁对 KWP 高字节没有判据。
+  const kwpProbe = findKwpWideProbe(index);
   if (!kwpProbe) {
-    console.log('\n=== 反例注入 (d)：无 KWP 条目可用，跳过 ===');
+    console.log('\n=== 反例注入 (d)：data/models 里没有 pid≥0x100 的 KWP 条目，跳过 ===');
   } else {
     const inj2 = scan(index, cross, crossPlat, {
       file: kwpProbe.rel,
       match: { readSid: kwpProbe.readSid, module: kwpProbe.module, variant: kwpProbe.variant, chain: kwpProbe.chain },
-      mutate: () => 0x1234,
+      mutate: () => kwpProbe.lowByte,
     });
-    console.log('\n=== 反例注入 (d)：KWP lid 改成 0x1234 ===');
+    console.log('\n=== 反例注入 (d)：宽 KWP lid 退回 8 位低字节 ===');
     console.log(`注入目标: ${kwpProbe.rel} ${kwpProbe.module}/${kwpProbe.variant}/${kwpProbe.chain}`);
-    console.log(`  注入后 KWP lid>0xff 数: ${inj2.stats.kwpOver255}（必须 > 0）`);
-    if (inj2.stats.kwpOver255 === 0) {
-      fail('INJECT_KWP_NOT_DETECTED（KWP 16 位注入未转红）');
+    console.log(`  正确 DID=0x${kwpProbe.did.toString(16)} → 注入 lid=0x${kwpProbe.lowByte.toString(16)}`);
+    console.log(`  注入后不符数: ${inj2.stats.mismatch}（必须 > 0）`);
+    if (inj2.stats.mismatch === 0) {
+      fail('INJECT_KWP_HIGHBYTE_NOT_DETECTED（KWP 退回 8 位未转红，门禁对 KWP 高字节无判据）');
     }
   }
 
@@ -495,7 +517,7 @@ function findProbe(index) {
 }
 
 /** 找一条 KWP 条目作为反例注入目标。 */
-function findKwpProbe() {
+function findKwpWideProbe(index) {
   const dir = join(ROOT, MODELS_REL);
   for (const slug of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
     for (const file of readdirSync(join(dir, slug)).filter((f) => f.endsWith('.json')).sort()) {
@@ -503,7 +525,15 @@ function findKwpProbe() {
       const obj = JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
       for (const it of obj.items || []) {
         if (it.readSid !== 0x21 && it.readSid !== 0x1A) continue;
-        return { rel, readSid: it.readSid, module: it.module, variant: it.variant, chain: it.chain };
+        const entries = index.get([it.platform, it.module, it.variant, it.chain].join('\u0000'));
+        if (!entries) continue;
+        const r = resolve(entries, it.byte, it.bit, it.readSid);
+        // 必须精确命中且 pid ≥ 0x100（否则退回低字节后与正确值相同，测不出判据）
+        if (r.did === null || r.reason !== 'exact' || r.did <= 0xff || it.lid !== r.did) continue;
+        return {
+          rel, readSid: it.readSid, module: it.module, variant: it.variant, chain: it.chain,
+          did: r.did, lowByte: r.did & 0xff,
+        };
       }
     }
   }

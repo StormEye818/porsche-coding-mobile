@@ -36,7 +36,7 @@ const mk = (replay = null) => {
   const c = new Coder(e, { tx: 0x7e0, rx: 0x7e8 });
   return { m, e, c };
 };
-const framesOf = (m) => m.txLog.filter((x) => !x.startsWith('AT'));
+const framesOf = (m) => m.txLog.filter((x) => !/^(AT|ST)/.test(x));
 
 // ── ① 证据表覆盖 ──────────────────────────────────────────────
 console.log('\n[1] 证据表覆盖');

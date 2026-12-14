@@ -2,7 +2,7 @@
   "vectorId": "REPLAY_PSM",
   "kind": "runtime-frame-sequence",
   "source": "包内表生成 PSM_a2_1 UDS · DSN.BIN 识别串 + JOB.BIN 件号",
-  "note": "E1 单车样本：帧序来自真实日志/包内表生成；sampleOnly=true，禁止泛化全代。",
+  "note": "E1 单车样本：帧序来自真实日志/包内表生成；sampleOnly=true，禁止泛化全代。 〔2026-12-10 更正〕末帧原为 2200AC（旧 8 位 DID 规则丢高字节）；真值表 9X1/PSM/PSM_a2_1 chain 0xF001F554$0xF0000FBE prefix=222e00acf10000 → DID16=0xF1AC，参考诊断仪 0x22 恒 2 字节 BE，故应为 22F1AC。",
   "frames": [
     "1003",
     "3E00",
@@ -14,6 +14,6 @@
     "1A92",
     "1A93",
     "1089",
-    "2200AC"
+    "22F1AC"
   ]
 }

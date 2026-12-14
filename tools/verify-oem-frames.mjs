@@ -43,7 +43,7 @@ const mk = (replay = null) => {
   const c = new Coder(e, { tx: 0x7e0, rx: 0x7e8 });
   return { m, e, c };
 };
-const framesOf = (m) => m.txLog.filter((x) => !x.startsWith('AT'));
+const framesOf = (m) => m.txLog.filter((x) => !/^(AT|ST)/.test(x));
 const hex = (n) => n.toString(16).toUpperCase().padStart(2, '0');
 const frameHex = (f) => f.slice(2).map(hex).join('');
 
@@ -258,7 +258,7 @@ console.log('\n[5] 全车型覆盖与写流程');
   m.txLog.length = 0;
   try { await c.enterSession(undefined, { family: 'uds', oemSequence: true }); }
   catch { /* 末尾会话无回执按发帧序列判定 */ }
-  const frames = m.txLog.filter((x) => !x.startsWith('AT'));
+  const frames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
   ok('协议层原厂序列模式实跑发帧（非 app 源码正则）',
     frames.length >= 3 && frames.some((f) => /^10[0-9A-F]{2}$/i.test(f)),
     frames.join(','));

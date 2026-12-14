@@ -242,7 +242,7 @@ console.log(`\n[${NAME}] ISO-TP 发送方向：PCI 自己拼、分段一条不�
   ok('⑩ ≤7 字节仍走 cmd（不改 caf）：txLog 里零 ATCAF0、零分段帧，帧原文逐字节不变',
     atCaf0 === 0 && sim.txFrames.length === 0
     && sim.txLog.some((c) => norm(c) === '22F190') && /62/i.test(String(resp)),
-    `ATCAF0=${atCaf0} 分段帧=${sim.txFrames.length} TX=${JSON.stringify(sim.txLog.filter((c) => !c.startsWith('AT')))}`);
+    `ATCAF0=${atCaf0} 分段帧=${sim.txFrames.length} TX=${JSON.stringify(sim.txLog.filter((c) => !/^(AT|ST)/.test(c)))}`);
 }
 
 // ── ⑪ parseFlowControl / STmin 换算 ──

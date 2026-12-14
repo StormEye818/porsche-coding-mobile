@@ -43,7 +43,7 @@ ITEMS_RE = re.compile(r'"items"\s*:\s*\[')
 
 
 def did_from_prefix(pre: bytes, read_sid: int) -> int:
-    if read_sid not in KWP_SIDS and len(pre) >= 7:
+    if len(pre) >= 7:
         return (pre[4] << 8) | pre[3]
     return pre[3] if len(pre) > 3 else 0
 

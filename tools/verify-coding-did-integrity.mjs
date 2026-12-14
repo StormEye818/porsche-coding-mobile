@@ -75,15 +75,41 @@ for (const row of truthRows) {
     process.exit();
   }
   const did = pre.readUInt32LE(3) & 0xffff;
-  didMap.set(makeKey(row), did);
+  // ★ 2026-12-14：431 对同一 (module,variant,chain,byte,bit) **可以有多条记录**
+  //   （实测 BV_EnginContrModul1UDS/0xF000006A$0xF0010824/b0.0 同时有 22 2e 00 27 09
+  //   与 22 2e 00 b9 02 两条 → DID 2343 与 697），我方 data/models 也对应有两条 item。
+  //   旧实现 didMap 是单值，后写覆盖先写，必然把其中一条误判成 DID_HIGHBYTE。
+  //   改为每 key 一个 DID 集合，条目 lid 命中集合内任一值即通过。
+  const k = makeKey(row);
+  if (!didMap.has(k)) didMap.set(k, new Set());
+  didMap.get(k).add(did);
   truth22 += 1;
   if (String(row.prefix) === '22 2e 00 a0 04 00 00') bcmPrefixRows += 1;
 }
-if (didMap.get(BCM_KEY.join('\u0000')) !== 0x04A0) {
-  fail(`TRUTH_BCM_SAMPLE key=${BCM_KEY.join(',')} did=${didMap.get(BCM_KEY.join('\u0000'))}`);
+if (!(didMap.get(BCM_KEY.join('\u0000')) || new Set()).has(0x04A0)) {
+  fail(`TRUTH_BCM_SAMPLE key=${BCM_KEY.join(',')} did=${[...(didMap.get(BCM_KEY.join('\u0000')) || [])]}`);
   process.exit();
 }
 console.log(`TRUTH rows=${truthRows.length} 22_rows=${truth22} keys=${didMap.size} bcm_prefix_rows=${bcmPrefixRows} bcm_did=0x04A0`);
+
+/* ── 补充真值：431 ALLDATA 里同 key 的第二条 DID ──────────────────────
+ * coding-did-truth.json（CODING-MAP-ALL 源）每 key 只收 1 条，而 431 ALLDATA
+ * 对同一 (module,variant,chain,byte,bit) 可有 2 条记录（我方 data/models 也对应
+ * 有 2 条 item，id 带 #1 后缀）。差集由 tools/build-coding-did-truth-extra.py 产出。
+ * 文件缺失时**不判红** —— 少认 DID 只会让门禁更严，方向是 fail-closed。 */
+const EXTRA_REL = 'tools/coding-did-truth-extra.json';
+let extraKeys = 0;
+if (existsSync(join(ROOT, EXTRA_REL))) {
+  const extra = JSON.parse(read(EXTRA_REL).toString('utf8'));
+  for (const [k, dids] of Object.entries(extra)) {
+    if (!didMap.has(k)) continue;      // 只补已有 key，不新增 key
+    for (const d of dids) didMap.get(k).add(d);
+    extraKeys += 1;
+  }
+  console.log(`TRUTH_EXTRA keys=${extraKeys} rel=${EXTRA_REL}`);
+} else {
+  console.log(`TRUTH_EXTRA_ABSENT rel=${EXTRA_REL}（补充真值缺失，门禁按更严口径执行）`);
+}
 
 /* ── 通用字节级记录扫描（与 fix-did-highbyte.py 同一锚点口径） ─────── */
 const FIELD_RE = /(module|variant|chain|platform|readSid|byte|bit)"\s*:\s*("(?:[^"\\]|\\.)*"|\d+)/g;
@@ -132,16 +158,19 @@ function scan(buf, rel, anchor, capture = null) {
     }
     if (sid === 0x22) {
       stats.sid22 += 1;
-      const did = didMap.get(makeKey(fields));
-      if (did !== undefined) {
+      const didSet = didMap.get(makeKey(fields));
+      if (didSet !== undefined) {
         stats.matched22 += 1;
-        if (lid !== did) {
-          stats.violations.push(`DID_HIGHBYTE ${rel} key=${makeKey(fields)} lid=${lid} expected=${did}`);
+        if (!didSet.has(lid)) {
+          stats.violations.push(`DID_HIGHBYTE ${rel} key=${makeKey(fields)} lid=${lid} expected=${[...didSet].join('|')}`);
         }
       }
     } else if (sid === 0x21 || sid === 0x1A) {
       stats.smallSid += 1;
-      if (lid > 0xff) {
+      // 位宽按参考诊断仪机器码（libPORSCHE_COMM.so:0x138c0 OdxSendUdsReadSidPidCmdStand）：
+      //   0x13900 cmp r6,#0xff / 0x13968 cmp.w r6,#0x100 → 0x1a/0x21 **按值**定宽：
+      //   pid<0x100 发 1 字节；pid≥0x100 发 2 字节 BE。故上限是 0xffff，不是 0xff。
+      if (lid > 0xffff) {
         stats.violations.push(`SMALL_SID_LID ${rel} sid=${sid} key=${makeKey(fields)} lid=${lid}`);
       }
       if (fields.chain === VIN_CHAIN && lid !== 0x90) {
@@ -228,11 +257,12 @@ if (!rec1a) {
 } else {
   const before = kwpBuf.subarray(rec1a.start, rec1a.lidStart).toString('utf8');
   const after = kwpBuf.subarray(rec1a.lidEnd, rec1a.end).toString('utf8');
-  const mutated = Buffer.from(before + '4660' + after, 'utf8'); // 0x1234
+  // 反例必须越过新上限 0xffff（0x1a/0x21 按值定宽，pid≥0x100 走 2 字节 BE 属合法）。
+  const mutated = Buffer.from(before + '74565' + after, 'utf8'); // 0x12345 > 0xffff
   const s = scan(mutated, `${kwpRel}(injected-1a)`, '"id"');
   const red = s.violations.some((v) => v.startsWith('SMALL_SID_LID'));
-  if (red) console.log(`COUNTEREXAMPLE_1A PASS lid=4660 -> ${s.violations[0]}`);
-  else fail('COUNTEREXAMPLE_1A gate stayed GREEN after widening 0x1A lid');
+  if (red) console.log(`COUNTEREXAMPLE_1A PASS lid=74565 -> ${s.violations[0]}`);
+  else fail('COUNTEREXAMPLE_1A gate stayed GREEN after widening 0x1A lid past 0xffff');
 }
 
 /* ── (e) coding-v2 无 7B prefix 条目：逐条标注 + 写闸真阻断 ───────── */

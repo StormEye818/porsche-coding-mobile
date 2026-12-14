@@ -49,9 +49,19 @@ LID_RE: re.Pattern[bytes] = re.compile(rb'"lid"\s*:\s*(\d+)')
 def did_from_prefix(pre: bytes, read_sid: int) -> int:
     """DID 位数规则（真值表全量实测钉死）。
 
-    0x1a/0x21 → 8 位 prefix[3]（pid_hi 恒 0x00）；其余 → 16 位 (pre[4]<<8)|pre[3]。
+    DID 值一律 (pre[4]<<8)|pre[3]（含 0x1a/0x21）。
+    ★ 2026-12-10：旧规则「0x1a/0x21 只取 pre[3]」**是错的** —— 真值表实测 77 条
+      0x1a/0x21 的 pre[4] ≠ 0（0x87/0xD0/0xF0）。铁证：① 参考诊断仪
+      OdxSendUdsReadSidPidCmdStand@libPORSCHE_COMM.so:0x138c0 按 pid **值**分支
+      （`cmp r6,#0x100` / `cmp r6,#0xff`），pid≥0x100 发 2 字节 BE；② 9X7 PAS 同模块
+      同变体并存 `1a…9a000000`（版本：）与 `1a…9a870000`（ELV 数据记录版本），chain
+      不同 —— prefix[4] 不算 DID 则二者是同一 DID 指向两个 chain，不成立。
+      故 DID **值**一律 (pre[4]<<8)|pre[3]；**位宽**是帧构造的事：
+        读 0x22/0x31 → 恒 2 字节 BE；读 0x1a/0x21 → pid<0x100 发 1 字节，≥0x100 发 2 字节
+        写 0x2E → 恒 2 字节 BE；写 0x3B → 恒取低字节（0xfdf84 单次 `strb r6`）
+
     """
-    if read_sid not in KWP_SIDS and len(pre) >= 7:
+    if len(pre) >= 7:
         return (pre[4] << 8) | pre[3]
     return pre[3] if len(pre) > 3 else 0
 

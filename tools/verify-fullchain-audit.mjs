@@ -45,7 +45,7 @@ const mkCoder = (m, family, tx = 0x7e0, rx = 0x7e8) => {
   };
   return c;
 };
-const frames = (m) => m.txLog.filter((x) => !x.startsWith('AT'));
+const frames = (m) => m.txLog.filter((x) => !/^(AT|ST)/.test(x));
 /**
  * 逻辑业务帧序列 —— 把 ISO-TP 分段还原成一条。
  *
@@ -65,7 +65,7 @@ const isType = (hex, t) => hex.length >= 2 && (parseInt(hex.slice(0, 2), 16) >> 
 const cfSeqOk = (hex, seq) => hex.length >= 4 && isType(hex, 2)
   && (parseInt(hex.slice(0, 2), 16) & 0xf) === (seq & 0xf);
 const logicalFrames = (m) => {
-  const raw = m.txLog.filter((x) => !x.startsWith('AT'))
+  const raw = m.txLog.filter((x) => !/^(AT|ST)/.test(x))
     .map((x) => x.replace(/[^0-9A-Fa-f]/g, '').toUpperCase());
   const out = [];
   for (let i = 0; i < raw.length; i += 1) {
@@ -376,7 +376,7 @@ console.log('\n[4] 审计其余修复回归');
     mSec.txLog.length = 0;
     let msgA = '';
     try { await cSec.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { msgA = String(e.message); }
-    const sentA = mSec.txLog.filter((x) => !x.startsWith('AT'));
+    const sentA = mSec.txLog.filter((x) => !/^(AT|ST)/.test(x));
     const deniedA = /没有对应的算法分支|拒绝猜测 key/.test(msgA)
       && sentA.some((f) => /^2709/i.test(f)) && !sentA.some((f) => /^270A/i.test(f));
     ok('U6_SECURITY_BOTH_ENTRIES needsKey:false 实跑两入口同口径（拒写且不发 27 0A）',
@@ -395,7 +395,7 @@ console.log('\n[4] 审计其余修复回归');
     let supplementRejected = false;
     try { await cS.uds('221102', { retain: true, timeout: 60 }); }
     catch { supplementRejected = true; }
-    const sentS = mS.txLog.filter((x) => !x.startsWith('AT'));
+    const sentS = mS.txLog.filter((x) => !/^(AT|ST)/.test(x));
     ok('WRITE_G7_BIND_SUPPLEMENT 补帧 221102 实发且空应答不判成功',
       sentS.includes('221102') && supplementRejected
         && /cmd\('221102', 800\)/.test(app) && /补帧响应不作为成功依据/.test(app),

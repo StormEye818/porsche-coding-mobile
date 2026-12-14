@@ -2,7 +2,7 @@
   "vectorId": "REPLAY_BCM",
   "kind": "runtime-frame-sequence",
   "source": "包内表生成 BCM_vorne UDS · DSN.BIN 识别串",
-  "note": "E1 单车样本：帧序来自真实日志/包内表生成；sampleOnly=true，禁止泛化全代。",
+  "note": "E1 单车样本：帧序来自真实日志/包内表生成；sampleOnly=true，禁止泛化全代。 〔2026-12-10 更正〕末帧原为 2200F0（旧 8 位 DID 规则丢高字节）；真值表 9X1/BCM_vorne/BCM_vorne_9x1_Basis_GT4 chain 0x40000277$0xF00190F1 prefix=222e00f0f10000 → DID16=0xF1F0，参考诊断仪 0x22 恒 2 字节 BE，故应为 22F1F0。",
   "frames": [
     "1003",
     "3E00",
@@ -12,6 +12,6 @@
     "1A84",
     "1A91",
     "1089",
-    "2200F0"
+    "22F1F0"
   ]
 }

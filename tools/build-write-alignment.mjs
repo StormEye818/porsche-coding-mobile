@@ -53,7 +53,7 @@ async function capture(family, sysId = null, tx = 0x7e0, rx = 0x7e8) {
   const value = extractField(before, p) === 0x5a ? 0x3c : 0x5a;
   m.txLog.length = 0;
   await c.applyChange(p, value, { dryRun: false });
-  const frames = m.txLog.filter((x) => !x.startsWith('AT'));
+  const frames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
   const after = await c.readBlock(0x21, p.readSid);
   return { frames, readBackOk: extractField(after, p) === value };
 }

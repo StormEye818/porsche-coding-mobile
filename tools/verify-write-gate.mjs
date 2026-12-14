@@ -230,7 +230,7 @@ console.log('\n[6] 写前编排分派键复核（记录级，非 ECU 级）');
       await cP.applyChange({ name: 'x', lid: 0x30, readSid: 0x22, writeSid: 0x2e,
         byte: 0, bit: 0, bitsize: 8 }, 1, { dryRun: false });
     } catch { /* 空回执按发帧判定 */ }
-    const pFrames = mP.txLog.filter((x) => !x.startsWith('AT'));
+    const pFrames = mP.txLog.filter((x) => !/^(AT|ST)/.test(x));
     ok('WRITE_G7_NO_PROLOGUE_IN_WRITE 实跑写路径不含写前编排序言帧',
       pFrames.length > 0 && !pFrames.some((f) => /^(1A9F|22F19E|22F1A2|1A8[0-9A-F])/i.test(f))
       && /滑动窗口伪影/.test(coderSrc),
@@ -257,7 +257,7 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
   m.txLog.length = 0;
   try { await c.securityAccessEx({ level: 0x09, kwp: false }); } catch (ex) { msg = String(ex.message); }
   // T04-d：不再只匹配错误文案，改为实跑行为断言 —— 拒写后不得发出 27 0A（key）帧
-  const sentAfterDeny = m.txLog.filter((x) => !x.startsWith('AT'));
+  const sentAfterDeny = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
   ok('原厂无 case 且 ECU 回非零 seed → 明确拒写且不发 27 0A（实跑行为）',
     /没有对应的算法分支|拒绝猜测 key/.test(msg)
       && sentAfterDeny.some((f) => /^2709/i.test(f))

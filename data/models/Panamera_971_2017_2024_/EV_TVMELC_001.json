@@ -1877,8 +1877,8 @@
    "maxText": null,
    "lid": 61840,
    "readSid": 34,
-   "writeSid": 46,
-   "sidPairOk": true,
+   "writeSid": 0,
+   "sidPairOk": false,
    "level": "source-defined"
   },
   {
@@ -5024,7 +5024,7 @@
    "min": 0,
    "max": 1,
    "maxText": null,
-   "lid": 255,
+   "lid": 61951,
    "readSid": 34,
    "writeSid": 0,
    "sidPairOk": false,

@@ -255,7 +255,7 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
     const cN = new CoderCls(new ElmCls(mN, { timeoutMs: 40 }), { tx: 0x7e0, rx: 0x7e8, verbose: false });
     mN.txLog.length = 0;
     try { await cN.address(); } catch { /* 空回执按发帧判定 */ }
-    const nFrames = mN.txLog.filter((x) => !x.startsWith('AT'));
+    const nFrames = mN.txLog.filter((x) => !/^(AT|ST)/.test(x));
     ok('WRITE_G7_N0_NO_PROBE 实跑 address() 后未发探针业务帧（ATSH/ATCRA 即绑定）',
       nFrames.length === 0 && mN.txLog.some((x) => x.startsWith('ATSH')),
       `业务帧=${nFrames.join(',') || '(空)'}`);
@@ -294,7 +294,7 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
         byte: 0, bit: 0, bitsize: 8 }, 1, { dryRun: false });
     } catch (e) { rejected = true; reason = String(e.message); }
     ok('WRITE_G7_NO_READ_SID 无读服务参数实跑拒写且零业务发帧',
-      rejected && mA.txLog.filter((x) => !x.startsWith('AT')).length === 0,
+      rejected && mA.txLog.filter((x) => !/^(AT|ST)/.test(x)).length === 0,
       `rejected=${rejected} reason=${reason.slice(0, 50)}`);
   }
   // ⑤ 匿名化：源码不得出现第三方工具字样

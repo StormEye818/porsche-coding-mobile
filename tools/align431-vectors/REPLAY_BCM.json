@@ -10,7 +10,7 @@
   "replayFile": "tools/align431-vectors/REPLAY_BCM.replay.json",
   "sourceLogFile": "tools/align431-vectors/REPLAY_BCM.source.json",
   "sourceLogSha256": "89ec7a7b3ac10675b0380bda8d883de1acef696d9db5a3622a20bee710b307ff",
-  "expectedSha256": "bd6af347e5302bd0e2047523cc06696ee08fd3a63215f5d05d036ec19f3d39c0",
+  "expectedSha256": "d8ce0f85b9452a145747003828b3a00a4fc51ecf324071fcdd9645a877ef947b",
   "replaySha256": "0f2713d5b0deb369ad2815497b0476110de331eaa5581e1c07b30e54b159aff6",
   "diffCmd": "node e2e-flow.mjs | grep -F 'VECTOR REPLAY_BCM '",
   "injection": {
@@ -22,5 +22,5 @@
     "e1Generalized": "把 REPLAY_BCM.sampleOnly 改 false/grade S → provableTag 必须转红",
     "e2eOutside": "把 REPLAY_BCM 从 e2e 执行面移除 → runtimeProbeVector 必须转红"
   },
-  "sha256": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018"
+  "sha256": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef"
 }

@@ -29,7 +29,7 @@
  *    当前无自动重连，需人工确认后重进模块）。
  */
 
-import { extractField, injectField, decodeValue, encodeValue, canWrite, fieldInRange, READ_SIDS, WRITE_SIDS, SAFETY } from './schema.js';
+import { extractField, injectField, decodeValue, encodeValue, canWrite, fieldInRange, READ_SIDS, WRITE_SIDS, writeLidBytes, SAFETY } from './schema.js';
 import { oemSessionFor } from './oem-session-table.js';
 import {
   oemEnterSequences, oemIsSessionless, selectOemSequence, OEM_SENDABLE_SID,
@@ -1711,14 +1711,18 @@ export class Coder {
       throw new CodingError(
         `读服务 0x${Number(readSid).toString(16)} 非读帧服务（参考诊断仪 读帧仅 0x21/0x22/0x1A），不发帧`);
     }
-    if (readSid === 0x22) {
-      if (id > 0xffff) throw new CodingError(`UDS DID 0x${id.toString(16)} 超出 2 字节`);
-    } else if (id > 0xff) {
-      throw new CodingError(`KWP LID 0x${id.toString(16)} 超出 1 字节（readSid=0x${readSid.toString(16)}）`);
+    // ★ 位宽规则按参考诊断仪 OdxSendUdsReadSidPidCmdStand@libPORSCHE_COMM.so:0x138c0
+    //   机器码钉死（2026-12-10 逐指令复核）：
+    //     0x22 / 0x31        → 恒 2 字节 BE（无 pid 值判断）
+    //     0x1a / 0x21        → **按 pid 值**：< 0x100 发 1 字节，≥ 0x100 发 2 字节 BE
+    //   旧实现一律「KWP = 1 字节」，把 pid ≥ 0x100 的 KWP 条目高字节丢了 ——
+    //   与 UDS 0x22 丢高字节（NRC31）同类，只是 SID 不同，真值表里实测 77 条。
+    if (id > 0xffff) {
+      throw new CodingError(`标识符 0x${id.toString(16)} 超出 2 字节（readSid=0x${readSid.toString(16)}）`);
     }
+    const wide = readSid === 0x22 || id >= 0x100;
     await this.address();
-    const idBytes = (readSid === 0x22) ? 4 : 2;    // ← 位宽随 SID
-    const idHex = id.toString(16).toUpperCase().padStart(idBytes, '0');
+    const idHex = id.toString(16).toUpperCase().padStart(wide ? 4 : 2, '0');
     const sid = readSid.toString(16).toUpperCase().padStart(2, '0');
     const r = await this.uds(`${sid}${idHex}`, timeoutFor('REQUEST'), { pendingWait: true });
 
@@ -1729,15 +1733,15 @@ export class Coder {
         `读 ${sid} ${idHex} 响应异常：期望 SID 0x${wantResp.toString(16)}，` +
         `实得 ${r.body.map((b) => b.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
     }
-    // 头长按 SID：
-    //   0x22 → 62 <DID_hi> <DID_lo> <data>   slice(3)
-    //   0x21 → 61 <LID>     <data>           slice(2)
-    //   0x1A → 5A <LID>     <data>           slice(2)
-    const hdrLen = readSid === 0x22 ? 3 : 2;
+    // 头长按**实际标识符位宽**（与请求帧同宽，参考诊断仪 0x139e4/0x139ea/0x139f0
+    // 三分支：0x1a/0x21 按 pid 值跳 1 或 2，0x22 恒 2）：
+    //   2 字节 → 62 <hi> <lo> <data>   slice(3)
+    //   1 字节 → 61/5A <lo>   <data>   slice(2)
+    const hdrLen = wide ? 3 : 2;
     if (r.body.length < hdrLen) {
       throw new CodingError(`读 ${sid} ${idHex} 响应头不完整`);
     }
-    const idEchoOk = readSid === 0x22
+    const idEchoOk = wide
       ? (r.body[1] === ((id >> 8) & 0xff) && r.body[2] === (id & 0xff))
       : (r.body[1] === (id & 0xff));
     if (!idEchoOk) {
@@ -1910,13 +1914,14 @@ export class Coder {
         `${p.name} 是只读项（记录 writeSid=${writeSid == null ? '缺失' : '0x' + Number(writeSid).toString(16)} 非写服务）：` +
         `参考诊断仪 写帧仅 0x3B/0x2E，禁止写入。`);
     }
-    // 标识符位宽校验（与 readBlock 同一口径，避免拼出畸形写请求）
-    if (writeSid === 0x2E) {
-      if (!Number.isFinite(lid) || lid < 0 || lid > 0xffff) {
-        throw new CodingError(`UDS DID 0x${Number(lid).toString(16)} 超出 2 字节`);
-      }
-    } else if (!Number.isFinite(lid) || lid < 0 || lid > 0xff) {
-      throw new CodingError(`KWP LID 0x${Number(lid).toString(16)} 超出 1 字节`);
+    // 标识符范围校验：参考诊断仪 SendUdsWriteSidPidCmd@libPORSCHE_READWRITE.so:0xfded4
+    //   对 pid **不做范围判断** —— 0x2E 分支 `lsr r6,#8` + `strb` 存 hi/lo 两字节，
+    //   0x3B 分支只有一次 `strb r6`（取低字节）。
+    //   故这里只拦非法值（负数/非有限/超 2 字节），0x3B 的高字节按原厂行为丢弃，
+    //   不再拒写（拒写会让真值表里 41 条 write=0x3B 且 pid≥0x100 的条目无法写入）。
+    if (!Number.isFinite(lid) || lid < 0 || lid > 0xffff) {
+      throw new CodingError(
+        `标识符 0x${Number(lid).toString(16)} 超出 2 字节（writeSid=0x${Number(writeSid).toString(16)}）`);
     }
     // 读服务解析（参考诊断仪 记录语义）：
     //   readSid∈{21,22,1A} → 按记录发读帧；readSid=0/其他 → 记录无读服务，
@@ -2025,11 +2030,15 @@ export class Coder {
     // 6. 写入（SID 与读成对，不再写死 3B）
     const hex = after.map((b) => b.toString(16).padStart(2, '0')).join('');
     this._say(`  写入 ${writeSid.toString(16).toUpperCase()} 0x${lid.toString(16)} …`);
-    // ⚠️ LID 位宽随 SID（抓包实测）：0x3B 用 1 字节 LID，0x2E 用 2 字节 DID
-    const lidBytes = (writeSid === 0x2E) ? 4 : 2;
+    // ⚠️ LID 位宽随 SID **与平台**（参考诊断仪两个写包装逐指令复核，见 schema.js writeLidBytes）：
+    //   通用版 0xfded4：0x2E → 2B BE；0x3B → 只取低字节
+    //   9x7 版 0x1084c4：0x2E → 2B BE；0x3B → pid<0x100 取 1B（pid==0x0A 改写 0x04）、
+    //                   pid>=0x100 取 2B BE
+    const lidEnc = writeLidBytes(lid, writeSid, p.platform);
+    const lidHex = lidEnc.hex;
     const wr = await this.uds(
       `${writeSid.toString(16).toUpperCase().padStart(2, '0')}` +
-      `${lid.toString(16).toUpperCase().padStart(lidBytes, '0')}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });
+      `${lidHex}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });
     // 正响应 SID = 写 SID + 0x40（3B→7B / 2E→6E）。地址错/串线时不能拿别的正响应当写成功。
     const wantWriteSid = (writeSid + 0x40) & 0xff;
     if (!wr.body.length || wr.body[0] !== wantWriteSid) {
@@ -2037,10 +2046,11 @@ export class Coder {
         `写服务 ${writeSid.toString(16)} 响应异常：期望 ${wantWriteSid.toString(16)}，` +
         `实得 ${wr.body.map((b) => b.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
     }
-    const wrHdr = writeSid === 0x2E ? 3 : 2;
-    const wrIdOk = wr.body.length >= wrHdr && (writeSid === 0x2E
-      ? (wr.body[1] === ((lid >> 8) & 0xff) && wr.body[2] === (lid & 0xff))
-      : (wr.body[1] === (lid & 0xff)));
+    // 回显按**线上实际标识符**校验（9x7 的 pid==0x0A 线上是 0x04，不是记录里的 0x0A）。
+    const wrHdr = lidEnc.wide ? 3 : 2;
+    const wrIdOk = wr.body.length >= wrHdr && (lidEnc.wide
+      ? (wr.body[1] === ((lidEnc.wireLid >> 8) & 0xff) && wr.body[2] === (lidEnc.wireLid & 0xff))
+      : (wr.body[1] === (lidEnc.wireLid & 0xff)));
     if (!wrIdOk) {
       throw new CodingError(`写 ${lid.toString(16)} 回显标识符不符：`
         + `${wr.body.map((b) => b.toString(16).padStart(2, '0')).join(' ')}`);

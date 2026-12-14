@@ -385,7 +385,7 @@
       {
         "file": "src/coder.js",
         "role": "REQUEST",
-        "anchor": "`${lid.toString(16).toUpperCase().padStart(lidBytes, '0')}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });"
+        "anchor": "`${lidHex}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });"
       },
       {
         "file": "src/coder.js",

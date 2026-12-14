@@ -47,8 +47,9 @@ pools[4] ——                          不解析          非链记录
 
 DID 语义
 --------
-``readSid == 0x22`` → ``DID = (prefix[4] << 8) | prefix[3]``（16 位）；
-``readSid in (0x21, 0x1A)`` → **保持单字节** ``prefix[3]``（KWP 套 16 位会写坏帧）。
+**所有 readSid** → ``DID = (prefix[4] << 8) | prefix[3]``。
+（旧文档说 0x21/0x1A 保持单字节，2026-12-10 已推翻：真值表实测 77 条 KWP 的
+prefix[4] ≠ 0，参考诊断仪按 pid 值发 1 或 2 字节。位宽属帧构造，不属 DID 值。）
 
 用法
 ----
@@ -93,10 +94,19 @@ def did_from_prefix(pre: bytes, read_sid: int) -> int:
         read_sid: 读 SID。
 
     Returns:
-        readSid==0x22 时返回 16 位 DID ``(pre[4]<<8)|pre[3]``；
-        其余（含 KWP 0x21/0x1A）返回单字节 ``pre[3]``。
+        一律返回 16 位 DID ``(pre[4]<<8)|pre[3]``。
+    ★ 2026-12-10：旧规则「0x1a/0x21 只取 pre[3]」**是错的** —— 真值表实测 77 条
+      0x1a/0x21 的 pre[4] ≠ 0（0x87/0xD0/0xF0）。铁证：① 参考诊断仪
+      OdxSendUdsReadSidPidCmdStand@libPORSCHE_COMM.so:0x138c0 按 pid **值**分支
+      （`cmp r6,#0x100` / `cmp r6,#0xff`），pid≥0x100 发 2 字节 BE；② 9X7 PAS 同模块
+      同变体并存 `1a…9a000000`（版本：）与 `1a…9a870000`（ELV 数据记录版本），chain
+      不同 —— prefix[4] 不算 DID 则二者是同一 DID 指向两个 chain，不成立。
+      故 DID **值**一律 (pre[4]<<8)|pre[3]；**位宽**是帧构造的事：
+        读 0x22/0x31 → 恒 2 字节 BE；读 0x1a/0x21 → pid<0x100 发 1 字节，≥0x100 发 2 字节
+        写 0x2E → 恒 2 字节 BE；写 0x3B → 恒取低字节（0xfdf84 单次 `strb r6`）
+
     """
-    if read_sid == 0x22 and len(pre) >= 7:
+    if len(pre) >= 7:
         return (pre[4] << 8) | pre[3]
     return pre[3] if len(pre) > 3 else 0
 

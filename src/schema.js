@@ -86,6 +86,37 @@ export function validateParam(p) {
 export const READ_SIDS = Object.freeze([0x21, 0x22, 0x1A]);
 export const WRITE_SIDS = Object.freeze([0x3B, 0x2E]);
 
+/**
+ * 写帧 LID 编码（参考诊断仪两个写包装，机器码逐指令实证 —— 禁自创）：
+ *
+ * 通用版 SendUdsWriteSidPidCmd@libPORSCHE_READWRITE.so:0xfded4
+ *   0x2E → 2B BE（0xfdf22 cmp.w sl,#0x2e / 0xfdf28 存 hi+lo）
+ *   0x3B → **只取低字节**（0xfdf7e cmp.w sl,#0x3b / 0xfdf84 单次 strb r6）
+ *
+ * 9x7 版 SendUdsWriteSidPidCmdFor9x7@0x1084c4（仅 9X7 平台记录走此路径）
+ *   0x2E → 2B BE
+ *   0x3B → pid < 0x100 取 1B；pid ≥ 0x100 取 **2B BE**
+ *          （0x10856c cmp.w r6,#0x100 分流）
+ *          pid == 0x0A **改写为 0x04**（0x1085de cmp r6,#0xa / 0x1085e2 moveq r6,#4
+ *          / 0x1085e4 strb.w r6,[sp,#0x803] —— 单字节存储）
+ *
+ * 平台归属证据：9X7_ALLDATA.BIN 的记录用 u32 SID 编码（7,167 条），其余 13 平台
+ * 全用 u8 编码 —— 9x7 写包装只服务 9X7 平台。
+ *
+ * @returns {{hex:string, wide:boolean, wireLid:number}} hex=线上字节；wide=是否 2B；
+ *          wireLid=线上实际标识符（0x0A 改写后为 0x04），用于回显校验。
+ */
+export function writeLidBytes(lid, writeSid, platform) {
+  const L = Number(lid);
+  const ws = Number(writeSid);
+  const is9x7 = String(platform || '').toUpperCase() === '9X7';
+  const be16 = (v) => v.toString(16).toUpperCase().padStart(4, '0');
+  if (ws === 0x2E) return { hex: be16(L), wide: true, wireLid: L };
+  if (is9x7 && L >= 0x100) return { hex: be16(L), wide: true, wireLid: L };
+  if (is9x7 && L === 0x0A) return { hex: '04', wide: false, wireLid: 0x04 };
+  return { hex: (L & 0xff).toString(16).toUpperCase().padStart(2, '0'), wide: false, wireLid: L & 0xff };
+}
+
 /** 记录自带读服务是否可发读帧 */
 export function hasReadService(p) {
   return READ_SIDS.includes(Number(p && p.readSid));

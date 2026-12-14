@@ -420,7 +420,7 @@ if (!TRUTH) {
       coder.family = fam;
       await coder.enterSession(0x89, { family: fam });
       const blk = await coder.readBlock(Number(sample.lid) & (rdSid === 0x22 ? 0xffff : 0xff), rdSid);
-      const frames = ecu.txLog.filter((c) => !c.startsWith('AT'));
+      const frames = ecu.txLog.filter((c) => !/^(AT|ST)/.test(c));
       const wantFrame = (rdSid === 0x22 ? '22' : rdSid.toString(16))
         + (Number(sample.lid) & (rdSid === 0x22 ? 0xffff : 0xff)).toString(16)
           .padStart(rdSid === 0x22 ? 4 : 2, '0');

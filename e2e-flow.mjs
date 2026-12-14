@@ -216,7 +216,7 @@ console.log('\n[5b] 1a/2e 记录写入帧断言（出帧=2E 按记录格式，�
   };
   const r = await c.applyChange(p, 0x11, { dryRun: false, session: 0x89, secLevel: 0x09 });
   ok('1a/2e 写入成功（备份→写→回读）', !!r && r.dryRun === false && !!r.readback);
-  const frames = m.txLog.filter((x) => !x.startsWith('AT'));
+  const frames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
   // ⚠️ txLog 的语义是「**线上**帧」：载荷 > 7 字节时它只有 ISO-TP 分段（`10 0E 2E 00 84 …`
   //    + `21 …` + `22 …`），不能拿它去 `startsWith('2E0084')` —— 那是业务载荷的形态。
   //    业务载荷看 txPayloads（mock-adapter 里重组后的应用层字节），线上形态另有一条断言。
@@ -293,7 +293,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   await c7.enterSession(0x89, { family: 'kwp' });
   const idn = await c7.readVehicleIdentity('kwp');
   await c7.readBlock(0xA4, 0x21).catch(() => null);
-  const frames = m7.txLog.filter((c) => !c.startsWith('AT'));
+  const frames = m7.txLog.filter((c) => !/^(AT|ST)/.test(c));
   vectorDiff('REPLAY_DME', frames);
 
   // ① 逐帧逐字节：与真日志帧序一致（KWP 流 10 89 直接建会话 → 3E 00 → 识别链 §2.1 →
@@ -418,7 +418,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   const c7b = new Coder(e7b, { tx: 0x721, rx: 0x729, ecuName: 'IC', family: 'kwp' });
   await c7b.enterSession(0x89, { family: 'kwp' });
   await c7b.readBlock(0x01, 0x21).catch(() => null);
-  const fB = m7b.txLog.filter((c) => !c.startsWith('AT'));
+  const fB = m7b.txLog.filter((c) => !/^(AT|ST)/.test(c));
   vectorDiff('REPLAY_IC', fB);
   ok('IC 帧序逐帧一致（10 89→3E 00→识别链早停→21 01）',
     JSON.stringify(fB) === JSON.stringify(['1089', '3E00', '1A9F', '1A87', '1A84', '2101']), JSON.stringify(fB));
@@ -497,7 +497,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
       !!hit && hit.tx === 0x0714 && hit.rx === 0x077E
       && probed.length === 1 && probed[0] === 0x0714,
       hit && `bind=0x${hit.tx.toString(16)}/0x${hit.rx.toString(16)} probed=${probed.map((t) => '0x' + t.toString(16)).join(',')}`);
-    const icFrames = mIC.txLog.filter((c) => !c.startsWith('AT'));
+    const icFrames = mIC.txLog.filter((c) => !/^(AT|ST)/.test(c));
     ok('首选即命中：txLog 非 AT 恰好 1 条（3E00，无 21/1A/22 探针链）',
       icFrames.length === 1 && icFrames[0] === '3E00', icFrames.join(','));
 
@@ -533,7 +533,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   const refBody = (refHex.match(/../g) || []).map((h) => parseInt(h, 16));
   const refPayload = (refBody[0] === 0x61 && refBody[1] === 0xA1) ? refBody.slice(2) : [];
   const blk78 = await c78.readBlock(0xA1, 0x21).catch(() => null);
-  const f78 = m78.txLog.filter((c) => !c.startsWith('AT'));
+  const f78 = m78.txLog.filter((c) => !/^(AT|ST)/.test(c));
   const samePayload = !!blk78 && refPayload.length > 0
     && blk78.length === refPayload.length && blk78.every((b, i) => (b & 0xff) === refPayload[i]);
   ok('7F 78 续等后拿到正响应（返回体 = 61A1 之后的载荷，逐字节相等）',
@@ -555,7 +555,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   });
   const cNrc = new Coder(new Elm327(mNrc, { timeoutMs: 2000 }), { tx: 0x7E0, rx: 0x7E8 });
   await cNrc.readBlock(0xA2, 0x21).catch((e) => { nrcErr = e; });
-  const fNrc = mNrc.txLog.filter((c) => !c.startsWith('AT'));
+  const fNrc = mNrc.txLog.filter((c) => !/^(AT|ST)/.test(c));
   ok('其余 NRC 单发不重试（0x12 一次即败、错误上浮）',
     !!nrcErr && nrcErr.nrc === 0x12 && fNrc.filter((f) => f === '21A2').length === 1,
     nrcErr && nrcErr.message);
@@ -583,7 +583,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   const did718 = it718 ? (it718.lid & 0xffff) : -1;
   const replayDid718 = 0x0600;
   await c7d.readBlock(replayDid718, 0x22).catch(() => null);
-  const f718 = m7d.txLog.filter((c) => !c.startsWith('AT'));
+  const f718 = m7d.txLog.filter((c) => !/^(AT|ST)/.test(c));
   vectorDiff('REPLAY_718', f718);
   const golden718 = ['1003', '3E00', '1A9F', '22F1A2', '1A87', '1A84', '1089', '221102', '1003', '22F190', '220600'];
   ok('UDS 车帧序逐帧逐字节一致（10 03 流）', JSON.stringify(f718) === JSON.stringify(golden718), JSON.stringify(f718));
@@ -688,7 +688,7 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
     const did = lid.toString(16).padStart(4, '0').toUpperCase();
     m8.replay.push({ req: `22${did}`, resp: `7E8 04 62 ${did.slice(0, 2)} ${did.slice(2)} 11` });
     await c8.readBlock(lid, 0x22).catch(() => null);
-    const frames = m8.txLog.filter((c) => !c.startsWith('AT'));
+    const frames = m8.txLog.filter((c) => !/^(AT|ST)/.test(c));
     vectorDiff('REPLAY_PSM', frames);
     ok('PSM 读帧=22 <DID16>（UDS 形态）', frames.includes(`22${did}`) && !frames.some((f) => /^21/.test(f)), frames.join(','));
   }
@@ -723,7 +723,7 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
     const did = lid.toString(16).padStart(4, '0').toUpperCase();
     m8b.replay.push({ req: `22${did}`, resp: `7E8 04 62 ${did.slice(0, 2)} ${did.slice(2)} 11` });
     await c8b.readBlock(lid, 0x22).catch(() => null);
-    const frames = m8b.txLog.filter((c) => !c.startsWith('AT'));
+    const frames = m8b.txLog.filter((c) => !/^(AT|ST)/.test(c));
     vectorDiff('REPLAY_BCM', frames);
     ok('BCM 读帧=22 <DID16>（UDS 形态）', frames.includes(`22${did}`) && !frames.some((f) => /^21/.test(f)), frames.join(','));
     ok('重放零未命中（PSM/BCM 每帧都有脚本应答）',
@@ -818,7 +818,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
   const frame = featureFramesFor('measure', measureItem)[0] || '';
   m13.txLog.length = 0;
   try { await e13.cmd(frame, 120, { noDelay: true }); } catch { /* 空回执按门禁判定 */ }
-  const sent = m13.txLog.filter((c) => !c.startsWith('AT'));
+  const sent = m13.txLog.filter((c) => !/^(AT|ST)/.test(c));
   ok('F13 测量记录 → elm.cmd 实发帧 22<DID16>（逐帧可达）',
     /^22[0-9A-F]{4}$/.test(frame) && sent.includes(frame),
     `frame=${frame} txLog=${sent.join(',')}`);
@@ -837,7 +837,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
   const actLiteralOk = Number(actItem.did) !== 0x0101 || actFrame === '2F010103FF000000';
   m13.txLog.length = 0;
   try { await e13.cmd(actFrame, 120, { noDelay: true }); } catch { /* 空回执按门禁判定 */ }
-  const sent2 = m13.txLog.filter((c) => !c.startsWith('AT'));
+  const sent2 = m13.txLog.filter((c) => !/^(AT|ST)/.test(c));
   ok('F13 执行器记录 → elm.cmd 实发帧 2F<DID><controlOption><state>（8 字节逐字节相等 + 逐帧可达）',
     actFrame === actExpect && actFrame.length === 16 && actLiteralOk && sent2.includes(actFrame),
     `frame=${actFrame} expect=${actExpect} 实测字面值=${actLiteralOk} txLog=${sent2.join(',')}`);
@@ -855,7 +855,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
     + runParams;
   m13.txLog.length = 0;
   try { await e13.cmd(runFrame, 120, { noDelay: true }); } catch { /* 空回执按门禁判定 */ }
-  const sent2b = m13.txLog.filter((c) => !c.startsWith('AT'));
+  const sent2b = m13.txLog.filter((c) => !/^(AT|ST)/.test(c));
   ok('F13 执行器 31 记录 → elm.cmd 实发帧 31<sub><RID><params>（带参数，逐字节相等 + 逐帧可达）',
     runFrame === runExpect && runParams.length > 0
       && runFrame.length === 8 + runParams.length && sent2b.includes(runFrame),
@@ -876,7 +876,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
     + rtParams;
   m13.txLog.length = 0;
   try { await e13.cmd(routineFrame, 120, { noDelay: true }); } catch { /* 空回执按门禁判定 */ }
-  const sent3 = m13.txLog.filter((c) => !c.startsWith('AT'));
+  const sent3 = m13.txLog.filter((c) => !/^(AT|ST)/.test(c));
   ok('F13 例程模板记录 → elm.cmd 实发帧 31<sub><RID16>[<params>]（逐字节相等 + 逐帧可达）',
     routineFrame === routineExpect && /^31[0-9A-F]{6}(?:[0-9A-F]{2})*$/.test(routineFrame)
       && sent3.includes(routineFrame),
@@ -960,7 +960,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
     perGroupFrames += 1;
     m13.txLog.length = 0;
     try { await e13.cmd(f, 120, { noDelay: true }); } catch { /* 空回执按门禁判定 */ }
-    if (m13.txLog.filter((c) => !c.startsWith('AT')).includes(f)) perGroupSent += 1;
+    if (m13.txLog.filter((c) => !/^(AT|ST)/.test(c)).includes(f)) perGroupSent += 1;
   }
   ok('F13 每组抽 1 条 → elm.cmd 实发帧（全量分组逐帧可达 X/X）',
     perGroupFrames === mView.pages.length && perGroupSent === perGroupFrames && perGroupSent > 0,

@@ -16,7 +16,7 @@ import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
 import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
-import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
+import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { makeProvider, pickVariant } from './seedkey.js';
 import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom } from './variant.js';
 import { MODULE_TO_ECUID as MODULE_TO_ECUID_MAP, MODULE_TO_ECUID_LEGACY, SYSTEM_TO_ECUID } from './module-ecu-map.js';
@@ -4375,9 +4375,10 @@ async function restoreCoding(sysLabel) {
       }
       const isKwp = readSid !== 0x22;
       const sidHex = writeSid.toString(16).toUpperCase().padStart(2, '0');
-      // ⚠️ 2026-11-10 修：0x2E 的 DID 是 **2 字节**，此前一律 padStart(2) →
-      //    `2E 2A ...`（1 字节 DID）发出去，写的是 0x002A 之外的错地址；UDS 模块恢复必错。
-      const lidHex = Number(b.lid).toString(16).toUpperCase().padStart(writeWide ? 4 : 2, '0');
+      // ⚠️ LID 位宽随 SID **与平台**（schema.js writeLidBytes，参考诊断仪两个写包装逐指令实证）：
+      //    通用版 0x3B 只取低字节；9x7 版 0x3B pid>=0x100 取 2B BE、pid==0x0A 改写 0x04。
+      const lidEnc = writeLidBytes(b.lid, writeSid, b.platform);
+      const lidHex = lidEnc.hex;
       try {
         await coder.securityAccess(0x09, isKwp);
         const wr = await coder.uds(`${sidHex}${lidHex}${b.raw.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });
@@ -4386,9 +4387,9 @@ async function restoreCoding(sysLabel) {
           throw new Error(`写响应异常：期望 ${want.toString(16)}，实得 `
             + (wr.body.map((x) => x.toString(16).padStart(2, '0')).join(' ') || '(空)'));
         }
-        const idOk = writeWide
-          ? (wr.body[1] === ((b.lid >> 8) & 0xff) && wr.body[2] === (b.lid & 0xff))
-          : (wr.body[1] === (b.lid & 0xff));
+        const idOk = lidEnc.wide
+          ? (wr.body[1] === ((lidEnc.wireLid >> 8) & 0xff) && wr.body[2] === (lidEnc.wireLid & 0xff))
+          : (wr.body[1] === (lidEnc.wireLid & 0xff));
         if (!idOk) throw new Error('写回显标识符不符');
         const back = await coder.readBlock(b.lid, readSid);
         const ok = back.map((x) => x.toString(16).padStart(2, '0')).join('') === b.raw.toUpperCase();
@@ -5165,8 +5166,8 @@ async function showSysExtra(f) {
       //   旧写法 idPad 只按 readSid → 混族记录（readSid=0x21 / writeSid=0x2E）会把
       //   2 字节 DID 拼成 1 字节，写错地址。coder._readBlockImpl 已按 readSid 处理读帧，
       //   这里 readPad 仅供 UI 位宽校验，writePad 才是写帧拼装用。
-      return { readSid, writeSid, readPad: readSid === 0x22 ? 4 : 2,
-               writePad: writeSid === 0x2E ? 4 : 2,
+      return { readSid, writeSid, platform: rec.platform, readPad: readSid === 0x22 ? 4 : 2,
+               writePad: writeLidBytes(lid, writeSid, rec.platform).wide ? 4 : 2,
                isKwp: readSid !== 0x22 };
     };
     const progRun = async (verb, fn, prepare = null) => {
@@ -5179,9 +5180,12 @@ async function showSysExtra(f) {
         toast('err', '缺记录 SID', '按规格未覆盖：读写 SID 只认编码记录（prefix[0]/[1]），不做协议族一刀切 —— 请先进入模块');
         return;
       }
-      const { readPad } = pp0;
-      if (lid < 0 || lid > (readPad === 4 ? 0xffff : 0xff)) {
-        toast('err', 'LID 超出位宽', readPad === 4 ? 'UDS DID 为 2 字节（0000–FFFF）' : 'KWP LID 为 1 字节（00–FF）');
+      // ★ 2026-12-10：不再按 readSid 卡 1 字节。参考诊断仪
+      //   OdxSendUdsReadSidPidCmdStand@0x138c0 对 0x1a/0x21 **按 pid 值**决定发 1 还是
+      //   2 字节（pid≥0x100 发 2 字节 BE），真值表实测 77 条 KWP 的 pid≥0x100。
+      //   旧校验会把这些条目直接拒掉。位宽由 coder._readBlockImpl 按值决定。
+      if (lid < 0 || lid > 0xffff) {
+        toast('err', 'LID 超出位宽', '标识符上限 2 字节（0000–FFFF）；实际帧宽由读服务按值决定');
         return;
       }
       // ★ 2026-11-13 T03-g：prompt() 等阻塞式用户输入必须在**写锁之外**完成。
@@ -5233,9 +5237,12 @@ async function showSysExtra(f) {
       if (!WRITE_SIDS.includes(Number(writeSid))) {
         throw new Error(`记录 writeSid=${writeSid == null ? '缺' : '0x' + Number(writeSid).toString(16)} 非写服务（参考诊断仪 写帧仅 0x3B/0x2E）—— 只读，不写`);
       }
-      // 混族记录：写 SID 的标识符位宽容不下该 LID → 拒写（不猜、不截断）。
-      if (lid > (writePad === 4 ? 0xffff : 0xff)) {
-        throw new Error(`LID 0x${lid.toString(16)} 超出写服务 0x${Number(writeSid).toString(16)} 的标识符位宽 —— 已中止`);
+      // ★ 2026-12-10：不再按 writeSid 卡 1 字节。参考诊断仪
+      //   SendUdsWriteSidPidCmd@libPORSCHE_READWRITE.so:0xfded4 对 pid **不做范围判断**：
+      //   0x2E 存 hi+lo 两字节，0x3B 只有一次 `strb r6`（取低字节）。
+      //   旧校验会把真值表里 41 条 write=0x3B 且 pid≥0x100 的条目拒掉。
+      if (lid < 0 || lid > 0xffff) {
+        throw new Error(`LID 0x${lid.toString(16)} 超出 2 字节 —— 已中止`);
       }
       await coder.enterSessionFor('coding', { skipIdent: true, strictSession: true });
       const cur = await coder.readBlock(lid, readSid);
@@ -5248,14 +5255,17 @@ async function showSysExtra(f) {
       //   点「写编程块」必抛 ReferenceError。族判定与 coder._applyChangeInner 同口径（读 SID）。
       await coder.securityAccess(0x09, isKwp);
       const sidHex = writeSid.toString(16).toUpperCase().padStart(2, '0');
-      const lidHex = Number(lid).toString(16).toUpperCase().padStart(writePad, '0');
+      // 位宽随写 SID **与平台**（schema.js writeLidBytes，参考诊断仪两个写包装逐指令实证）：
+      //   通用版 0x3B 只取低字节；9x7 版 0x3B pid>=0x100 取 2B BE、pid==0x0A 改写 0x04。
+      const lidEnc = writeLidBytes(lid, writeSid, pp0 && pp0.platform);
+      const lidHex = lidEnc.hex;
       try {
         const wr = await coder.uds(`${sidHex}${lidHex}${clean.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });
         const want = (Number(writeSid) + 0x40) & 0xff;
         if (!wr.body.length || wr.body[0] !== want) throw new Error('写响应 SID 不符');
-        const idOk = writeSid === 0x2E
-          ? (wr.body[1] === ((lid >> 8) & 0xff) && wr.body[2] === (lid & 0xff))
-          : (wr.body[1] === (lid & 0xff));
+        const idOk = lidEnc.wide
+          ? (wr.body[1] === ((lidEnc.wireLid >> 8) & 0xff) && wr.body[2] === (lidEnc.wireLid & 0xff))
+          : (wr.body[1] === (lidEnc.wireLid & 0xff));
         if (!idOk) throw new Error('写回显标识符不符');
         const back = await coder.readBlock(lid, readSid);
         const ok = back.map((b) => b.toString(16).padStart(2, '0')).join('') === clean.toUpperCase();
