@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { Coder } from '../src/coder.js';
 import { injectField, fieldInRange } from '../src/schema.js';
 import { pickVariant, makeProvider } from '../src/seedkey.js';
+import { makeResolverProvider } from '../src/seedkey-resolver.js';
 import {
   WRITE_GATE,
   writeProfileFromAlignment,
@@ -40,6 +41,10 @@ const fakeElm = () => {
 const coder = () => new Coder(fakeElm(), { tx: 0x7e0, rx: 0x7e8, ecuName: 'P0', verbose: false });
 const field8 = { byte: 0, bit: 0, bitsize: 8, min: 0, max: 255, kind: 'number', name: 'u8' };
 const APP_SRC = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+// P0-02 之后：测试里要「可写」的 provider 必须来自 manifest 绑定工厂，
+// 裸对象 {verified:true} 不再能通过 seedKeyProviderVerified()。mode 0x05 有
+// 包内 SO 字节签名 + 落盘可复算向量，是生产同一条工厂路径。
+const verifiedProvider = () => makeResolverProvider(0x05, { ecuId: null });
 
 // P0-03: impossible values must fail before any mutation/wire operation.
 {
@@ -51,7 +56,7 @@ const APP_SRC = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   const c = coder();
   c.diagProfile = { verified: true, reason: 'test' };
   c.writeRelease = true;
-  c.seedKeyProvider = { name: 'verified', verified: true, calc: () => Uint8Array.of(1, 2) };
+  c.seedKeyProvider = verifiedProvider();
   let err = null;
   try {
     await c.applyChange({
@@ -74,10 +79,14 @@ const APP_SRC = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   const canWrite = seed.seedKeyProviderVerified;
   ok('P0_SEEDKEY verified helper exists', typeof canWrite === 'function');
   if (typeof canWrite === 'function') {
-    const verified = makeProvider({ variant: '9x7GW', algo: 'A', verified: true });
+    const verified = verifiedProvider();
     const unverifiedExact = makeProvider(pickVariant('EPB'));
     const unverifiedAlias = makeProvider(pickVariant('BV_Allrad'));
-    ok('P0_SEEDKEY verified provider accepted', canWrite(verified) === true);
+    const forged = { ...verified, verified: true, calc: verified.calc };
+    ok('P0_SEEDKEY manifest-bound provider accepted', canWrite(verified) === true);
+    ok('P0_SEEDKEY forged plain verified:true rejected', canWrite(forged) === false);
+    ok('P0_SEEDKEY self-reported makeProvider(verified:true) rejected',
+      canWrite(makeProvider({ variant: '9x7GW', algo: 'A', verified: true })) === false);
     ok('P0_SEEDKEY exact unverified provider rejected',
       unverifiedExact.verified === false && canWrite(unverifiedExact) === false);
     ok('P0_SEEDKEY alias unverified provider rejected',
@@ -105,7 +114,7 @@ const APP_SRC = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
 {
   const c = coder();
   c.diagProfile = { verified: true, reason: 'test' };
-  c.seedKeyProvider = { name: 'verified', verified: true, calc: () => Uint8Array.of(1, 2) };
+  c.seedKeyProvider = verifiedProvider();
   const attempts = [
     ['security', () => c.securityAccessEx({ level: 0x09, kwp: false }), /^(17|27)/i],
     ['write', () => c.uds('2E002100'), /^2E/i],

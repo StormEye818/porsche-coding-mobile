@@ -32,7 +32,7 @@ import { setRoutineGateItems, assertDrivableRoutine } from './routine-gate.js';
 // 地址探测指令（已逆，见 ECU-ADDRESSING-20261019.md §8）
 // sel=blockKey → 探测命令，用响应 flags 消歧候选地址
 // ★ 2026-11-05 终审②：PROBE_CMD_BY_ECU/DEFAULT_PROBE_CMD 随手工猜测桥退役（探测族报文走 blockKey 映射）。
-import { makeResolverProvider, SeedKeyUnresolvedError, resolveKeyByName, resolveKey } from './seedkey-resolver.js';
+import { makeResolverProvider, makeBoundVariantProvider, makeBoundNonAsapProvider, SeedKeyUnresolvedError, resolveKeyByName, resolveKey } from './seedkey-resolver.js';
 import { nonAsapForName, nonAsapForModule, platformForModel } from './seedkey-nonasap.js';
 import { variantForName, NAME_TO_VARIANT } from './seedkey-name-map.js';
 
@@ -3124,12 +3124,12 @@ async function enterSystem(sys) {
         try {
           const ctx = { platform: plat, module: naKey };
           const chk = resolveKeyByName(naKey, null, ctx);   // 预检：算法在不在
-          coder.seedKeyProvider = {
-            name: `nonasap:${naEntry.algo}`,
-            verified: true,
-            calc(seedBytes, _lv) { return resolveKeyByName(naKey, seedBytes, ctx).key; },
-          };
-          log(`  seed/key：非 ASAP1A「${naKey}」${plat ? `（${plat}）` : ''}→ ${chk.algo}`, 'ok');
+          // ★ P0-02：不再自报 verified:true。走受控工厂；SA2 暂无包内可复算向量 →
+          //   返回未绑定 provider，seedKeyProviderVerified() 会拒写（fail closed）。
+          coder.seedKeyProvider = makeBoundNonAsapProvider(naEntry.algo, naKey, ctx);
+          log(`  seed/key：非 ASAP1A「${naKey}」${plat ? `（${plat}）` : ''}→ ${chk.algo}`
+            + (seedKeyProviderVerified(coder.seedKeyProvider) ? '' : '（无包内向量绑定，只读）'),
+          seedKeyProviderVerified(coder.seedKeyProvider) ? 'ok' : 'warn');
         } catch (e) {
           coder.seedKeyProvider = null;
           log(`  ⚠ 「${naKey}」的非 ASAP1A 算法未就绪：${e.message}`, 'warn');
@@ -3155,17 +3155,14 @@ async function enterSystem(sys) {
         //    而不是等到用户按写入才抛异常。此前无条件记 ok，日志会骗人。
         let naOk = true, naWhy = '';
         try { resolveKeyByName(hitName, null); } catch (e) { naOk = false; naWhy = e.message; }
-        coder.seedKeyProvider = naOk ? {
-          name: `asap:${String(variant).slice(0, 16)}`,
-          verified: true,
-          calc(seedBytes, _lv) {
-            // ⚠️ 直接传 **原始 seed 字节**：非 ASAP1A 的 seedLen 可能是 2，
-            //    压成 32 位再解回来会丢字节（2026-10-17 踩过）。
-            return resolveKeyByName(hitName, seedBytes).key;
-          },
-        } : null;
-        if (naOk) log(`  seed/key：名字「${hitName}」→ 变体 ${String(variant).slice(0, 16)}（原厂权威表）`, 'ok');
-        else log(`  ⚠ 「${hitName}」的变体 ${String(variant).slice(0, 16)} 尚未解出：${naWhy} —— 只读`, 'warn');
+        // ★ P0-02：走受控工厂，仅当该变体在 manifest 里有 SO 字节签名 + 可复算向量
+        //   才铸造可写 provider；否则保持未绑定（verified:false）由写入闸拒绝。
+        coder.seedKeyProvider = naOk ? makeBoundVariantProvider(variant, hitName) : null;
+        if (naOk) {
+          const bound = seedKeyProviderVerified(coder.seedKeyProvider);
+          log(`  seed/key：名字「${hitName}」→ 变体 ${String(variant).slice(0, 16)}（原厂权威表）`
+            + (bound ? '' : '（无包内向量绑定，只读）'), bound ? 'ok' : 'warn');
+        } else log(`  ⚠ 「${hitName}」的变体 ${String(variant).slice(0, 16)} 尚未解出：${naWhy} —— 只读`, 'warn');
       } else {
         const v = pickVariant(sys.label) || (sys.modules || []).map((m) => pickVariant(m)).find(Boolean) || null;
         coder.seedKeyProvider = v ? makeProvider(v) : null;

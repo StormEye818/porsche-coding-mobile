@@ -33,6 +33,7 @@
  */
 
 import { pswCalc, INLINE_MODES, PENDING_MODES, ROTATE_COMBINE_MODES, ROTATE_COMBINE32_MODES, FEISTEL_MODES, WORDVM_PROGRAMS, RAW_MODE_FNS } from './seedkey-pswcalc.js';
+import { mintBoundProvider } from './seedkey.js';
 import { computeVariantKey, SA2_PROGRAMS, INLINE_ADD, INLINE_SPECIAL, INLINE_MULADD } from './seedkey-registry.js';
 import { variantForName } from './seedkey-name-map.js';
 import { nonAsapResolve, computeNonAsapKey, NON_ASAP_BY_NAME, platformForModel } from './seedkey-nonasap.js';
@@ -225,7 +226,11 @@ export { pswCalc, INLINE_MODES, PENDING_MODES };
 
 /**
  * 造一个 `coder.seedKeyProvider` 插槽值，走 原厂 的 mode 表。
- * 供 `coder.securityAccess` 直接用；算不出的会抛 SeedKeyUnresolvedError（调用方拒写）。
+ *
+ * ★ 2026-12 P0-02：不再写死 `verified:true`。先尝试经
+ *   `mintBoundProvider('mode:0x…')` 用 SO 字节签名 + 落盘向量绑定；
+ *   没有绑定（如 0x1D 运行时态）或向量复算不一致就返回未绑定对象，
+ *   `seedKeyProviderVerified()` 会拒绝它进入安全访问（fail closed）。
  *
  * @param {number} mode   DRIVELINKS 的 mode
  * @param {object} [ctx]  { ecuId, name }
@@ -239,40 +244,84 @@ export function makeResolverProvider(mode, ctx = {}) {
     // 算不出来 → 保守按「要 key」，让 securityAccessEx 走拒写分支
     needsKey = true;
   }
-  return {
-    name: `原厂-mode-0x${(mode >>> 0).toString(16).padStart(2, '0')}` +
-          (ctx.name ? `(${ctx.name})` : ''),
-    verified: true,          // 算法本身是照抄 原厂 的；变体覆盖见 coverageSummary
+  const name = `原厂-mode-0x${(mode >>> 0).toString(16).padStart(2, '0')}` +
+               (ctx.name ? `(${ctx.name})` : '');
+  const calc = (seedBytes, _level) => {
+    const b = Array.from(seedBytes);
+    let s;
+    if (b.length === 2) {
+      // 2 字节 seed：原厂 里 uVar8 = CONCAT11(b0,b1)，仍当 u32 用
+      s = ((b[0] << 8) | b[1]) >>> 0;
+    } else if (b.length === 4) {
+      s = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
+    } else {
+      throw new Error(`seed 长度 ${b.length} ≠ 2/4，拒绝计算（绝不静默截断）`);
+    }
+    const r = resolveKey(mode, s, ctx);
+    const n = r.outlen | 0;
+    // ⚠️ outlen=0（原厂 无 case）时返回空数组，由 securityAccessEx 拦住，
+    //    绝不把 `00 00 00 00` 当真 key 发出去（NRC 0x35 → 0x36 锁死）。
+    if (n === 0) return new Uint8Array(0);
+    const k = r.key >>> 0;
+    const all = [(k >>> 24) & 0xff, (k >>> 16) & 0xff, (k >>> 8) & 0xff, k & 0xff];
+    return Uint8Array.from(all.slice(4 - Math.min(n, 4)));
+  };
+  const unbound = {
+    name,
+    verified: false,
     mode,
-    // ★ 2026-11-12：把 calc() 里写死的宽度契约显式声明给 coder 的 seed 宽度闸门，
-    //   让「该算法支持哪些 seed 宽度」成为可断言的硬约束，而不是靠降级分支猜。
-    //   本 provider 的 calc 只接受 2/4 字节（其余长度直接抛错，绝不静默截断）。
     seedWidths: [2, 4],
     // ⚠️ false = 原厂 stdSeedKey 里这个 mode 没有 case，不需要发 key。
-    //    securityAccessEx 用它区分「无需解锁」与「算法算不出」，两者都拒发但报错要不同。
     needsKey,
-    calc(seedBytes, _level) {
-      const b = Array.from(seedBytes);
-      if (b.length === 2) {
-        // 2 字节 seed：原厂 里 uVar8 = CONCAT11(b0,b1)，仍当 u32 用
-        var s = ((b[0] << 8) | b[1]) >>> 0;
-      } else if (b.length === 4) {
-        s = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
-      } else {
-        throw new Error(`seed 长度 ${b.length} ≠ 2/4，拒绝计算（绝不静默截断）`);
-      }
-      const r = resolveKey(mode, s, ctx);
-      const n = r.outlen | 0;
-      // ⚠️ 必须按 outlen 取**低 n 字节**，不能一律返回 4 字节（2026-10-18 修）：
-      //    outlen=0（原厂 无 case）时此前返回 `00 00 00 00`，会被当成真 key 发出去
-      //    → NRC 0x35 → 重试吃满 → 0x36 锁死。现在返回空数组，由 securityAccessEx 拦住。
-      //    outlen=2 时 asamFinalize 已把结果放进低 16 位，取低 2 字节即可。
-      if (n === 0) return new Uint8Array(0);
-      const k = r.key >>> 0;
-      const all = [(k >>> 24) & 0xff, (k >>> 16) & 0xff, (k >>> 8) & 0xff, k & 0xff];
-      return Uint8Array.from(all.slice(4 - Math.min(n, 4)));
-    },
+    calc,
   };
+  if (!needsKey) return unbound;
+  const id = `mode:0x${(mode >>> 0).toString(16)}`;
+  try {
+    return mintBoundProvider(id, calc, { name, needsKey });
+  } catch (e) {
+    // 没有绑定 / 向量复算失败：保持未绑定，写入闸会拒。
+    return unbound;
+  }
+}
+
+/**
+ * app.js 名字分发的受控 provider 工厂（ASAP1A 变体）。
+ * 只有该变体在 manifest 里有 SO 字节签名 + 可复算向量时才铸造可写 provider。
+ *
+ * @param {string} variant ASAP1A 变体 ID
+ * @param {string} name    名字表里的键（传给 resolveKeyByName）
+ * @param {object} [ctx]   名字解析上下文
+ */
+export function makeBoundVariantProvider(variant, name, ctx = {}) {
+  const display = `asap:${String(variant).slice(0, 16)}`;
+  const calc = (seedBytes, _level) => resolveKeyByName(name, seedBytes, ctx).key;
+  const unbound = { name: display, verified: false, seedWidths: [4], needsKey: true, calc };
+  if (!variant) return unbound;
+  try {
+    return mintBoundProvider(`asap:${variant}`, calc, { name: display });
+  } catch (e) {
+    return unbound;
+  }
+}
+
+/**
+ * app.js 非 ASAP1A 名字分发的受控 provider 工厂。
+ * 包内 JS 目前无法复算 SA2 oracle → manifest 无绑定 → 保持未绑定并拒写。
+ *
+ * @param {string} algo  非 ASAP1A 算法名（仅用于显示）
+ * @param {string} name  名字表里的键
+ * @param {object} [ctx] 名字解析上下文
+ */
+export function makeBoundNonAsapProvider(algo, name, ctx = {}) {
+  const display = `nonasap:${algo}`;
+  const calc = (seedBytes, _level) => resolveKeyByName(name, seedBytes, ctx).key;
+  const unbound = { name: display, verified: false, seedWidths: [4], needsKey: true, calc };
+  try {
+    return mintBoundProvider(`nonasap:${name}`, calc, { name: display });
+  } catch (e) {
+    return unbound;
+  }
 }
 
 /**

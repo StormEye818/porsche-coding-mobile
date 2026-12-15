@@ -1,0 +1,371 @@
+#!/usr/bin/env node
+/**
+ * Build the seed/key provider byte-binding manifest (Issue #8 / P0-02).
+ *
+ * The manifest binds every writable seed/key provider to verifiable bytes that
+ * already exist inside the package:
+ *   - the exact function bytes of the original libPORSCHE_ENTERSYSPASSWORD.so
+ *     (virtual address, file offset, length, SHA-256 of the byte range);
+ *   - SHA-256 of the whole artifact;
+ *   - recomputable input/output vectors taken from landed forensic JSON, never
+ *     invented at build time.
+ *
+ * This script NEVER invents vectors. Every vector must be reproduced by the
+ * shipped JavaScript implementation before its provider is marked verified.
+ * Anything that lacks a VA, a signature, an oracle vector, or a matching JS
+ * implementation is written into `unverifiable` and stays fail-closed.
+ *
+ * Usage:
+ *   node tools/build-seedkey-provider-manifest.mjs
+ *   node tools/build-seedkey-provider-manifest.mjs --write-bindings
+ *
+ * Optional environment overrides (for a clean clone where the mapper sibling
+ * lives elsewhere):
+ *   PORSCHE_SEEDKEY_SO        absolute path to the original .so
+ *   PORSCHE_SEEDKEY_EVIDENCE  directory containing the SEEDKEY-*.json files
+ */
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { computeVariantKey } from '../src/seedkey-registry.js';
+import { resolveKey } from '../src/seedkey-resolver.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..');
+const DEFAULT_SO = '/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so';
+const DEFAULT_EVIDENCE = '/Users/se818/porsche-mapper/ref/analysis';
+const SO_PATH = process.env.PORSCHE_SEEDKEY_SO || DEFAULT_SO;
+const EVIDENCE_DIR = process.env.PORSCHE_SEEDKEY_EVIDENCE || DEFAULT_EVIDENCE;
+const MANIFEST_PATH = join(HERE, 'seedkey-provider-manifest.json');
+const SEEDKEY_SRC = join(ROOT, 'src', 'seedkey.js');
+const SCHEMA = 'seedkey-provider-binding/v1';
+const BINDING_BEGIN = '// BEGIN GENERATED SEEDKEY PROVIDER BINDINGS';
+const BINDING_END = '// END GENERATED SEEDKEY PROVIDER BINDINGS';
+
+/** Deterministic JSON: object keys sorted, arrays kept in order. */
+function stableStringify(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`;
+}
+
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+const hexToBytes = (hex) => Uint8Array.from(Buffer.from(hex, 'hex'));
+const bytesToHex = (bytes) => Buffer.from(bytes).toString('hex').toLowerCase();
+const hexVa = (n) => `0x${(n >>> 0).toString(16)}`;
+
+/** Parse a 32-bit little-endian ELF: program headers (VA -> file offset) + dynamic symbols. */
+function parseElf(data) {
+  if (data.length < 52 || data.readUInt32BE(0) !== 0x7f454c46 || data[4] !== 1) {
+    throw new Error('不是 32 位 little-endian ELF，无法做包内字节绑定');
+  }
+  const phoff = data.readUInt32LE(28);
+  const phentsize = data.readUInt16LE(42);
+  const phnum = data.readUInt16LE(44);
+  const segments = [];
+  for (let i = 0; i < phnum; i++) {
+    const o = phoff + i * phentsize;
+    segments.push({
+      type: data.readUInt32LE(o),
+      offset: data.readUInt32LE(o + 4),
+      vaddr: data.readUInt32LE(o + 8),
+      filesz: data.readUInt32LE(o + 16),
+    });
+  }
+  const shoff = data.readUInt32LE(32);
+  const shentsize = data.readUInt16LE(46);
+  const shnum = data.readUInt16LE(48);
+  const shstrndx = data.readUInt16LE(50);
+  const sections = [];
+  const sectionAt = (i) => {
+    const o = shoff + i * shentsize;
+    return {
+      nameOff: data.readUInt32LE(o),
+      type: data.readUInt32LE(o + 4),
+      addr: data.readUInt32LE(o + 12),
+      offset: data.readUInt32LE(o + 16),
+      size: data.readUInt32LE(o + 20),
+      link: data.readUInt32LE(o + 24),
+      entsize: data.readUInt32LE(o + 36),
+    };
+  };
+  for (let i = 0; i < shnum; i++) sections.push(sectionAt(i));
+  const shstr = sections[shstrndx];
+  const sectionName = (s) => {
+    const start = shstr.offset + s.nameOff;
+    return data.subarray(start, data.indexOf(0, start)).toString('utf8');
+  };
+  for (const s of sections) s.name = sectionName(s);
+  const dynsym = sections.find((s) => s.name === '.dynsym');
+  if (!dynsym || !dynsym.entsize) throw new Error('SO 缺少 .dynsym');
+  const dynstr = sections[dynsym.link];
+  const symbols = [];
+  const tableEnd = dynsym.offset + dynsym.size;
+  for (let o = dynsym.offset; o + dynsym.entsize <= tableEnd; o += dynsym.entsize) {
+    const nameOff = data.readUInt32LE(o);
+    const value = data.readUInt32LE(o + 4);
+    const size = data.readUInt32LE(o + 8);
+    const nameStart = dynstr.offset + nameOff;
+    const nameEnd = data.indexOf(0, nameStart);
+    if (nameEnd <= nameStart) continue;
+    symbols.push({
+      name: data.subarray(nameStart, nameEnd).toString('utf8'),
+      va: value & ~1, // Thumb bit is encoded in bit0 of the dynamic symbol value.
+      size,
+    });
+  }
+  const fileOffsetFor = (va) => {
+    for (const seg of segments) {
+      if (seg.type !== 1) continue; // PT_LOAD only
+      if (va >= seg.vaddr && va - seg.vaddr < seg.filesz) {
+        return seg.offset + (va - seg.vaddr);
+      }
+    }
+    return null;
+  };
+  return { symbols, fileOffsetFor };
+}
+
+/** Read a function's exact bytes from the artifact; never guess its length. */
+function functionSignature(data, elf, sym) {
+  if (!sym || sym.size <= 0) return null;
+  const off = elf.fileOffsetFor(sym.va);
+  if (off == null || off + sym.size > data.length) return null;
+  return {
+    symbol: sym.name,
+    functionVa: hexVa(sym.va),
+    fileOffset: hexVa(off),
+    functionLength: sym.size,
+    functionBytesSha256: sha256(data.subarray(off, off + sym.size)),
+  };
+}
+
+function buildAsapBindings(data, elf, selfcheck) {
+  const byId = new Map();
+  for (const c of selfcheck.cases || []) {
+    if (!c.ok || !c.expect_hex) continue;
+    if (!byId.has(c.id)) byId.set(c.id, []);
+    byId.get(c.id).push({ seed: c.seed_hex.toLowerCase(), key: c.expect_hex.toLowerCase() });
+  }
+  const symbols = new Map();
+  for (const sym of elf.symbols) {
+    const m = /^_Z\d+ASAP1A_CCP_ComputeKeyFromSeed_(.+)PhtS_tPt$/.exec(sym.name);
+    if (m) symbols.set(m[1], sym);
+  }
+  const providers = [];
+  const unverifiable = [];
+  for (const [variantId, vectors] of byId) {
+    const sig = functionSignature(data, elf, symbols.get(variantId));
+    if (!sig) {
+      unverifiable.push({ id: `asap:${variantId}`, reason: 'SO 中无该变体的函数 VA/字节签名' });
+      continue;
+    }
+    // A vector is accepted only if the shipped JS reproduces it byte for byte.
+    const reproduced = vectors.every((v) => {
+      try {
+        const r = computeVariantKey(variantId, hexToBytes(v.seed));
+        return bytesToHex(r.key) === v.key;
+      } catch (e) {
+        return false;
+      }
+    });
+    if (!reproduced) {
+      unverifiable.push({ id: `asap:${variantId}`, reason: '落盘向量无法被包内 JS 实现复算' });
+      continue;
+    }
+    providers.push({
+      id: `asap:${variantId}`,
+      algoKind: 'asap-variant',
+      ...sig,
+      artifactSha256: sha256(data),
+      seedWidths: [4],
+      outLen: vectors[0].key.length / 2,
+      params: { variantId },
+      vectors,
+      verified: true,
+    });
+  }
+  return { providers, unverifiable };
+}
+
+function buildModeBindings(data, elf, modeMap, artifactSha256) {
+  const byMode = new Map();
+  let emptyAlgoCount = 0;
+  for (const row of modeMap.rows || []) {
+    const mode = row.psw_mode;
+    if (mode == null) continue;
+    if (!(row.outlen > 0) || !(row.samples || []).length) {
+      emptyAlgoCount++;
+      continue;
+    }
+    if (!byMode.has(mode)) byMode.set(mode, []);
+    for (const s of row.samples) {
+      byMode.get(mode).push({ seed: s.seed.toLowerCase(), key: s.key.toLowerCase() });
+    }
+  }
+  const dispatch = elf.symbols.find((s) => s.name === 'PORSCHESecurityModel');
+  const sig = functionSignature(data, elf, dispatch);
+  const providers = [];
+  const unverifiable = [];
+  if (!sig) {
+    unverifiable.push({ id: 'mode:*', reason: 'SO 中找不到 PORSCHESecurityModel 的函数 VA/字节签名' });
+  } else {
+    for (const [mode, vectors] of byMode) {
+      const reproduced = vectors.every((v) => {
+        try {
+          const s = Number.parseInt(v.seed, 16) >>> 0;
+          const r = resolveKey(mode, s, {});
+          if ((r.outlen | 0) <= 0) return false;
+          const word = (r.key >>> 0).toString(16).padStart(8, '0');
+          return word === v.key;
+        } catch (e) {
+          return false;
+        }
+      });
+      if (!reproduced) {
+        unverifiable.push({ id: `mode:${hexVa(mode)}`, reason: '落盘 mode 向量无法被包内 JS 实现复算' });
+        continue;
+      }
+      providers.push({
+        id: `mode:${hexVa(mode)}`,
+        algoKind: 'mode-dispatch',
+        ...sig,
+        artifactSha256,
+        // resolveKey accepts 2- and 4-byte seeds; oracle vectors are 4-byte.
+        seedWidths: [2, 4],
+        outLen: 4,
+        params: { mode },
+        vectors,
+        verified: true,
+      });
+    }
+  }
+  if (emptyAlgoCount) {
+    unverifiable.push({
+      id: 'mode:no-key',
+      reason: `${emptyAlgoCount} 条 outlen=0（原厂无 case/不需 key）不是可复算算法，保持 fail-closed`,
+    });
+  }
+  return { providers, unverifiable };
+}
+
+function buildOtherUnverifiable(sa2Verify, selfcheck) {
+  const out = [];
+  for (const r of sa2Verify.results || []) {
+    out.push({
+      id: `nonasap:${r.id}`,
+      reason: 'SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写',
+    });
+  }
+  for (const [name, reasons] of [
+    ['algo:A/9x7GW', '包内没有可复算的 seed/key 输入/输出向量，makeProvider 保持未绑定'],
+    ['algo:B', '包内没有可复算的 seed/key 输入/输出向量，makeProvider 保持未绑定'],
+    ['mode:0x1d', 'key=seed+运行时态（TOKEN+0x408838），无法离线复算，继续拒写'],
+  ]) {
+    out.push({ id: name, reason: reasons });
+  }
+  const idsWithVectors = new Set(
+    (selfcheck.cases || []).filter((c) => c.expect_hex).map((c) => c.id),
+  );
+  out.push({
+    id: 'asap:missing-oracle',
+    reason: `${idsWithVectors.size} 个变体有落盘向量；其余变体无向量，保持 fail-closed`,
+  });
+  return out;
+}
+
+function generateBindingsLiteral(manifest) {
+  const compact = {
+    schema: manifest.schema,
+    artifactSha256: manifest.artifact.sha256,
+    bindingDigest: manifest.bindingDigest,
+    providers: manifest.providers.map((p) => ({
+      id: p.id,
+      algoKind: p.algoKind,
+      symbol: p.symbol,
+      functionVa: p.functionVa,
+      fileOffset: p.fileOffset,
+      functionLength: p.functionLength,
+      functionBytesSha256: p.functionBytesSha256,
+      artifactSha256: p.artifactSha256,
+      seedWidths: p.seedWidths,
+      outLen: p.outLen,
+      params: p.params,
+      vectors: p.vectors,
+      verified: p.verified,
+    })),
+  };
+  return JSON.stringify(compact, null, 2);
+}
+
+function injectBindings(literal) {
+  const src = readFileSync(SEEDKEY_SRC, 'utf8');
+  const begin = src.indexOf(BINDING_BEGIN);
+  const end = src.indexOf(BINDING_END, begin);
+  if (begin < 0 || end < 0) {
+    throw new Error(`src/seedkey.js 缺少生成标记 ${BINDING_BEGIN} / ${BINDING_END}`);
+  }
+  const block = `${BINDING_BEGIN}\nconst GENERATED_BINDINGS = ${literal};\n${BINDING_END}`;
+  const next = `${src.slice(0, begin)}${block}${src.slice(end + BINDING_END.length)}`;
+  writeFileSync(SEEDKEY_SRC, next, 'utf8');
+}
+
+function main() {
+  const data = readFileSync(SO_PATH);
+  const elf = parseElf(data);
+  const artifactSha256 = sha256(data);
+  const load = (name) => JSON.parse(readFileSync(join(EVIDENCE_DIR, name), 'utf8'));
+  const selfcheck = load('SEEDKEY-REGISTRY-SELFCHECK.json');
+  const modeMap = load('SEEDKEY-MODE-MAP.json');
+  const sa2Verify = load('SEEDKEY-SA2-VERIFY.json');
+
+  const asap = buildAsapBindings(data, elf, selfcheck);
+  const modes = buildModeBindings(data, elf, modeMap, artifactSha256);
+  const providers = [...asap.providers, ...modes.providers]
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const unverifiable = [
+    ...asap.unverifiable,
+    ...modes.unverifiable,
+    ...buildOtherUnverifiable(sa2Verify, selfcheck),
+  ].sort((a, b) => a.id.localeCompare(b.id));
+
+  const manifest = {
+    schema: SCHEMA,
+    note: '仅绑定原厂 SO 包内字节与已落盘可复算向量；verified:false 的项一律拒写。',
+    artifact: {
+      path: 'libPORSCHE_ENTERSYSPASSWORD.so',
+      sha256: artifactSha256,
+      size: data.length,
+    },
+    evidence: {
+      dir: 'ref/analysis',
+      selfcheck: 'SEEDKEY-REGISTRY-SELFCHECK.json',
+      sa2Verify: 'SEEDKEY-SA2-VERIFY.json',
+      modeMap: 'SEEDKEY-MODE-MAP.json',
+      variants: 'SEEDKEY-VARIANTS.json',
+      implAddrs: 'SEEDKEY-IMPL-ADDRS.json',
+    },
+    providers,
+    unverifiable,
+  };
+  // Digest covers exactly what the runtime binding table also carries.
+  manifest.bindingDigest = sha256(stableStringify({
+    schema: manifest.schema,
+    artifact: { sha256: artifactSha256, size: data.length },
+    providers,
+  }));
+
+  writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  if (process.argv.includes('--write-bindings')) injectBindings(generateBindingsLiteral(manifest));
+
+  const vectorCount = providers.reduce((n, p) => n + p.vectors.length, 0);
+  console.log(`SEEDKEY_MANIFEST_OK providers=${providers.length} vectors=${vectorCount} `
+    + `unverifiable=${unverifiable.length} digest=${manifest.bindingDigest}`);
+  console.log(`  -> ${MANIFEST_PATH}`);
+  if (process.argv.includes('--write-bindings')) console.log(`  -> ${SEEDKEY_SRC} (bindings block)`);
+}
+
+main();
