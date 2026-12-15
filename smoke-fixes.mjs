@@ -1942,8 +1942,8 @@ console.log('\n[F14] 功能全集同步可达 / D-2 命名空间');
       + ` actuator.767=${aView?.count431?.u16LE}`);
   const mPage0 = paginateMeasures(measureParams, 0, MEASURE_PAGE_SIZE);
   ok('F14 P2-02 渲染分页：measure 全量稳定 30/页，actuator 每组 ≤40',
-    MEASURE_PAGE_SIZE === 30 && mPage0.total === 49370 && mPage0.rows.length <= 30
-      && mPage0.pages === Math.ceil(49370 / 30)
+    MEASURE_PAGE_SIZE === 30 && mPage0.total === 73344 && mPage0.rows.length <= 30
+      && mPage0.pages === Math.ceil(73344 / 30)
       && aView.pages.every((p) => p.count <= 40)
       && aView.groupsWithinCap === `${aView.pages.length}/${aView.pages.length}`,
     `measure=${mPage0.rows.length}/${mPage0.total} · ${mPage0.pages} 页`

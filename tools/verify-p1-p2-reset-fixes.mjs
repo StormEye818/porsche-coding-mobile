@@ -167,9 +167,9 @@ const desc = (formula, layout = {}) => ({
       }
     }
   }
-  ok('P1-02 平台 canonical 目录集合 = 14；2589 变体 / 518203 条全部 modelAmbiguous / writable=0',
-    JSON.stringify(dirs) === JSON.stringify(platforms) && files === 2589
-      && items === 518203 && badOwnership === 0 && writable === 0,
+  ok('P1-02 平台 canonical 目录集合 = 14；4363 变体 / 884920 条全部 modelAmbiguous / writable=0',
+    JSON.stringify(dirs) === JSON.stringify(platforms) && files === 4363
+      && items === 884920 && badOwnership === 0 && writable === 0,
     `dirs=${dirs.length} files=${files} items=${items} writable=${writable}`);
   ok('P1-02 modelAmbiguous 是 canWrite 的独立硬闸',
     canWrite({ writeSid: 0x2e, lid: 1, codecSupported: true, sidPairOk: true, modelAmbiguous: true }) === false
@@ -280,7 +280,7 @@ print(json.dumps(out, sort_keys=True))
     `9X1=${sample.provenance.decodedSha256.slice(0, 12)}…`);
   ok('P1-02/P1-06 coding-v2 只存平台索引，正文单份在 data/models，条目数闭合',
     codingV2.kind === 'coding-index' && codingV2.params.length === 0
-      && indexed === 518203 && codingV2.count === 249373
+      && indexed === 884920 && codingV2.count === 413338
       && codingV2.count < indexed
       && sample.items.every((it) => Number.isInteger(it.origin.rawOffset)
         && Number.isInteger(it.origin.rawLength) && it.origin.rawLength > 0
@@ -305,10 +305,10 @@ print(json.dumps(out, sort_keys=True))
   for (const pg of pages) for (const row of pg.rows) seen.add(row.stableId);
   const actual = readJson('data/measure.json');
   const pActual = paginateMeasures(actual.params, 0, MEASURE_PAGE_SIZE);
-  ok('P2-02 过滤结果按 30 条稳定分页，全量 49370 条无截断/无 ID 丢失',
+  ok('P2-02 过滤结果按 30 条稳定分页，全量 73344 条无截断/无 ID 丢失',
     MEASURE_PAGE_SIZE === 30 && pages.map((p) => p.rows.length).join(',') === '30,30,5'
-      && seen.size === 65 && pActual.total === 49370
-      && pActual.pages === Math.ceil(49370 / 30)
+      && seen.size === 65 && pActual.total === 73344
+      && pActual.pages === Math.ceil(73344 / 30)
       && pActual.rows.every((r) => r.stableId === r.item.id));
   const app = readFileSync(join(ROOT, 'src/app.js'), 'utf8');
   ok('P2-02 测量页真实接线 paginateMeasures，数据层 view.groupCap 截断已移除',

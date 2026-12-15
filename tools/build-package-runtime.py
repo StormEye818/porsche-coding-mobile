@@ -55,6 +55,30 @@ EXPRESS_HI = {
 USED_FORMULAS: dict[int, dict] = {}
 CODING_SEEN: set[tuple] = set()
 
+# Record-level access allow-list.  0x22 RDBI / 0x21 KWP read / 0x1A KWP
+# identification; write 0 means read-only, 0x2E UDS WriteDataByIdentifier and
+# 0x3B KWP write.  Any other pair is not a chain record and is rejected (and
+# counted in rejectedRowsInPool) rather than emitted.
+LEGAL_READ_SIDS = (0x1A, 0x21, 0x22)
+LEGAL_WRITE_SIDS = (0, 0x2E, 0x3B)
+
+# Byte-proven: only pool 0 and pool 2 ever carry chain records on all 14
+# platforms.  pool 1 = identity/measurement, pool 3 = routine/actuator (a u32
+# offset table), pool 4 = DTC; none of them parses as chain records anywhere.
+# pool 2 (main coding) is emitted first, pool 0 (read-only / supplementary)
+# appended after it so existing per-file item ordering is preserved.
+CHAIN_RECORD_POOLS = (2, 0)
+
+# Every layout parser that can carry chain records.  legacy14-multiform is the
+# general form of the 9X7 padded header and must win ties over the form-A-only
+# legacy14 parser.
+LAYOUT_PARSERS = (
+    ("coding", "parse_coding_records"),
+    ("legacy7-coding", "parse_legacy7_coding_records"),
+    ("legacy14-multiform-coding", "parse_legacy14_multiform_coding_records"),
+    ("legacy14-coding", "parse_legacy14_coding_records"),
+)
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -103,32 +127,36 @@ def parse_modules(blob: bytes) -> list[dict]:
 
 
 def parse_variants(blob: bytes, start: int, end: int) -> list[dict]:
+    """Parse a module's variant table.
+
+    Layout (byte-verified):
+      ``[u32 count][u8 pad]`` followed by ``count`` records of
+      ``[u16 nameLen][name\\0][u32 ptr]`` with a **4-byte gap between records**
+      and **no gap after the last one** (the table ends exactly where the next
+      module table begins).
+
+    Stepping by ``2 + nlen + 4`` (the pre-v0.8.5 behaviour) landed on the gap and
+    read a zero length, so only the first variant of every module survived
+    (ACC3 declared 9 parsed 1, BCM_vorne declared 34 parsed 1).  That is why the
+    shipped model set covered 1016 variants instead of the 4533 in the package.
+    """
     if not (0 <= start and start + 5 <= min(end, len(blob))):
         return []
     n = struct.unpack_from("<I", blob, start)[0]
-    if not 1 <= n <= 400:
+    if not 1 <= n <= 4096:
         return []
     p = start + 5
     out = []
-    bad = 0
-    for _ in range(min(n * 3, 400)):
+    for i in range(n):
         if p + 2 > end:
             break
         entry = p
         nlen = struct.unpack_from("<H", blob, p)[0]
         if not (2 <= nlen <= 160) or p + 2 + nlen + 4 > end:
-            p += 1
-            bad += 1
-            if bad > 200:
-                break
-            continue
+            break
         raw = blob[p + 2:p + 2 + nlen]
         if not raw.endswith(b"\x00") or any(c < 32 or c > 126 for c in raw[:-1]):
-            p += 1
-            bad += 1
-            if bad > 200:
-                break
-            continue
+            break
         name = raw[:-1].decode("ascii")
         ptr = struct.unpack_from("<I", blob, p + 2 + nlen)[0]
         out.append({
@@ -140,8 +168,7 @@ def parse_variants(blob: bytes, start: int, end: int) -> list[dict]:
             "pointerOffset": p + 2 + nlen,
             "ptr": ptr,
         })
-        p += 2 + nlen + 4
-        bad = 0
+        p += 2 + nlen + 4 + (4 if i < n - 1 else 0)
     return out
 
 
@@ -250,6 +277,74 @@ def parse_legacy14_coding_records(blob: bytes, start: int, end: int) -> list[dic
     return rows
 
 
+def parse_legacy14_multiform_coding_records(blob: bytes, start: int, end: int) -> list[dict]:
+    """9X7 pool 2 coding records: a padded 12-byte header before the name.
+
+    Record = ``[12B header][u16 nameLen][chain\\0][7B suffix]`` where the suffix
+    is ``[u16 byte][u8 bit][u32 formula]`` (same as the legacy7 layout).
+
+    The 12-byte header packs readSid / writeSid at varying byte offsets (34
+    observed shapes over the 9X7 pool, all covered by one rule):
+    readSid is the first header byte in {0x1A,0x21,0x22}, writeSid is the first
+    following byte in {0x2E,0x3B}; a row with no such byte is read-only and its
+    write SID repeats the read SID.  ``lid`` is always the u32 at +8.
+
+    A header with no legal read SID invalidates the whole pool so a
+    half-decoded table is never emitted.
+    """
+    if start + 4 > end:
+        return []
+    count = struct.unpack_from("<I", blob, start)[0]
+    if not 1 <= count <= 4096:
+        return []
+    rows = []
+    p = start + 4
+    for index in range(count):
+        if p + 14 > end:
+            return []
+        hdr = blob[p:p + 12]
+        # Unified decode for the padded 12B header: the read SID is the first
+        # byte in the header that is a legal read service, the write SID is the
+        # first following byte that is a real write service (0x2E / 0x3B).  A
+        # record with no such byte is a read-only row whose write SID repeats
+        # the read SID (the five 9X7 `writeSid == 0x21` rows).  lid is the u32 at +8 in every observed shape.
+        rs_off = next((i for i in range(8) if hdr[i] in LEGAL_READ_SIDS), None)
+        if rs_off is None:
+            return []
+        ws_off = next((i for i in range(rs_off + 1, 8) if hdr[i] in (0x2E, 0x3B)), None)
+        read_sid = hdr[rs_off]
+        write_sid = hdr[ws_off] if ws_off is not None else read_sid
+        lid = struct.unpack_from("<I", hdr, 8)[0]
+        form = f"{rs_off}/{ws_off if ws_off is not None else 'ro'}"
+        nlen = struct.unpack_from("<H", blob, p + 12)[0]
+        if not (2 <= nlen <= 160) or p + 14 + nlen + 7 > end:
+            return []
+        name_with_nul = blob[p + 14:p + 14 + nlen]
+        if not NRE.fullmatch(name_with_nul):
+            return []
+        suf_at = p + 14 + nlen
+        suf = blob[suf_at:suf_at + 7]
+        rows.append({
+            "recordIndex": index,
+            "recordOffset": p,
+            "chainOffset": p + 14,
+            "chainLength": len(name_with_nul),
+            "recordLength": 14 + nlen + 7,
+            "chain": name_with_nul[:-1].decode("ascii"),
+            "byte": struct.unpack_from("<H", suf, 0)[0],
+            "bit": suf[2],
+            "formulaId": struct.unpack_from("<I", suf, 3)[0],
+            "lid": lid,
+            "readSid": read_sid,
+            "writeSid": write_sid,
+            "headerForm": form,
+            "proxyPrefixHex": hdr.hex(),
+            "suffixHex": suf.hex(),
+        })
+        p = suf_at + 7
+    return rows
+
+
 def parse_legacy7_coding_records(blob: bytes, start: int, end: int) -> list[dict]:
     """E1-style coding records: 7B prefix + name + 7B suffix."""
     if start + 4 > end:
@@ -283,7 +378,10 @@ def parse_legacy7_coding_records(blob: bytes, start: int, end: int) -> list[dict
             "formulaId": struct.unpack_from("<I", suf, 3)[0],
             "lid": struct.unpack_from("<I", pre, 3)[0] & 0xFFFF,
             "readSid": pre[0],
-            "writeSid": pre[1],
+            # 7B prefix: [0]=readSid, [1]=writeSid, [2]=writeSid-or-pad, [3..4]=DID.
+            # 9X7 writes the write SID in byte 2 and puts a flag (0x10) in byte 1,
+            # so the write SID is byte 2 whenever it is non-zero.
+            "writeSid": pre[2] if pre[2] != 0 else pre[1],
             "proxyPrefixHex": pre.hex(),
             "suffixHex": suf.hex(),
         })
@@ -298,6 +396,25 @@ def pool_bounds(pools: tuple[int, ...], idx: int, variant_ptr: int, limit: int) 
     later = [p for p in pools if start < p <= limit]
     end = min(later) if later else limit
     return start, end
+
+
+def usable_coding_row(row: dict) -> bool:
+    """Record-level access / formula gate for a parsed coding row.
+
+    A row is emitted only when the read SID is a real read service, the write
+    SID is a real write service (or the record carries no separate write SID and
+    repeats the read SID, e.g. the five 9X7 ``writeSid == 0x21`` read-only
+    rows), and the formula resolves to a positive bit width.  Everything else is
+    counted in ``rejectedRowsInPool`` and never emitted silently.
+    """
+    if row["readSid"] not in LEGAL_READ_SIDS:
+        return False
+    if row["writeSid"] not in LEGAL_WRITE_SIDS and row["writeSid"] != row["readSid"]:
+        return False
+    if not formula_definition(row["formulaId"]).get("ok"):
+        return False
+    _, width_fields = formula_fields(row["formulaId"])
+    return 1 <= width_fields["bitsize"] <= 4096
 
 
 def chain_material(chain: str) -> tuple[list, str]:
@@ -476,58 +593,61 @@ def write_platform_models(platform: str):
     for m, v, pools in parsed_variants:
         # The five pool slots are part of the package record, not guesses:
         # slot 0 identity, slot 1 measurement, slot 2 coding, slot 3
-        # routine/actuator, slot 4 DTC.  A zero slot means absent.  Never
-        # fall back to another slot: that previously turned E1/9X6 identity
-        # tables into fabricated coding records.
-        pool_idx = 2
-        pool_ptr = pools[pool_idx]
-        if not (v["ptr"] < pool_ptr < len(blob)):
+        # routine/actuator, slot 4 DTC.  A zero slot means absent.
+        #
+        # Byte evidence across all 14 platforms: chain records also live in
+        # pool 0 (read-only / supplementary chains for the modern platforms and
+        # the ONLY coding pool for 9X6 / E1), so hard-coding `pool_idx = 2`
+        # silently dropped them (9X1 BCM_vorne GT4 lost 42 of 472 rows, 9X6 and
+        # E1 produced no model directory at all).  Pools 1 / 3 / 4 never parse
+        # as chain records on any platform and stay excluded.
+        chosen = []
+        for pool_idx in CHAIN_RECORD_POOLS:
+            pool_ptr = pools[pool_idx]
+            if not (v["ptr"] < pool_ptr < len(blob)):
+                continue
+            later = [q for q in pool_limits if q > pool_ptr]
+            pool_end = min(later) if later else len(blob)
+            best = None
+            for layout, parser_name in LAYOUT_PARSERS:
+                parser = globals()[parser_name]
+                all_rows = parser(blob, pool_ptr, pool_end)
+                if not all_rows:
+                    continue
+                parsed = []
+                rejected = 0
+                for row in all_rows:
+                    if not usable_coding_row(row):
+                        rejected += 1
+                        continue
+                    parsed.append(row)
+                if not parsed:
+                    continue
+                # Layouts are deterministic byte grammars; prefer the one that
+                # accounts for the most semantically complete records.
+                score = (len(parsed), -rejected, layout == "coding")
+                if best is None or score > best[0]:
+                    best = (score, layout, parsed, rejected)
+            if best is not None:
+                chosen.append({
+                    "poolIndex": pool_idx,
+                    "poolOffset": pool_ptr,
+                    "poolEnd": pool_end,
+                    "layout": best[1],
+                    "rows": best[2],
+                    "rejectedRows": best[3],
+                })
+        if not chosen:
             continue
-        later = [q for q in pool_limits if q > pool_ptr]
-        pool_end = min(later) if later else len(blob)
-        candidates = []
-        for layout, parser in (
-            ("coding", parse_coding_records),
-            ("legacy14-coding", parse_legacy14_coding_records),
-        ):
-            all_rows = parser(blob, pool_ptr, pool_end)
-            parsed = []
-            rejected = 0
-            for row in all_rows:
-                if row["readSid"] not in (0x1A, 0x21, 0x22):
-                    rejected += 1
-                    continue
-                if row["writeSid"] not in (0, 0x2E, 0x3B):
-                    rejected += 1
-                    continue
-                fdef = formula_definition(row["formulaId"])
-                if not fdef.get("ok"):
-                    rejected += 1
-                    continue
-                _, width_fields = formula_fields(row["formulaId"])
-                if width_fields["bitsize"] < 1 or width_fields["bitsize"] > 4096:
-                    rejected += 1
-                    continue
-                parsed.append(row)
-            if parsed:
-                candidates.append((len(parsed), layout, pool_idx, pool_ptr, parsed, rejected))
-        if not candidates:
-            continue
-        # Both layouts are deterministic byte grammars.  Prefer the layout
-        # that accounts for the most semantically complete records; rows
-        # rejected by the access/formula checks are never emitted.
-        _, layout, pool_idx, pool_ptr, rows, rejected = max(
-            candidates, key=lambda x: (x[0], -x[5], x[1] == "coding")
-        )
-        rows = [
-            {
-                **row,
-                "_layout": layout,
-                "_poolIndex": pool_idx,
-                "_poolStart": pool_ptr,
-            }
-            for row in rows
-        ]
+        rows = []
+        for pool_chunk in chosen:
+            for row in pool_chunk["rows"]:
+                rows.append({
+                    **row,
+                    "_layout": pool_chunk["layout"],
+                    "_poolIndex": pool_chunk["poolIndex"],
+                    "_poolStart": pool_chunk["poolOffset"],
+                })
         items = []
         seen = set()
         for row in rows:
@@ -555,14 +675,27 @@ def write_platform_models(platform: str):
             if ck not in CODING_SEEN:
                 CODING_SEEN.add(ck)
         if items:
+            primary = max(chosen, key=lambda c: len(c["rows"]))
             by_module[m["name"]][v["name"]] = {
                 "items": items,
                 "module": m,
                 "variant": v,
-                "poolLayout": f"{layout}:pool{pool_idx}",
-                "poolOffset": pool_ptr,
-                "poolEnd": pool_end,
-                "rejectedRowsInPool": rejected,
+                "poolLayout": "+".join(
+                    f"{c['layout']}:pool{c['poolIndex']}" for c in chosen),
+                "poolOffset": primary["poolOffset"],
+                "poolEnd": primary["poolEnd"],
+                "rejectedRowsInPool": sum(c["rejectedRows"] for c in chosen),
+                "pools": [
+                    {
+                        "layout": c["layout"],
+                        "poolIndex": c["poolIndex"],
+                        "poolOffset": c["poolOffset"],
+                        "poolEnd": c["poolEnd"],
+                        "records": len(c["rows"]),
+                        "rejectedRows": c["rejectedRows"],
+                    }
+                    for c in chosen
+                ],
             }
 
     out_dir = MODELS_OUT / platform
@@ -608,6 +741,7 @@ def write_platform_models(platform: str):
                     "poolOffset": entry["poolOffset"],
                     "poolEnd": entry["poolEnd"],
                     "rejectedRowsInPool": entry["rejectedRowsInPool"],
+                    "pools": entry["pools"],
                 },
                 "items": entry["items"],
             }

@@ -737,9 +737,9 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
     }
   };
   walkModels('data/models');
-  L.push(`U2_D5_13873 实跑：平台 canonical data/models 的 maxText 现值条目=${maxTextCount}/13188`
+  L.push(`U2_D5_13873 实跑：平台 canonical data/models 的 maxText 现值条目=${maxTextCount}/48477`
     + `（18407 为旧多车型副本口径；display 按位宽表达）`);
-  const d5Ok = maxTextCount === 13188;
+  const d5Ok = maxTextCount === 48477;
 
   // U2_NAMESPACE_SEPARATED：三命名空间独立，实读 routines-verified.json
   const rv = readJson('data/routines-verified.json');

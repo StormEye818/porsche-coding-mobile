@@ -82,8 +82,11 @@ TRUTH_OUT: Path = ROOT / 'tools' / 'allmodel-did-truth.json'
 
 # 子段 → (prefix 长度, suffix 长度)。仅这两个子段是合法链记录段。
 SEG_LAYOUTS: Dict[int, Tuple[int, int]] = {0: (7, 7), 2: (7, 8)}
-# 子段 → 后缀中 bit 字段的偏移（byte 恒为 suf[1]）。
+# 子段 → 后缀中 bit 字段的偏移。
 SEG_BIT_POS: Dict[int, int] = {0: 2, 2: 3}
+# 子段 → byte 字段的宽度：7B 后缀（pools[0]）的 byte 是 u16 LE（E1 实测存在
+# 264/282/311 这类 >255 的 byte），8B 后缀（pools[2]）的 byte 是 suf[1]。
+SEG_BYTE_WIDTH: Dict[int, int] = {0: 2, 2: 1}
 
 Record = Tuple[bytes, str, bytes]  # (prefix, chain, suffix)
 
@@ -330,7 +333,11 @@ def extract(decoded_dir: Path) -> Tuple[Dict, Counter]:
                         if len(pre) < 7 or len(suf) <= max(1, bit_pos):
                             stats['record_short'] += 1
                             continue
-                        entry = [suf[1], suf[bit_pos], pre.hex()]
+                        if SEG_BYTE_WIDTH[seg_idx] == 2:
+                            byte = struct.unpack_from('<H', suf, 0)[0]
+                        else:
+                            byte = suf[1]
+                        entry = [byte, suf[bit_pos], pre.hex()]
                         truth.setdefault(platform, {}) \
                              .setdefault(mod_name, {}) \
                              .setdefault(var_name, {}) \

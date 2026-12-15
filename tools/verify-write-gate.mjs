@@ -172,8 +172,8 @@ console.log('\n[4] 平台 canonical 模型 / 模块 / 变体闸门覆盖');
     if (r.verified) profileOpened++;
   }
   ok(`遍历 ${canonicalDirs.length} 平台目录（${models.size} 个有编码） / ${modules.size} 模块组合 / ${variants} 变体`,
-    canonicalDirs.length === 14 && models.size === 12
-      && modules.size === 627 && variants === 2589,
+    canonicalDirs.length === 14 && models.size === 14
+      && modules.size === 740 && variants === 4363,
     `dirs=${canonicalDirs.length} activePlatforms=${models.size} modules=${modules.size} variants=${variants}`);
   ok('P1-02：真实模型记录因 modelAmbiguous 零可写，运行剖面闸门仍按证据可评估',
     writable === 0 && badOwnership === 0 && profileOpened === modules.size,

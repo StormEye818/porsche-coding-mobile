@@ -113,7 +113,7 @@ for (const dir of modelDirs) {
   }
 }
 ok(`遍历 ${stat.platforms} 个平台 / ${stat.variants} 个变体 / ${stat.items} 条编码记录`,
-  stat.platforms === 14 && stat.variants === 2589 && stat.items === 518203,
+  stat.platforms === 14 && stat.variants === 4363 && stat.items === 884920,
   `platforms=${stat.platforms} variants=${stat.variants} items=${stat.items}`);
 ok('平台/变体文件与目录一致，且 YZJM 容器与逐条原始坐标完整',
   stat.badBuild.length === 0 && stat.badProvenance.length === 0,
