@@ -18,7 +18,7 @@
     "transport": "classic-bluetooth-spp"
   },
   "vehicle": {
-    "vin": "WP0AB2981FK180962",
+    "vin": "WP0**********0962",
     "modelYearCode": "F",
     "modelYear": 2015,
     "model": "Boxster（981）",
@@ -97,10 +97,10 @@
       "request": "0902",
       "response": [
         "7E81014490201575030",
-        "7E82141423239383146",
-        "7E8224B313830393632"
+        "7E8212A2A2A2A2A2A2A",
+        "7E8222A2A2A30393632"
       ],
-      "parsedVin": "WP0AB2981FK180962",
+      "parsedVin": "WP0**********0962",
       "verdict": "ok"
     }
   ],

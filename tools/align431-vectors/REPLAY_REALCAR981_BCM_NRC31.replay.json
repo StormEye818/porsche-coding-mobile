@@ -1,7 +1,7 @@
 {
   "vectorId": "REPLAY_REALCAR981_BCM_NRC31",
   "kind": "mock-replay-script",
-  "source": "E1 实车失败现场 2026-11-22 · Boxster/Cayman 981 VIN WP0AB2981FK180962 · 后端电子设备 221409→7F2231 被当绑定成功 → 31/31 编码块全 NRC31",
+  "source": "E1 实车失败现场 2026-11-22 · Boxster/Cayman 981 VIN WP0**********0962 · 后端电子设备 221409→7F2231 被当绑定成功 → 31/31 编码块全 NRC31",
   "captureId": "REALCAR-20261122-981-BCM-NRC31",
   "steps": [
     {

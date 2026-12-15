@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "vectorId": "REPLAY_REALCAR981_BCM_NRC31",
-  "source": "E1 实车失败现场 2026-11-22 · Boxster/Cayman 981 VIN WP0AB2981FK180962 · 后端电子设备 221409→7F2231 被当绑定成功 → 31/31 编码块全 NRC31",
+  "source": "E1 实车失败现场 2026-11-22 · Boxster/Cayman 981 VIN WP0**********0962 · 后端电子设备 221409→7F2231 被当绑定成功 → 31/31 编码块全 NRC31",
   "grade": "R",
   "provable": "runtime",
   "sampleOnly": true,
@@ -11,9 +11,9 @@
   "expectedFile": "tools/align431-vectors/REPLAY_REALCAR981_BCM_NRC31.expected.json",
   "replayFile": "tools/align431-vectors/REPLAY_REALCAR981_BCM_NRC31.replay.json",
   "sourceLogFile": "docs/realcar/2026-11-22-981-BCM-read-NRC31.txt",
-  "sourceLogSha256": "915a9396e86358b6440d25a9ff5a76da1a46db9a1606413f6b02b458d0c61946",
-  "expectedSha256": "a44f04e2304117840a1b6be9c267c172c8c5ba971d5505d900a4332ceab91095",
-  "replaySha256": "ec0c7d46a82370563176354bf8c5b43239938cca7320940f8e81c8fdf5e43386",
+  "sourceLogSha256": "c55492b52e96d420162bfc06ee7a25070c211333f0537453605a6ad1c5828510",
+  "expectedSha256": "3df5f916e58bf8b9e4147e32d61c3b79c9d7d0cf6e26117b0a6b06a094038b01",
+  "replaySha256": "e6ae86980e8dc40b0523cccfc443c514d0c992cdd3c5543ab85fc18e8faa6ab5",
   "diffCmd": "node e2e-flow.mjs | grep -F 'VECTOR REPLAY_REALCAR981_BCM_NRC31 '",
   "failureAssertion": {
     "observedFailure": "nrc-negative-response-bound-as-alive-then-all-coding-dids-nrc31",
@@ -35,5 +35,5 @@
     "failureMarkerRemoved": "删掉 REPLAY_REALCAR981_BCM_NRC31.expected.json 的 7F2231 / NRC 0x31 / 31/31 观测标记 → replay gate 必须红",
     "e2eOutside": "把 REPLAY_REALCAR981_BCM_NRC31 从 e2e 执行面移除 → replay gate / runtimeProbeVector 必须红"
   },
-  "sha256": "ff82dcc880d272c24cb6df5d6fd72fd69e8072db691ffc456854c9d8665329a3"
+  "sha256": "9354be8b1dfde17f4f2d31de722d003a2c3a45d60f7b47782f7684df08ec6c98"
 }

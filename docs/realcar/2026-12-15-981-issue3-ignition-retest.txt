@@ -4029,7 +4029,7 @@
 12-15 09:05:04.512 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:04.518 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":""}
 12-15 09:05:04.540 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
-12-15 09:05:04.545 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":"777101462F190575030\r7772141423239383146\r777224B313830393632\r"}
+12-15 09:05:04.545 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":"777101462F190575030\r777212A2A2A2A2A2A2A\r777222A2A2A30393632\r"}
 12-15 09:05:04.567 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:04.575 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":""}
 12-15 09:05:04.596 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
@@ -4109,8 +4109,8 @@
 12-15 09:05:05.660 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:05.669 I/Capacitor/Console(24261): File: https://localhost/app.bundle.js - Line 93 - Msg: [PC][INFO][model=Cayman_981_][module=BCM_hinten][trace=a5957a34]   >> 22F190
 12-15 09:05:05.675 I/Capacitor/Console(24261): File: https://localhost/app.bundle.js - Line 93 - Msg: [PC][INFO][model=Cayman_981_][module=BCM_hinten][trace=a5957a34]   << 777101462F190575030
-12-15 09:05:05.675 I/Capacitor/Console(24261): 7772141423239383146
-12-15 09:05:05.675 I/Capacitor/Console(24261): 777224B313830393632
+12-15 09:05:05.675 I/Capacitor/Console(24261): 777212A2A2A2A2A2A2A
+12-15 09:05:05.675 I/Capacitor/Console(24261): 777222A2A2A30393632
 12-15 09:05:05.675 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:05.681 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":""}
 12-15 09:05:05.681 I/Capacitor/Console(24261): File:  - Line 333 - Msg: undefined
@@ -4312,7 +4312,7 @@
 12-15 09:05:08.367 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:08.374 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":""}
 12-15 09:05:08.396 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
-12-15 09:05:08.402 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":"777101462F180575030\r7772141423239383146\r777224B313830393632\r"}
+12-15 09:05:08.402 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":"777101462F180575030\r777212A2A2A2A2A2A2A\r777222A2A2A30393632\r"}
 12-15 09:05:08.422 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:08.428 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":""}
 12-15 09:05:08.450 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
@@ -4398,8 +4398,8 @@
 12-15 09:05:09.599 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:09.610 I/Capacitor/Console(24261): File: https://localhost/app.bundle.js - Line 93 - Msg: [PC][INFO][model=Cayman_981_][module=BCM_hinten][trace=a5957a34]   >> 22F180
 12-15 09:05:09.615 I/Capacitor/Console(24261): File: https://localhost/app.bundle.js - Line 93 - Msg: [PC][INFO][model=Cayman_981_][module=BCM_hinten][trace=a5957a34]   << 777101462F180575030
-12-15 09:05:09.615 I/Capacitor/Console(24261): 7772141423239383146
-12-15 09:05:09.615 I/Capacitor/Console(24261): 777224B313830393632
+12-15 09:05:09.615 I/Capacitor/Console(24261): 777212A2A2A2A2A2A2A
+12-15 09:05:09.615 I/Capacitor/Console(24261): 777222A2A2A30393632
 12-15 09:05:09.617 I/Capacitor/Console(24261): File:  - Line 349 - Msg: [object Object]
 12-15 09:05:09.622 I/Capacitor/Console(24261): File:  - Line 333 - Msg: {"value":""}
 12-15 09:05:09.622 I/Capacitor/Console(24261): File:  - Line 333 - Msg: undefined

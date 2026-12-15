@@ -1,7 +1,7 @@
 {
   "vectorId": "REPLAY_REALCAR981_BCM",
   "kind": "mock-replay-script",
-  "source": "E1 实车失败现场 2026-11-20 · Boxster/Cayman 981 VIN WP0AB2981FK180962 · 后端电子设备进模块失败",
+  "source": "E1 实车失败现场 2026-11-20 · Boxster/Cayman 981 VIN WP0**********0962 · 后端电子设备进模块失败",
   "captureId": "REALCAR-20261120-981-BCM-HINTEN-V080",
   "steps": [
     {
@@ -36,9 +36,9 @@
     },
     {
       "req": "0902",
-      "resp": "7E81014490201575030\r7E82141423239383146\r7E8224B313830393632",
+      "resp": "7E81014490201575030\r7E8212A2A2A2A2A2A2A\r7E8222A2A2A30393632",
       "verdict": "ok",
-      "note": "OBD VIN = WP0AB2981FK180962"
+      "note": "OBD VIN = WP0**********0962"
     }
   ],
   "observedFailure": "request-key-missing-before-probe",
