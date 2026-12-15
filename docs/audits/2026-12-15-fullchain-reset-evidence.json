@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "auditDate": "2026-12-15",
+  "auditSubject": {
+    "repository": "01-repo",
+    "branch": "feature/9x7-9x1",
+    "head": "d608873d350d4d034b40bf915d877f3ef3358e3d",
+    "packageRoot": "../02-431-original/porche-v24.58/V24.58"
+  },
+  "packageIntegrity": {
+    "manifest": "../02-431-original/SHA256SUMS-02-20261125.txt",
+    "packageFilesChecked": 193,
+    "packageFilesMismatched": 0,
+    "yzjmFilesRederived": 30,
+    "yzjmExactMatches": 30,
+    "decoderKey": {
+      "artifact": "libDEVICEID.so",
+      "sha256": "fee4c3597b12b6f0bacd34bbc40d7e00be05a812771b77ae61abe3e4e5285ae2",
+      "fileOffset": "0xFB52",
+      "length": 32
+    },
+    "sample": {
+      "raw": "9X1_ALLDATA.BIN",
+      "rawSha256": "25ef4a564577f6711f4c195c544a45ea2fc203244728747218c66c72c4d99b0d",
+      "decoded": "../02-431-original/decoded/9X1_ALLDATA.BIN",
+      "decodedSha256": "f32173d768ca9f8d2caf109bc7159fa43bde816f924fea5a91f1f202a2a76a2e"
+    }
+  },
+  "artifacts": [
+    {
+      "id": "PORSCHE_CN.GGP",
+      "path": "../02-431-original/porche-v24.58/V24.58/PORSCHE_CN.GGP",
+      "sha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+      "size": 40899326
+    },
+    {
+      "id": "libPORSCHE_SPECF.so",
+      "path": "../02-431-original/porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+      "sha256": "e6ac6d3aeda6ca49749489f539549156dbd1628e37a75b9570d40863e9513634",
+      "size": 4224672
+    },
+    {
+      "id": "libPORSCHE_DTCF.so",
+      "path": "../02-431-original/porche-v24.58/V24.58/libPORSCHE_DTCF.so",
+      "sha256": "7e5f383231eee9c8402b3fd1347c8e342dc873b3496d3c55e7a22006fc0e7a89",
+      "size": 390816
+    },
+    {
+      "id": "libPORSCHE_LINK.so",
+      "path": "../02-431-original/porche-v24.58/V24.58/libPORSCHE_LINK.so",
+      "sha256": "4ec50b08d3d864ff65eb462e64eb510f7740b2978073ba529bc6a78e48a7477d",
+      "size": 1537572
+    },
+    {
+      "id": "libPORSCHE_CALC.so",
+      "path": "../02-431-original/porche-v24.58/V24.58/libPORSCHE_CALC.so",
+      "sha256": "40a4bf4ebff5da4f5d3093e469287881a1aee876b483416ef0bdc8d9e8edc543",
+      "size": 1087328
+    }
+  ],
+  "findings": [
+    {
+      "id": "P0-01",
+      "title": "身份未确认后的默认变体可经再次进入模块重新打开写闸",
+      "runtimeRefs": [
+        "src/app.js:3205",
+        "src/app.js:3368",
+        "src/app.js:3376",
+        "src/app.js:3444",
+        "src/app.js:3466",
+        "src/app.js:4046",
+        "src/app.js:4053"
+      ],
+      "evidence": {
+        "kind": "repository-execution-path",
+        "sameSignatureMultiVariantModules": 1129,
+        "sameSignatureMultiVariantWithDifferentMaps": 969
+      }
+    },
+    {
+      "id": "P0-02",
+      "title": "verified:false 的 seed/key provider 可通过精确名称进入写链路",
+      "runtimeRefs": [
+        "src/seedkey.js:117",
+        "src/seedkey.js:128",
+        "src/seedkey.js:162",
+        "src/seedkey.js:203",
+        "src/seedkey.js:233",
+        "src/app.js:4020",
+        "src/app.js:4057"
+      ],
+      "evidence": {
+        "kind": "repository-execution-path",
+        "reachableExample": {
+          "models": ["918 Spyder"],
+          "modules": ["EPB", "BMS2"],
+          "writableItems": {
+            "EPB_BaseSys.json": 419,
+            "BMS2_BaseSys.json": 10,
+            "BMS2_A1_1.json": 10
+          },
+          "pickVariantEPBVerified": false,
+          "pickVariantBMS2Verified": false
+        }
+      }
+    },
+    {
+      "id": "P0-03",
+      "title": "越界值被位掩码静默截断后仍写入并报成功",
+      "runtimeRefs": [
+        "src/schema.js:189",
+        "src/schema.js:288",
+        "src/app.js:3838",
+        "src/coder.js:1943"
+      ],
+      "evidence": {
+        "kind": "pure-function-reproduction",
+        "input": {
+          "field": {"byte": 0, "bit": 0, "bitsize": 8, "min": 0, "max": 255},
+          "original": [18],
+          "value": 256
+        },
+        "observed": {
+          "fieldInRange": false,
+          "encodedBytes": [0],
+          "roundTrip": 0
+        }
+      }
+    },
+    {
+      "id": "P0-04",
+      "title": "写流 13 项验证只检查静态快照自身，不执行当前 Coder",
+      "runtimeRefs": [
+        "src/write-alignment.js:156",
+        "src/write-alignment.js:188",
+        "src/write-alignment.js:209",
+        "src/write-alignment.js:314",
+        "tools/verify-write-gate.mjs:358"
+      ],
+      "evidence": {
+        "kind": "source-and-gate-inspection",
+        "observed": "evaluateWriteAlignmentChecks 只读取 WRITE_ALIGNMENT 内的字符串和 behaviorEvidence 布尔值，不 import Coder 或读取原始包。"
+      }
+    },
+    {
+      "id": "P1-01",
+      "title": "公式、数据类型、字节序与单位被丢弃，字符串/字节块被当作数字",
+      "runtimeRefs": [
+        "src/schema.js:218",
+        "src/schema.js:237",
+        "src/app.js:4980",
+        "src/app.js:5011",
+        "rebuild-all.py:139",
+        "rebuild-all.py:145",
+        "fix-data.py:35"
+      ],
+      "evidence": [
+        {
+          "artifact": "PORSCHE_CN.GGP",
+          "member": "EXPRESS.GAG",
+          "memberOffset": "0x180c8a7",
+          "memberSize": 12320037,
+          "recordFormula": "0xF00009BB",
+          "absolutePayloadOffset": "0x1db1031",
+          "payloadLength": 142,
+          "decodedText": "IDENTICAL:Standar,BitMask=0,BaseDataType=A_BYTEFIELD,BitLength=400,Encoding=Undefined,HighLow=1,Radix=10,DataType=A_BYTEFIELD,Precision=null;"
+        },
+        {
+          "artifact": "PORSCHE_CN.GGP",
+          "member": "EXPRESS.GAG",
+          "memberOffset": "0x180c8a7",
+          "recordFormula": "0xF000000F",
+          "absolutePayloadOffset": "0x1d2b249",
+          "payloadLength": 149,
+          "decodedText": "IDENTICAL:Standar,BitMask=0,BaseDataType=A_ASCIISTRING,BitLength=88,Encoding=ISO-8859-2,HighLow=1,Radix=10,DataType=A_UNICODE2STRING,Precision=null;"
+        },
+        {
+          "artifact": "PORSCHE_CN.GGP",
+          "member": "EXPRESS.GAG",
+          "memberOffset": "0x180c8a7",
+          "recordFormula": "0xF0003FFE",
+          "absolutePayloadOffset": "0x20c2e71",
+          "payloadLength": 205,
+          "decodedText": "LINEAR:Lower=0,Upper=8,BaseDataType=A_UINT32,Xa=-0.0,Xb=1.0,Xc=100.0,BitLength=8,BitMask=0,HighLow=1,Encoding=Undefined,Radix=10,DataType=A_UINT32,Precision=null,Unit=0x20005851;Ic:[0x09,0xFF]->0xF000411F"
+        },
+        {
+          "artifact": "data/models/Boxster_981_/DME_BDE_Continental_BaseSys.json",
+          "row": "Boxster（981）:DME_BDE_Continental_BaseSys:0xF0020F55:0.0",
+          "observed": {"name": "M数字块1", "bitsize": 1, "kind": "number", "min": 0, "max": 1},
+          "contradicts": "GAG_EXPRESS 0xF00009BB: A_BYTEFIELD, BitLength=400"
+        },
+        {
+          "artifact": "data/coding-v2.json",
+          "scan": {
+            "rows": 6383,
+            "bitLengthMismatchesAgainstRawExpress": 106,
+            "nonNumericTypesLabeledNumber": 218
+          }
+        }
+      ]
+    },
+    {
+      "id": "P1-02",
+      "title": "默认模型吸收通用变体导致跨车型编码数据泄漏",
+      "runtimeRefs": [
+        "rebuild-all.py:99",
+        "rebuild-all.py:109",
+        "data/model-map.json:1",
+        "data/models-catalog.json"
+      ],
+      "evidence": {
+        "kind": "derived-data-and-generator",
+        "concrete": {
+          "modelMapEntry": "911（964/993） platform=9X6 pattern=964|993 isDefault=true variantCount=0",
+          "actualDirectory": "data/models/911_964_993_",
+          "actualJsonFiles": 54,
+          "actualItems": 696,
+          "criticalExample": {
+            "model": "GT2（996）",
+            "jsonFiles": 249,
+            "items": 120547,
+            "platformRowCounts": {"9X1": 59932, "918S": 27664, "CS1": 32951, "9X6": 0},
+            "unexpectedFile": "data/models/GT2_996_/EV_ECM40FSI0119P1906033P_001.json"
+          },
+          "crossModelExample": "E1_pcm2_bose_BaseSys appears under 911（964/993）, 911（996）, Boxster（986）, and Panamera-970"
+        },
+        "scan": {
+          "duplicateModuleVariantGroups": 453,
+          "filesAffected": 2181,
+          "rowsAffectedAcrossModelDirectories": 593706
+        }
+      }
+    },
+    {
+      "id": "P1-03",
+      "title": "运行时探测自造地址候选，bind-plan provenance 自相矛盾",
+      "runtimeRefs": [
+        "tools/export-bind-plan.py:466",
+        "tools/export-bind-plan.py:572",
+        "tools/export-bind-plan.py:698",
+        "src/bind-plan-rows.js:99",
+        "src/sweep.js:88",
+        "src/app.js:726"
+      ],
+      "evidence": {
+        "kind": "derived-data-and-packaged-native",
+        "packageControlFlow": {
+          "artifact": "libPORSCHE_LINK.so",
+          "sha256": "4ec50b08d3d864ff65eb462e64eb510f7740b2978073ba529bc6a78e48a7477d",
+          "function": "DriveLinksMode_1001",
+          "va": "0x18f00",
+          "observed": "循环读取对象内的候选数和候选数组；固定命令立即数 0xff001409；绑定检查在 0x18fa2-0x18fc2。"
+        },
+        "derivedDataScan": {
+          "ecuEntries": 623,
+          "pairs": 6339,
+          "derivedPairs": 5923,
+          "provenanceContradictions": 3723,
+          "derivedPairsWithoutProvenance": 2200
+        },
+        "runtimeReach": {
+          "modelModuleSysIdPairs": 1079,
+          "onlyDerivedCandidates": 264,
+          "onlyUnprovenPlus8": 33
+        }
+      }
+    },
+    {
+      "id": "P1-04",
+      "title": "特殊功能序列由启发式重同步产生，且运行时无法执行生成物中的裸 31 xx",
+      "runtimeRefs": [
+        "tools/build-function-sequences.py:121",
+        "tools/build-function-sequences.py:146",
+        "tools/build-function-sequences.py:168",
+        "tools/build-function-sequences.py:172",
+        "src/app.js:4822",
+        "src/app.js:4864",
+        "src/coder.js:2168"
+      ],
+      "evidence": [
+        {
+          "artifact": "libPORSCHE_SPECF.so",
+          "sha256": "e6ac6d3aeda6ca49749489f539549156dbd1628e37a75b9570d40863e9513634",
+          "fileOffset": "0x3dfdf7",
+          "length": 133,
+          "rawHex": "0302212200030231200003023320000302322000030232100003023110000302331000050431010429000504310304290004032204c2000a092f040103ff27107530000a092f040103ffd8f07530000403220401000403220eef00040322060800050431010409000504310104100005043103041000050431020410000102211100252e32"
+        },
+        {
+          "generatedEntry": "data/function-sequences.json:P9x1_TIP_Oil_Filling",
+          "generatedCommands": ["21 22", "31 10", "31 01 04 29", "31 03 04 29"],
+          "runtimeInterpretation": "31 10 -> sub=0x10, rid=NaN -> routineControl rejects Number.isFinite(routineId)"
+        },
+        {
+          "generatorInconsistency": "current function-sequences has 72 functions over 60 commands (max 253) while the checked-in generator truncates anything above 60"
+        }
+      ]
+    },
+    {
+      "id": "P1-05",
+      "title": "DTC 解析固定 3B/条，未读取 431 的运行时 descriptor",
+      "runtimeRefs": [
+        "src/app.js:5091",
+        "src/dtc.js:69",
+        "src/dtc.js:99"
+      ],
+      "evidence": [
+        {
+          "artifact": "libPORSCHE_DTCF.so",
+          "sha256": "7e5f383231eee9c8402b3fd1347c8e342dc873b3496d3c55e7a22006fc0e7a89",
+          "procedure": "PorscheReadDtc",
+          "va": "0x15ac8",
+          "fileOffset": "0x15b50",
+          "bytes": "46f6660038f800104ff0ff3050fa81f00b2800f279830c0a40f2196a46f6600208eb020b46f66205cff6007adfe810f0",
+          "observed": "读取 [r8+0x6866]，减一后与 0xb 比较，并按 12 槽跳表分派。"
+        },
+        {
+          "artifact": "libPORSCHE_DTCF.so",
+          "procedure": "PorscheCalcDtcCount",
+          "va": "0x17dac",
+          "fileOffset": "0x17dfc",
+          "observed": "读取 descriptor [r6]、[r6+2]、[r6+6]，并对 format 3/4/5 分支计数。"
+        }
+      ]
+    },
+    {
+      "id": "P1-06",
+      "title": "出库运行数据缺少逐行字节坐标和关键语义字段",
+      "runtimeRefs": [
+        "rebuild-all.py:131",
+        "rebuild-all.py:139",
+        "data/models/",
+        "data/measure.json",
+        "data/function-sequences.json",
+        "data/dtc.json",
+        "data/actuator.json"
+      ],
+      "evidence": {
+        "kind": "derived-data-inventory",
+        "models": {"files": 5679, "items": 1490288, "withByteOrSourceRef": 0, "withFormulaId": 0, "withDataTypeEndian": 0},
+        "measure": {"rows": 1719, "withExpress": 1719, "withFormulaKind": 0, "withLinearCoeff": 0},
+        "functionSequences": {"rows": 687, "withFunctionAddress": 0, "withTemplateRange": 0},
+        "dtc": {"rows": 4059, "withOffset": 0},
+        "actuator": {"rows": 2506, "withExplicitOffset": 0, "driveDisabled": 138}
+      }
+    },
+    {
+      "id": "P2-01",
+      "title": "OUR_DESIGN 保活帧在默认 78 响应循环中发送",
+      "runtimeRefs": [
+        "src/comm-timeouts.js:107",
+        "src/coder.js:1517",
+        "src/coder.js:1530"
+      ],
+      "evidence": {
+        "kind": "self-declared-project-design",
+        "observed": "KEEPALIVE_MS=2500 与 MAX_PENDING_MS=60000 被代码明确标为我方设计值，不是 431 包内值。"
+      }
+    },
+    {
+      "id": "P2-02",
+      "title": "测量页只渲染前 30 条，筛选集也硬截断到 100",
+      "runtimeRefs": [
+        "src/app.js:4627",
+        "src/app.js:4641"
+      ],
+      "evidence": {
+        "kind": "repository-data-inventory",
+        "availableMeasureRows": 1719,
+        "renderedFirstPage": 30,
+        "filteredCap": 100
+      }
+    }
+  ],
+  "greenGatesObservedDuringAudit": [
+    {"command": "node tools/verify-write-gate.mjs", "exitCode": 0, "result": "60 passed / 0 failed"},
+    {"command": "node tools/verify-bindplan-runtime-contract.mjs", "exitCode": 0, "result": "26 assertions passed"},
+    {"command": "node tools/verify-align431-evidence-registry.mjs", "exitCode": 0, "result": "registry entries 62, unresolved 14"},
+    {"command": "node tools/verify-catalog-frame-bytes.mjs", "exitCode": 0, "result": "61 passed / 0 failed"}
+  ]
+}
