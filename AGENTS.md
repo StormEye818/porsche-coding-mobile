@@ -47,6 +47,10 @@ Porsche Coder 是离线运行的保时捷诊断与编码应用。本仓库的目
 以上是快照，不是永久事实。报告状态、创建 release、修改当前问题前重新核对 Git、
 `docs/CURRENT-STATUS.md` 和相关 issue。
 
+2026-12-15 差异说明：#2 已于 2026-12-01 实车验收关闭；#3 的 NRC31 已于
+2026-12-15 真车复测消除（DID 高字节真值生效），残留 NRC22/NRC33 块登记为
+`docs/CURRENT-STATUS.md` #6。快照其余条目以 CURRENT-STATUS 为准。
+
 ## Non-negotiable safety and evidence
 
 写入路径默认 **fail-closed**。车型、模块记录、地址、会话家族、可写 SID、LID/DID、

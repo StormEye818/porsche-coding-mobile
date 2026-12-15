@@ -1,6 +1,9 @@
 # 当前状态与待办
 
-> 最后核对：2026-12-01，代码基线 `7985d73`（issue #2 修复已提交，MX+ 实车验收通过）。
+> 最后核对：2026-12-15，代码基线 `f52b7c34`（已合入 origin/main v0.8.5 全量：
+> DID 高字节真值重建、阶段 2 补齐、写服务真值、fail-closed 收紧；本机全链门禁
+> 通过，退出码 0）。12-15 真车复测：issue #3 整组 NRC31 已消除并关闭（981 三模块），
+> 残留块转入 #6；见 [`docs/realcar/2026-12-15-981-issue3-nrc31-accept.md`](./realcar/2026-12-15-981-issue3-nrc31-accept.md)。
 >
 > 本文件是当前状态的唯一入口。`HANDOFF.md`、`TAKEOVER*.md`、
 > `GAP-INVENTORY-20261112.md` 等保留为历史记录、取证过程和方法说明；
@@ -8,15 +11,16 @@
 
 ## 1. 当前产品问题
 
-当前没有未关闭的 P0。以下 1 项为 P1、1 项为 P2，并已登记为 GitHub issue：
+当前没有未关闭的 P0。以下 2 项（1 项 P2 + 1 项待定级）已登记为 GitHub issue：
 
 | ID | 问题 | 当前状态 | 验收边界 |
 |---|---|---|---|
-| #3 / R-06 | `BCM_hinten_9x1_GT4` 身份已命中，但 `2200xx` 编码 DID 全部返回 NRC31 | 身份映射已完成；服务/DID 数据仍不可用 | 给出有证据的读取服务与 DID 集，不再整组 NRC31；无法确认时必须 fail-closed |
+| #6 | 981 三模块残留块 NRC22/NRC33：BCM_hinten 6 块（装备未安装：天窗/敞篷车顶液压/玻璃车顶）、BCM_vorne 3 块 NRC22 + 12 块 NRC33（安全访问拒绝，0x02E4–0x02EC 等） | 证据已记录（[2026-12-15 验收记录](./realcar/2026-12-15-981-issue3-nrc31-accept.md)）；待评估是否按装备裁剪提示或补会话/安全访问前置 | 残留块不得静默当作失败；装备未安装类给出明确提示，安全访问类确认原厂前置条件 |
 | #5 / R-07 | PASM（`0x755/0x7BF`）变体未识别，0 编码块却显示“就绪” | P2；变体证据与映射待补，当前按 fail-closed 不加载编码块 | 变体命中且编码块可读，或明确提示“变体未识别”；0 块时不得显示就绪 |
 
 已关闭：
 
+- #3 / R-06 `2200xx` 编码 DID 整组 NRC31：2026-12-15 真车复测验收通过并关闭——DID 高字节真值生效（`22F1F0 → 62F1F0`），IC 56/56、BCM_hinten 29/35、BCM_vorne 41/56 正响应，编码块层面 0 个 NRC31；残留 NRC22/NRC33 块转入 #6。见 [验收记录](./realcar/2026-12-15-981-issue3-nrc31-accept.md)。
 - #2 / R-05 非标准 CAN 地址流控：2026-12-01 于 OBDLink MX+ 实车验收通过（模式 1 生效，身份 `050018`），见 [验收记录](./realcar/2026-12-01-981-BCM-hinten-fc-accept.md)。
 - #4 Android 12+ 蓝牙运行时权限闪退：修复提交 `ffb27ee`，2026-11-30 完成推送、真机验收并关闭 issue。
 
@@ -69,6 +73,27 @@ issue #2 的验收已在 OBDLink MX+ 上完成
 
 结果回写本文件，并同步 issue #2 的后续说明。
 
+### 2.4 交接包证据路径可移植性
+
+2026-12-01 收口：`tools/` 下 Python / Node 脚本不再依赖旧主机的
+`/Users/se818/...` 绝对路径。脚本统一通过 `tools/reference_paths.py` /
+`tools/reference-paths.mjs` 查找包含 `decoded/` 与 `analysis/` 的证据根目录，
+默认支持 `01-repo/ref`、同级 `02-431-original` 和旧布局
+`porsche-mapper/ref`；换目录或换用户名时也可显式设置
+`PORSCHE_REF_ROOT`（兼容 `E0_ROOT`）。
+
+交接包内两份 `ALL_ACTINFO.BIN` 均已按原始尺寸和 SHA-256 校验；解码副本
+`10166472` 字节、原始 V24.58 副本 `10166502` 字节。`data/actinfo-modules.json`
+只记录稳定的 `ref/...` 逻辑路径，不再写入主机绝对路径。
+
+回归入口：
+
+```bash
+node tools/verify-reference-paths.mjs
+```
+
+该门禁扫描全部 `tools/**/*.py|mjs|js`，并已接入 `npm test`。
+
 ## 3. 已退出当前待办的历史项
 
 `GAP-INVENTORY-20261112.md` 的 D-1～D-5 是历史快照。现行
@@ -80,7 +105,7 @@ issue #2 的验收已在 OBDLink MX+ 上完成
 | D-2 | 例程 ID→功能语义 | 79/79 例程已有字节坐标，门禁 `D2_RID_79_79` |
 | D-3 | `itemIds`、`coding-v2` 口径与 500 截断 | `itemIdsBackfill` 已落地，500 截断归零，门禁 `D3_ID_UNION` |
 | D-4 | VIN 字符集主链/OBD 链口径 | 已统一为 `vinCharsetFilter`，门禁 `VIN_CHAIN_CONSISTENT` |
-| D-5 | 枚举 `maxText` 异常值 | 现值 13873/13873 与原厂位宽规则一致；“34 条”为历史值，不再清洗 |
+| D-5 | 枚举 `maxText` 异常值 | 现值 18407/18407 与原厂位宽规则一致（v0.8.5 数据全量重算后条目 13873→18407）；“34 条”为历史值，不再清洗 |
 
 现行全链审计以 `npm run audit:align431` 为准。当前机读账本为
 `41 baseline + 202 added = 243` 行，全部为 A。

@@ -12,6 +12,10 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-12-15-981-issue3-nrc31-accept.md` | issue #3 实车验收 | DID 高字节真值生效：三模块不再整组 NRC31（IC 56/56、BCM_hinten 29/35、BCM_vorne 41/56）；备份 29/35；残留 NRC22/NRC33 块分析（装备未安装/安全访问类） |
+| `docs/realcar/2026-12-15-981-issue3-nrc31-read.txt` | 实车原始日志 | 读测试：三模块编码块读取，`22F1F0→62F1F0` 正响应，trace=a5957a34 |
+| `docs/realcar/2026-12-15-981-issue3-backup.txt` | 实车原始日志 | 设码-备份所有编码（BCM_hinten），29/35 块备份成功，全程只读 |
+| `docs/realcar/2026-12-15-981-issue3-ignition-retest.txt` | 实车原始日志 | 点火 ON 后重进 BCM_hinten，失败块与熄火状态逐块一致 |
 | `docs/realcar/2026-12-01-981-BCM-hinten-fc-accept.md` | 修复版实车验收 | 新连接无手工命令：MX+ 上模式 1 生效，`22F1A2` 收齐 `050018`，命中 GT4；全程只读 |
 | `docs/realcar/2026-11-30-981-BCM-hinten-identcmd.md` | 诊断交接 | 2015 981 进入「后端电子设备」时 `22F1A2` 多帧截断被 `identCmd` 作用域错误掩盖；含修复待办与验收项 |
 | `docs/realcar/2026-11-30-981-BCM-hinten-v084-vehicle.txt` | 修复版实车只读记录 | 定位 OBDLink 默认流控地址错误；`STCFCPA 70D, 777` 后取得 `050018` 并命中 GT4 |
