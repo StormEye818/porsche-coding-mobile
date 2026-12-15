@@ -2,7 +2,7 @@ import { isRuntimeWriteProof } from './write-runtime-proof.js';
 
 /**
  * write-alignment.js — 自动生成，勿手改。
- * 生成器：tools/build-write-alignment.mjs（真实 Coder 路径实测 + 原始 431 包字节逐帧绑定）
+ * 生成器：tools/build-write-alignment.mjs（真实 Coder 路径实测 + 参考诊断仪原始包字节逐帧绑定）
  *
  * 依据：原厂主写序列是实车验证过的流程；我们的**写帧构造、序列结构、回读校验、
  * 默认安全行为**与它逐项一致（判定见 WRITE_ALIGNMENT.checks）。因此写闸门按
@@ -174,7 +174,7 @@ let runtimeWriteProof = null;
 
 /** Install the proof produced by executing the current Coder in this process. */
 export function setRuntimeWriteProof(proof) {
-  // ★ Issue #9 / P0-04：除品牌与 13 项外，还要求「逐帧绑定到 431 原始包」为 A；
+  // ★ Issue #9 / P0-04：除品牌与 13 项外，还要求「逐帧绑定到参考诊断仪原始包」为 A；
   //   手写形态模板 / 静态快照 / 复制的 proof 都不能授权写入。
   const valid = isRuntimeWriteProof(proof)
     && proof?.verified === true

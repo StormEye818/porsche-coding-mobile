@@ -2,7 +2,7 @@
  * Runtime proof for the write path.
  *
  * Issue #9 / 审计 P0-04：授权写入的运行证明不再由手写形态正则（旧 T_MAIN_KWP /
- * T_MAIN_UDS / T_OEM_KWP / T_OEM_UDS）自证。期望帧来自 431 原始包字节：
+ * T_MAIN_UDS / T_OEM_KWP / T_OEM_UDS）自证。期望帧来自参考诊断仪原始包字节：
  * GAG_COMMAND.GAG.bin 命令记录密文解码 + libPORSCHE_READWRITE.so 写函数机器码立即数，
  * 由 tools/verify-write-proof-binding.mjs 生成 tools/write-expected-manifest.json
  * 并原样内嵌到本文件下方 EXPECTED_FRAMES 块。运行时用当前 Coder + MockAdapter
@@ -249,7 +249,7 @@ export async function verifyWriteBehaviorRuntime() {
     const boundOk = Object.values(reports).every((r) => r.ok);
     const frameBinding = {
       verified: boundOk && segmentationOk,
-      source: 'tools/write-expected-manifest.json（431 原始包字节派生）',
+      source: 'tools/write-expected-manifest.json（参考诊断仪原始包字节派生）',
       scenarios: reports,
       mismatches: Object.entries(reports).flatMap(([name, r]) => r.mismatchIndices.map((i) => `${name}#${i}`)),
     };
