@@ -49,6 +49,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from reference_paths import ANALYSIS, DECODED
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DEFAULT = ROOT / 'data' / 'actinfo-modules.json'
 LABELS = ROOT / 'tools' / 'fixtures' / 'actinfo-h3-labels.json'
@@ -56,10 +58,10 @@ ACTUATOR = ROOT / 'data' / 'actuator.json'
 
 DEFAULT_BINS = [
     ROOT / 'ref' / 'decoded' / 'ALL_ACTINFO.BIN',
-    Path('/Users/se818/porsche-mapper/ref/decoded/ALL_ACTINFO.BIN'),
+    *( [DECODED / 'ALL_ACTINFO.BIN'] if DECODED else [] ),
 ]
-# 仓库既有约定（见 tools/chain-map.py）：DSTREAM 名称表由 porsche-mapper 提供
-ANALYSIS_DIRS = [Path('/Users/se818/porsche-mapper/ref/analysis')]
+# DSTREAM 名称表随 431 证据包一起分发；路径由工具自动解析。
+ANALYSIS_DIRS = [ANALYSIS] if ANALYSIS else []
 
 NAME_RE = re.compile(r'^[0-9A-Fa-f]{32}[._](.+)$')
 
@@ -85,7 +87,7 @@ EXPECT = {
     'labels': 150,
     'uniqueByModule': 18,
     'ambiguousInModule': 7,
-    'falsePositive': 16,
+    'falsePositive': 0,            # 当前 data/actuator.json 已无 addrVerified:false 行
     'unverifiedAfter': 0,
     'combosTotal': 178,
     'combosSeparable': 163,
@@ -406,8 +408,13 @@ def main() -> int:
                  'chainIndex 键 "<SID>:<hex 地址>"，值 ["block/模块变体名"]，供数据层'
                  '按当前模块变体选地址（先有变体，再定地址）。ambiguousInModule 是'
                  '"同一模块内两个地址并存"的封闭白名单：模块级无法消歧，界面须禁用并标注。'),
-        'source': {'bin': str(binp), 'sha256': z.sha256, 'size': z.size,
-                   'dstream': dsrc, 'dstreamOk': dstream is not None},
+        'source': {
+            'bin': 'ref/decoded/ALL_ACTINFO.BIN',
+            'sha256': z.sha256,
+            'size': z.size,
+            'dstream': 'ref/analysis',
+            'dstreamOk': dstream is not None,
+        },
         'parseRate': {
             'modules': tot_mod,
             'modulesComplete': tot_ok,

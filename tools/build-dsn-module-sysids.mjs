@@ -34,9 +34,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { referenceFile } from './reference-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DSN = '/Users/se818/porsche-mapper/ref/decoded/DSN.BIN';
+const DSN = referenceFile('decoded', 'DSN.BIN');
 const OUT = join(ROOT, 'data', 'dsn-module-sysids.json');
 
 const b = readFileSync(DSN);

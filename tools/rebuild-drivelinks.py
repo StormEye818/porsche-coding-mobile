@@ -38,8 +38,10 @@ import struct
 import sys
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-SRC = Path('/Users/se818/porsche-mapper/ref/analysis/PORSCHE_DRIVELINKS.dec.bin')
+SRC = reference_file('analysis', 'PORSCHE_DRIVELINKS.dec.bin')
 OUT = ROOT / 'data' / 'drivelinks.json'
 
 

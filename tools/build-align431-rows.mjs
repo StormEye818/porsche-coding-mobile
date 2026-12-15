@@ -148,10 +148,10 @@ const BASELINE_OVERRIDE = Object.freeze({
       { kind: 'evidence', file: 'GAP-INVENTORY-20261112.md', token: 'U-2 单一真值', note: 'BUCKET-LISTS 归桶依据 = U-2 单一真值表' },
       { kind: 'evidence', file: 'src/schema.js', token: 'extractField', note: '位域提取（bitsize>8 逐条）' },
     ] } },
-  80: { codePath: 'src/schema.js:decodeValue', evidence431: 'src/app.js:rangeHint(13873/13873)',
+  80: { codePath: 'src/schema.js:decodeValue', evidence431: 'src/app.js:rangeHint(18407/18407)',
     gate: 'tools/verify-u2-numbers.mjs', assertion: 'U2_D5_13873',
     check: { kind: 'all', of: [
-      { kind: 'evidence', file: 'src/app.js', token: '13873/13873', note: 'D-5 maxText 现值 13873/13873 一致（34 为历史值）' },
+      { kind: 'evidence', file: 'src/app.js', token: '18407/18407', note: 'D-5 maxText 现值 18407/18407 一致（34 为历史值）' },
       { kind: 'evidence', file: 'src/schema.js', token: 'decodeValue', note: 'D-5 按位宽显示上限 2^bitsize-1' },
     ] } },
   81: { codePath: 'src/schema.js:canWrite', evidence431: 'data/menu-tree-v3.json:itemIdsBackfill',
@@ -181,7 +181,7 @@ const DEFERRED_EVIDENCE = Object.freeze({
   READ_FRAME_ID: { file: 'src/coder.js', token: 'checkRx', note: '回帧 ID 硬校验（FilterId 语义）' },
   OEM_SESSION_EVIDENCE: { file: 'src/oem-session-table.js', token: 'OEM_SESSION_BY_SYSID', note: '逐 ECU 原厂会话静态表' },
   U2_NUMBER_DIFF_ZERO: { file: 'tools/verify-u2-numbers.mjs', token: 'measureNumberSources', note: 'U-2 权威数字清单动态机读，非硬编码' },
-  U2_D5_13873: { file: 'src/app.js', token: '13873/13873', note: 'D-5 maxText 现值 13873/13873 按位宽显示' },
+  U2_D5_13873: { file: 'src/app.js', token: '18407/18407', note: 'D-5 maxText 现值 18407/18407 按位宽显示' },
   U2_NAMESPACE_SEPARATED: { file: 'data/routines-verified.json', token: 'namespaces', note: 'D-2 67 menuId / 79 RID / 687 功能序列三命名空间独立' },
   U1_TRIPLE_ZERO_MISSING: { file: 'tools/verify-u1-triple.mjs', token: 'carrierStatusOf', note: 'U-1 三件套按磁盘实况逐行重算' },
   'HB1-T5-01': { file: 'data/dsn-module-sysids.json', token: 'canonicalType', note: 'HB-1 9X6/9X7 canonicalType 严格超集' },
@@ -810,18 +810,18 @@ const evidence = (note, file, token) => ({ kind: 'evidence', file, token, note }
   }
 }
 
-// ⑤ D-5 13873（枚举 maxText 异常值：现值即实测值，不清洗）
+// ⑤ D-5 18407（枚举 maxText 异常值：现值即实测值，不清洗；v0.8.5 数据全量重算后条目 13873→18407）
 {
-  add('AD-D5-MAXTEXT', 'D5-MAXTEXT', 'D-5 枚举 13873 条 / 24 值', {
-    originalText: '13873 条 / 24 值由 GAG_EXPRESS.GAG.bin 46205 条 BitLength= 逐条复算 2^BitLength-1 → 13873/13873 一致；禁止清洗成自创值（34 为历史值）',
+  add('AD-D5-MAXTEXT', 'D5-MAXTEXT', 'D-5 枚举 18407 条 / 24 值', {
+    originalText: '18407 条 / 24 值由 GAG_EXPRESS.GAG.bin 46205 条 BitLength= 逐条复算 2^BitLength-1 → 18407/18407 一致；禁止清洗成自创值（34 为历史值）',
     evidence431: 'GAG_EXPRESS.GAG.bin:BitLength= 46205 条',
     codePath: 'src/coder.js:validateParam',
     gate: 'tools/verify-u2-numbers.mjs', assertion: 'U2_D5_13873',
-    diffCmd: 'node tools/verify-u2-numbers.mjs | grep -F 13873',
+    diffCmd: 'node tools/verify-u2-numbers.mjs | grep -F 18407',
     nextCarrier: 'T04：落盘 tools/export-enum-maxtext.py 静态表 + tools/verify-d5-maxtext.mjs 断言',
     scanCmd: scanCmdFor('D5', '34 条'),
     carrierPhase: 'T04',
-    check: deferred('D-5 13873/13873 静态复跑门禁待落盘', 'T04'),
+    check: deferred('D-5 18407/18407 静态复跑门禁待落盘', 'T04'),
   });
 }
 

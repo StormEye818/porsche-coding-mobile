@@ -77,6 +77,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { referenceFile } from './reference-paths.mjs';
 import {
   buildIoControlFrame,
   buildRoutineFrame,
@@ -87,7 +88,7 @@ import {
 
 const ASSERTION = 'CATALOG_FRAME_BYTE_EQUAL_431';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const ACTINFO_BIN = '/Users/se818/porsche-mapper/ref/decoded/ALL_ACTINFO.BIN';
+const ACTINFO_BIN = referenceFile('decoded', 'ALL_ACTINFO.BIN');
 
 let pass = 0;
 let fail = 0;

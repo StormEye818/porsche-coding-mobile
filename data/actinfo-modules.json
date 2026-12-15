@@ -3,10 +3,10 @@
  "kind": "actinfo-modules",
  "note": "ALL_ACTINFO 三级目录：平台表→模块→组→记录。moduleName = flag=0 组链经 GAG_DSTREAM_CN 查得的 `<hash>_<变体>_VIRTUAL_ROUTINE` 前缀。chainIndex 键 \"<SID>:<hex 地址>\"，值 [\"block/模块变体名\"]，供数据层按当前模块变体选地址（先有变体，再定地址）。ambiguousInModule 是\"同一模块内两个地址并存\"的封闭白名单：模块级无法消歧，界面须禁用并标注。",
  "source": {
-  "bin": "/Users/se818/porsche-mapper/ref/decoded/ALL_ACTINFO.BIN",
+  "bin": "ref/decoded/ALL_ACTINFO.BIN",
   "sha256": "aa856e336d3e4de358156808fa5976200f44979fc084d68f8df32a5f8779f30c",
   "size": 10166472,
-  "dstream": "/Users/se818/porsche-mapper/ref/analysis",
+  "dstream": "ref/analysis",
   "dstreamOk": true
  },
  "parseRate": {
@@ -113,7 +113,7 @@
   "ambiguousInModule": 7,
   "singleAddress": 578,
   "unlocated": 0,
-  "falsePositiveUnverified": 16,
+  "falsePositiveUnverified": 0,
   "unverifiedAfterRule": 0,
   "rule": "同 (block, chain, sid) 下所有规范记录给出同一 id → verified；多址时看两地址的模块集是否相交（相交=模块级不可消歧）"
  },

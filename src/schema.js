@@ -89,7 +89,7 @@ export const WRITE_SIDS = Object.freeze([0x3B, 0x2E]);
 /**
  * 写帧 LID 编码（参考诊断仪两个写包装，机器码逐指令实证 —— 禁自创）：
  *
- * 通用版 SendUdsWriteSidPidCmd@libPORSCHE_READWRITE.so:0xfded4
+ * 通用版 SendUdsWriteSidPidCmd@0xfded4（参考诊断仪原厂读写模块）
  *   0x2E → 2B BE（0xfdf22 cmp.w sl,#0x2e / 0xfdf28 存 hi+lo）
  *   0x3B → **只取低字节**（0xfdf7e cmp.w sl,#0x3b / 0xfdf84 单次 strb r6）
  *

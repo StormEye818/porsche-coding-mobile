@@ -2244,7 +2244,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2324,7 +2324,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2393,7 +2393,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2463,7 +2463,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2544,7 +2544,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2613,7 +2613,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2682,7 +2682,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2752,7 +2752,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2822,7 +2822,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2905,7 +2905,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -2989,7 +2989,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -3073,7 +3073,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -3157,7 +3157,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -3226,7 +3226,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -3310,7 +3310,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -3391,7 +3391,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -3431,7 +3431,7 @@
    "rowId": "GAP-INVENTORY-20261112.md:80",
    "originalText": "| 数据层 | 枚举 34 条 maxText 异常值（如 '次' 计数项 maxText=超长数字） | **D** | 低危清洗项（§3 D-5） |",
    "verdict": "A",
-   "evidence431": "src/app.js:rangeHint(13873/13873) (GAP §2 :80)",
+   "evidence431": "src/app.js:rangeHint(18407/18407) (GAP §2 :80)",
    "codePath": "src/schema.js:decodeValue",
    "diffCmd": "node tools/verify-u2-numbers.mjs | grep -F 'U2_D5_13873'",
    "nextCarrier": "T03/T04 收口 D 类第 80 行：接进 app 主链并钉门禁断言",
@@ -3453,8 +3453,8 @@
        {
         "kind": "evidence",
         "file": "src/app.js",
-        "token": "13873/13873",
-        "note": "D-5 maxText 现值 13873/13873 一致（34 为历史值）"
+        "token": "18407/18407",
+        "note": "D-5 maxText 现值 18407/18407 一致（34 为历史值）"
        },
        {
         "kind": "evidence",
@@ -3472,7 +3472,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -3553,7 +3553,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14523,7 +14523,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14590,7 +14590,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14657,7 +14657,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14724,7 +14724,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14791,7 +14791,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14858,7 +14858,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14925,7 +14925,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -14992,7 +14992,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15059,7 +15059,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15126,7 +15126,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15193,7 +15193,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15260,7 +15260,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15327,7 +15327,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15394,7 +15394,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15461,7 +15461,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15528,7 +15528,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15595,7 +15595,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15662,7 +15662,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15729,7 +15729,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -15764,17 +15764,17 @@
   },
   {
    "rowId": "AD-D5-MAXTEXT",
-   "originalText": "13873 条 / 24 值由 GAG_EXPRESS.GAG.bin 46205 条 BitLength= 逐条复算 2^BitLength-1 → 13873/13873 一致；禁止清洗成自创值（34 为历史值）",
+   "originalText": "18407 条 / 24 值由 GAG_EXPRESS.GAG.bin 46205 条 BitLength= 逐条复算 2^BitLength-1 → 18407/18407 一致；禁止清洗成自创值（34 为历史值）",
    "verdict": "A",
    "evidence431": "GAG_EXPRESS.GAG.bin:BitLength= 46205 条",
    "codePath": "src/schema.js:validateParam",
-   "diffCmd": "node tools/verify-u2-numbers.mjs | grep -F 13873",
+   "diffCmd": "node tools/verify-u2-numbers.mjs | grep -F 18407",
    "nextCarrier": "T04：落盘 tools/export-enum-maxtext.py 静态表 + tools/verify-d5-maxtext.mjs 断言",
    "scanCmd": "node -e \"const fs=require('fs');const f=fs.readdirSync('.').filter(x=>x.endsWith('.md')).sort();let n=0;for(const x of f){const s=fs.readFileSync(x,'utf8');n+=(s.split(\"34 条\").length-1)}console.log('D5',n)\"",
    "forensicGrade": "A",
    "u1CarrierStatus": "齐备",
    "category": "D5-MAXTEXT",
-   "topic": "D-5 枚举 13873 条 / 24 值",
+   "topic": "D-5 枚举 18407 条 / 24 值",
    "carrierPhase": "T04",
    "gate": "tools/verify-u2-numbers.mjs",
    "assertion": "U2_D5_13873",
@@ -15785,8 +15785,8 @@
      {
       "kind": "evidence",
       "file": "src/app.js",
-      "token": "13873/13873",
-      "note": "D-5 maxText 现值 13873/13873 按位宽显示｜T04 实现已落地，deferred 自动转 evidence"
+      "token": "18407/18407",
+      "note": "D-5 maxText 现值 18407/18407 按位宽显示｜T04 实现已落地，deferred 自动转 evidence"
      },
      {
       "kind": "e0CoordVector",
@@ -15796,7 +15796,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -16265,7 +16265,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16332,7 +16332,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16399,7 +16399,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16466,7 +16466,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16533,7 +16533,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16600,7 +16600,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16667,7 +16667,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16734,7 +16734,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16801,7 +16801,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16868,7 +16868,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -16935,7 +16935,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17002,7 +17002,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17069,7 +17069,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17136,7 +17136,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17203,7 +17203,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17270,7 +17270,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17337,7 +17337,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17404,7 +17404,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17471,7 +17471,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17538,7 +17538,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17605,7 +17605,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17672,7 +17672,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17756,7 +17756,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -17823,7 +17823,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -17890,7 +17890,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -17957,7 +17957,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18024,7 +18024,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18091,7 +18091,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18158,7 +18158,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18225,7 +18225,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18292,7 +18292,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18359,7 +18359,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18426,7 +18426,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18493,7 +18493,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18560,7 +18560,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18627,7 +18627,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18694,7 +18694,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {
@@ -18962,7 +18962,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_PSM",
-      "expectDigest": "5ce4ed7f860bcecfbf44a5f755a6e5fb92ae9858e5b4a535ae7f93242c04f6c3",
+      "expectDigest": "82e714ee60aa0f347626d7e409daf622b4f02b89bf82d06087fea682f229f79a",
       "requireAnswer": true
      },
      {
@@ -19029,7 +19029,7 @@
      {
       "kind": "runtimeProbeVector",
       "vectorId": "REPLAY_BCM",
-      "expectDigest": "b63a615e8b5b099ed26d6f62e3ee987ad2d04ff50e7b72bf9b521af1edea1018",
+      "expectDigest": "ceb9f054dffd0b7ef53aca59db01479aefa5af284138aa77d9ebab1ee2304cef",
       "requireAnswer": true
      },
      {

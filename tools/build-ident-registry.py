@@ -21,8 +21,10 @@ import struct
 import sys
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-DSN = Path('/Users/se818/porsche-mapper/ref/decoded/DSN.BIN')
+DSN = reference_file('decoded', 'DSN.BIN')
 OUT = ROOT / 'data' / 'ident-registry.json'
 MOD_IDX = 105358   # 9x1 平台模块索引（DSN-index.json id13=9x1 off=105356 + 2）
 

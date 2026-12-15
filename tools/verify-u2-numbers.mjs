@@ -13,7 +13,7 @@
  *       · Q4 范围外（6 份基线文档之外）历史取证文档（U-7：不必逐字清洗）；
  *       · 同行带否定/推翻/历史/快照/复跑标记的引用。
  *   - 分母清单 3/13/16、527/402/185、120/40、163/148/12、74/111、
- *     67/79/687、13873/153/119657 各自标源、互不替代。
+ *     67/79/687、18407/153/119657 各自标源、互不替代。
  *
  * ★ 时间维（2026-11-17 补）：门禁模型必须能表达「这个数字在什么时候为真」。
  *   METRICS 只存**当前实测值**。按日期冻结的历史快照文档里那个值是**当日事实**，
@@ -737,9 +737,9 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
     }
   };
   walkModels('data/models');
-  L.push(`U2_D5_13873 实跑：data/models/* 的 maxText 现值条目=${maxTextCount}/13873`
+  L.push(`U2_D5_13873 实跑：data/models/* 的 maxText 现值条目=${maxTextCount}/18407`
     + `（display 按位宽表达，数据现值一字未改）`);
-  const d5Ok = maxTextCount === 13873;
+  const d5Ok = maxTextCount === 18407;
 
   // U2_NAMESPACE_SEPARATED：三命名空间独立，实读 routines-verified.json
   const rv = readJson('data/routines-verified.json');
@@ -760,7 +760,7 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
   //   推论：新增 flag 一律先写进变量、再同时喂给本行与合计行，不许只喂一处。
   globalThis.__u2BehaviorOk = d5Ok && nsOk && diffOk && liveDocOk && partitionOk
     && claimRegisteredOk && subdirOk && GIT_AVAILABLE && scopeTrackedOk;
-  if (!d5Ok) L.push('  FAIL U2_D5_13873 maxText 实跑值与 13873 不符');
+  if (!d5Ok) L.push('  FAIL U2_D5_13873 maxText 实跑值与 18407 不符');
   if (!nsOk) L.push('  FAIL U2_NAMESPACE_SEPARATED 三命名空间计数与 67/79/687 不符');
   if (!diffOk) L.push('  FAIL U2_NUMBER_DIFF_ZERO 存在数字冲突');
   // liveDocOk / partitionOk / claimRegisteredOk 的详细 FAIL 已在 ②c / ②d 就地打一次，
@@ -771,7 +771,7 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
     + ` claimRegisteredOk=${claimRegisteredOk} subdirOk=${subdirOk} gitOk=${GIT_AVAILABLE}`
     + ` scopeTrackedOk=${scopeTrackedOk}`);
 }
-L.push('说明：分母各自标源——3/13/16（候选分组）、527/402/185（cat=0x10 / cat=0x60）、120/40（family-default / 共享 16 候选）、163/148/12（身份链）、74/111（帧序口径 / commCat10Exact）、67/79/687（menuId / 通信 RID / 功能序列）、13873/153/119657（D-5 / D-3 长度 / D-3 itemIds）互不替代。');
+L.push('说明：分母各自标源——3/13/16（候选分组）、527/402/185（cat=0x10 / cat=0x60）、120/40（family-default / 共享 16 候选）、163/148/12（身份链）、74/111（帧序口径 / commCat10Exact）、67/79/687（menuId / 通信 RID / 功能序列）、18407/153/119657（D-5 / D-3 长度 / D-3 itemIds）互不替代。');
 L.push('复跑命令：node tools/verify-u2-numbers.mjs ; node tools/build-align431-rows.mjs ; npm run audit:align431');
 const diff = measureDiff + conflicts.length;
 const behaviorOk = globalThis.__u2BehaviorOk !== false;

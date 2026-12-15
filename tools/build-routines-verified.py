@@ -36,13 +36,14 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-GAG = Path('/Users/se818/porsche-mapper/ref/decoded/例程导出.bin')
-REF = Path('/Users/se818/porsche-mapper/ref')
+from reference_paths import reference_file, resolve_reference_root
+
 DATA = Path(__file__).resolve().parent.parent / 'data'
 OUT = DATA / 'routines-verified.json'
 
 # 参考诊断仪侧真实条目数口径：MENU.BIN @0x4C 的 u16(LE) = 767。不是人造上限。
-MENU_BIN = REF / 'porche-v24.58' / 'V24.58' / 'MENU.BIN'
+MENU_BIN = (resolve_reference_root() or Path(__file__).resolve().parents[1] / 'ref') \
+    / 'porche-v24.58' / 'V24.58' / 'MENU.BIN'
 MENU_U16_OFF = 0x4C
 
 SUB_FUNC = {
@@ -83,9 +84,11 @@ def _index_row(st, i):
 
 
 def collect():
-    sys.path.insert(0, str(REF))
+    ref = resolve_reference_root(required=True)
+    gag_path = reference_file('decoded', '例程导出.bin')
+    sys.path.insert(0, str(ref))
     import gag_codec  # noqa: PLC0415
-    st = gag_codec.parse_text_gag(GAG.read_bytes())
+    st = gag_codec.parse_text_gag(gag_path.read_bytes())
 
     total = 0
     per_rid = defaultdict(lambda: {'count': 0, 'subs': defaultdict(int),
@@ -159,7 +162,7 @@ def collect():
         for rid, d in sorted(pseudo.items())
     ]
     meta = {
-        'gagFile': GAG.name,
+        'gagFile': gag_path.name,
         'gagCount': st['count'],
         'indexOff': f'0x{st["index_off"]:X}',
         'records31': total,

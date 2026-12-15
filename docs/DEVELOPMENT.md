@@ -62,10 +62,20 @@ npm test
 常用单项检查：
 
 ```bash
+node tools/verify-reference-paths.mjs
 node tools/verify-channel-gate.mjs
 node tools/verify-write-gate.mjs
 node tools/verify-forbidden-words.mjs
 npm run audit:align431
+```
+
+需要解析 431 原始证据的工具会自动查找 `ref/`、同级
+`02-431-original/` 或旧布局 `porsche-mapper/ref/`。交接包被移动到其他目录后
+无需改脚本；自定义布局时设置证据根目录：
+
+```bash
+export PORSCHE_REF_ROOT=/path/to/02-431-original
+node tools/verify-reference-paths.mjs
 ```
 
 ## Android 构建

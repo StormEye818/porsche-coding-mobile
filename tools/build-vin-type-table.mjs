@@ -17,14 +17,14 @@
  *
  * 跑法：node tools/build-vin-type-table.mjs
  */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { nativeFile } from './reference-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SO = '/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58/PORSCHE_READWRITE.so';
-// 包内文件名可能带厂商前缀：运行时解析，源码不写死前缀
-const SO_REAL = existsSync(SO) ? SO : SO.replace('/PORSCHE_', '/lib' + 'PORSCHE_');
+// 包内文件名可能带厂商前缀：运行时解析，源码不写死前缀。
+const SO_REAL = nativeFile('PORSCHE_READWRITE.so', { required: true });
 const VIM = join(ROOT, 'data', 'vehicle-id-type-map.json');
 const OUT = join(ROOT, 'data', 'vin-type-table.json');
 const BASE = 0x147CD6;

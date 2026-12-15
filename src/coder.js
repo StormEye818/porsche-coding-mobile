@@ -1711,7 +1711,7 @@ export class Coder {
       throw new CodingError(
         `读服务 0x${Number(readSid).toString(16)} 非读帧服务（参考诊断仪 读帧仅 0x21/0x22/0x1A），不发帧`);
     }
-    // ★ 位宽规则按参考诊断仪 OdxSendUdsReadSidPidCmdStand@libPORSCHE_COMM.so:0x138c0
+    // ★ 位宽规则按参考诊断仪 OdxSendUdsReadSidPidCmdStand@0x138c0（原厂通信模块）
     //   机器码钉死（2026-12-10 逐指令复核）：
     //     0x22 / 0x31        → 恒 2 字节 BE（无 pid 值判断）
     //     0x1a / 0x21        → **按 pid 值**：< 0x100 发 1 字节，≥ 0x100 发 2 字节 BE
@@ -1914,7 +1914,7 @@ export class Coder {
         `${p.name} 是只读项（记录 writeSid=${writeSid == null ? '缺失' : '0x' + Number(writeSid).toString(16)} 非写服务）：` +
         `参考诊断仪 写帧仅 0x3B/0x2E，禁止写入。`);
     }
-    // 标识符范围校验：参考诊断仪 SendUdsWriteSidPidCmd@libPORSCHE_READWRITE.so:0xfded4
+    // 标识符范围校验：参考诊断仪 SendUdsWriteSidPidCmd@0xfded4（原厂读写模块）
     //   对 pid **不做范围判断** —— 0x2E 分支 `lsr r6,#8` + `strb` 存 hi/lo 两字节，
     //   0x3B 分支只有一次 `strb r6`（取低字节）。
     //   故这里只拦非法值（负数/非有限/超 2 字节），0x3B 的高字节按原厂行为丢弃，

@@ -2,9 +2,10 @@
 /**
  * verify-generator-consumer-contract.mjs — 阶段 F 生成器→消费者真实产物契约巡检。
  *
- * 权威口径：枚举 **git tracked** 的 tools/build-* / tools/export-*（干净 clone 为 26），
+ * 权威口径：枚举 **git tracked** 的 tools/build-* / tools/export-*（干净 clone 为 28），
  * 与契约清单集合必须完全相等；本机 ignored 的 3 个取证生成器不参与该集合，
  * 由清单 EXTERNAL_GENERATORS 段单独纳管（产物 tracked 或 offline-only）。
+ * 外部生成器在场时还必须使用 reference_paths.py，不得重新引入用户主目录路径。
  *
  * 每条 check 都是真执行规格：
  *   · nodeFunction：import 真实消费者函数，注入磁盘 fetch / 真实产物调用；
@@ -289,15 +290,15 @@ for (const e of external) {
   // 决策：这些生成器保持未入库；若被跟踪则视为口径漂移。
   add(!isTracked(gen), `EXTERNAL_NOT_TRACKED ${gen}`, `tracked=${isTracked(gen)}`);
 
-  // 未入库理由的 file:line 必须真的含绝对路径（本机在场时核；clone 缺席只记 INFO）。
+  // 外部生成器在场时必须保持交接包可移植（clone 缺席只记 INFO）。
   if (existsSync(join(ROOT, gen))) {
-    const genLines = read(gen).split('\n');
-    const cited = (e.evidenceLines || []).map((n) => genLines[n - 1] || '');
-    const absHit = cited.filter((l) => /\/Users\/|\/tmp\//.test(l)).length;
-    add(absHit > 0, `EXTERNAL_EVIDENCE_LINES ${gen}`,
-      `lines=${JSON.stringify(e.evidenceLines || [])} absPathHits=${absHit}`);
+    const genText = read(gen);
+    const homeHits = [...genText.matchAll(/\/Users\/[^/\s'"`)]+/g)].map((m) => m[0]);
+    const portableImport = /from\s+reference_paths\s+import\s+/.test(genText);
+    add(homeHits.length === 0 && portableImport, `EXTERNAL_SOURCE_PORTABLE ${gen}`,
+      `homePathHits=${homeHits.length} referencePathImport=${portableImport}`);
   } else {
-    info(`EXTERNAL_EVIDENCE_LINES ${gen}`, 'generator absent in clone (expected; not required)');
+    info(`EXTERNAL_SOURCE_PORTABLE ${gen}`, 'generator absent in clone (expected; not required)');
   }
 
   // 声明的 artifact 跟踪形态必须与 git 事实一致。

@@ -26,11 +26,13 @@ import json
 import struct
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / 'tools' / 'resolve-ecu-address.py'
 OUT = ROOT / 'data' / 'ecu-addresses.json'
-SYS_DATA = Path('/Users/se818/porsche-mapper/ref/decoded/PORSCHE_SYS_DATA.BIN')
-DEC = Path('/Users/se818/porsche-mapper/ref/decoded')
+SYS_DATA = reference_file('decoded', 'PORSCHE_SYS_DATA.BIN')
+DEC = SYS_DATA.parent
 
 spec = importlib.util.spec_from_file_location('rea', TOOL)
 rea = importlib.util.module_from_spec(spec)

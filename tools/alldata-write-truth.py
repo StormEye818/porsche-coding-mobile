@@ -16,6 +16,8 @@ lid 恒为 u32 LE @off+3。
 """
 import re, struct, os, sys, json, collections
 
+import reference_paths
+
 NAME = re.compile(rb'(0x[0-9A-Fa-f]{8})(\$0x[0-9A-Fa-f]{8})*')
 REAL_R = {0x1a, 0x21, 0x22}
 VALID_R = {0x00, 0x1a, 0x21, 0x22}
@@ -65,7 +67,10 @@ def scan(path):
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else '/Users/se818/porsche-mapper/ref/decoded'
+    if len(sys.argv) > 1:
+        src = sys.argv[1]
+    else:
+        src = str(reference_paths.resolve_reference_root(required=True) / 'decoded')
     dst = sys.argv[2] if len(sys.argv) > 2 else 'data/alldata-write-truth.json'
     truth, stats = {}, {}
     for fn in sorted(os.listdir(src)):

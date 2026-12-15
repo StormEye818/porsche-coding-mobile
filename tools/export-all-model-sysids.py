@@ -28,9 +28,11 @@ import struct
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-D = Path('/Users/se818/porsche-mapper/ref/decoded')
-SYS = D / 'PORSCHE_SYS_DATA.BIN'
+SYS = reference_file('decoded', 'PORSCHE_SYS_DATA.BIN')
+D = SYS.parent
 MODEL_MAP = ROOT / 'data' / 'model-map.json'
 SYSIDS_981 = ROOT / 'data' / '981-sysids.json'
 OUT = ROOT / 'data' / 'all-model-sysids.json'

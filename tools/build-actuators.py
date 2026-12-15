@@ -60,10 +60,10 @@
   默认值而非实测）。只有这两个取值，没有第三个"假实测"标签。
 
 ═══ 输入解析（本脚本是**生成器**，不是门禁：没有输入就硬失败，绝不 SKIP 出空表）═══
-`--bin <path>` 显式传入  >  仓库内 `ref/decoded/ALL_ACTINFO.BIN`  >  `/Users/se818/porsche-mapper`
-的同一相对路径（本地 RE 目录，只有存在时才用）  >  **退出码 2** 并打印
+`--bin <path>` 显式传入  >  仓库内 `ref/decoded/ALL_ACTINFO.BIN`  >  同级
+`02-431-original/decoded/ALL_ACTINFO.BIN`（交接包布局）  >  **退出码 2** 并打印
 「缺少 ALL_ACTINFO.BIN，请用 --bin 指定」。
-这次是从哪一档解析到的写在 `source.binResolver`（`cli` / `repo-ref` / `mapper`），
+这次是从哪一档解析到的写在 `source.binResolver`（`cli` / `repo-ref` / `reference-root`），
 产出的绝对路径**不写进数据**（`source.bin` 只留相对路径）—— 数据要能被别人在别的机器上复现。
 
 用法：
@@ -79,11 +79,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from reference_paths import DECODED
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data' / 'actuator.json'
 BIN_REL = 'ref/decoded/ALL_ACTINFO.BIN'
 BIN_REPO = ROOT / BIN_REL                     # 仓库内副本（入仓后即可在提交态复现）
-MAPPER_HINT = Path('/Users/se818/porsche-mapper')   # 本地 RE 目录（仅在存在时才用）
 MISSING_BIN_MSG = '缺少 ALL_ACTINFO.BIN，请用 --bin 指定'
 
 # 名称记录：`[u16 名长][chain 串\0]` 紧跟命令块
@@ -122,7 +123,7 @@ def resolve_bin(argv):
     优先级（逐档，前档不给就退到后档；全都没有就硬失败）：
       1. `--bin <path>` / `--bin=<path>`  → resolver='cli'
       2. 仓库内 `ref/decoded/ALL_ACTINFO.BIN` → resolver='repo-ref'
-      3. 本地 RE 目录的同名相对路径 → resolver='mapper'
+      3. 自动发现的 431 证据根目录 → resolver='reference-root'
     显式传了 `--bin` 但文件不存在时**不回落**（显式优先，静默换输入比失败更危险）。
     """
     cli = None
@@ -148,9 +149,9 @@ def resolve_bin(argv):
         return p, 'cli'
     if BIN_REPO.is_file():
         return BIN_REPO, 'repo-ref'
-    hint = MAPPER_HINT / BIN_REL
-    if hint.is_file():
-        return hint, 'mapper'
+    hint = DECODED / 'ALL_ACTINFO.BIN' if DECODED else None
+    if hint and hint.is_file():
+        return hint, 'reference-root'
     die(MISSING_BIN_MSG)
     raise AssertionError('unreachable')   # die() 已退出；此行为类型检查占位
 

@@ -29,8 +29,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-DL = Path('/Users/se818/porsche-mapper/ref/decoded/PORSCHE_DRIVELINKS.BIN')
+DL = reference_file('decoded', 'PORSCHE_DRIVELINKS.BIN')
 OUT = ROOT / 'data' / 'drivelinks-v3.json'
 SMALL_DL = ROOT / 'data' / 'drivelinks.json'
 

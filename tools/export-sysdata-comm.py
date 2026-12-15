@@ -40,12 +40,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from reference_paths import add_analysis_to_path, reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-SYS = Path('/Users/se818/porsche-mapper/ref/decoded/PORSCHE_SYS_DATA.BIN')
-CMDGAG = Path('/Users/se818/porsche-mapper/ref/decoded/例程导出.bin')
+SYS = reference_file('decoded', 'PORSCHE_SYS_DATA.BIN')
+CMDGAG = reference_file('decoded', '例程导出.bin')
 OUT = ROOT / 'data' / 'sysdata-comm.json'
 
-sys.path.insert(0, str(Path('/Users/se818/porsche-mapper/ref')))
+add_analysis_to_path()
 import gag_codec  # noqa: E402
 
 

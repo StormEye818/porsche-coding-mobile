@@ -18,8 +18,10 @@ import struct
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-SYS = Path('/Users/se818/porsche-mapper/ref/decoded/PORSCHE_SYS_DATA.BIN')
+SYS = reference_file('decoded', 'PORSCHE_SYS_DATA.BIN')
 ROOT_TABLE = ROOT / 'data' / 'sysdata-root-table.json'
 OUT = ROOT / 'data' / 'comm-shared-keys.json'
 

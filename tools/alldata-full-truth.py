@@ -59,8 +59,8 @@ prefix[4] ≠ 0，参考诊断仪按 pid 值发 1 或 2 字节。位宽属帧构
     python3 tools/alldata-parse.py --decoded-dir DIR     # 指定 decoded BIN 目录
     python3 tools/alldata-parse.py --stats-only          # 只打印统计，不写盘
 
-decoded BIN 目录默认取 ``$ALLDATA_DECODED_DIR``，否则
-``/Users/se818/porsche-mapper/ref/decoded``。**找不到目录即 exit 1**（fail-closed）：
+decoded BIN 目录默认取 ``$ALLDATA_DECODED_DIR``，否则由 reference_paths
+解析 431 证据根目录下的 ``decoded/``。**找不到目录即 exit 1**（fail-closed）：
 门禁的真值源不允许静默缺失。
 """
 from __future__ import annotations
@@ -74,8 +74,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import reference_paths
+
 ROOT: Path = Path(__file__).resolve().parent.parent
-DEFAULT_DECODED: Path = Path('/Users/se818/porsche-mapper/ref/decoded')
+DEFAULT_DECODED: Path = reference_paths.DECODED or Path('')
 TRUTH_OUT: Path = ROOT / 'tools' / 'allmodel-full-truth.json'
 
 # 子段 → (prefix 长度, suffix 长度)。仅这两个子段是合法链记录段。

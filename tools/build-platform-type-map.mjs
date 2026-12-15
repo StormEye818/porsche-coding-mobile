@@ -26,9 +26,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { referenceFile } from './reference-paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DSN = '/Users/se818/porsche-mapper/ref/decoded/DSN.BIN';
+const DSN = referenceFile('decoded', 'DSN.BIN');
 const COMM = path.join(ROOT, 'data', 'sysdata-comm.json');
 const ALL = path.join(ROOT, 'data', 'all-model-sysids.json');
 const OUT = path.join(ROOT, 'data', 'platform-type-map.json');

@@ -19,14 +19,15 @@ data/oem-enter-431-truth.json；门禁 tools/verify-oem-enter-vs-refdiag.mjs 只
   - 帧体：GAG_COMMAND 字典命中 body，结构 [flag][len][SID + payload]
 
 跑法（需原始包，仅生成时用）：
-  /Users/se818/.workbuddy/binaries/python/envs/default/bin/python3 \
-    tools/build-oem-enter-431-truth.py
+  python3 tools/build-oem-enter-431-truth.py
 """
 import json, struct, hashlib, os, sys
 
+import reference_paths
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SYS = '/Users/se818/porsche-mapper/ref/decoded/PORSCHE_SYS_DATA.BIN'
-GAGD = '/Users/se818/porsche-mapper/ref/analysis/static-pipeline/gag-command-dict.json'
+SYS = str(reference_paths.reference_file('decoded', 'PORSCHE_SYS_DATA.BIN'))
+GAGD = str(reference_paths.reference_file('analysis', 'static-pipeline', 'gag-command-dict.json'))
 SRC = os.path.join(ROOT, 'data', 'sysdata-comm.json')
 OUT = os.path.join(ROOT, 'data', 'oem-enter-431-truth.json')
 XOR = bytes.fromhex('DC686538')

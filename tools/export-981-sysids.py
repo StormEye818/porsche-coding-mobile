@@ -29,9 +29,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-SYS = Path('/Users/se818/porsche-mapper/ref/decoded/PORSCHE_SYS_DATA.BIN')
-ALL = Path('/Users/se818/porsche-mapper/ref/decoded/9X1_ALLDATA.BIN')
+SYS = reference_file('decoded', 'PORSCHE_SYS_DATA.BIN')
+ALL = reference_file('decoded', '9X1_ALLDATA.BIN')
 V3 = ROOT / 'data' / 'drivelinks-v3.json'
 OUT = ROOT / 'data' / '981-sysids.json'
 

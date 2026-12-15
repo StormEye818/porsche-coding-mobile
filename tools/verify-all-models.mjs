@@ -205,8 +205,10 @@ console.log('\n[G] 全链路审计 P0 回归（2026-11-11）');
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   ok('编程页不再引用未定义的 uds（P0-1）',
     !/securityAccess\(0x09,\s*!uds\)/.test(app));
+  // ★ 2026-12-10 行为变化：写帧位宽改由 schema.js writeLidBytes 按写 SID+平台决定
+  //   （参考诊断仪 两个写包装逐指令实证），writePad 不再按 readSid 推导。
   ok('写帧标识符位宽不再按 readSid 推导（P0-2）',
-    !/idPad:\s*readSid/.test(app) && /writePad:\s*writeSid === 0x2E/.test(app));
+    !/idPad:\s*readSid/.test(app) && /writePad:\s*writeLidBytes\(/.test(app));
   ok('恢复备份页位宽/族判定已拆分（P0-3）',
     /const writeWide = writeSid === 0x2E/.test(app) && /const isKwp = readSid !== 0x22/.test(app));
   // ★ 行为断言（替代源码正则）：planSysIdFor 按当前车型平台映射直查，

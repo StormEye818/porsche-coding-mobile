@@ -2182,7 +2182,8 @@ function rangeHint(p) {
   if (p.kind === 'enum') return `取值 ${(p.min ?? 0)}..${(p.max ?? 0)}`;
   const hi = p.max ?? p.maxText ?? '?';
   // ★ 2026-11-13 T03 D-5：maxText 现值 = 2^BitLength-1，由 GAG_EXPRESS.GAG.bin
-  //   46205 条 BitLength= 逐条复算得 13873/13873 一致（PRD v1.3 §5 D-5）。
+  //   46205 条 BitLength= 逐条复算得 18407/18407 一致（PRD v1.3 §5 D-5；
+  //   v0.8.5 数据全量重算后条目 13873→18407，位宽规则与 24 值口径不变）。
   //   **数据现值一个字节都不改**；只是 78 位这类大整数原样打印会把列表撑爆、
   //   也无法读出位宽，故显示层改按位宽表达「上限 2^bitsize-1（N 字节）」。
   //   位宽优先取记录的 bitsize/BitLength，缺失时由现值用 BigInt 精确反推。
@@ -3168,7 +3169,7 @@ async function enterSystem(sys) {
     //   原厂把发送结果分三态 —— 负（通讯失败/无应答/超时）→ 中止返回 -1；
     //   0（NRC，首字节 0x7f）→ 单次备选或跳下一候选，每步最多一次备选；
     //   1（正响应）→ 续跑。**没有「吞掉失败继续下发」这条路**。
-    //   机器码：MptSystemEnter@libPORSCHE_SYSP.so:0x3309a cmp.w sl,#0 → 0x3309e blt
+    //   机器码：MptSystemEnter@0x3309a（原厂系统模块）cmp.w sl,#0 → 0x3309e blt
     //   0x3317e → 0x3317e mov.w r0,#-1；零态 0x330a0 beq 0x33166 → 0x3316e adds r6,#1
     //   → 0x33174 cmp r6,r0 → 0x33176 blt.w 0x33000（跳候选，候选切换在绑定层）。
     //   原实现用 /无应答|NO DATA/ 正则匹配**错误文案**二分：NRC 与超时落进「序列继续」，
@@ -4880,10 +4881,10 @@ async function showSysExtra(f) {
             // ★ 2026-12-09：去掉 .catch(() => {}) —— 安全访问失败**不得静默吞掉**。
             //   取证已证的原厂判据：
             //   ① seed/key 失败与普通 NRC 同走首字节 0x7f 判定
-            //      （libPORSCHE_COMM.so:0x12902 cmp r1,#0x7f → 0x12906 moveq r5,#0）；
+            //      （原厂通信模块 0x12902 cmp r1,#0x7f → 0x12906 moveq r5,#0）；
             //   ② 0x35/0x36 **无专用分支** —— .text 段内 0x11/0x33/0x35/0x36 立即数比较 0 命中
             //      （3 处 0x35 命中经 llvm-objdump -h 核实均在 .text 段外）；
-            //   ③ SendSysSeedKey@libPORSCHE_READWRITE.so:0xf9dd2 cmp r0,#0 → 0xf9dd4 blt
+            //   ③ SendSysSeedKey@0xf9dd2（原厂读写模块）cmp r0,#0 → 0xf9dd4 blt
             //      0xf9df6 → 0xf9df6 mov.w r0,#-1，level 一次读自 [r6+0x28] **无改写**
             //      → 原厂**不做换 level 重试**（重试错 key 会吃 0x35 直到 0x36 锁死）。
             //   故：让异常逃出内层 try，交外层 catch 统一中止序列。27/17 不在
@@ -5238,7 +5239,7 @@ async function showSysExtra(f) {
         throw new Error(`记录 writeSid=${writeSid == null ? '缺' : '0x' + Number(writeSid).toString(16)} 非写服务（参考诊断仪 写帧仅 0x3B/0x2E）—— 只读，不写`);
       }
       // ★ 2026-12-10：不再按 writeSid 卡 1 字节。参考诊断仪
-      //   SendUdsWriteSidPidCmd@libPORSCHE_READWRITE.so:0xfded4 对 pid **不做范围判断**：
+      //   SendUdsWriteSidPidCmd@0xfded4（原厂读写模块）对 pid **不做范围判断**：
       //   0x2E 存 hi+lo 两字节，0x3B 只有一次 `strb r6`（取低字节）。
       //   旧校验会把真值表里 41 条 write=0x3B 且 pid≥0x100 的条目拒掉。
       if (lid < 0 || lid > 0xffff) {

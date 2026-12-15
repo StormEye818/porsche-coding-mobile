@@ -28,8 +28,10 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from reference_paths import reference_file
+
 ROOT = Path(__file__).resolve().parents[1]
-SRC = Path('/Users/se818/porsche-mapper/ref/decoded/PORSCHE_SYS_DATA.BIN')
+SRC = reference_file('decoded', 'PORSCHE_SYS_DATA.BIN')
 OUT = ROOT / 'data' / 'sysdata-routing.json'
 ROOT_TABLE_OUT = ROOT / 'data' / 'sysdata-root-table.json'
 
