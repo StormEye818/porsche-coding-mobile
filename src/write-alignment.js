@@ -2,7 +2,7 @@ import { isRuntimeWriteProof } from './write-runtime-proof.js';
 
 /**
  * write-alignment.js — 自动生成，勿手改。
- * 生成器：tools/build-write-alignment.mjs（真实 Coder 路径实测 + 原厂主写模板逐帧比对）
+ * 生成器：tools/build-write-alignment.mjs（真实 Coder 路径实测 + 原始 431 包字节逐帧绑定）
  *
  * 依据：原厂主写序列是实车验证过的流程；我们的**写帧构造、序列结构、回读校验、
  * 默认安全行为**与它逐项一致（判定见 WRITE_ALIGNMENT.checks）。因此写闸门按
@@ -43,7 +43,7 @@ export const WRITE_ALIGNMENT = Object.freeze({
     "1089",
     "220021",
     "27090100",
-    "270A1234",
+    "270A3F36FDC3",
     "2E00215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
     "220021"
   ],
@@ -68,7 +68,7 @@ export const WRITE_ALIGNMENT = Object.freeze({
         "1003",
         "220021",
         "27090100",
-        "270A1234",
+        "270A3F36FDC3",
         "2E00215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
         "220021"
       ]
@@ -174,8 +174,14 @@ let runtimeWriteProof = null;
 
 /** Install the proof produced by executing the current Coder in this process. */
 export function setRuntimeWriteProof(proof) {
+  // ★ Issue #9 / P0-04：除品牌与 13 项外，还要求「逐帧绑定到 431 原始包」为 A；
+  //   手写形态模板 / 静态快照 / 复制的 proof 都不能授权写入。
   const valid = isRuntimeWriteProof(proof)
     && proof?.verified === true
+    && proof?.frameBinding?.verified === true
+    && proof.frameBinding.scenarios
+    && Object.values(proof.frameBinding.scenarios).length === 4
+    && Object.values(proof.frameBinding.scenarios).every((r) => r && r.ok === true)
     && Array.isArray(proof.checks)
     && proof.checks.length === 13
     && proof.checks.every((c) => c && c.ok === true && c.grade === 'A' && typeof c.id === 'string');

@@ -27,12 +27,22 @@ import { Coder } from '../src/coder.js';
 import { extractField } from '../src/schema.js';
 import { SAFETY } from '../src/schema.js';
 import { logicalFramesOf } from '../src/write-runtime-proof.js';
+import { mintBoundProvider } from '../src/seedkey.js';
+import { resolveKey } from '../src/seedkey-resolver.js';
+import { buildManifest, expectedFramesOf, emit } from './verify-write-proof-binding.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src', 'write-alignment.js');
 
+const PROOF_SEED = [0x12, 0x34, 0x56, 0x78];
+function buildCalc(seed) {
+  const s = (((seed[0] << 24) | (seed[1] << 16) | (seed[2] << 8) | seed[3]) >>> 0);
+  const k = resolveKey(0x05, s, {}).key >>> 0;
+  return Uint8Array.of((k >>> 24) & 0xff, (k >>> 16) & 0xff, (k >>> 8) & 0xff, k & 0xff);
+}
+
 async function capture(family, sysId = null, tx = 0x7e0, rx = 0x7e8) {
-  const m = new MockAdapter({ latencyMs: 0 });
+  const m = new MockAdapter({ latencyMs: 0, seedBytes: [...PROOF_SEED] });
   const e = new Elm327(m, { timeoutMs: 2000 });
   const c = new Coder(e, { tx, rx, family });
   // ★ 2026-11-12 全量审计修证据失真：app 运行时必 setOemContext（706 个 sysId 会话是 10 03、
@@ -40,10 +50,7 @@ async function capture(family, sysId = null, tx = 0x7e0, rx = 0x7e8) {
   //   这里补「有证据上下文」场景，把两类帧序都固化进对齐矩阵，不再冒充所有 ECU 都发 1089。
   if (sysId) c.setOemContext(sysId, tx);
   c.diagProfile = { verified: true, reason: 'build-write-alignment 实测' };
-  c.seedKeyProvider = {
-    name: 'build-mock', verified: true, seedWidths: [2, 4],
-    calc: () => new Uint8Array([0x12, 0x34]),
-  };
+  c.seedKeyProvider = mintBoundProvider('mode:0x5', buildCalc, { name: 'build-mock' });
   const p = {
     id: 'align', module: 'AlignCheck', name: '对齐检查',
     lid: 0x21, readSid: family === 'uds' ? 0x22 : 0x21,
@@ -64,47 +71,27 @@ async function capture(family, sysId = null, tx = 0x7e0, rx = 0x7e8) {
   return { frames, readBackOk: extractField(after, p) === value };
 }
 
-// 原厂主模板（形态级正则；LID/DID/数据由记录驱动，不写死）
-// 写帧的数据段由 injectField 生成，是小写 hex；统一用 i 标志做大小写无关匹配。
-const T_431_KWP = [
-  /^1089$/i, /^3E00$/i, /^21[0-9A-F]{2}$/i, /^170000$/i, /^3B[0-9A-F]+$/i, /^21[0-9A-F]{2}$/i,
-];
-const T_431_UDS = [
-  /^10[0-9A-F]{2}$/i, /^3E00$/i, /^10[0-9A-F]{2}$/i, /^22[0-9A-F]{4}$/i,
-  /^2709[0-9A-F]*$/i, /^270A[0-9A-F]+$/i, /^2E[0-9A-F]+$/i, /^22[0-9A-F]{4}$/i,
-];
-
-function matchFrames(frames, template) {
-  if (frames.length !== template.length) {
-    return { ok: false, reason: `帧数 ${frames.length} ≠ ${template.length}` };
-  }
-  for (let i = 0; i < template.length; i++) {
-    if (!template[i].test(frames[i])) {
-      return { ok: false, reason: `第 ${i + 1} 帧 ${frames[i]} 不匹配 ${template[i]}` };
-    }
-  }
-  return { ok: true, reason: '' };
-}
-
-// 有证据上下文的实测模板：会话帧由该 ECU 的 SYS_DATA comm 证据决定，
-// 帧构造/序列结构/回读仍与主写模板同形；UDS 目标会话=0x03 时会去重（7 帧而非 8 帧）。
-const T_OEM_KWP = [
-  /^10[0-9A-F]{2}$/i, /^3E00$/i, /^21[0-9A-F]{2}$/i, /^170000$/i, /^3B[0-9A-F]+$/i, /^21[0-9A-F]{2}$/i,
-];
-const T_OEM_UDS = [
-  /^3E00$/i, /^10[0-9A-F]{2}$/i, /^22[0-9A-F]{4}$/i,
-  /^2709[0-9A-F]*$/i, /^270A[0-9A-F]+$/i, /^2E[0-9A-F]+$/i, /^22[0-9A-F]{4}$/i,
-];
+// ★ Issue #9 / P0-04：期望侧不再用 T_* 手写形态正则自证，改为从原始 431 包字节派生的
+//   tools/write-expected-manifest.json 逐帧精确比较（生成器先重建 manifest 再核对）。
+const manifest = buildManifest();
+const expected = expectedFramesOf(manifest);
+emit(manifest); // 同步重生 manifest + src/write-runtime-proof.js 内嵌期望帧
+const matchFrames = (frames, template) => {
+  const g = frames.map((f) => String(f).toUpperCase());
+  const i = g.findIndex((f, idx) => f !== template[idx]);
+  if (g.length === template.length && i < 0) return { ok: true, reason: '' };
+  return { ok: false, reason: `逐帧全量比较失败：帧数 ${g.length}/${template.length}，首差下标 ${i}` };
+};
 
 const kwp = await capture('kwp');
 const uds = await capture('uds');
-const kwpMatch = matchFrames(kwp.frames, T_431_KWP);
-const udsMatch = matchFrames(uds.frames, T_431_UDS);
+const kwpMatch = matchFrames(kwp.frames, expected.kwp);
+const udsMatch = matchFrames(uds.frames, expected.uds);
 // 取两个有代表性的证据会话：0x0108 → 10 86（KWP）、0x0e13 → 10 03（UDS flag=0）
 const kwpOem = await capture('kwp', '0x0108');
 const udsOem = await capture('uds', '0x0e13', 0x755, 0x7bf);
-const kwpOemMatch = matchFrames(kwpOem.frames, T_OEM_KWP);
-const udsOemMatch = matchFrames(udsOem.frames, T_OEM_UDS);
+const kwpOemMatch = matchFrames(kwpOem.frames, expected.kwpOem);
+const udsOemMatch = matchFrames(udsOem.frames, expected.udsOem);
 const sessByte = (hexFrame) => Number.parseInt(hexFrame.slice(2, 4), 16);
 const oemKwpSessionOk = kwpOemMatch.ok && sessByte(kwpOem.frames[0]) === 0x86;
 const oemUdsSessionOk = udsOemMatch.ok && sessByte(udsOem.frames[1]) === 0x03;
@@ -197,7 +184,7 @@ const body = `import { isRuntimeWriteProof } from './write-runtime-proof.js';
 
 /**
  * write-alignment.js — 自动生成，勿手改。
- * 生成器：tools/build-write-alignment.mjs（真实 Coder 路径实测 + 原厂主写模板逐帧比对）
+ * 生成器：tools/build-write-alignment.mjs（真实 Coder 路径实测 + 原始 431 包字节逐帧绑定）
  *
  * 依据：原厂主写序列是实车验证过的流程；我们的**写帧构造、序列结构、回读校验、
  * 默认安全行为**与它逐项一致（判定见 WRITE_ALIGNMENT.checks）。因此写闸门按
@@ -236,8 +223,14 @@ let runtimeWriteProof = null;
 
 /** Install the proof produced by executing the current Coder in this process. */
 export function setRuntimeWriteProof(proof) {
+  // ★ Issue #9 / P0-04：除品牌与 13 项外，还要求「逐帧绑定到 431 原始包」为 A；
+  //   手写形态模板 / 静态快照 / 复制的 proof 都不能授权写入。
   const valid = isRuntimeWriteProof(proof)
     && proof?.verified === true
+    && proof?.frameBinding?.verified === true
+    && proof.frameBinding.scenarios
+    && Object.values(proof.frameBinding.scenarios).length === 4
+    && Object.values(proof.frameBinding.scenarios).every((r) => r && r.ok === true)
     && Array.isArray(proof.checks)
     && proof.checks.length === 13
     && proof.checks.every((c) => c && c.ok === true && c.grade === 'A' && typeof c.id === 'string');

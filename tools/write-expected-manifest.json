@@ -1,0 +1,905 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/verify-write-proof-binding.mjs --emit",
+  "purpose": "Issue #9 / P0-04：写流 runtime proof 的期望帧逐字节绑定到 431 原始包",
+  "fixedTestInput": {
+    "lid": 33,
+    "byte": 0,
+    "bit": 0,
+    "bitsize": 8,
+    "seedKey": [
+      18,
+      52,
+      86,
+      120
+    ],
+    "seedKeyBindingId": "mode:0x5",
+    "mockSeedMultiplier": 2654435761,
+    "mockSeedMod": 251,
+    "mockRecurrenceMul": 31,
+    "mockRecurrenceAdd": 7,
+    "mockBlockLength": 32,
+    "valueWhenFirstIs5A": 60,
+    "valueOtherwise": 90
+  },
+  "derivedFromTestInput": {
+    "blockHex": "34531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+    "writeDataHex": "5A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+    "keyHex": "3F36FDC3",
+    "lidHex": "21",
+    "didHex": "0021",
+    "seedHex": "12345678",
+    "seedKeyBinding": {
+      "id": "mode:0x5",
+      "algoKind": "mode-dispatch",
+      "symbol": "PORSCHESecurityModel",
+      "functionVa": "0x2054c",
+      "fileOffset": "0x2054c",
+      "functionLength": 2532,
+      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        2,
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 5
+      },
+      "vectors": [
+        {
+          "seed": "00000000",
+          "key": "c585ee53"
+        },
+        {
+          "seed": "00000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "12345678",
+          "key": "3f36fdc3"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6ed9eba1"
+        },
+        {
+          "seed": "80000000",
+          "key": "c585ee53"
+        },
+        {
+          "seed": "01020304",
+          "key": "dba20f1b"
+        },
+        {
+          "seed": "00000000",
+          "key": "c585ee53"
+        },
+        {
+          "seed": "00000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "12345678",
+          "key": "3f36fdc3"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6ed9eba1"
+        },
+        {
+          "seed": "80000000",
+          "key": "c585ee53"
+        },
+        {
+          "seed": "01020304",
+          "key": "dba20f1b"
+        }
+      ],
+      "verified": true
+    }
+  },
+  "artifacts": {
+    "GAG_COMMAND": {
+      "path": "/Users/se818/porsche-mapper/ref/decoded/GAG_COMMAND.GAG.bin",
+      "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+      "records": 3139,
+      "keylen": 4
+    },
+    "READWRITE_SO": {
+      "path": "/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
+      "sha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
+      "symbol": "SendUdsWriteSidPidCmd",
+      "symbolVa": "0xFDED4"
+    },
+    "PORSCHE_SYS_DATA": {
+      "path": "/Users/se818/porsche-coder/data/sysdata-comm.json",
+      "sha256": "2311584bbb550872d32747013706618aba5406d91253d47eb19967fd74d9d59f",
+      "decodedVia": "tools/export-sysdata-comm.py"
+    },
+    "SEEDKEY_PROVIDER_BINDING": {
+      "path": "/Users/se818/porsche-coder/tools/seedkey-provider-manifest.json",
+      "sha256": "8c9cbcf3e634bf4fa1ece384a2a9a680de7a4215922402708a26a5b7d9256a44",
+      "bindingId": "mode:0x5",
+      "vectorSeed": "12345678",
+      "vectorKey": "3F36FDC3",
+      "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+    }
+  },
+  "isotp": {
+    "maxAssembledBytes": 35,
+    "expectedFfPci": 16,
+    "expectedCfPciBase": 32,
+    "rule": "FF 长度 L>7 且 L≤35；CF PCI 高 nibble=2、序号从 1 递增（mod16）；重组长度恰为 L；末帧尾部填充须为 0；不足/跳号/重复/截断一律失败"
+  },
+  "scenarios": {
+    "kwp": [
+      {
+        "index": 0,
+        "label": "session",
+        "expectedHex": "1089",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec42",
+        "vaOrRawOffset": 40991,
+        "byteRange": [
+          40993,
+          40997
+        ],
+        "rawBytesHex": "e0a56b0a",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01021089",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "1089",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 1,
+        "label": "tester-present",
+        "expectedHex": "3E00",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec35",
+        "vaOrRawOffset": 40947,
+        "byteRange": [
+          40949,
+          40953
+        ],
+        "rawBytesHex": "e0a54bee",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01023E00",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "3E00",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 2,
+        "label": "backup-read",
+        "expectedHex": "2121",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec1064",
+        "vaOrRawOffset": 27430,
+        "byteRange": [
+          27432,
+          27436
+        ],
+        "rawBytesHex": "e0a51033",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01022121",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "2121",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 3,
+        "label": "security-access",
+        "expectedHex": "170000",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec920",
+        "vaOrRawOffset": 26543,
+        "byteRange": [
+          26545,
+          26550
+        ],
+        "rawBytesHex": "e0bb05ee06",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0103170000",
+          "witnessSlice": "body[2:5]",
+          "witnessHex": "170000",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 4,
+        "label": "write",
+        "expectedHex": "3B215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec1218",
+        "vaOrRawOffset": 28942,
+        "byteRange": [
+          28944,
+          28962
+        ],
+        "rawBytesHex": "e0fe1c8806699230c9b6a05faf746b91f186",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01103B9A000006590003B3303831038076D3",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "3B",
+          "variableRule": "writeKwp",
+          "variableBytes": "215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "so-function-immediate",
+            "artifactSha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
+            "sourceSymbolOrRecord": "libPORSCHE_READWRITE.so!SendUdsWriteSidPidCmd",
+            "vaOrRawOffset": "0xFDFAE",
+            "byteRange": [
+              1040302,
+              1040306
+            ],
+            "rawBytesHex": "4ff03b00",
+            "derivation": "mov.w r0,#0x3b @0xFDFAE → strb.w r0,[lr,#2]",
+            "evidenceGrade": "A-函数机器码立即数"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "label": "readback",
+        "expectedHex": "2121",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec1064",
+        "vaOrRawOffset": 27430,
+        "byteRange": [
+          27432,
+          27436
+        ],
+        "rawBytesHex": "e0a51033",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01022121",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "2121",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      }
+    ],
+    "uds": [
+      {
+        "index": 0,
+        "label": "session",
+        "expectedHex": "1003",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec34",
+        "vaOrRawOffset": 41011,
+        "byteRange": [
+          41013,
+          41017
+        ],
+        "rawBytesHex": "41a56b0d",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "00021003",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "1003",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 1,
+        "label": "tester-present",
+        "expectedHex": "3E00",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec35",
+        "vaOrRawOffset": 40947,
+        "byteRange": [
+          40949,
+          40953
+        ],
+        "rawBytesHex": "e0a54bee",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01023E00",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "3E00",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 2,
+        "label": "session-target",
+        "expectedHex": "1089",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec42",
+        "vaOrRawOffset": 40991,
+        "byteRange": [
+          40993,
+          40997
+        ],
+        "rawBytesHex": "e0a56b0a",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01021089",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "1089",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 3,
+        "label": "backup-read",
+        "expectedHex": "220021",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec26",
+        "vaOrRawOffset": 41017,
+        "byteRange": [
+          41019,
+          41024
+        ],
+        "rawBytesHex": "e0bb012bcc",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0103226416",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "22",
+          "variableRule": "did",
+          "variableBytes": "0021",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 4,
+        "label": "seed-request",
+        "expectedHex": "27090100",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec2",
+        "vaOrRawOffset": 49856,
+        "byteRange": [
+          49858,
+          49864
+        ],
+        "rawBytesHex": "e0ecb92ca769",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "010427090100",
+          "witnessSlice": "body[2:6]",
+          "witnessHex": "27090100",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 5,
+        "label": "send-key",
+        "expectedHex": "270A3F36FDC3",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec950",
+        "vaOrRawOffset": 26232,
+        "byteRange": [
+          26234,
+          26242
+        ],
+        "rawBytesHex": "e07cb911c0af70e5",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0106270AFFFFFFFF",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "270A",
+          "variableRule": "key",
+          "variableBytes": "3F36FDC3",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "seedkey-vector",
+            "artifactSha256": "8c9cbcf3e634bf4fa1ece384a2a9a680de7a4215922402708a26a5b7d9256a44",
+            "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!PORSCHESecurityModel!mode:0x5",
+            "vaOrRawOffset": "0x2054c",
+            "byteRange": [
+              132428,
+              134960
+            ],
+            "rawBytesHex": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+            "derivation": "manifest 向量 seed=12345678 → key=3F36FDC3；calc 现场复算与全部向量逐字节一致",
+            "evidenceGrade": "A-原厂 SO 函数字节+向量"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "label": "write",
+        "expectedHex": "2E00215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec994",
+        "vaOrRawOffset": 25860,
+        "byteRange": [
+          25862,
+          25870
+        ],
+        "rawBytesHex": "e07c5448964a34e1",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01062E1084260809",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "2E",
+          "variableRule": "writeUds",
+          "variableBytes": "00215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "so-function-immediate",
+            "artifactSha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
+            "sourceSymbolOrRecord": "libPORSCHE_READWRITE.so!SendUdsWriteSidPidCmd",
+            "vaOrRawOffset": "0xFDF52",
+            "byteRange": [
+              1040210,
+              1040214
+            ],
+            "rawBytesHex": "4ff02e00",
+            "derivation": "mov.w r0,#0x2e @0xFDF52 → strb.w r0,[lr,#2]",
+            "evidenceGrade": "A-函数机器码立即数"
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "label": "readback",
+        "expectedHex": "220021",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec26",
+        "vaOrRawOffset": 41017,
+        "byteRange": [
+          41019,
+          41024
+        ],
+        "rawBytesHex": "e0bb012bcc",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0103226416",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "22",
+          "variableRule": "did",
+          "variableBytes": "0021",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      }
+    ],
+    "kwpOem": [
+      {
+        "index": 0,
+        "label": "session",
+        "expectedHex": "1086",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec997",
+        "vaOrRawOffset": 25885,
+        "byteRange": [
+          25887,
+          25891
+        ],
+        "rawBytesHex": "e0a56b45",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01021086",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "1086",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "sysdata-session-record",
+            "artifactSha256": "2311584bbb550872d32747013706618aba5406d91253d47eb19967fd74d9d59f",
+            "sourceSymbolOrRecord": "PORSCHE_SYS_DATA.BIN!comm!sysId=0x0108!frame[1]",
+            "vaOrRawOffset": "0x1541",
+            "byteRange": [
+              5441,
+              5442
+            ],
+            "rawBytesHex": "0264f1b0280301000000030100000601",
+            "derivation": "frame=[flag,len,SID,sub] = [1,2,16,134]；会话=1086",
+            "evidenceGrade": "B-原厂表解码产物"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "label": "tester-present",
+        "expectedHex": "3E00",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec35",
+        "vaOrRawOffset": 40947,
+        "byteRange": [
+          40949,
+          40953
+        ],
+        "rawBytesHex": "e0a54bee",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01023E00",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "3E00",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 2,
+        "label": "backup-read",
+        "expectedHex": "2121",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec1064",
+        "vaOrRawOffset": 27430,
+        "byteRange": [
+          27432,
+          27436
+        ],
+        "rawBytesHex": "e0a51033",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01022121",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "2121",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 3,
+        "label": "security-access",
+        "expectedHex": "170000",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec920",
+        "vaOrRawOffset": 26543,
+        "byteRange": [
+          26545,
+          26550
+        ],
+        "rawBytesHex": "e0bb05ee06",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0103170000",
+          "witnessSlice": "body[2:5]",
+          "witnessHex": "170000",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 4,
+        "label": "write",
+        "expectedHex": "3B215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec1218",
+        "vaOrRawOffset": 28942,
+        "byteRange": [
+          28944,
+          28962
+        ],
+        "rawBytesHex": "e0fe1c8806699230c9b6a05faf746b91f186",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01103B9A000006590003B3303831038076D3",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "3B",
+          "variableRule": "writeKwp",
+          "variableBytes": "215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "so-function-immediate",
+            "artifactSha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
+            "sourceSymbolOrRecord": "libPORSCHE_READWRITE.so!SendUdsWriteSidPidCmd",
+            "vaOrRawOffset": "0xFDFAE",
+            "byteRange": [
+              1040302,
+              1040306
+            ],
+            "rawBytesHex": "4ff03b00",
+            "derivation": "mov.w r0,#0x3b @0xFDFAE → strb.w r0,[lr,#2]",
+            "evidenceGrade": "A-函数机器码立即数"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "label": "readback",
+        "expectedHex": "2121",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec1064",
+        "vaOrRawOffset": 27430,
+        "byteRange": [
+          27432,
+          27436
+        ],
+        "rawBytesHex": "e0a51033",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01022121",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "2121",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      }
+    ],
+    "udsOem": [
+      {
+        "index": 0,
+        "label": "tester-present",
+        "expectedHex": "3E00",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec35",
+        "vaOrRawOffset": 40947,
+        "byteRange": [
+          40949,
+          40953
+        ],
+        "rawBytesHex": "e0a54bee",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01023E00",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "3E00",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 1,
+        "label": "session",
+        "expectedHex": "1003",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec34",
+        "vaOrRawOffset": 41011,
+        "byteRange": [
+          41013,
+          41017
+        ],
+        "rawBytesHex": "41a56b0d",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "00021003",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "1003",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "sysdata-session-record",
+            "artifactSha256": "2311584bbb550872d32747013706618aba5406d91253d47eb19967fd74d9d59f",
+            "sourceSymbolOrRecord": "PORSCHE_SYS_DATA.BIN!comm!sysId=0x0e13!frame[4]",
+            "vaOrRawOffset": "0x10C89",
+            "byteRange": [
+              68745,
+              68746
+            ],
+            "rawBytesHex": "100301a0ea0000e0f700000305a70310",
+            "derivation": "frame=[flag,len,SID,sub] = [0,2,16,3]；会话=1003",
+            "evidenceGrade": "B-原厂表解码产物"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "label": "backup-read",
+        "expectedHex": "220021",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec26",
+        "vaOrRawOffset": 41017,
+        "byteRange": [
+          41019,
+          41024
+        ],
+        "rawBytesHex": "e0bb012bcc",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0103226416",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "22",
+          "variableRule": "did",
+          "variableBytes": "0021",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 3,
+        "label": "seed-request",
+        "expectedHex": "27090100",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec2",
+        "vaOrRawOffset": 49856,
+        "byteRange": [
+          49858,
+          49864
+        ],
+        "rawBytesHex": "e0ecb92ca769",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "010427090100",
+          "witnessSlice": "body[2:6]",
+          "witnessHex": "27090100",
+          "variableRule": "none",
+          "variableBytes": "",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      },
+      {
+        "index": 4,
+        "label": "send-key",
+        "expectedHex": "270A3F36FDC3",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec950",
+        "vaOrRawOffset": 26232,
+        "byteRange": [
+          26234,
+          26242
+        ],
+        "rawBytesHex": "e07cb911c0af70e5",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0106270AFFFFFFFF",
+          "witnessSlice": "body[2:4]",
+          "witnessHex": "270A",
+          "variableRule": "key",
+          "variableBytes": "3F36FDC3",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "seedkey-vector",
+            "artifactSha256": "8c9cbcf3e634bf4fa1ece384a2a9a680de7a4215922402708a26a5b7d9256a44",
+            "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!PORSCHESecurityModel!mode:0x5",
+            "vaOrRawOffset": "0x2054c",
+            "byteRange": [
+              132428,
+              134960
+            ],
+            "rawBytesHex": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+            "derivation": "manifest 向量 seed=12345678 → key=3F36FDC3；calc 现场复算与全部向量逐字节一致",
+            "evidenceGrade": "A-原厂 SO 函数字节+向量"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "label": "write",
+        "expectedHex": "2E00215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec994",
+        "vaOrRawOffset": 25860,
+        "byteRange": [
+          25862,
+          25870
+        ],
+        "rawBytesHex": "e07c5448964a34e1",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "01062E1084260809",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "2E",
+          "variableRule": "writeUds",
+          "variableBytes": "00215A531473F493D4B3B4D394F37413543334531473F493D4B3B4D394F374135433",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": [
+          {
+            "kind": "so-function-immediate",
+            "artifactSha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
+            "sourceSymbolOrRecord": "libPORSCHE_READWRITE.so!SendUdsWriteSidPidCmd",
+            "vaOrRawOffset": "0xFDF52",
+            "byteRange": [
+              1040210,
+              1040214
+            ],
+            "rawBytesHex": "4ff02e00",
+            "derivation": "mov.w r0,#0x2e @0xFDF52 → strb.w r0,[lr,#2]",
+            "evidenceGrade": "A-函数机器码立即数"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "label": "readback",
+        "expectedHex": "220021",
+        "artifactSha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+        "sourceSymbolOrRecord": "GAG_COMMAND.GAG.bin#rec26",
+        "vaOrRawOffset": 41017,
+        "byteRange": [
+          41019,
+          41024
+        ],
+        "rawBytesHex": "e0bb012bcc",
+        "derivation": {
+          "codec": "gag_codec.parse_text_gag + decode_record(mode1)",
+          "decodedBodyHex": "0103226416",
+          "witnessSlice": "body[2:3]",
+          "witnessHex": "22",
+          "variableRule": "did",
+          "variableBytes": "0021",
+          "slicer": "body=[flag][len][SID+payload]；帧=从 SID 起，LID/DID/key/data 由固定测试输入逐段拼接"
+        },
+        "evidenceGrade": "A-原始包记录解码",
+        "extraBindings": []
+      }
+    ]
+  }
+}

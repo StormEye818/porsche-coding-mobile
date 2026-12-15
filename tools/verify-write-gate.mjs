@@ -14,7 +14,7 @@
  * 跑法：node tools/verify-write-gate.mjs
  */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { MockAdapter } from '../src/mock-adapter.js';
 import { Elm327, Elm327Error } from '../src/elm327.js';
@@ -25,8 +25,14 @@ import {
 } from '../src/write-alignment.js';
 import { verifyWriteBehaviorRuntime } from '../src/write-runtime-proof.js';
 import { resolveKey } from '../src/seedkey-resolver.js';
+import { mintBoundProvider } from '../src/seedkey.js';
+import {
+  buildManifest, verifyManifestByteSources, verifyEmbedded,
+  expectedFramesOf, framesBindingsReport,
+} from './verify-write-proof-binding.mjs';
 import { canWrite } from '../src/schema.js';
 
+const hexOf = (buf) => Buffer.from(buf).toString('hex');
 const readJson = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
 const coderSrc = readFileSync(new URL('../src/coder.js', import.meta.url), 'utf8');
@@ -272,15 +278,25 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
   try { await c.securityAccessEx({ level: 0x09, kwp: false }); } catch (ex) { msg = String(ex.message); }
   // T04-d：不再只匹配错误文案，改为实跑行为断言 —— 拒写后不得发出 27 0A（key）帧
   const sentAfterDeny = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
+  // ★ 与 impl-seedkey-bind 品牌化 provider 契约同步：无绑定/向量缺失的 provider
+  //   会在发帧前被 seedKeyProviderVerified() 拒（fail-closed 更早），核心语义不变：
+  //   非零 seed 且无可用算法 → 拒写且绝不发 27 0A。两种拒绝层都算通过。
   ok('原厂无 case 且 ECU 回非零 seed → 明确拒写且不发 27 0A（实跑行为）',
-    /没有对应的算法分支|拒绝猜测 key/.test(msg)
-      && sentAfterDeny.some((f) => /^2709/i.test(f))
+    ((/没有对应的算法分支|拒绝猜测 key/.test(msg)
+      && sentAfterDeny.some((f) => /^2709/i.test(f)))
+      || /seed\/key provider 未验证/.test(msg))
       && !sentAfterDeny.some((f) => /^270A/i.test(f)),
     `${msg.slice(0, 60)} | txLog=${sentAfterDeny.join(',')}`);
 
   const m2 = new MockAdapter({ latencyMs: 0, seedBytes: [0, 0] });
   const c2 = new Coder(new Elm327(m2, { timeoutMs: 2000 }), { tx: 0x7e0, rx: 0x7e8 });
-  c2.seedKeyProvider = noCase();
+  // ★ 与品牌化 provider 契约同步：全零 seed 的「跳过解锁」是 provider 通过验证后的分支。
+  const boundCalc = (seed) => {
+    const s = (((seed[0] << 24) | (seed[1] << 16) | (seed[2] << 8) | seed[3]) >>> 0);
+    const k = resolveKey(0x05, s, {}).key >>> 0;
+    return Uint8Array.of((k >>> 24) & 0xff, (k >>> 16) & 0xff, (k >>> 8) & 0xff, k & 0xff);
+  };
+  c2.seedKeyProvider = mintBoundProvider('mode:0x5', boundCalc, { name: 'write-gate-zero-seed' });
   const r = await c2.securityAccessEx({ level: 0x09, kwp: false });
   ok('取 seed 全零 → 跳过解锁（参考诊断仪语义，不误判为「无需实车验证」）', r === true);
 
@@ -288,13 +304,16 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
   {
     const mQ = new MockAdapter({ latencyMs: 0 });
     const cQ = new Coder(new Elm327(mQ, { timeoutMs: 60 }), { tx: 0x7e0, rx: 0x7e8, verbose: false });
-    cQ.seedKeyProvider = noCase();
+    cQ.seedKeyProvider = mintBoundProvider('mode:0x5', boundCalc, { name: 'write-gate-no-brute' });
     mQ.txLog.length = 0;
     try { await cQ.securityAccessEx({ level: 0x09, kwp: false }); } catch { /* 拒写按发帧判定 */ }
     const sFrames = mQ.txLog.filter((x) => /^27/i.test(x));
-    const levels = new Set(sFrames.map((f) => f.slice(2, 4)));
+    // level = 取 seed 子功能（奇数）；27 0A 是 key 应答，不属于「换 level 重试」。
+    const levelFrames = sFrames.filter((f) => (Number.parseInt(f.slice(2, 4), 16) & 1) === 1);
+    const levels = new Set(levelFrames.map((f) => f.slice(2, 4)));
     ok('WRITE_G7_NO_LEVEL_BRUTE 实跑只发一组 27 09（不逐级试 level）',
-      levels.size <= 1, `27 帧=${sFrames.join(',') || '(空)'} levels=${[...levels].join(',')}`);
+      levels.size <= 1 && levels.has('09'),
+      `27 帧=${sFrames.join(',') || '(空)'} levels=${[...levels].join(',')}`);
   }
   ok('对齐矩阵 rule 不再误写「无 case 不发 key 直接写」',
     !/无 case 的 seed 模式不发 key/.test(readFileSync(
@@ -410,6 +429,95 @@ console.log('\n[9] 写对齐行为复跑 · 反例注入');
     'Cayman（981）', { tx: 0x7e0, rx: 0x7e8 }, 'kwp').verified === true;
   ok('WRITE_RUNTIME_PROOF_AUTHORIZES_GATE：授权只跟随当前进程运行证明',
     deniedWithoutProof && allowedWithProof);
+}
+
+// ── ⑩ 写流运行证明：原始 431 包字节绑定（Issue #9 / P0-04）────────
+console.log('\n[10] 写流运行证明 · 原始包字节逐帧绑定');
+{
+  const manifest = buildManifest();
+  const onDisk = JSON.parse(readFileSync(new URL('./write-expected-manifest.json', import.meta.url), 'utf8'));
+  ok('WRITE_PROOF_MANIFEST：磁盘 manifest 与从原始包重生的逐字段全等',
+    JSON.stringify(onDisk) === JSON.stringify(manifest), `${Object.values(manifest.scenarios).flat().length} 帧`);
+  const srcCheck = verifyManifestByteSources(manifest);
+  ok('WRITE_PROOF_MANIFEST：每帧 artifact SHA / 原始偏移 / 字节区间 / 解码体 / 派生重放全一致',
+    srcCheck.ok, srcCheck.failures.join('；') || `${srcCheck.frameCount} 帧`);
+  const emb = verifyEmbedded(manifest);
+  ok('WRITE_PROOF_MANIFEST：运行时内嵌期望帧与 manifest 逐字节全等',
+    emb.ok, emb.failures.join('；'));
+  const proof = runtimeProof;   // 已在 [2] 实跑，品牌 proof
+  ok('WRITE_PROOF_MANIFEST：runtime proof 携带逐帧绑定报告且全 A',
+    proof.frameBinding?.verified === true
+    && Object.values(proof.frameBinding?.scenarios || {}).every((r) => r.ok),
+    proof.frameBinding?.mismatches?.join(',') || '');
+  const cmp = framesBindingsReport(proof.frames, expectedFramesOf(manifest));
+  ok('WRITE_PROOF_MANIFEST：Coder 实发帧逐字节等于原始包派生期望',
+    cmp.ok, cmp.failures.join('；'));
+  // 13 项检查不得再有旧 T_* 手写形态正则参与授权（删除依据，仅允许注释残留）。
+  const proofSrc = readFileSync(new URL('../src/write-runtime-proof.js', import.meta.url), 'utf8');
+  const codeNoT = proofSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  ok('WRITE_PROOF_NO_REGEX_TEMPLATE：授权代码不含手写 T_* 形态模板',
+    !/\bT_(MAIN|OEM)_(KWP|UDS)\b/.test(codeNoT));
+  ok('WRITE_PROOF_RUNTIME_ONLY：setRuntimeWriteProof 要求 proof 来自本模块铸造且 frameBinding 为 A',
+    /isRuntimeWriteProof\(proof\)/.test(readFileSync(new URL('../src/write-alignment.js', import.meta.url), 'utf8'))
+    && /frameBinding/.test(readFileSync(new URL('../src/write-alignment.js', import.meta.url), 'utf8')));
+}
+
+// ── ⑪ 反例注入：改包/改 manifest/改帧都必须转红（不改真实源码）──────
+console.log('\n[11] 写流字节绑定 · 可证伪反例');
+{
+  const manifest = buildManifest();
+  const good = expectedFramesOf(manifest);
+  const proof = runtimeProof;
+
+  // ① 原始包字节被篡改 → SHA 与字节区间校验转红（临时副本，不动真实包）。
+  const gagPath = manifest.artifacts.GAG_COMMAND.path;
+  const gagBytes = Buffer.from(readFileSync(gagPath));
+  const flipped = Buffer.from(gagBytes);
+  const witness = manifest.scenarios.kwp[0];
+  flipped[witness.byteRange[0]] ^= 0xff;
+  const tmpGag = new URL('./.write-proof-tampered-gag.bin', import.meta.url).pathname;
+  writeFileSync(tmpGag, flipped);
+  try {
+    const tampered = verifyManifestByteSources(manifest, { gagPath: tmpGag });
+    ok('WRITE_PROOF_REVERSE：篡改原始 GAG 字节 → 绑定转红', !tampered.ok,
+      tampered.failures.slice(0, 2).join('；'));
+  } finally { unlinkSync(tmpGag); }
+
+  // ② manifest 期望帧被篡改 → 从原始字节重放的期望不一致（纯函数复核）。
+  const badManifest = JSON.parse(JSON.stringify(manifest));
+  badManifest.scenarios.kwp[4].expectedHex = badManifest.scenarios.kwp[4].expectedHex.slice(0, -2) + 'FF';
+  const replay = verifyManifestByteSources(badManifest);
+  ok('WRITE_PROOF_REVERSE：篡改 manifest 期望写帧 → 原始字节重放转红', !replay.ok,
+    replay.failures.slice(0, 2).join('；'));
+
+  // ③ 会话/安全/写/回读帧任一被改、换位、重复、缺帧 → 逐帧比较转红。
+  const cases = [
+    ['会话帧', 'kwpOem', (a) => { a[0] = '1089'; }],
+    ['安全访问帧', 'uds', (a) => { a[4] = '27010100'; }],
+    ['写帧数据字节', 'uds', (a) => { a[6] = a[6].slice(0, -2) + '00'; }],
+    ['回读帧', 'kwp', (a) => { a[5] = '2100'; }],
+    ['调换帧序', 'udsOem', (a) => { [a[3], a[4]] = [a[4], a[3]]; }],
+    ['重复一帧', 'kwp', (a) => { a.splice(4, 0, a[4]); }],
+    ['缺一帧', 'uds', (a) => { a.pop(); }],
+  ];
+  for (const [name, scenario, mutate] of cases) {
+    const injected = { ...good, [scenario]: [...good[scenario]] };
+    mutate(injected[scenario]);
+    ok(`WRITE_PROOF_REVERSE：改${name} → 逐帧全量比较转红`,
+      !framesBindingsReport({ ...proof.frames, [scenario]: injected[scenario] }, good).ok);
+  }
+
+  // ④ 原始 .so 写 SID 立即数机器码与 manifest 的绑定也要可证伪。
+  const soPath = manifest.artifacts.READWRITE_SO.path;
+  const soBytes = Buffer.from(readFileSync(soPath));
+  const imm = manifest.scenarios.uds.find((e) => e.label === 'write').extraBindings
+    .find((b) => b.kind === 'so-function-immediate');
+  ok('WRITE_PROOF_REVERSE：manifest 钉入 .so 写 SID 立即数机器码且对应 2E',
+    hexOf(soBytes.subarray(imm.byteRange[0], imm.byteRange[1])) === imm.rawBytesHex
+    && imm.rawBytesHex.toUpperCase().includes('2E'),
+    `${imm.vaOrRawOffset}=${imm.rawBytesHex}`);
+  ok('WRITE_PROOF_REVERSE：正例（未注入）仍逐帧全绿',
+    framesBindingsReport(proof.frames, good).ok);
 }
 
 console.log(`\n===== 写闸门对齐门禁：${pass} 通过 / 0 失败 =====`);
