@@ -32,13 +32,13 @@ firstRead：绑定后验证帧（coding-v2 首参数读帧）。0x0E 键用 modu
 """
 import json
 import re
+import struct
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 V3 = ROOT / 'data' / 'drivelinks-v3.json'
 ADDR = ROOT / 'data' / 'ecu-addresses.json'
-CODING = ROOT / 'data' / 'coding-v2.json'
 ROUTING = ROOT / 'data' / 'sysdata-routing.json'
 ROOT_TABLE = ROOT / 'data' / 'sysdata-root-table.json'
 COMM = ROOT / 'data' / 'sysdata-comm.json'
@@ -50,6 +50,7 @@ ALL_SYSIDS = ROOT / 'data' / 'all-model-sysids.json'
 #   却没有 bind-plan 条目的 sysId —— 进模块只能靠枚举兜底，是全链路真实断点。
 VARIANT_SYSIDS = ROOT / 'data' / 'variant-sysids.json'
 OUT = ROOT / 'data' / 'bind-plan.json'
+OUT_DERIVED = ROOT / 'data' / 'bind-plan-derived.json'
 MODELS = ROOT / 'data' / 'models'
 
 DIAG_LO, DIAG_HI = 0x600, 0x7FF
@@ -119,57 +120,9 @@ def rx_rule_of(tx: int, rx: int) -> str:
     return f'rx=tx+0x{delta:X}'
 
 
-def model_items_signature(directory: str, filename: str) -> tuple:
-    """变体文件 items 的 (module,lid,readSid) 序列签名（E07 可复核命令同构）。"""
-    payload = json.loads((MODELS / directory / filename).read_text(encoding='utf-8'))
-    return tuple((i.get('module'), i.get('lid'), i.get('readSid')) for i in payload.get('items') or [])
-
-
-def dataset_merge_policy():
-    """车型数据集共用判据：文件集全等 + 每个同名文件 items 签名全等才允许合并。
-
-    E06：431 的 JOB.BIN 只合并变体名（Cayman_ 出现 0 次）；E07：981/982/987 的
-    Boxster/Cayman 文件集与签名实测全等。986 vs 987 是不同平台，作为反例一并落盘。
-    """
-    pairs = [
-        ('Boxster_981_', 'Cayman_981_'),
-        ('Boxster_982_', 'Cayman_982_'),
-        ('Boxster_987_', 'Cayman_987_'),
-        ('Boxster_986_', 'Cayman_987_'),
-    ]
-    report = {}
-    for left, right in pairs:
-        left_dir, right_dir = MODELS / left, MODELS / right
-        if not left_dir.is_dir() or not right_dir.is_dir():
-            raise SystemExit(f'车型数据集缺失，禁止合并判定：{left} / {right}')
-        left_files = sorted(f.name for f in left_dir.glob('*.json'))
-        right_files = sorted(f.name for f in right_dir.glob('*.json'))
-        only_left = sorted(set(left_files) - set(right_files))
-        only_right = sorted(set(right_files) - set(left_files))
-        shared = sorted(set(left_files) & set(right_files))
-        sig_diff = sorted(f for f in shared
-                          if model_items_signature(left, f) != model_items_signature(right, f))
-        file_set_equal = not only_left and not only_right
-        signature_equal = file_set_equal and not sig_diff
-        report[f'{left}|{right}'] = {
-            'leftFiles': len(left_files),
-            'rightFiles': len(right_files),
-            'onlyLeft': len(only_left),
-            'onlyRight': len(only_right),
-            'signatureDiff': len(sig_diff),
-            'fileSetEqual': file_set_equal,
-            'signatureEqual': signature_equal,
-            'allowed': signature_equal,
-            'e0Coord': 'docs/evidence/431-static-allmodels-20261120.md#E07',
-            'provable': 'static',
-        }
-    return report
-
-
 def main():
     v3 = json.loads(V3.read_text())
     addr = json.loads(ADDR.read_text())
-    coding = json.loads(CODING.read_text())
     routing = json.loads(ROUTING.read_text())
     root_table = json.loads(ROOT_TABLE.read_text())
     comm_doc = json.loads(COMM.read_text())
@@ -198,9 +151,21 @@ def main():
         for blk in e.get('blocks') or []:
             if blk.get('cat') != 0x10:
                 continue
-            coord = f"PORSCHE_SYS_DATA.BIN:{blk.get('commOff') or 'unknown'}"
+            coord_base = f"PORSCHE_SYS_DATA.BIN:{blk.get('commOff') or 'unknown'}"
             for s in blk.get('subs') or []:
                 tx, rx, raw = s.get('tx'), s.get('rx'), s.get('raw') or ''
+                coord = (f"PORSCHE_SYS_DATA.BIN:0x{int(s['decodedOffset']):X}"
+                         if isinstance(s.get('decodedOffset'), int) else coord_base)
+                pair_hex = s.get('pairRawHex') or ''
+                if len(pair_hex) >= 16:
+                    pair = bytes.fromhex(pair_hex[:16])
+                    a, c = struct.unpack_from('<II', pair, 0)
+                    raw_pair = ((a & 0xFFFF) << 16) | (c & 0xFFFF)
+                    if f"0x{raw_pair:08X}" != raw:
+                        raise SystemExit(
+                            f'{sid} {coord}: pairRawHex 与 raw 不一致 '
+                            f'({pair_hex} -> 0x{raw_pair:08X} vs {raw})'
+                        )
                 if len(raw) == 10:
                     raw_tx = int(raw[2:6], 16) >> 5
                     raw_rx = int(raw[6:10], 16) >> 5
@@ -248,15 +213,17 @@ def main():
 
     # ---- 公共：模块名 → 首参数 lid / 族（readSid 众数） ----
     by_mod = {}
-    for it in coding.get('params', []):
-        m = it.get('module')
-        if not m:
-            continue
-        e = by_mod.setdefault(m, {'sids': Counter(), 'firstLid': None})
-        if it.get('readSid') is not None:
-            e['sids'][it['readSid']] += 1
-        if e['firstLid'] is None and isinstance(it.get('lid'), int):
-            e['firstLid'] = it['lid']
+    for model_file in sorted(MODELS.glob('*/*.json')):
+        payload = json.loads(model_file.read_text(encoding='utf-8'))
+        for it in payload.get('items') or []:
+            m = it.get('module')
+            if not m:
+                continue
+            e = by_mod.setdefault(m, {'sids': Counter(), 'firstLid': None})
+            if it.get('readSid') is not None:
+                e['sids'][it['readSid']] += 1
+            if e['firstLid'] is None and isinstance(it.get('lid'), int):
+                e['firstLid'] = it['lid']
 
     # ---- sysId → 模块名：正则 module-ecu-map.js + LEGACY_981_MODULES + 981-sysids ----
     sys_to_mods = defaultdict(list)
@@ -690,14 +657,17 @@ def main():
                 continue
             if rx_source == 'commCat10':
                 pair_rule = truth_rule_by_sid[sid][c]
+                pair_coord = truth_coord_by_sid[sid][c]
                 stats['rxFromRecordC'] += 1
             elif rx_source.startswith('tableA') or rx_source == 'commCat10-family-default':
                 pair_rule = rx_rule_of(c, int(rx, 16))
+                pair_coord = f"data/sysdata-comm.json#{sid}.blocks"
                 stats['rxPreserved'] += 1
             else:
                 pair_rule = 'rx=tx+8(fallback-no-cat10-record)'
+                pair_coord = f"data/sysdata-comm.json#{sid}.blocks"
                 stats['rxDefaultPlus8'] += 1
-            pairs.append((tx_s, rx, pair_rule, rx_source))
+            pairs.append((tx_s, rx, pair_rule, rx_source, pair_coord))
         # 只有「全部相关行均 n=0 + 唯一合法地址」才允许免探针直绑。
         # n=0 多候选或混合 n 必须继续探测/枚举，不能拿首项冒充唯一地址。
         # ★ 新增补源（本 ECU comm 地址对 / 按代完整静态地址表）一律禁止免探针直绑：
@@ -721,8 +691,9 @@ def main():
             'bindDirect': bind_direct,
             'cands': [p[0] for p in pairs],
             'pairs': [{'tx': t, 'rx': r, 'rxRule': rule, 'rxSource': src,
-                       'provable': 'static' if src == 'commCat10' else 'derived'}
-                      for t, r, rule, src in pairs],
+                       'provable': 'static' if src == 'commCat10' else 'derived',
+                       'e0Coord': coord}
+                      for t, r, rule, src, coord in pairs],
             'firstRead': (first_read_of(sid) or {}).get('frame'),
             'provable': 'static',
             'e0Coord': default_coord,
@@ -798,6 +769,77 @@ def main():
                 f'（{",".join(sids)}）—— 不可能都是唯一地址，强制探针 + 身份核验')
         stats['duplicateDirectUnbound'] += len(sids)
 
+    # ── P1-03：静态记录证据与工程推理严格分家 ─────────────────────────────
+    # 真车只消费本 ECU 的 SYS_DATA comm cat=0x10 记录（A>>5/C>>5 可逐字节复算）。
+    # 路由集合、跨代交集、按代 family-default、+8/+0x6A 推导全部进独立文件，
+    # 运行时模块不会读取；任何 pair/provenance 自相矛盾直接拒绝出库。
+    raw_out = out
+    static_out = {}
+    derived_out = {}
+    for sid, rec in raw_out.items():
+        pairs = list(rec.get('pairs') or [])
+        static_pairs = [p for p in pairs
+                        if p.get('provable') == 'static' and p.get('rxSource') == 'commCat10']
+        derived_pairs = [p for p in pairs if p not in static_pairs]
+        provs = list(rec.get('provenance') or [])
+        truth = list(rec.get('truth') or [])
+
+        # 同一条目里若同一 CAN 同时出现 static/derived 两种声明，先拒绝。
+        by_pair = defaultdict(set)
+        for p in pairs:
+            by_pair[(p.get('tx'), p.get('rx'))].add(p.get('provable'))
+        contradictions = [k for k, vals in by_pair.items() if len(vals) > 1]
+        if contradictions:
+            raise SystemExit(f'{sid}: pair provable 自相矛盾 {contradictions[:3]}')
+
+        truth_pairs = {(p.get('tx'), p.get('rx')) for p in static_pairs}
+        static_provs = []
+        derived_provs = []
+        for pv in provs:
+            is_static_pv = (
+                pv.get('provable') == 'static'
+                and pv.get('provenance') == 'commCat10'
+                and (pv.get('can'), pv.get('rx')) in truth_pairs
+            )
+            (static_provs if is_static_pv else derived_provs).append(pv)
+        static_coords = {p.get('tx') for p in static_pairs}
+        if any(not p.get('e0Coord') for p in static_pairs):
+            raise SystemExit(f'{sid}: static pair 缺 e0Coord')
+        if static_coords:
+            matched_coords = {str(pv.get('can', '')).lower() for pv in static_provs}
+            missing = [c for c in static_coords if str(c).lower() not in matched_coords]
+            if missing:
+                raise SystemExit(f'{sid}: static pair 缺对应 provenance {missing}')
+
+        srec = dict(rec)
+        srec['pairs'] = static_pairs
+        srec['cands'] = [p['tx'] for p in static_pairs]
+        srec['provenance'] = static_provs
+        srec['provable'] = 'static'
+        srec['evidenceNamespace'] = 'record-specific'
+        srec['bindDirect'] = bool(rec.get('bindDirect')) and len(static_pairs) == 1
+        if not static_pairs:
+            srec['bindUnresolved'] = '无逐记录静态寻址证据（工程推导不进入真车路径）'
+        elif len(static_pairs) != 1:
+            srec['bindUnresolved'] = '存在多条逐记录静态候选，必须探针 + 身份核验'
+        static_out[sid] = srec
+
+        if derived_pairs or derived_provs:
+            drec = {
+                'sysId': sid,
+                'kind': 'engineering-derived',
+                'notForRuntime': True,
+                'cands': [p['tx'] for p in derived_pairs],
+                'pairs': derived_pairs,
+                'provenance': derived_provs,
+                'truth': [],
+                'requestKeys': rec.get('requestKeys') or [],
+                'blockOff': rec.get('blockOff') or [],
+            }
+            derived_out[sid] = drec
+            stats['runtimeDerivedDropped'] = stats.get('runtimeDerivedDropped', 0) + len(derived_pairs)
+    out = static_out
+
     def cand_of(s):
         return [int(c, 16) for c in out.get(s, {}).get('cands') or []]
 
@@ -841,8 +883,7 @@ def main():
                    '+ sysdata-comm(cat=0x10 本代真值 A>>5/C>>5) '
                    '+ comm-addr-table(完整 cat=0x10 地址表/ownerSysId/rx 规则) '
                    '+ all-model-sysids(全车型换表) + variant-sysids(变体实解析 sysId) '
-                   '+ ecu-addresses(表A/跨代) + coding-v2(首参数/族) '
-                   '+ data/models(Boxster/Cayman 文件集+items 签名)'),
+                   '+ ecu-addresses(表A/跨代) + data/models(平台/变体首参数/族)'),
         'rule': ('T02 全代真值注入：CAN 只来自 SYS_DATA comm cat=0x10 的 A>>5/C>>5 与路由表 u32 can；'
                  'DRIVELINKS bindKey/internal（0x0030xxxx / 0xFF60xxxx）与 record.candidates 低 16 位'
                  '是请求键，只写 requestKeys 作绑定入参，绝不进 cands（v3key/v3cand/v3candRx 路径数=0）。'
@@ -853,8 +894,7 @@ def main():
                  'rx 规则原样保留 +0x6A/+0x100/+8/rx<tx；无 cat=0x10 记录时才按 tx≤0x7F7 → +8 派生；'
                  'tx/rx 超 11 位进 rejectedPairs，绝不 &0x7FF 回绕、不把 +0x6A 全局常量化。'
                  '0x0f4d 四元对象按名字串+件号裁决，0x0e5f/0x0e60 是异名同功能 sysId（raw 相同不合并）；'
-                 'Macan 后端电子设备 0x0f23/0x0f34 blockOff 不同 → 分别绑定；'
-                 'Boxster/Cayman 981/982/987 仅在文件集+items 签名全等时允许合并。'),
+                 'Macan 后端电子设备 0x0f23/0x0f34 blockOff 不同 → 分别绑定。'),
         'stats': dict(stats),
         'coverage': coverage,
         'truthBaseline': {
@@ -868,8 +908,15 @@ def main():
             ],
             'provable': 'static',
         },
-        'datasetMerge': dataset_merge_policy(),
         'ecu': dict(sorted(out.items())),
+    }
+    derived_doc = {
+        'schemaVersion': 1,
+        'kind': 'bind-plan-derived',
+        'notForRuntime': True,
+        'source': 'tools/export-bind-plan.py（工程推理候选；禁止进入真车路径）',
+        'count': len(derived_out),
+        'ecu': dict(sorted(derived_out.items())),
     }
     # 硬门禁：任何错误直绑、候选/pair 不一致或协议非法 rx 都不许落盘。
     problems = []
@@ -900,61 +947,34 @@ def main():
         raise SystemExit('bind-plan 硬门禁失败：\n  ' + '\n  '.join(problems[:20]))
 
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding='utf-8')
+    OUT_DERIVED.write_text(json.dumps(derived_doc, ensure_ascii=False, indent=1), encoding='utf-8')
     print('写出', OUT.relative_to(ROOT), f'{OUT.stat().st_size / 1024:.0f}KB')
     print('sysId', len(out), dict(stats))
 
-    # ---- 验收自检（981 五项 + 全车型覆盖） ----
+    # ---- P1-03 验收：静态文件只含逐记录证据，推导项不泄漏 ----
     checks = []
-    dme = cand_of('0x0e01')
-    checks.append(('DME=0x7E0', 0x7E0 in dme))
-    pasm = cand_of('0x0e13')
-    checks.append(('PASM 含 0x7D0（跨代路由行，非锚点）', 0x7D0 in pasm))
-    ic, psm = cand_of('0x0e08'), cand_of('0x0e05')
-    checks.append(('IC=0x7F1', 0x7F1 in ic))
-    checks.append(('IC 与 PSM 可区分（集合无交集）', not (set(ic) & set(psm))))
-    # 48 模块静态解出数（模块任一 sysId 有候选即算）
-    resolved = [n for n, sids in mod_sysids.items() if any(cand_of(s) for s in sids)]
-    checks.append((f'≥40/48 静态解出（实际 {len(resolved)}/48）', len(resolved) >= 40))
-    # ★ 2026-11-12 全量收口：4588 个变体实际解析到的 sysId 必须全部有地址候选（0 链路断点）。
-    var_ids = [s.lower() for s in variant_sysids.get('sysIds') or []]
-    var_missing = [s for s in var_ids if not cand_of(s)]
-    checks.append((f'变体实解析 {len(var_ids)} 个 sysId 全部有地址候选（缺 {len(var_missing)}）',
-                   not var_missing))
-    # T02 数字单一来源自检：623 / 408 / 172→0 / 302 / 281（大小写+0x 前缀归一）。
-    # 分母口径与 evidence §7 完全一致：按 comm-addr-table.byGeneration[].addresses[].ownerSysId
-    # （tx/rx 去重后的首 owner），不按 sysdata-comm 原始 subs 聚合，避免 410/304 假多算。
-    truth_rows_all = defaultdict(set)
-    for gen_rows in (comm_addr_doc.get('byGeneration') or {}).values():
-        for row in gen_rows.get('addresses') or []:
-            owner = str(row.get('ownerSysId') or '').lower()
-            if owner:
-                truth_rows_all[owner].add((int(row['tx'], 16), int(row['rx'], 16), row.get('rxRule') or ''))
-    truth_sids = [s for s in out if s in truth_rows_all]
-    checks.append((f'本代 cat=0x10 真值 sysId={len(truth_sids)}（408）', len(truth_sids) == 408))
-    missing_after = []
-    pair_count = rx_not_plus8 = 0
-    for s in truth_sids:
-        rows = sorted(truth_rows_all[s])
-        if (int(s, 16) >> 8) < 0x14:
-            cand_set = {int(c, 16) for c in (out[s].get('cands') or [])}
-            if not ({t for t, _, _ in rows} & cand_set):
-                missing_after.append(s)
-            for t, r, rule in rows:
-                pair_count += 1
-                if rule != 'rx=tx+8':
-                    rx_not_plus8 += 1
-    checks.append((f'gen<0x14 缺真值候选 sysId={len(missing_after)}（172→0）', not missing_after))
-    checks.append((f'gen<0x14 本 sysId 真值配对={pair_count}（302）', pair_count == 302))
-    checks.append((f'gen<0x14 rx≠+8={rx_not_plus8}（281）', rx_not_plus8 == 281))
-    gen14_truth_sids = sum(1 for s in truth_sids if (int(s, 16) >> 8) < 0x14)
-    checks.append((f'gen<0x14 真值 sysId={gen14_truth_sids}（296）', gen14_truth_sids == 296))
-    if var_missing:
-        print('  缺失样本：', var_missing[:10])
+    checks.append(('静态 bind-plan 只含 commCat10/static pair', all(
+        p.get('provable') == 'static' and p.get('rxSource') == 'commCat10'
+        for rec in out.values() for p in (rec.get('pairs') or [])
+    )))
+    checks.append(('静态 bind-plan 不再含 family-default/crossgen/tableA 候选', all(
+        'commCat10-family-default' not in json.dumps(rec.get('provenance') or [])
+        and 'crossgen' not in json.dumps(rec.get('provenance') or [])
+        and 'genRoutingStaticTable' not in json.dumps(rec.get('provenance') or [])
+        for rec in out.values()
+    )))
+    checks.append(('每条静态 pair 都有同 tx/rx 的 static provenance', all(
+        all(any(pv.get('can') == p.get('tx') and pv.get('rx') == p.get('rx')
+                and pv.get('provable') == 'static'
+                for pv in (rec.get('provenance') or []))
+            for p in (rec.get('pairs') or []))
+        for rec in out.values()
+    )))
+    checks.append(('派生候选写入独立 notForRuntime 文件', len(derived_out) > 0))
     for name, okk in checks:
         print(('  ✅' if okk else '  ❌'), name)
     if not all(okk for _, okk in checks):
-        raise SystemExit('验收自检失败')
-    print('  未静态解出（981）：', sorted(set(mod_sysids) - set(resolved)))
+        raise SystemExit('bind-plan 静态/派生分家自检失败')
     print('\n全车型静态覆盖（bind-plan 按平台）：')
     for p, c in coverage.items():
         if c['modules']:

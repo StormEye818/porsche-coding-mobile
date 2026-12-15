@@ -156,6 +156,7 @@ const bcd = evaluated.filter((e) => ['B', 'C', 'D'].includes(e.row.originalVerdi
 const bcdA = bcd.filter((e) => e.verdict === 'A').length;
 const bcdSymbol = bcd.filter((e) => e.liveSymbolHitOnly).length;
 const plan = readJson('data/bind-plan.json') || {};
+const derivedPlan = readJson('data/bind-plan-derived.json') || {};
 const highRisk = sortedKeys(plan.ecu || {}).filter((s) => {
   const e = plan.ecu[s] || {};
   return Boolean(e.fourTuple) || (e.blockOff || []).length > 1 || e.nMixed === true;
@@ -170,16 +171,32 @@ const liveCoveredSysIds = highRisk.filter((s) => {
   return runtimeRows.length > 0 && runtimeRows.every((r) => typeof r.requestKey === 'string' && r.requestKey.length > 0);
 });
 const liveHighRiskCovered = liveCoveredSysIds.length;
+// ★ P1-03：无逐记录静态地址的高风险 sysId 必须显式隔离到派生表，
+//   且 runtime 候选/row 均为 0；「隔离」不是「覆盖」，两者分列，禁止静默缺口。
+const liveFailClosedSysIds = highRisk.filter((s) => {
+  const e = plan.ecu[s] || {};
+  const dr = derivedPlan.ecu?.[s];
+  return derivedPlan.notForRuntime === true
+    && (e.pairs || []).length === 0
+    && (e.cands || []).length === 0
+    && selectAddrRows(plan, [s]).length === 0
+    && dr?.kind === 'engineering-derived'
+    && dr?.notForRuntime === true;
+});
+const liveHighRiskFailClosed = liveFailClosedSysIds.length;
+const liveHighRiskUnaccounted = highRisk.filter((s) => (
+  !liveCoveredSysIds.includes(s) && !liveFailClosedSysIds.includes(s)
+)).length;
 const liveAnswers = evaluated.reduce((n, e) => n + (Number(e.liveFacts?.answers) || 0), 0);
 emit('--- ⑥ T04 双举证 / 24 行重判 / 注入自检 ---');
 emit(`E0坐标覆盖=${rows.t04?.e0CoveredRows ?? 0}/${allRows.length} 向量应答覆盖=${rows.t04?.vectorBackedRows ?? 0}/${allRows.length} 无坐标仍标A=${noCoordA}`);
 emit(`靠符号命中翻 A=${symbolOnlyA} 零运行时应答仍标 A=${zeroAnswerA} NO_ASSERTION_DELETED=${integrity.ok} 断言数=${integrity.count}`);
 emit(`24行重判 原B/C/D=${bcd.length} 现A=${bcdA} 回退非A=${bcd.length - bcdA} 其中live符号命中=${bcdSymbol}`);
-emit(`高风险 sysId 覆盖=${highRiskCovered}/${highRisk.length}（provable:static + E0 坐标双字段机读）`);
+emit(`高风险 sysId 静态覆盖=${highRiskCovered}/${highRisk.length}（provable:static + E0 坐标双字段机读） runtime=${liveHighRiskCovered} failClosed=${liveHighRiskFailClosed} 未处置=${liveHighRiskUnaccounted}`);
 emit('--- ⑥b 阶段 D1 live 重算汇总（不读 rows 快照判 A） ---');
 emit(`LIVE_RECOMPUTE=1 LIVE_SOURCE=e2e_stdout+selectAddrRows+registry LIVE_E2E_EXIT=${e2eRun.exitCode === null ? 'N/A' : e2eRun.exitCode}`);
 emit(`LIVE_SYMBOL_HIT_ONLY=${symbolOnlyA} LIVE_ZERO_ANSWER_A=${zeroAnswerA} LIVE_SNAPSHOT_MISMATCH=${snapshotMismatchA}`);
-emit(`LIVE_HIGH_RISK_COVERED=${liveHighRiskCovered}/${highRisk.length} LIVE_VECTOR_ANSWERS=${liveAnswers}`);
+emit(`LIVE_HIGH_RISK_COVERED=${liveHighRiskCovered}/${highRisk.length} LIVE_HIGH_RISK_FAILCLOSED=${liveHighRiskFailClosed} LIVE_HIGH_RISK_UNACCOUNTED=${liveHighRiskUnaccounted} LIVE_VECTOR_ANSWERS=${liveAnswers}`);
 const injectRun = runGate('tools/verify-align431-injection.mjs');
 const rateM = /INJECTION_RED_RATE (\d+)%/.exec(injectRun.stdout || '');
 const falseM = /INJECTION_FALSE_GREEN (\d+)/.exec(injectRun.stdout || '');
@@ -202,7 +219,9 @@ const precondRows = nonA.filter((e) => e.preconditionMissing);
 const precondCount = precondRows.length;
 const t04Ok = symbolOnlyA === 0 && zeroAnswerA === 0 && snapshotMismatchA === 0
   && noCoordA === 0 && integrity.ok
-  && highRiskCovered === highRisk.length && liveHighRiskCovered === highRisk.length
+  && highRiskCovered === highRisk.length
+  && liveHighRiskCovered + liveHighRiskFailClosed === highRisk.length
+  && liveHighRiskUnaccounted === 0
   && e2eRun.exitCode === 0 && injectRate === 100 && injectFalseGreen === 0
   && injectRed.split('/')[0] === injectRed.split('/')[1] && injectRun.exitCode === 0;
 const allA = nonACount === 0 && fw.asClosingReason === 0 && u1MissingRows.length === 0
@@ -226,7 +245,9 @@ if (zeroAnswerA > 0) blockers.push(`live 零运行时应答仍标 A ${zeroAnswer
 if (snapshotMismatchA > 0) blockers.push(`rows 快照与 live 重算不一致 ${snapshotMismatchA}`);
 if (noCoordA > 0) blockers.push(`无 E0 坐标仍标 A ${noCoordA}`);
 if (highRiskCovered !== highRisk.length) blockers.push(`高风险 sysId 静态覆盖 ${highRiskCovered}/${highRisk.length}`);
-if (liveHighRiskCovered !== highRisk.length) blockers.push(`高风险 sysId live runtime row 覆盖 ${liveHighRiskCovered}/${highRisk.length}`);
+if (liveHighRiskCovered + liveHighRiskFailClosed !== highRisk.length || liveHighRiskUnaccounted > 0) {
+  blockers.push(`高风险 sysId live 处置 runtime=${liveHighRiskCovered} failClosed=${liveHighRiskFailClosed} 未处置=${liveHighRiskUnaccounted}`);
+}
 if (e2eRun.exitCode !== 0) blockers.push(`e2e 真执行 exit=${e2eRun.exitCode}`);
 if (injectRate !== 100 || injectFalseGreen !== 0 || injectRed.split('/')[0] !== injectRed.split('/')[1]) {
   blockers.push(`注入自检能红率=${injectRate}% 假绿=${injectFalseGreen}`);

@@ -17,6 +17,9 @@ import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
 import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
+import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
+import { decodePhysical, decodeRawValue, rawFieldBytes } from './value-codec.js';
+import { MEASURE_PAGE_SIZE, paginateMeasures } from './measure-page.js';
 import { makeProvider, pickVariant, seedKeyProviderVerified } from './seedkey.js';
 import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom, selectVariantAfterRead } from './variant.js';
 import { MODULE_TO_ECUID as MODULE_TO_ECUID_MAP, MODULE_TO_ECUID_LEGACY, SYSTEM_TO_ECUID } from './module-ecu-map.js';
@@ -311,9 +314,10 @@ const modsForSysId = (sysId) => {
 import { LinkDoctor } from './link-doctor.js';
 import { forgetBtDevice } from './bt-port.js';
 import { parseDtcPayload } from './dtc.js';
+import { descriptorFromTable, selectDtcDescriptor } from './dtc-descriptor.js';
 import { MockAdapter } from './mock-adapter.js';
 import { Elm327 } from './elm327.js';
-import { probeList, identMatch, identityAdjudicate, twinKeysFor,
+import { identMatch, identityAdjudicate, twinKeysFor,
   identityPhaseFrames, identityKeysFromModuleIdent } from './probe.js';
 import { sweepPlan, classifyProbe, moduleFromIdent, identityFromNameAndPart,
   buildModuleMap, cacheFresh } from './sweep.js';
@@ -630,7 +634,6 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
   //   历史：joinState 未决时并入全库 43 个族地址 → IC 拿车门/PDC 的地址扫 32 个，必然全灭。
   //   现在：优先 bind-plan（由 drivelinks-v3 的「行→记录→候选数」生成），没有再退回表 A 行。
   await ensureBindPlan();
-  const prefer = variantMatchedInternals(label, null, opts && opts.variantNames);
   let entry = addrEntryFor(label, opts && opts.sys);
   // ★ 2026-11-11 全链路审计 P0 修复：bind-plan 键按当前车型平台 sysId 直查，
   //   不再依赖 ecu-addresses.json 的条目（新代 0x10/0x12/0x14-0x16 sysId 不在旧表，
@@ -651,10 +654,8 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
     src: 'plan',
     requestKey: r.requestKey ?? null,
   }));
-  if (!all.length) {
-    // 静态四元字段缺失（T02 数据未重生）→ 只用表 A 的静态行，不把请求键当 CAN。
-    all = probeList(entry, [], prefer).map((r) => ({ ...r, requestKey: null }));
-  }
+  // 没有逐记录静态对时不再回退表A/跨代候选；下方向连接期原生上行
+  // （requestKey→本次实际回帧）求助，仍无唯一命中就 fail-closed。
   const validDirect = (p) => !!(p && p.bindDirect && !p.nMixed
     && Array.isArray(p.pairs) && p.pairs.length === 1);
   // ★ 2026-11-11 原厂对齐（CODE-AUDIT §4.2 偏离⑥）：删除「同义系统名 alias 回退」。
@@ -2193,15 +2194,24 @@ function paramItems(items) {
 function kindLabel(p) {
   if (p.kind === 'switch') return '开关';
   if (p.kind === 'enum') return `枚举 ${Object.keys(p.enum || {}).length} 项`;
-  return '数值';
+  if (p.kind === 'bytes') return '字节块';
+  if (p.kind === 'string') return '字符串';
+  if (p.kind === 'raw' || p.codecSupported === false) return '原始字段';
+  return p.formulaKind ? `数值（${p.formulaKind}）` : '数值';
 }
 function rangeHint(p) {
   if (p.kind === 'switch') return '开 / 关';
-  if (p.kind === 'enum') return `取值 ${(p.min ?? 0)}..${(p.max ?? 0)}`;
+  if (p.kind === 'enum') return `包内映射 ${Object.keys(p.enum || {}).length} 项`;
+  if (p.kind === 'bytes' || p.kind === 'string') {
+    return `${p.bitsize} bit · 原始字节`;
+  }
+  if (p.physicalMin != null || p.physicalMax != null) {
+    return `物理范围 ${p.physicalMin ?? '?'}..${p.physicalMax ?? '?'}${p.unit ? ' ' + p.unit : ''}`;
+  }
   const hi = p.max ?? p.maxText ?? '?';
-  // ★ 2026-11-13 T03 D-5：maxText 现值 = 2^BitLength-1，由 GAG_EXPRESS.GAG.bin
-  //   46205 条 BitLength= 逐条复算得 18407/18407 一致（PRD v1.3 §5 D-5；
-  //   v0.8.5 数据全量重算后条目 13873→18407，位宽规则与 24 值口径不变）。
+  // ★ 2026-12-15 P1-06：编码池去重为平台 canonical 模型后，包内 maxText
+  //   现值条目为 13188/13188；显示仍严格按记录 bitsize 计算 2^bitsize-1，
+  //   不把历史副本数 18407 当作现行真值。
   //   **数据现值一个字节都不改**；只是 78 位这类大整数原样打印会把列表撑爆、
   //   也无法读出位宽，故显示层改按位宽表达「上限 2^bitsize-1（N 字节）」。
   //   位宽优先取记录的 bitsize/BitLength，缺失时由现值用 BigInt 精确反推。
@@ -2214,6 +2224,32 @@ function rangeHint(p) {
     if (bits > 0) return `上限 2^${bits}-1（${Math.ceil(bits / 8)} 字节）`;
   }
   return `范围 ${p.min ?? 0}..${hi}`;
+}
+function inputRangeHint(p) {
+  if (p?.formulaDef && (p.physicalMin != null || p.physicalMax != null)) {
+    return `${p.physicalMin ?? '?'} … ${p.physicalMax ?? '?'}${p.unit ? ' ' + p.unit : ''}`;
+  }
+  return `${p?.min ?? 0} … ${p?.max ?? p?.maxText ?? '?'}`;
+}
+function formulaEnum(f) {
+  if (f?.kind !== 'TEXTTABLE' || !Array.isArray(f.maps)) return null;
+  const out = {};
+  for (const m of f.maps) {
+    if (m?.label == null) continue;
+    const key = String(m.lower) === String(m.upper)
+      ? String(m.lower) : `${m.lower}..${m.upper}`;
+    out[key] = String(m.label);
+  }
+  return Object.keys(out).length ? out : null;
+}
+function attachFormula(p, fallback = {}) {
+  const formulaDef = p.formulaDef || window.__expressFormulas?.[p.formulaId] || null;
+  return {
+    ...p,
+    formulaDef,
+    enum: p.enum || formulaEnum(formulaDef),
+    modelAmbiguityReason: p.modelAmbiguityReason || fallback.modelAmbiguityReason,
+  };
 }
 
 // ---------- 渲染 ----------
@@ -2741,6 +2777,8 @@ function invalidateBlock(lid) {
 
 /** 参考诊断仪 完整命令序列（function-sequences.json，特殊功能页加载后填充） */
 let fnSeqData = null;
+let measurePage = 0;
+let measurePageKey = '';
 
 /**
  * 进模块：切地址 → 进会话 → 编码块按需读（打开参数/点读取时才读）。
@@ -3790,13 +3828,17 @@ function showMultiGroup(g) {
 // ---------- 参数详情（独立页面） ----------
 function renderParamDetail(p) {
   currentParam = p;
+  const escP = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
   // 进模块不再全量读；打开详情时按需读该 LID（只读一次，写完/读完都会缓存）。
   if (p?.lid != null && coder && cachedBlock(coding, p) === undefined) {
     setTimeout(() => { if (currentParam?.id === p.id) doRead(p); }, 0);
   }
-  const ro = isReadOnlyItem(p);
+  const ro = !canWrite(p);
   const en = p.enum ? Object.entries(p.enum) : [];
   const curVal = p.currentValue !== undefined ? decodeValue(p, p.currentValue) : null;
+  const hasFormula = !!(p.formulaDef || p.formulaKind || p.dataType || p.baseDataType);
+  const decodedCur = hasFormula && p.currentValue !== undefined
+    ? decodeRawValue(p.currentValue, p) : null;
 
   // 枚举只显示人能看懂的文字
   let input = '';
@@ -3806,19 +3848,34 @@ function renderParamDetail(p) {
     // ⚠️ 必须按 currentValue 预选（2026-10-18 审计）：此前不设 selected，
     //    打开一个枚举/开关参数后直接点「写入」会写**第一个选项**（常常是 0/关），
     //    而不是当前值 —— 用户以为没改，实际把车改了。
+    const formulaText = p.formulaDef?.kind === 'TEXTTABLE';
     const opts = (en.length ? en : [[0, '关'], [1, '开']]);
     const cur = (p.currentValue == null) ? null : Number(p.currentValue);
-    input = `<select id="pVal">${opts.map(([k, v]) =>
-      `<option value="${Number(k)}" ${cur != null && Number(k) === cur ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
-    if (cur == null) input += `<div class="hint" style="color:#c0392b">当前值未读到 —— 下拉框默认是第一项，请先「读当前值」或确认目标值后再写入。</div>`;
+    input = `<select id="pVal">${opts.map(([k, v]) => {
+      const selected = formulaText
+        ? (decodedCur?.ok && String(decodedCur.value) === String(v))
+        : (cur != null && Number(k) === cur);
+      return `<option value="${formulaText ? escP(v) : Number(k)}" ${selected ? 'selected' : ''}>${escP(v)}</option>`;
+    }).join('')}</select>`;
+    if (p.currentValue == null) input += `<div class="hint" style="color:#c0392b">当前值未读到 —— 下拉框默认是第一项，请先「读当前值」或确认目标值后再写入。</div>`;
   } else {
     // 宽字段（>53 位）用 text：HTML number input 会把 64 位值转成浮点/科学计数，
     // 提交时已经丢精度；text + inputmode=numeric 保留原始十进制串，交给 parseFieldInput 转 BigInt。
-    const wide = (p.bitsize | 0) > 53;
-    input = `<input id="pVal" type="${wide ? 'text' : 'number'}" inputmode="numeric"
-        min="${p.min ?? 0}" max="${p.max ?? ''}" value="${p.currentValue ?? p.min ?? 0}">
-      <div class="hint">验证状态：<b>${p.level || '—'}</b> · 可填范围：<b>${p.min ?? 0} … ${p.max ?? '?'}</b>
-        （${p.bitsize} 位，共 ${(p.max - p.min + 1) || '?'} 个取值）</div>`;
+    const textType = p.kind === 'bytes' || p.kind === 'string' || p.codecSupported === false;
+    const rawBytes = p.currentValue == null ? null : rawFieldBytes(p.currentValue, p);
+    const inputVal = decodedCur
+      ? (decodedCur.ok ? String(decodedCur.display ?? decodedCur.value)
+        : (decodedCur.display ?? (rawBytes ? rawBytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ') : '')))
+      : (p.currentValue == null ? '' : String(p.currentValue));
+    const lo = p.physicalMin ?? p.min ?? '';
+    const hi = p.physicalMax ?? p.max ?? '';
+    input = `<input id="pVal" type="${textType ? 'text' : 'number'}" ${textType ? '' : 'step="any"'} inputmode="${textType ? 'text' : 'decimal'}"
+        min="${lo}" max="${hi}" value="${escP(inputVal)}"${p.codecSupported === false ? ' disabled' : ''}>
+      <div class="hint">验证状态：<b>${p.level || '—'}</b> · ${textType
+        ? (decodedCur && !decodedCur.ok
+          ? `原始字节 ${rawBytes ? rawBytes.length : Math.ceil((p.bitsize || 0) / 8)} B（公式未闭合，只读）`
+          : `原始字段 ${p.bitsize} bit（十六进制字节，不做数值伪装）`)
+        : `物理范围 <b>${p.physicalMin ?? '?'} … ${p.physicalMax ?? '?'}</b> · ${p.formulaKind || '公式'}`}</div>`;
   }
 
   $('navList').innerHTML = `
@@ -3832,13 +3889,14 @@ function renderParamDetail(p) {
         ${curVal !== null ? `<div class="pdRow pdCurrent"><span>当前值</span><span><b>${curVal}</b></span></div>` : ''}
         <div class="pdRow"><span>位置</span><span>byte ${p.byte} · bit ${p.bit} · 宽 ${p.bitsize}</span></div>
         <div class="pdRow"><span>服务</span><span>读 0x${(p.readSid ?? 0x21).toString(16).toUpperCase()} / 写 0x${(p.writeSid ?? 0x3B).toString(16).toUpperCase()} · LID 0x${(p.lid ?? 0).toString(16).toUpperCase()}</span></div>
+        <div class="pdRow"><span>源坐标</span><span>${escP(p.origin?.member || '缺')} @ 0x${Number(p.origin?.decodedOffset ?? 0).toString(16).toUpperCase()} · ${escP(p.formulaId || '无公式')}</span></div>
         <div class="pdRow"><span>风险</span><span class="risk-${p.risk || 'low'}">${riskLabel(p.risk)}</span></div>
       </div>
       <label>目标值</label>
       ${input}
       <div class="acts">
         <button id="pRead">读当前值</button>
-        <button id="pWrite" class="${ro ? '' : 'primary'}">写入</button>
+        <button id="pWrite" class="${ro ? '' : 'primary'}"${ro ? ' disabled' : ''}>写入</button>
       </div>
       <div class="hint">${ro ? readOnlyReason(p) : ''}</div>
     </div>`;
@@ -3856,7 +3914,7 @@ function renderParamDetail(p) {
       return;
     }
     if (!fieldInRange(p, v)) {
-      toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}`);
+      toast('err', '值超出范围', `可填 ${inputRangeHint(p)}`);
       return;
     }
     doWrite(p, v);
@@ -3922,8 +3980,11 @@ function showCurveGroup(g) {
 function showParam(p) {
   currentParam = p;
   $('secParam').style.display = '';
-  const ro = isReadOnlyItem(p);
+  const ro = !canWrite(p);
   const en = p.enum ? Object.entries(p.enum) : [];
+  const hasFormula = !!(p.formulaDef || p.formulaKind || p.dataType || p.baseDataType);
+  const decodedCur = hasFormula && p.currentValue !== undefined
+    ? decodeRawValue(p.currentValue, p) : null;
 
   // 按 kind 给不同输入：开关 / 下拉 / 数字
   let input = '';
@@ -3935,14 +3996,29 @@ function showParam(p) {
     </div>`;
   } else if (p.kind === 'enum') {
     const cur = (p.currentValue == null) ? null : Number(p.currentValue);
-    input = `<select id="pVal">${en.map(([k, v]) =>
-      `<option value="${Number(k)}" ${cur != null && Number(k) === cur ? 'selected' : ''}>${k} = ${v}</option>`).join('')}</select>`;
+    const formulaText = p.formulaDef?.kind === 'TEXTTABLE';
+    input = `<select id="pVal">${en.map(([k, v]) => {
+      const selected = formulaText
+        ? (decodedCur?.ok && String(decodedCur.value) === String(v))
+        : (cur != null && Number(k) === cur);
+      return `<option value="${formulaText ? String(v).replace(/"/g, '&quot;') : Number(k)}" ${selected ? 'selected' : ''}>${formulaText ? v : `${k} = ${v}`}</option>`;
+    }).join('')}</select>`;
   } else {
-    const wide = (p.bitsize | 0) > 53;
-    input = `<input id="pVal" type="${wide ? 'text' : 'number'}" inputmode="numeric"
-        min="${p.min ?? 0}" max="${p.max ?? ''}" value="${p.currentValue ?? p.min ?? 0}">
-      <div class="hint">验证状态：<b>${p.level || '—'}</b> · 可填范围：<b>${p.min ?? 0} … ${p.max ?? '?'}</b>
-        （${p.bitsize} 位，共 ${(p.max - p.min + 1) || '?'} 个取值）</div>`;
+    const textType = p.kind === 'bytes' || p.kind === 'string' || p.codecSupported === false;
+    const rawBytes = p.currentValue == null ? null : rawFieldBytes(p.currentValue, p);
+    const inputVal = decodedCur
+      ? (decodedCur.ok ? String(decodedCur.display ?? decodedCur.value)
+        : (decodedCur.display ?? (rawBytes ? rawBytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ') : '')))
+      : (p.currentValue == null ? '' : String(p.currentValue));
+    const lo = p.physicalMin ?? p.min ?? '';
+    const hi = p.physicalMax ?? p.max ?? '';
+    input = `<input id="pVal" type="${textType ? 'text' : 'number'}" ${textType ? '' : 'step="any"'} inputmode="${textType ? 'text' : 'decimal'}"
+        min="${lo}" max="${hi}" value="${String(inputVal).replace(/"/g, '&quot;')}"${p.codecSupported === false ? ' disabled' : ''}>
+      <div class="hint">验证状态：<b>${p.level || '—'}</b> · ${textType
+        ? (decodedCur && !decodedCur.ok
+          ? `原始字节 ${rawBytes ? rawBytes.length : Math.ceil((p.bitsize || 0) / 8)} B（公式未闭合，只读）`
+          : `原始字段 ${p.bitsize} bit（十六进制字节，不做数值伪装）`)
+        : `物理范围 <b>${p.physicalMin ?? '?'} … ${p.physicalMax ?? '?'}</b> · ${p.formulaKind || '公式'}`}</div>`;
   }
   const enHtml = en.length ? `<br>枚举：<br>${en.map(([k, v]) => `${k} = ${v}`).join('<br>')}` : '';
 
@@ -3960,7 +4036,7 @@ function showParam(p) {
       ${input}
       <div class="acts">
         <button id="pRead">读当前值</button>
-        <button id="pWrite" class="${ro ? '' : 'primary'}">写入</button>
+        <button id="pWrite" class="${ro ? '' : 'primary'}"${ro ? ' disabled' : ''}>写入</button>
       </div>
       <div class="hint">${ro ? readOnlyReason(p) : ''}</div>
     </div>`;
@@ -4112,10 +4188,7 @@ async function doWrite(p, v) {
   // canWrite 总闸：只读项（记录无 3B/2E）+ 缺 LID —— 这两条有 原厂证据，永远生效；
   //   level/WRITE_ENABLED 只在 SAFETY.level 开启时参与（默认关 = 原厂行为）。
   if (!canWrite(p)) {
-    toast('err', `「${p.name}」不可写`,
-      isReadOnlyItem(p) ? readOnlyReason(p)
-        : (p.lid == null && p.did == null) ? '缺 LID/DID'
-          : '严格门禁未放行（SAFETY.level 已开启且未 write-confirmed）');
+    toast('err', `「${p.name}」不可写`, readOnlyReason(p));
     return;
   }
   // 位宽与值域可表示性永远生效；不能由安全增强开关关闭。
@@ -4478,7 +4551,7 @@ $('btnShare').onclick = () => openShare(logEl.textContent);
 // ---------- 载入 ----------
 async function loadAll() {
   // ★ 按车型×模块×变体 懒加载（全量 987K 条太大，不能一次载入）
-  const [t, cat, c, ea] = await Promise.all([
+  const [t, cat, c, ea, ef] = await Promise.all([
     fetch('data/menu-tree-v3.json').then((r) => r.ok ? r.json() : null).catch(() => null),
     fetch('data/models-catalog.json').then((r) => r.ok ? r.json() : null).catch(() => null),
     fetch('data/coding-v2.json').then((r) => r.ok ? r.json() : null)
@@ -4486,11 +4559,14 @@ async function loadAll() {
       .then((x) => x || fetch('data/coding.json').then((r) => r.json())),
     // 2026-10-19：RE 寻址表预取（原先在 enterSystem 里懒加载 → 首次点模块必然失败）
     fetch('data/ecu-addresses.json').then((r) => r.ok ? r.json() : null).catch(() => null),
+    fetch('data/express-formulas.json').then((r) => r.ok ? r.json() : null).catch(() => null),
   ]);
   if (ea) ecuAddrTable = ea;
+  window.__expressFormulas = ef?.formulas || {};
   tree = t;
   modelsCatalog = cat;
-  coding = (c.params || []).filter((p) => validateParam(p).length === 0);
+  coding = (c.params || []).map((p) => attachFormula(p))
+    .filter((p) => validateParam(p).length === 0);
   if (modelsCatalog?.models) {
     const n = Object.keys(modelsCatalog.models).length;
     const nv = Object.values(modelsCatalog.models).reduce((a, m) => a + (m.modules || []).reduce((b, x) => b + x.variants.length, 0), 0);
@@ -4623,12 +4699,14 @@ async function showSysExtra(f) {
       </div>`;
       html += `<div class="specialList">${picked.map(({ it, impl: c }) => {
         const ridText = (c.rids || []).length ? ` · 例程 ${esc(c.rids.slice(0, 3).join(' / '))}` : '';
+        const seq = seqData?.functions?.find((x) => x.name === c.name);
+        const runnable = sequenceExecutable(seq);
         return `
         <div class="specialItem">
           <div class="siName">${esc(it.sub)}</div>
-          <div class="siMeta">${c.cmdCount} 步命令${ridText}</div>
+          <div class="siMeta">${runnable ? `${c.cmdCount} 步命令${ridText}` : '只读 · 控制流/字节坐标未闭合'}</div>
           <div class="siActs">
-            <button class="seqRun" data-fn="${esc(c.name)}" data-label="${esc(it.sub)}">执行</button>
+            <button class="seqRun" data-fn="${esc(c.name)}" data-label="${esc(it.sub)}"${runnable ? '' : ' disabled aria-disabled="true"'}>执行</button>
             <button class="seqView" data-fn="${esc(c.name)}" data-label="${esc(it.sub)}">查看步骤</button>
           </div>
         </div>`;
@@ -4642,21 +4720,44 @@ async function showSysExtra(f) {
     const measureData = await fetch('data/measure.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const modNamesM = (sys.modules || []).map((x) => String(x));
     const sysNormM = (sys.label || '').toLowerCase().replace(/[^a-z0-9一-鿿]/g, '');
-    const measures = (measureData?.params || []).filter((m) => {
+    const modelPlatform = platformForModel(currentModel);
+    const measures = (!modelPlatform ? [] : (measureData?.params || [])).filter((m) => {
+      if (m.platform && m.platform !== modelPlatform) return false;
       const mn = String(m.module || '');
       if (modNamesM.includes(mn)) return true;
       const n2 = mn.toLowerCase().replace(/[^a-z0-9]/g, '');
       return n2 && sysNormM && (n2.includes(sysNormM) || sysNormM.includes(n2));
-    }).slice(0, 100);
+    });
+    const pageKey = `${f.id || ''}|${currentModel || ''}|${modNamesM.join(',')}`;
+    if (measurePageKey !== pageKey) {
+      measurePageKey = pageKey;
+      measurePage = 0;
+    }
+    const pageData = paginateMeasures(measures, measurePage, MEASURE_PAGE_SIZE);
+    measurePage = pageData.page;
     if (measures.length) {
-      actions = `<div class="specialList">${measures.slice(0, 30).map((m, i) => `
-        <div class="specialItem" id="meCard${i}">
-          <div class="siName">${esc(m.name || '测量值 ' + i)}</div>
-          <div class="siMeta">${m.kind === 'enum' ? '枚举' : m.kind === 'switch' ? '开关' : '数值'}${m.unit ? ' · 单位: ' + esc(m.unit) : ''}${m.min != null ? ' · 范围: ' + m.min + '..' + (m.max ?? '?') : ''}</div>
-          <div class="siVal" id="meVal${i}" style="font-size:16px;font-weight:600;color:var(--acc);margin:6px 0">—</div>
-          <div class="siActs"><button class="meRead" data-id="${esc(m.id || i)}" data-idx="${i}">读取</button></div>
-        </div>`).join('')}</div>
-        ${measures.length > 30 ? `<div class="hint">显示前 30 条 / 共 ${measures.length} 条</div>` : ''}`;
+      const pageRows = pageData.rows.map(({ item: m, index: gi }) => {
+        const origin = m.origin || {};
+        const coord = origin.member && origin.decodedOffset != null
+          ? `${origin.member}@0x${Number(origin.decodedOffset).toString(16).toUpperCase()}`
+          : '源坐标缺失';
+        const type = m.dataType || m.kind || '未标类型';
+        const formula = m.formulaKind || m.formula || '无公式';
+        const precision = m.precision != null ? ` · 精度 ${m.precision}` : '';
+        return `
+        <div class="specialItem" id="meCard${gi}">
+          <div class="siName">${esc(m.name || '测量值 ' + gi)}</div>
+          <div class="siMeta">${esc(type)} · ${esc(formula)}${precision}${m.unit ? ' · 单位: ' + esc(m.unit) : ''} · ${esc(coord)}</div>
+          <div class="siVal" id="meVal${gi}" style="font-size:16px;font-weight:600;color:var(--acc);margin:6px 0">—</div>
+          <div class="siActs"><button class="meRead" data-id="${esc(m.id || '')}" data-idx="${gi}">读取</button></div>
+        </div>`;
+      }).join('');
+      actions = `${pageData.pages > 1 ? `<div class="siActs" style="margin:6px 0">
+          <button class="mePrev"${pageData.hasPrev ? '' : ' disabled'}>上一页</button>
+          <span class="hint">第 ${pageData.page + 1} / ${pageData.pages} 页 · 全部 ${pageData.total} 条</span>
+          <button class="meNext"${pageData.hasNext ? '' : ' disabled'}>下一页</button>
+        </div>` : `<div class="hint">全部 ${pageData.total} 条</div>`}
+        <div class="specialList">${pageRows}</div>`;
     } else {
       actions = `<div class="hint">暂无测量值数据</div>`;
     }
@@ -4841,9 +4942,15 @@ async function showSysExtra(f) {
   const runSequence = async (fnName, label) => {
     const f = fnSeqData?.functions?.find((x) => x.name === fnName);
     if (!f) { toast('err', '找不到执行步骤'); return; }
+    const gate = auditCommandSequence(f);
+    if (!gate.ok) {
+      toast('err', '拒绝执行未证明序列', `${label || fnName}：${gate.reason}`);
+      log(`  ⛔ 序列 ${fnName} 执行被拒：${gate.reason}`, 'err');
+      return;
+    }
     if (!needLink()) return;
     if (!addrSafeForAction()) return;
-    const cmds = f.cmds || [];
+    const cmds = gate.commands.map((x) => x.raw);
     // ★ 2026-11-13 T03-g：补 0x31（RoutineControl）。功能序列里 `31 01 启动例程`
     //   是会改变 ECU 状态的写类命令，旧正则漏掉它 → nWrite=0 → 未验证写流也能执行
     //   例程写序列，写闸门被绕过。0x31 与 2E/3B/2F/14/11 同列（与 WRITE_SIDS 口径一致）。
@@ -4948,6 +5055,13 @@ async function showSysExtra(f) {
       const f = fnSeqData?.functions?.find((x) => x.name === b.dataset.fn);
       if (!f) { toast('err', '找不到执行步骤'); return; }
       const label = b.dataset.label || '特殊功能';
+      const gate = auditCommandSequence(f);
+      if (!gate.ok) {
+        log(`\n=== ${label}（只读）===`, 'warn');
+        log(`  未执行：${gate.reason}；拒绝把启发式字节序列作为可执行步骤。`, 'warn');
+        toast('warn', `${label} 未闭合`, gate.reason);
+        return;
+      }
       log(`\n=== ${label} 执行步骤（${f.cmdCount} 步）===`, 'info');
       f.cmds.forEach((c, i) => log(`  ${String(i + 1).padStart(2)}. ${c}`, 'info'));
       toast('info', `${f.cmdCount} 步已打印到日志`, '点右上「日志」查看');
@@ -4988,6 +5102,18 @@ async function showSysExtra(f) {
   $('navList').querySelectorAll('.mResult').forEach((b) => {
     b.onclick = () => execRoutine({ ...readManual(0x03) });
   });
+  $('navList').querySelectorAll('.mePrev').forEach((b) => {
+    b.onclick = async () => {
+      measurePage = Math.max(0, measurePage - 1);
+      await showSysExtra(f);
+    };
+  });
+  $('navList').querySelectorAll('.meNext').forEach((b) => {
+    b.onclick = async () => {
+      measurePage += 1;
+      await showSysExtra(f);
+    };
+  });
 
   // 数据流读取按钮
   $('navList').querySelectorAll('.meRead').forEach((b) => {
@@ -5011,24 +5137,16 @@ async function showSysExtra(f) {
         if (pid == null) throw new Error('该测量项缺 pid，无法读取');
         const r = await coder.readBlock(pid, sid);
         if (!r || !r.length) throw new Error('空响应');
-        // 多字节字段用位域提取（BigInt，支持 bitsize>32）
-        // ⚠️ 一律用 extractField（2026-10-17 审计 F5）：此前 bitsize<=8 就取 r[0]，
-        //    忽略 byte 偏移 —— 实测 1719 条里 489 条 bitsize<=8 且 byte>0 全部读错。
-        const raw = (typeof extractField === 'function')
-          ? (extractField(r, m) ?? r[0] ?? 0)
-          : (r[0] ?? 0);
-        // ★ 解码显示人能读懂的值
-        let display = '';
-        if (m.kind === 'switch' && m.enum) {
-          // ⚠️ 别用 `'0x0'+raw`：raw≥16 时拼出 3 位十六进制（'0x010'），查表必失配
-          display = m.enum['0x' + raw.toString(16).toUpperCase().padStart(2, '0')]
-            || m.enum[String(raw)] || String(raw);
-        } else if (m.kind === 'enum' && m.enum) {
-          const key = '0x' + raw.toString(16).toUpperCase().padStart(2, '0');
-          display = m.enum[key] || m.enum[String(raw)] || `未知(${raw})`;
-        } else {
-          display = String(raw) + (m.unit && m.unit.length < 5 ? ' ' + m.unit : '');
-        }
+        const formulaDef = window.__expressFormulas?.[m.formulaId] || m.formulaDef || null;
+        const decoded = formulaDef
+          ? decodePhysical(r, { ...m, formulaDef })
+          : decodePhysical(r, m);
+        // P1-01/P2-02：没有可证明公式时只显示原始字节；绝不把 raw 整数
+        // 拼接单位后冒充诊断仪物理值。
+        const display = decoded.ok
+          ? `${decoded.display}${decoded.unit && String(decoded.unit).length < 5 ? ' ' + decoded.unit : ''}`
+          : `原始字节: ${decoded.rawHex || r.map((x) => x.toString(16).padStart(2, '0')).join(' ')}`
+            + `（${decoded.reason || '公式未证明'}）`;
         const el = document.getElementById(`meVal${idx}`);
         if (el) el.textContent = display;
         toast('ok', `${m.name} = ${display}`, '');
@@ -5101,21 +5219,35 @@ async function showSysExtra(f) {
       try {
         await coder.enterSessionFor('ident');
         const r = await coder.readDtc(0x02, 0x89);
-        // ⚠️ UDS（59）和 KWP（58）的应答头不同，必须分开解析（2026-10-18 审计）。
-        //    此前只按 UDS `slice(3)`，readDtc 回退到 KWP 时会整体错位 → 显示垃圾码。
-        // ★ v0.8.4：参考诊断仪 DTCF 的条长是运行时描述符；这里按**当前调用点已知参数**显式给出
-        //    descriptor（2B DTC + 1B status ⇒ entryLen=3；UDS 头 3B / KWP 头 2B）。
-        //    **不是从 ECU 动态读出的 descriptor**，只是把解析层从写死 3 改为描述符驱动。
-        const dtcHeaderLen = Array.isArray(r?.body) && r.body[0] === 0x58 ? 2 : 3;
-        const parsed = parseDtcPayload(r.body, { entryLen: 3, headerLen: dtcHeaderLen, format: 2, count: null });
+        if (!window.__dtcDescriptors) {
+          window.__dtcDescriptors = await fetch('data/dtc-descriptors.json')
+            .then((x) => (x.ok ? x.json() : null)).catch(() => null);
+        }
+        const modsD = (sys.modules || []).map(String);
+        const sidD = modsD.map((m) => sysIdForMod(m)).find(Boolean) || '';
+        const selectedD = modsD.map((m) => state.selectedVariant?.[m]).filter(Boolean);
+        let descriptor = selectedD.length
+          ? descriptorFromTable(window.__dtcDescriptors, sidD, selectedD)
+          : null;
+        if (!descriptor) descriptor = selectDtcDescriptor(window.__dtcDescriptors, sidD, '');
+        const parsed = parseDtcPayload(r.body, descriptor);
         const dtcs = parsed.dtcs;
-        if (parsed.protocol === 'unknown') {
+        const escD = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
+        if (!parsed.decoded) {
           const rawHex = parsed.raw.map((x) => x.toString(16).padStart(2, '0')).join(' ');
           const el = $('dtcResult') || document.querySelector('#dtcResult');
-          if (el) el.innerHTML = `<div class="dtcItem"><div class="dtcCode">未知格式</div>`
-            + `<div class="dtcDesc">原始应答：${rawHex || '(空)'} —— 无法识别 59/58 头，未做猜测</div></div>`;
+          const recordHtml = (parsed.records || []).map((x) => (
+            `<div class="dtcItem"><div class="dtcCode">记录 ${x.index + 1}</div>`
+            + `<div class="dtcDesc">${escD(x.hex)} · 应答偏移 ${x.offset}</div></div>`
+          )).join('');
+          const why = descriptor
+            ? `包内 descriptor 已读取，format=${descriptor.format}；当前只按 entryLen/headerLen 展示原始记录`
+            : `未找到当前 sysId 的包内 descriptor（${parsed.reason || 'descriptor-missing'}），不做固定 3B 猜测`;
+          if (el) el.innerHTML = recordHtml
+            || `<div class="dtcItem"><div class="dtcCode">原始应答</div>`
+              + `<div class="dtcDesc">${rawHex || '(空)'} —— ${escD(why)}</div></div>`;
           hideLoading();
-          toast('warn', '故障码格式未知', `原始应答：${rawHex || '(空)'}`);
+          toast('warn', descriptor ? '故障码仅展示原始记录' : '缺少包内 DTC descriptor', why);
           return;
         }
         // ⚠️ 接上 dtc.json 的描述（审计 #10）：4059 条里 3808 条是中文描述。
@@ -5124,17 +5256,15 @@ async function showSysExtra(f) {
           try {
             const dj = await fetch('data/dtc.json').then((r) => (r.ok ? r.json() : null));
             const tbl = {};
-            for (const plat of Object.values(dj?.platforms || {})) {
-              for (const it of (plat || [])) {
-                const key = String(it.code || '').slice(0, 5).toUpperCase();
-                if (key && it.desc && !tbl[key]) tbl[key] = it.desc;
-              }
+            const rowsD = dj?.codes || Object.values(dj?.platforms || {}).flat();
+            for (const it of rowsD) {
+              const key = String(it.code || '').slice(0, 5).toUpperCase();
+              if (key && it.desc && !tbl[key]) tbl[key] = it.desc;
             }
             window.__dtcTable = tbl;
           } catch (e) { window.__dtcTable = {}; }
         }
         const dtcTable = window.__dtcTable || {};
-        const escD = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
         const el = $('dtcResult') || document.querySelector('#dtcResult');
         if (el) {
           el.innerHTML = dtcs.length
@@ -5356,21 +5486,27 @@ async function loadModuleItems(modelLabel, module) {
     // 不能拿默认映射冒充用户选的变体。
     log(`⚠️ ${module} 保存的变体「${sel}」不在目录里，已清除选择（写入保持锁定）`, 'warn');
     delete state.selectedVariant[module];
+    return [];
   }
-  const want = selRec?.file || mod.default;
+  // 没有经过身份裁决或用户明确选择的变体，不再落到 mod.default。
+  // 包内平台记录本身也标了 modelAmbiguous；默认变体只是展示顺序，不是
+  // “该车就是这个变体”的证明。无选择时保持空集，交给上层只读/重识别。
+  if (!selRec) return [];
+  const want = selRec.url || selRec.file;
   return await loadVariantItems(cat.slug, want);
 }
 
 /** 按 (slug, 变体文件) 加载编码条目（缓存）。 */
 async function loadVariantItems(slug, file) {
+  const isUrl = /^(?:data\/|\.\.?\/)/.test(String(file || ''));
   const key = `file::${slug}::${file}`;
   if (loadedVariants.has(key)) return loadedVariants.get(key);
-  const url = `data/models/${slug}/${file}`;
+  const url = isUrl ? file : `data/models/${slug}/${file}`;
   try {
     const r = await fetch(url);
     if (!r.ok) return [];
     const j = await r.json();
-    const items = j.items || [];
+    const items = (j.items || []).map((it) => attachFormula(it, j));
     // ★ 回落读服务标注（2026-11-08 覆盖审计②）：记录 readSid=0/非读服务的条目
     //   自身无读帧（参考诊断仪 参考诊断仪 读包装 只打包 21/1A/22），块读/备份走
     //   同表回落读服务（参考诊断仪 备份读 表首 SID 读整 PID map 实证）。

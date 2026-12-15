@@ -1278,43 +1278,22 @@ export function measureNumberSources() {
   const push = (name, value, sourceCmd, scope, note) => out.push({ name, value, sourceCmd, scope, note: note || '' });
 
   const plan = readJson('data/bind-plan.json');
+  const commAddr = readJson('data/comm-addr-table.json');
   if (plan) {
-    const fam = Object.entries(plan.ecu || {})
-      .filter(([, v]) => JSON.stringify(v.provenance || []).includes('commCat10-family-default'))
-      .sort(([a], [b]) => a.localeCompare(b));
-    push('N=120 family-default sysId 数', fam.length,
-      'node -e "const b=require(\'./data/bind-plan.json\');console.log(Object.entries(b.ecu).filter(([k,v])=>JSON.stringify(v.provenance||[]).includes(\'commCat10-family-default\')).length, b.stats.commFamilyDefault)"',
-      'HB-2 静态分派规则分母（独立，不与身份链/402 混算）',
-      '双源：按 provenance 过滤计数 与 stats.commFamilyDefault 一致');
-    // fam120 权威分组 = min(该代完整 cat=0x10 地址表条数, 16)（PRD 附录 A 的
-    // {3:28,13:2,16:90}）。截断删除后 pairs 长度已变成各代完整条数，
-    // 因此分组标签必须由 comm-addr-table.byGeneration[].count 机读得出，
-    // 与 bind-plan.stats.candidateDistribution / comm-addr.limitCheck 同源、禁止混算。
-    const commAddr = readJson('data/comm-addr-table.json');
-    // 统一归一化为「去 0x 前缀 + 大写十六进制」（如 0x0B / 0X0B → 0B），
-    // 避免键大小写不一致导致 group 全落到 0 的假值。
-    const genKey = (x) => String(x).replace(/^0x/i, '').toUpperCase();
-    const genFull = {};
-    for (const [g, e] of Object.entries(commAddr?.byGeneration || {})) {
-      genFull[genKey(g)] = e.count ?? (e.addresses || []).length;
-    }
-    const dist = {};
-    const fullDist = {};
-    for (const [sid, v] of fam) {
-      const g = genKey('0x' + (parseInt(sid, 16) >> 8).toString(16).padStart(2, '0'));
-      const group = Math.min(genFull[g] || 0, 16);
-      dist[group] = (dist[group] || 0) + 1;
-      const n = (v.pairs || v.candidates || []).length;
-      fullDist[n] = (fullDist[n] || 0) + 1;
-    }
-    push('fam120 候选分布 {3:28,13:2,16:90}', dist,
-      'node -e "const b=require(\'./data/bind-plan.json\');const c=require(\'./data/comm-addr-table.json\');const K=x=>String(x).replace(/^0x/i,\'\').toUpperCase();const g={};for(const [k,v] of Object.entries(c.byGeneration))g[K(k)]=v.count;const d={};for(const [k,v] of Object.entries(b.ecu)){if(JSON.stringify(v.provenance||[]).includes(\'commCat10-family-default\')){const n=Math.min(g[K(\'0x\'+(parseInt(k,16)>>8).toString(16).padStart(2,\'0\'))]||0,16);d[n]=(d[n]||0)+1;}}console.log(JSON.stringify(d));"',
-      'HB-2 候选分组（3/13/16 各自标源）',
-      '分组=min(该代完整 cat=0x10 地址表条数,16)；与 bind-plan.stats.candidateDistribution 同源');
-    push('fam120 截断删除后完整候选长度分布', fullDist,
-      'node -e "const b=require(\'./data/bind-plan.json\');const d={};for(const [k,v] of Object.entries(b.ecu)){if(JSON.stringify(v.provenance||[]).includes(\'commCat10-family-default\')){const c=(v.pairs||v.candidates||[]).length;d[c]=(d[c]||0)+1;}}console.log(JSON.stringify(d));"',
-      'HB-2 实现层观测值（5 处截断删除后的完整地址表，非权威分母）',
-      '此分布与 {3:28,13:2,16:90} 是不同层面的量，禁止混算');
+    const runtimeFam = Object.entries(plan.ecu || {})
+      .filter(([, v]) => JSON.stringify(v.provenance || []).includes('commCat10-family-default'));
+    push('comm-addr family-default sysId 数（隔离，不进 runtime）', commAddr?.limitCheck?.fam120,
+      'node -e "console.log(require(\'./data/comm-addr-table.json\').limitCheck.fam120)"',
+      'HB-2 静态分派证据分母；P1-03 后 runtime bind-plan 不得消费该派生集',
+      `runtime 实际条数=${runtimeFam.length}`);
+    push('fam120 候选分布 {3:28,13:2,16:90}', commAddr?.limitCheck?.fam120CandidateDistribution,
+      'node -e "console.log(JSON.stringify(require(\'./data/comm-addr-table.json\').limitCheck.fam120CandidateDistribution))"',
+      'HB-2 候选分组（3/13/16 各自标源，隔离统计）',
+      '只作为工程分析证据保留；runtime bind-plan 不外推 family-default 候选');
+    push('family-default 完整候选长度分布', commAddr?.limitCheck?.fam120FullCandidateDistribution,
+      'node -e "console.log(JSON.stringify(require(\'./data/comm-addr-table.json\').limitCheck.fam120FullCandidateDistribution))"',
+      'HB-2 实现层观测值（隔离统计）',
+      '与 {3:28,13:2,16:90} 是不同层面的量，禁止混算');
     push('bind-plan sysId 总数', Object.keys(plan.ecu || {}).length,
       'node -e "console.log(Object.keys(require(\'./data/bind-plan.json\').ecu).length)"',
       'bind-plan schemaVersion=5 全表');
@@ -1395,21 +1374,21 @@ export function measureNumberSources() {
     'node -e "console.log(require(\'./data/routines-verified.json\').noRidCount)"',
     'P0-4 / F13 noRid 独立待办（不与 79 RID 混算）');
   const fq = readJson('data/function-sequences.json');
-  if (fq) push('功能序列 687 条', fq.count,
+  if (fq) push('功能序列隔离符号数', fq.count,
     'node -e "console.log(require(\'./data/function-sequences.json\').count)"',
-    'P0-3 功能全集差集（687 条中 489 条无 map 引用）');
+    `P1-04 符号隔离清单（executable=${fq.executable}, cmds 全部为空）`);
   const sp = readJson('data/special-functions.json');
   if (sp) push('menuId 67 条', (sp.functions || []).length,
     'node -e "console.log(require(\'./data/special-functions.json\').functions.length)"',
     'D-2 menuId 命名空间（67/79/687 不得读作同一命名空间）');
   const me = readJson('data/measure.json');
-  if (me) push('measure 1719 条', (me.params || []).length,
+  if (me) push('measure 全量条目数', (me.params || []).length,
     'node -e "console.log(require(\'./data/measure.json\').params.length)"',
-    'P0-8 待接通项（app .slice(0,30) 仅 480 条可点击）');
+    'P2-02 全量数据；页面筛选后稳定分页，不在数据层截断');
   const cv = readJson('data/coding-v2.json');
-  if (cv) push('coding-v2 params 条目数', (cv.params || []).length,
-    'node -e "console.log(require(\'./data/coding-v2.json\').params.length)"',
-    'D-3 params[].id 全集');
+  if (cv) push('coding-v2 平台索引条目数', cv.count,
+    'node -e "console.log(require(\'./data/coding-v2.json\').count)"',
+    `P1-06 索引结构（inline params=${(cv.params || []).length}；正文只存 data/models/<平台>）`);
 
   return out;
 }

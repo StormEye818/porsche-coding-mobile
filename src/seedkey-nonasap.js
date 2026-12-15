@@ -26,6 +26,7 @@
 
 import { MODE_9X7_ALLRAD, MODE_9X7_PCMKEY, MODE_9X7_PSM8, airbagUploadKey } from './seedkey-pswcalc.js';
 import { computeKey as sa2ComputeKey } from './seedkey-sa2.js';
+import { MODEL_PLATFORM, MODEL_PLATFORM_STATUS } from './model-platform-table.js';
 
 /**
  * SecurityAccess_BV_SteerAssisUDS_992 的 **SA2 VM 程序**（50 字节）。
@@ -149,33 +150,7 @@ export const NON_ASAP_BY_NAME = {
  *    不是猜的。有测试 `smoke-fixes.mjs` 对照数据校验，数据变了测试会红。
  *    用途：`BV_SteerAssisUDS` 这类**跨平台同名模块**必须按平台分算法。
  */
-export const MODEL_PLATFORM = {
-  '911（964/993）': '9X6',
-  '911（991）': '9X1',
-  '911（992）': '992',
-  '911（996）': '9X6',
-  '911（997）': '9X7',
-  '918 Spyder': '918S',
-  'Boxster（981）': '9X1',
-  'Boxster（982）': '9X1',
-  'Boxster（986）': '9X6',
-  'Boxster（987）': '9X7',
-  'Carrera GT': 'CS1',
-  'Cayenne-92A（2011 - 2017）': 'G2',
-  'Cayenne-9PA（至2010年款止）': 'G1',
-  'Cayenne-9YA（自2018年款起）': 'G3',
-  'Cayman GT4 Clubsport': '9X1',
-  'Cayman（981）': '9X1',
-  'Cayman（982）': '9X1',
-  'Cayman（987）': '9X7',
-  'GT2（996）': '9X1',
-  'GT3（996）': '9X1',
-  'Macan': 'CAJUN',
-  'Panamera-970（至2016年款止）': 'E1',
-  'Panamera-971（2017-2024）': 'E2',
-  'Panamera-YA（自2024年款起）': 'E3',
-  'Taycan': 'J1',
-};
+export { MODEL_PLATFORM, MODEL_PLATFORM_STATUS };
 
 /** 车型 label → 平台码；查不到返回 null（调用方不得猜） */
 export function platformForModel(modelLabel) {

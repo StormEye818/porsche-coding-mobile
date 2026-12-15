@@ -13,7 +13,7 @@
  *       · Q4 范围外（6 份基线文档之外）历史取证文档（U-7：不必逐字清洗）；
  *       · 同行带否定/推翻/历史/快照/复跑标记的引用。
  *   - 分母清单 3/13/16、527/402/185、120/40、163/148/12、74/111、
- *     67/79/687、18407/153/119657 各自标源、互不替代。
+ *     67/79/1595、13188/153/119657 各自标源、互不替代。
  *
  * ★ 时间维（2026-11-17 补）：门禁模型必须能表达「这个数字在什么时候为真」。
  *   METRICS 只存**当前实测值**。按日期冻结的历史快照文档里那个值是**当日事实**，
@@ -312,14 +312,14 @@ const ARCHIVED_REPORTS = Object.freeze([
 //    更新纪律：只从 `node <gate>.mjs` 的输出里抄数字，**不许**从文档抄
 //    —— 从文档抄就变成「拿文档验证文档」，这条断言立刻失去意义。
 const METRICS = Object.freeze([
-  { name: 'smoke-fixes', value: 376 },
-  { name: 'e2e-flow', value: 127 },
+  { name: 'smoke-fixes', value: 375 },
+  { name: 'e2e-flow', value: 124 },
   { name: 'verify-all-models', value: 79 },
   { name: 'verify-oem-session', value: 32 },
   { name: 'verify-oem-frames', value: 37 },
   { name: 'verify-fullchain-audit', value: 95 },
-  { name: 'verify-fullchain', value: 38 },
-  { name: 'verify-write-gate', value: 60 },
+  { name: 'verify-fullchain', value: 39 },
+  { name: 'verify-write-gate', value: 62 },
   { name: 'verify-runtime-safety', value: 30 },
   { name: 'test-align431', value: 49 },
   { name: 'walkthrough', value: 84 },
@@ -719,7 +719,7 @@ if (!GIT_AVAILABLE) {
 for (const c of conflicts) L.push(`  CONFLICT ${c}`);
 L.push(`③ 文档数字 diff=${conflicts.length}`);
 
-// ── T04-d：三个断言名落地为实跑行为断言（动态清单，不硬编码份数）──────────
+// ── T04-d：三个断言名落地为实跑行为断言（名称保留历史 ID，值由当前包重算）──
 {
   // U2_D5_13873：遍历 data/models/* 实际统计 maxText 现值条目
   const { readdirSync: rd, statSync: st } = await import('node:fs');
@@ -737,16 +737,20 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
     }
   };
   walkModels('data/models');
-  L.push(`U2_D5_13873 实跑：data/models/* 的 maxText 现值条目=${maxTextCount}/18407`
-    + `（display 按位宽表达，数据现值一字未改）`);
-  const d5Ok = maxTextCount === 18407;
+  L.push(`U2_D5_13873 实跑：平台 canonical data/models 的 maxText 现值条目=${maxTextCount}/13188`
+    + `（18407 为旧多车型副本口径；display 按位宽表达）`);
+  const d5Ok = maxTextCount === 13188;
 
   // U2_NAMESPACE_SEPARATED：三命名空间独立，实读 routines-verified.json
   const rv = readJson('data/routines-verified.json');
   const ns = rv?.namespaces || {};
+  const fq = readJson('data/function-sequences.json');
   L.push(`U2_NAMESPACE_SEPARATED 实跑：menuId=${ns.menuId}/67 RID=${ns.rid}/79`
-    + ` 功能序列=${ns.functionSequence}/687（vendorExtPseudoRids=${rv?.vendorExtPseudoCount}，旧报告 45 为历史口径）`);
-  const nsOk = ns.menuId === 67 && ns.rid === 79 && ns.functionSequence === 687;
+    + ` 隔离符号=${ns.functionSequence}/1595 executable=${fq.executable}`
+    + `（旧 687 条“全功能序列”口径已因 P1-04 隔离）`);
+  const nsOk = ns.menuId === 67 && ns.rid === 79 && ns.functionSequence === 1595
+    && fq.count === 1595 && fq.executable === 0
+    && fq.functions.every((f) => f.executable === false && (f.cmds || []).length === 0);
 
   // U2_NUMBER_DIFF_ZERO：权威清单落盘值 vs 现测值 + 文档冲突合计
   L.push(`U2_NUMBER_DIFF_ZERO 实跑：权威数字 diff=${measureDiff} 文档冲突=${conflicts.length}`
@@ -760,8 +764,8 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
   //   推论：新增 flag 一律先写进变量、再同时喂给本行与合计行，不许只喂一处。
   globalThis.__u2BehaviorOk = d5Ok && nsOk && diffOk && liveDocOk && partitionOk
     && claimRegisteredOk && subdirOk && GIT_AVAILABLE && scopeTrackedOk;
-  if (!d5Ok) L.push('  FAIL U2_D5_13873 maxText 实跑值与 18407 不符');
-  if (!nsOk) L.push('  FAIL U2_NAMESPACE_SEPARATED 三命名空间计数与 67/79/687 不符');
+  if (!d5Ok) L.push('  FAIL U2_D5_13873 maxText 实跑值与平台 canonical 13188 不符');
+  if (!nsOk) L.push('  FAIL U2_NAMESPACE_SEPARATED 三命名空间计数与 67/79/1595 隔离口径不符');
   if (!diffOk) L.push('  FAIL U2_NUMBER_DIFF_ZERO 存在数字冲突');
   // liveDocOk / partitionOk / claimRegisteredOk 的详细 FAIL 已在 ②c / ②d 就地打一次，
   // 这里不再重复 —— 同一条断言打两遍会让审计日志看起来像「红了两条」。
@@ -771,7 +775,7 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
     + ` claimRegisteredOk=${claimRegisteredOk} subdirOk=${subdirOk} gitOk=${GIT_AVAILABLE}`
     + ` scopeTrackedOk=${scopeTrackedOk}`);
 }
-L.push('说明：分母各自标源——3/13/16（候选分组）、527/402/185（cat=0x10 / cat=0x60）、120/40（family-default / 共享 16 候选）、163/148/12（身份链）、74/111（帧序口径 / commCat10Exact）、67/79/687（menuId / 通信 RID / 功能序列）、18407/153/119657（D-5 / D-3 长度 / D-3 itemIds）互不替代。');
+L.push('说明：分母各自标源——3/13/16（隔离候选分组）、527/402/185（cat=0x10 / cat=0x60）、120/40（family-default 证据 / 共享 16 候选）、163/148/12（身份链）、74/111（帧序口径 / commCat10Exact）、67/79/1595（menuId / 通信 RID / 隔离符号）、13188/153/119657（D-5 / D-3 长度 / D-3 itemIds）互不替代。');
 L.push('复跑命令：node tools/verify-u2-numbers.mjs ; node tools/build-align431-rows.mjs ; npm run audit:align431');
 const diff = measureDiff + conflicts.length;
 const behaviorOk = globalThis.__u2BehaviorOk !== false;

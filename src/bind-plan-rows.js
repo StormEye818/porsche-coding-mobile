@@ -9,8 +9,8 @@
  *
  * 本模块只做**候选行选取**，不生成、不推断绑定：
  *   - 一个 row = 一个静态候选 CAN + 一个请求键（或无请求键时的显式 null）；
- *   - `truth` 本代 cat=0x10 静态真值优先，其次 `pairs` 中 commCat10/static，
- *     最后其它 `pairs`（一律标 `provable:'derived'`，排在所有 static 之后）；
+ *   - 真车路径只消费 `truth` 与 `pairs` 中 commCat10/static；其它 pair 即
+ *     derived 工程推理，默认零输出，只能由离线门禁显式请求；
  *   - 请求键只作绑定入参，**绝不**把低 16 位当 CAN；
  *   - 绑定真值仍由 `nativeProbeForRow()` 的真实回帧 + `bindByRequestKey()` 产生；
  *   - `0x0f4d` 四元对象与 `altIdentitySysIds` 原样保留，不按 CAN raw 合并。
@@ -73,7 +73,7 @@ function requestKeysOf(entry) {
  * @returns {Array<{tx:number,rx:number,rxRule:string,provable:string,
  *                  source:string,e0Coord:string}>} 候选 CAN 列表
  */
-function canCandidatesOf(entry) {
+function canCandidatesOf(entry, { includeDerived = false } = {}) {
   const out = [];
   const seen = new Set();
   const push = (can, source, provable, explicitCoord) => {
@@ -107,12 +107,14 @@ function canCandidatesOf(entry) {
     if (pair?.provable !== 'static' || pair.rxSource !== 'commCat10') continue;
     push(pair, 'commCat10', 'static', pair.e0Coord);
   }
-  // ③ 其它 pairs：低优先级 derived 候选，绝不冒充 static truth。
-  for (const pair of pairs) {
-    if (pair?.provable === 'static' && pair.rxSource === 'commCat10') continue;
-    const rxSource = String(pair?.rxSource || '');
-    const source = rxSource.startsWith('tableA') ? 'tableA' : 'derived';
-    push(pair, source, 'derived', pair?.e0Coord);
+  // ③ 工程推理候选与真实记录候选有协议边界：真车路径永远不消费。
+  if (includeDerived) {
+    for (const pair of pairs) {
+      if (pair?.provable === 'static' && pair.rxSource === 'commCat10') continue;
+      const rxSource = String(pair?.rxSource || '');
+      const source = rxSource.startsWith('tableA') ? 'tableA' : 'derived';
+      push(pair, source, 'derived', pair?.e0Coord);
+    }
   }
 
   // ④ 兼容别名：仅当生产 truth/pairs 全缺时，才认旧 fixture 的单个 `can`。
@@ -153,10 +155,10 @@ function blockOffOf(entry, keys) {
  *                  altIdentitySysIds:string[],provable:string,e0Coord:string,
  *                  source:string}>} 候选行（真值在前，derived 在后）
  */
-export function bindPlanRuntimeRows(entry, { sysId = '' } = {}) {
+export function bindPlanRuntimeRows(entry, { sysId = '', includeDerived = false } = {}) {
   if (!entry || typeof entry !== 'object') return [];
   const resolvedSysId = String(sysId || entry.sysId || entry.fourTuple?.sysId || '').toLowerCase();
-  const candidates = canCandidatesOf(entry);
+  const candidates = canCandidatesOf(entry, { includeDerived });
   if (!candidates.length) return [];
 
   const { keys, declared } = requestKeysOf(entry);

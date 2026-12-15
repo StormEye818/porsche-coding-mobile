@@ -118,10 +118,12 @@ function check(id, name, pass, expected, actual, detail = '') {
 /* ─────────────────────────── 一次性读产物（只读） ─────────────────────────── */
 const rows = readJson('tools/align431-rows.json');
 const bp = readJson('data/bind-plan.json');
+const derivedBindPlan = readJson('data/bind-plan-derived.json');
 const registry = readJson('data/align431-evidence-registry.json');
 const allRows = rows ? [...(rows.baselineRows || []), ...(rows.addedRows || [])] : [];
 
-if (!rows || !bp || !registry || allRows.length === 0) {
+if (!rows || !bp || !derivedBindPlan || derivedBindPlan.notForRuntime !== true
+    || !registry || allRows.length === 0) {
   console.log('QA_PRECOND_FAIL 缺少 rows/bind-plan/registry 产物，请先完成 T01-T04');
   process.exit(1);
 }
@@ -144,11 +146,18 @@ function parseLiveAudit(stdout) {
   }
   const sumM = /LIVE_SYMBOL_HIT_ONLY=(\d+)\s+LIVE_ZERO_ANSWER_A=(\d+)\s+LIVE_SNAPSHOT_MISMATCH=(\d+)/.exec(text);
   const hrM = /LIVE_HIGH_RISK_COVERED=(\d+)\/(\d+)/.exec(text);
+  const hrfM = /LIVE_HIGH_RISK_FAILCLOSED=(\d+)/.exec(text);
+  const hruM = /LIVE_HIGH_RISK_UNACCOUNTED=(\d+)/.exec(text);
   return {
     marker: /LIVE_RECOMPUTE=1/.test(text),
     rows: perRow,
     summary: sumM ? { symbolOnly: Number(sumM[1]), zeroAnswer: Number(sumM[2]), mismatch: Number(sumM[3]) } : null,
-    highRisk: hrM ? { covered: Number(hrM[1]), total: Number(hrM[2]) } : null,
+    highRisk: hrM ? {
+      covered: Number(hrM[1]),
+      total: Number(hrM[2]),
+      failClosed: hrfM ? Number(hrfM[1]) : null,
+      unaccounted: hruM ? Number(hruM[1]) : null,
+    } : null,
     e2eExit: (/LIVE_E2E_EXIT=(\d+)/.exec(text) || [])[1] || null,
   };
 }
@@ -162,7 +171,10 @@ const auditA = AUDIT_REUSE
 const liveAudit = parseLiveAudit(auditA.stdout);
 const liveReady = auditA.exitCode === 0 && liveAudit.marker
   && liveAudit.rows.size === allRows.length && Boolean(liveAudit.summary)
-  && Boolean(liveAudit.highRisk) && liveAudit.e2eExit === '0';
+  && Boolean(liveAudit.highRisk)
+  && Number.isInteger(liveAudit.highRisk.failClosed)
+  && Number.isInteger(liveAudit.highRisk.unaccounted)
+  && liveAudit.e2eExit === '0';
 const liveOf = (row) => liveAudit.rows.get(row.rowId);
 
 /* ─────────────────────────── Q01 无坐标实现行 = 0 ─────────────────────────── */
@@ -188,54 +200,70 @@ const liveOf = (row) => liveAudit.rows.get(row.rowId);
     `rows=${noCoordRows.length} registryEntries=${noCoordEntries.length}`);
 }
 
-/* ─────────────────────────── Q02 零覆盖高风险 sysId = 0（130/130） ─────────────── */
+/* ───────────────── P1-03：高风险 sysId 要么有静态地址，要么显式隔离 fail-closed ───── */
 const HIGH_RISK_EXPECTED = 130;
 let highRiskList = [];
 let highRiskCovered = [];
+let highRiskFailClosed = [];
 {
   const ecu = bp.ecu || {};
   highRiskList = sortedKeys(ecu).filter((s) => {
     const e = ecu[s] || {};
     return Boolean(e.fourTuple) || (Array.isArray(e.blockOff) && e.blockOff.length > 1) || e.nMixed === true;
   });
-  highRiskCovered = highRiskList.filter((s) => {
+  highRiskCovered = highRiskList.filter((s) => (ecu[s]?.pairs || []).length > 0
+    && ecu[s]?.provable === 'static' && Boolean(ecu[s]?.e0Coord));
+  highRiskFailClosed = highRiskList.filter((s) => {
     const e = ecu[s] || {};
-    return e.provable === 'static' && Boolean(e.e0Coord);
+    const dr = derivedBindPlan.ecu?.[s];
+    return (e.pairs || []).length === 0 && (e.cands || []).length === 0
+      && dr?.kind === 'engineering-derived' && dr?.notForRuntime === true
+      && selectAddrRows(bp, [s]).length === 0;
   });
-  const uncovered = highRiskList.length - highRiskCovered.length;
-  // ★ 阶段 D1：真执行覆盖 = selectAddrRows(真实 bind-plan, sysId) 有 runtime row 且请求键非空。
   const liveCovered = highRiskList.filter((s) => {
     const runtimeRows = selectAddrRows(bp, [s]);
     return runtimeRows.length > 0
       && runtimeRows.every((r) => typeof r.requestKey === 'string' && r.requestKey.length > 0);
   });
-  const pass = uncovered === 0 && highRiskList.length === HIGH_RISK_EXPECTED
-    && liveReady && liveCovered.length === highRiskList.length
-    && liveAudit.highRisk.covered === liveCovered.length;
+  const silentGap = highRiskList.length - highRiskCovered.length - highRiskFailClosed.length;
+  const pass = silentGap === 0 && highRiskList.length === HIGH_RISK_EXPECTED
+    && liveReady && liveCovered.length === highRiskCovered.length
+    && liveAudit.highRisk.covered === liveCovered.length
+    && liveAudit.highRisk.failClosed === highRiskFailClosed.length
+    && liveAudit.highRisk.unaccounted === 0;
   check('Q02', 'ZERO_COVERAGE_HIGH_RISK_SYSID_ZERO', pass,
-    `0 static-uncovered / ${HIGH_RISK_EXPECTED} highRisk / live rows>0`,
-    `${uncovered} static-uncovered / ${liveCovered.length}/${highRiskList.length} live`
-    + ` / auditLive=${liveAudit.highRisk?.covered ?? '-'}/${liveAudit.highRisk?.total ?? '-'}`);
+    `0 silent gap / ${HIGH_RISK_EXPECTED} highRisk；无静态地址项必须隔离`,
+    `static=${highRiskCovered.length} failClosed=${highRiskFailClosed.length}`
+    + ` live=${liveCovered.length}/${highRiskList.length}`
+    + ` / auditLive=${liveAudit.highRisk?.covered ?? '-'}/${liveAudit.highRisk?.total ?? '-'}`
+    + ` auditFailClosed=${liveAudit.highRisk?.failClosed ?? '-'}`
+    + ` unaccounted=${liveAudit.highRisk?.unaccounted ?? '-'}`);
 }
 
 /* ─────────────────────────── Q03 零覆盖 sysId = 0 ─────────────────────────── */
 {
-  // 覆盖定义：该 sysId 有 E0 坐标且带 provable 标记；不适用者须有显式「431 亦无此路径」证据，
-  // 不得静默跳过。当前 623 sysId 全部有 E0 坐标 + provable，故不适用集合为空。
+  // P1-03：有静态 pairs 的 sysId 必须带 E0+static；无静态 pairs 的 sysId 必须
+  // 在 runtime 中保持空候选，并在独立 notForRuntime 工程表里逐条登记，禁止静默吞掉。
   const ecu = bp.ecu || {};
   const keys = sortedKeys(ecu);
-  const NA_MARK = /431\s*亦无此路径|亦无此路径|notApplicable|noPath|N\/A/i;
-  const uncovered = keys.filter((s) => {
+  const staticCovered = keys.filter((s) => {
     const e = ecu[s] || {};
-    const covered = Boolean(e.e0Coord) && (e.provable === 'static' || e.provable === 'runtime');
-    const liveRows = selectAddrRows(bp, [s]);
-    const explicitlyNA = NA_MARK.test(JSON.stringify(e));
-    return (!covered || liveRows.length === 0) && !explicitlyNA;
+    return (e.pairs || []).length > 0 && Boolean(e.e0Coord)
+      && (e.provable === 'static' || e.provable === 'runtime');
   });
+  const failClosed = keys.filter((s) => {
+    const e = ecu[s] || {};
+    const dr = derivedBindPlan.ecu?.[s];
+    return (e.pairs || []).length === 0 && (e.cands || []).length === 0
+      && selectAddrRows(bp, [s]).length === 0
+      && dr?.kind === 'engineering-derived' && dr?.notForRuntime === true;
+  });
+  const silentGap = keys.length - staticCovered.length - failClosed.length;
   check('Q03', 'ZERO_COVERAGE_SYSID_ZERO',
-    uncovered.length === 0 && keys.length === 623 && liveReady,
-    '0 uncovered / 623 sysId (E0+provable+live runtime rows)',
-    `${uncovered.length} uncovered / ${keys.length} sysId liveReady=${liveReady ? 1 : 0}`);
+    silentGap === 0 && keys.length === 623 && liveReady,
+    '0 silent gap / 623 sysId（静态覆盖或缺隔离登记）',
+    `static=${staticCovered.length} failClosed=${failClosed.length}`
+      + ` / ${keys.length} sysId liveReady=${liveReady ? 1 : 0}`);
 }
 
 /* ─────────────────────────── Q04 靠符号命中翻 A 行 = 0（live 重算） ─────────── */
@@ -445,26 +473,29 @@ let highRiskCovered = [];
   const pairs = allRows.map((r) => `${r.rowId}=${r.assertion || ''}`).sort().join('\n');
   const curSha = sha256(pairs);
   const recorded = rows.t04 && rows.t04.assertionIndex ? rows.t04.assertionIndex : {};
-  const assertionOk = allRows.length === 243
+  const expectedRows = Number(rows.t04?.rowCount);
+  const assertionOk = Number.isInteger(expectedRows) && expectedRows > 0
+    && allRows.length === expectedRows
     && allRows.every((r) => typeof r.gate === 'string' && r.gate.length > 0
       && typeof r.assertion === 'string' && r.assertion.trim().length > 0)
-    && (!recorded.sha256 || curSha === recorded.sha256)
-    && allRows.length >= (recorded.count || 0);
+    && recorded.count === expectedRows && curSha === recorded.sha256;
   const pass = numberingOk && textOk && flagsOk && assertionOk;
   check('Q12', 'BASELINE_41_ASSERTIONS_ONLY_ADDED', pass,
-    '41 rows exact / delete0 merge0 / assertions 243 intact',
+    `41 rows exact / delete0 merge0 / assertions ${rows.t04?.rowCount} intact`,
     `numbering=${numberingOk ? 1 : 0} text=${textOk ? 1 : 0} flags=${flagsOk ? 1 : 0}`
     + ` assertions=${assertionOk ? 1 : 0} rows=${allRows.length} shaMatch=${curSha === recorded.sha256 ? 1 : 0}`);
 }
 
-/* ─────────────────────────── Q13 243/243 A 且高风险覆盖 130/130 ─────────────── */
+/* ─────────────────────────── Q13 全行 A 且高风险显式覆盖/隔离 ───────────────── */
 {
   const aCount = allRows.filter((r) => r.verdict === 'A').length;
+  const expectedRows = Number(rows.t04?.rowCount);
   check('Q13', 'ALL_A_AND_HIGH_RISK_130_130',
-    allRows.length === 243 && aCount === 243
-      && highRiskCovered.length === 130 && highRiskList.length === 130,
-    '243/243 A and 130/130 highRisk',
-    `${aCount}/${allRows.length} A and ${highRiskCovered.length}/${highRiskList.length} highRisk`);
+    allRows.length === expectedRows && aCount === expectedRows
+      && highRiskList.length === 130
+      && highRiskCovered.length + highRiskFailClosed.length === 130,
+    `${expectedRows}/${expectedRows} A and 130/130 highRisk accounted`,
+    `${aCount}/${allRows.length} A and ${highRiskCovered.length}/${highRiskList.length} staticHighRisk`);
 }
 
 /* ─────────────────────────── Q14 24 行 B/C/D 重判双举证、符号命中 0 ─────────── */
@@ -530,6 +561,7 @@ let highRiskCovered = [];
   const sourceProof = auditSrc.includes('selectAddrRows(plan, [s])')
     && auditSrc.includes('evaluateRow(row, liveCtx)')
     && auditSrc.includes('LIVE_HIGH_RISK_COVERED=')
+    && auditSrc.includes('LIVE_HIGH_RISK_FAILCLOSED=')
     && auditSrc.includes('LIVE_SOURCE=e2e_stdout+selectAddrRows+registry');
   const summaryOk = liveAudit.summary && liveAudit.summary.symbolOnly === 0
     && liveAudit.summary.zeroAnswer === 0 && liveAudit.summary.mismatch === 0;

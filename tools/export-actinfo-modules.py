@@ -49,7 +49,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from reference_paths import ANALYSIS, DECODED
+from package_container import verify_yzjm_file
+from reference_paths import ANALYSIS, DECODED, resolve_reference_root
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DEFAULT = ROOT / 'data' / 'actinfo-modules.json'
@@ -190,7 +191,12 @@ def read_record(z: Blob, rec: int):
     b2, b3 = blk[2], blk[3]
     short = b3 not in SID_SET and b2 in SID_SET
     sid = b2 if short else b3
-    return {'tag': z.u8(rec), 'rs': rs, 'chain': chain, 'sid': sid,
+    return {'tag': z.u8(rec), 'rs': rs,
+            'recordOffset': rs,
+            'recordLength': 2 + ln + 11,
+            'chainOffset': rs + 2,
+            'chainLength': ln,
+            'chain': chain, 'sid': sid,
             'addr': struct.unpack_from('<H', blk, 6)[0],
             'raw': blk.hex(' ').upper(), 'shortForm': short}
 
@@ -340,6 +346,9 @@ def main() -> int:
 
     binp = resolve_bin(a.bin)
     z = Blob(binp)
+    ref_root = resolve_reference_root(required=True)
+    raw_bin = ref_root / 'porche-v24.58' / 'V24.58' / 'ALL_ACTINFO.BIN'
+    container = verify_yzjm_file(raw_bin, binp)
     dstream, dsrc = load_dstream()
     print(f'BIN     {binp}')
     print(f'        size={z.size}  sha256={z.sha256}')
@@ -411,6 +420,11 @@ def main() -> int:
         'source': {
             'bin': 'ref/decoded/ALL_ACTINFO.BIN',
             'sha256': z.sha256,
+            'rawSha256': container['rawSha256'],
+            'rawOffsetForDecodedZero': 30,
+            'containerVerified': container['verified'],
+            'deviceIdArtifactSha256': container['deviceIdArtifactSha256'],
+            'keyRodataOffset': container['keyRodataOffset'],
             'size': z.size,
             'dstream': 'ref/analysis',
             'dstreamOk': dstream is not None,
@@ -448,7 +462,12 @@ def main() -> int:
                                  'groupName': g['groupName'],
                                  'records': [{'tag': r['tag'], 'sid': f'{r["sid"]:02X}',
                                               'addr': f'0x{r["addr"]:04X}',
-                                              'chain': r['chain']} for r in g['records']]}
+                                              'chain': r['chain'],
+                                              'recordOffset': r['recordOffset'],
+                                              'recordLength': r['recordLength'],
+                                              'chainOffset': r['chainOffset'],
+                                              'chainLength': r['chainLength'],
+                                              'raw': r['raw']} for r in g['records']]}
                                 for g in m['groups']]}
                     for p in parsed for m in p['modules']],
         'chainIndex': {k: sorted(v) for k, v in sorted(idx.items())},

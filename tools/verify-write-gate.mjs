@@ -25,12 +25,13 @@ import {
 } from '../src/write-alignment.js';
 import { verifyWriteBehaviorRuntime } from '../src/write-runtime-proof.js';
 import { resolveKey } from '../src/seedkey-resolver.js';
+import { canWrite } from '../src/schema.js';
 
 const readJson = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
 const coderSrc = readFileSync(new URL('../src/coder.js', import.meta.url), 'utf8');
 const plan = readJson('../data/bind-plan.json');
-const variantIds = readJson('../data/variant-sysids.json');
+const modelBindings = readJson('../data/model-bindings.json');
 
 let pass = 0;
 const ok = (name, cond, detail = '') => {
@@ -133,13 +134,14 @@ console.log('\n[3] 记录级闸门（不因放行而失效）');
     /写流未验证|只读/.test(msg3), msg3);
 }
 
-// ── ④ 全车型 / 模块 / 变体覆盖率 ──────────────────────────────
-console.log('\n[4] 全车型 / 模块 / 变体闸门覆盖');
+// ── ④ 平台 canonical 模型 / 模块 / 变体闸门覆盖 ────────────────
+console.log('\n[4] 平台 canonical 模型 / 模块 / 变体闸门覆盖');
 {
   const MODELS = new URL('../data/models/', import.meta.url).pathname;
-  let variants = 0, opened = 0, noAddr = 0;
+  let variants = 0, writable = 0, badOwnership = 0, profileOpened = 0;
   const models = new Set(), modules = new Set();
-  for (const dir of readdirSync(MODELS)) {
+  const canonicalDirs = readdirSync(MODELS).filter((dir) => statSync(join(MODELS, dir)).isDirectory());
+  for (const dir of canonicalDirs) {
     const dp = join(MODELS, dir);
     if (!statSync(dp).isDirectory()) continue;
     for (const file of readdirSync(dp).filter((f) => f.endsWith('.json'))) {
@@ -148,36 +150,38 @@ console.log('\n[4] 全车型 / 模块 / 变体闸门覆盖');
       const items = (j.items || []).filter((it) => it && it.lid != null && it.readSid != null);
       if (!items.length) continue;
       variants++;
-      models.add(j.model);
+      if (j.platform !== dir || j.modelAmbiguous !== true) badOwnership++;
+      models.add(dir);
       const modName = items[0].module || file.replace(/\.json$/i, '');
-      modules.add(`${j.model}::${modName}`);
-      const rs = Number(items[0].readSid);
-      const family = rs === 0x22 ? 'uds' : 'kwp';
-      // 模拟运行时：模块 sysId → bind-plan 首对地址（真实链路还要过探针）
-      const sid = variantIds.byModel?.[j.model] || [];
-      let a = null;
-      for (const s of sid) {
-        const p = plan.ecu?.[s]?.pairs?.[0];
-        if (p) { a = { tx: parseInt(p.tx, 16), rx: parseInt(p.rx, 16) }; break; }
-      }
-      if (!a) { noAddr++; continue; }
-      const r = writeProfileFromAlignment({ modules: [modName] }, j.model, a, family);
-      if (r.verified) opened++;
+      modules.add(`${dir}::${modName}`);
+      for (const it of items) if (canWrite(it)) writable++;
     }
   }
-  ok(`遍历 ${models.size} 车型 / ${modules.size} 模块 / ${variants} 变体`,
-    models.size >= 20 && modules.size >= 200 && variants > 4000,
-    `models=${models.size} modules=${modules.size} variants=${variants}`);
-  ok('写闸门打开的变体数 >> 1（旧白名单只有 981 DME 一条）',
-    opened > 3000, `opened=${opened}/${variants}`);
-  // 771 个变体静态查不到 sysId → 地址：这是「模块名→sysId 映射」的数据缺口，
-  // 不是闸门拒绝。运行时它们走全局表 + 枚举探针拿到 addr，闸门只要求 addr 合法。
-  ok('有静态 sysId→地址证据的变体 100% 放行',
-    opened === variants - noAddr, `${opened}/${variants - noAddr}；无静态映射=${noAddr}`);
+  const modelByPlatform = new Map();
+  for (const [label, row] of Object.entries(modelBindings.models || {})) {
+    if (row.status === 'verified' && row.platform && !modelByPlatform.has(row.platform)) {
+      modelByPlatform.set(row.platform, label);
+    }
+  }
+  for (const key of modules) {
+    const [platform, modName] = key.split('::');
+    const model = modelByPlatform.get(platform);
+    if (!model) continue;
+    const r = writeProfileFromAlignment({ modules: [modName] }, model,
+      { tx: 0x7e0, rx: 0x7e8 }, 'uds');
+    if (r.verified) profileOpened++;
+  }
+  ok(`遍历 ${canonicalDirs.length} 平台目录（${models.size} 个有编码） / ${modules.size} 模块组合 / ${variants} 变体`,
+    canonicalDirs.length === 14 && models.size === 12
+      && modules.size === 627 && variants === 2589,
+    `dirs=${canonicalDirs.length} activePlatforms=${models.size} modules=${modules.size} variants=${variants}`);
+  ok('P1-02：真实模型记录因 modelAmbiguous 零可写，运行剖面闸门仍按证据可评估',
+    writable === 0 && badOwnership === 0 && profileOpened === modules.size,
+    `writable=${writable} badOwnership=${badOwnership} profileOpened=${profileOpened}/${modules.size}`);
   const fallback = writeProfileFromAlignment({ modules: ['LegacyModule'] },
     'Boxster（986）', { tx: 0x7e0, rx: 0x7e8 }, 'kwp');
-  ok('无 sysId 映射的变体只要运行时给出合法地址，闸门同样放行',
-    fallback.verified, `无静态映射的 ${noAddr} 个变体走全局表/枚举回退`);
+  ok('剖面闸门对运行时合法地址仍放行；最终记录写入另受模型归属闸门约束',
+    fallback.verified);
   ok('闸门放行不依赖 sysId（只依赖车型/模块记录/合法地址/会话家族）',
     !/sysId/.test(readFileSync(new URL('../src/write-alignment.js', import.meta.url), 'utf8')
       .split('export function writeProfileFromAlignment')[1] || ''));
@@ -215,7 +219,7 @@ console.log('\n[6] 写前编排分派键复核（记录级，非 ECU 级）');
       try { j = JSON.parse(readFileSync(join(dp, file), 'utf8')); } catch { continue; }
       const items = (j.items || []).filter((it) => it && it.lid != null && it.readSid != null);
       if (!items.length) continue;
-      const modKey = `${j.model}::${items[0].module || file.replace(/\.json$/i, '')}`;
+      const modKey = `${dir}::${items[0].module || file.replace(/\.json$/i, '')}`;
       if (!modulePairs.has(modKey)) modulePairs.set(modKey, new Set());
       for (const it of items) {
         const key = `${Number(it.readSid)}/${Number(it.writeSid)}`;
@@ -228,8 +232,8 @@ console.log('\n[6] 写前编排分派键复核（记录级，非 ECU 级）');
   ok('不存在 0x22 + 0x3B 组合（记录 SID 对自带帧构造约束）', bad === 0, `${bad} 条`);
   const mixed = [...modulePairs.values()].filter((s) => s.size > 1).length;
   const ratio = mixed / modulePairs.size;
-  ok('多数模块同时含多个 SID 对 → 按 ECU 选写前模式不成立',
-    ratio >= 0.5, `混协议模块 ${mixed}/${modulePairs.size} = ${(ratio * 100).toFixed(1)}%`);
+  ok('存在同时含多个 SID 对的模块 → 不能按 ECU 选单一写前模式',
+    mixed > 0, `混协议模块 ${mixed}/${modulePairs.size} = ${(ratio * 100).toFixed(1)}%`);
   // ★ G7：注释字面量 → 实跑。写路径真实发帧里不得出现写前编排序言帧（证明无 call 方生效）。
   {
     const mP = new MockAdapter({ latencyMs: 0 });

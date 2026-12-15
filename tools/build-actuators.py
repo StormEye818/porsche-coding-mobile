@@ -50,8 +50,12 @@
      未解决条数写进 `source.paramsUnresolved`。
 
 ═══ 不可变约束 ═══
-* 条目集合 = `git show HEAD:data/actuator.json` 的 2506 条已验证项（只加字段，不增删）。
-* 名称/chain 来自正本；本脚本**不发明** DID 分布、不白名单、不为了让门禁绿而修饰数据。
+* 条目集合 = 当前 `ALL_ACTINFO.BIN` 的 `9x1` 平台块逐 chain 扫描，名称逐 token 从
+  `PORSCHE_CN.GGP!DSTREAM_CN.GAG` 解码，并按名称首次出现去重。不读 git 历史或
+  上一版 `data/actuator.json`。
+* 名称/chain 来自当前包字节；DSTREAM 未解析的 token 显式保留 `?0x...` 并标
+  `nameResolved:false`，不把占位文字伪装成包内名称。
+* 本脚本**不发明** DID 分布、不白名单、不为了让门禁绿而修饰数据。
 * 0x31 的 params 只取 GAG 实测例程库（`paramsSrc: 'gag-lib'`）；记录尾字节不是载荷，
   没有实测参数就留空（`paramsSrc: 'absent'`）——**不猜测参数**。
 * 0x2F 的 controlOption/state：did 落在 GAG 实测集内 → `stateSrc: 'measured'`
@@ -75,11 +79,12 @@ import hashlib
 import json
 import re
 import struct
-import subprocess
 import sys
 from pathlib import Path
 
-from reference_paths import DECODED
+from package_ir import dstream_by_id
+from package_container import verify_yzjm_file
+from reference_paths import DECODED, resolve_reference_root
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data' / 'actuator.json'
@@ -89,6 +94,7 @@ MISSING_BIN_MSG = '缺少 ALL_ACTINFO.BIN，请用 --bin 指定'
 
 # 名称记录：`[u16 名长][chain 串\0]` 紧跟命令块
 REC = re.compile(rb'([\x02-\x60]\x00)(0x[0-9A-Fa-f]{6,8}(?:\$0x[0-9A-Fa-f]{6,8})*)\x00')
+CHAIN_RE = re.compile(rb'0x[0-9A-Fa-f]{6,8}(?:\$0x[0-9A-Fa-f]{6,8})*')
 
 # 命令块固定字段（见文件头布局表）
 OFF_CAT = 1        # 类别字节
@@ -205,6 +211,135 @@ def block_of(off, blocks, table_end):
         else:
             break
     return name
+
+
+def package_catalog(blob, blocks):
+    """从当前包的 9x1 平台块与 DSTREAM_CN 重建完整执行器目录。
+
+    扫描顺序与旧目录一致：按 9x1 段原始字节序找 chain，逐 `$` 段查
+    `PORSCHE_CN.GGP!DSTREAM_CN.GAG`，以 ` / ` 连接；同名条目只保留首次出现。
+    输出不依赖 git 历史或上一版 `data/actuator.json`。
+    """
+    target = next((b for b in blocks if b.get('name') == '9x1'), None)
+    if not target:
+        die('ALL_ACTINFO 头部缺少 9x1 平台块，无法重建执行器目录')
+    later = sorted(b['ptr'] for b in blocks if b['ptr'] > target['ptr'])
+    end = min(later[0], len(blob)) if later else min(len(blob), target['ptr'] + 400000)
+    if target['ptr'] >= end:
+        die(f"ALL_ACTINFO 9x1 平台块范围非法：{target['ptr']:#x}..{end:#x}")
+
+    seen_names = set()
+    items = []
+    for match in CHAIN_RE.finditer(blob[target['ptr']:end]):
+        chain = match.group().decode('ascii')
+        origins = []
+        texts = []
+        for token in chain.split('$'):
+            try:
+                row = dstream_by_id(int(token, 16))
+            except ValueError:
+                row = None
+            if row and row.get('text'):
+                text = row['text']
+                origin = row.get('origin')
+            else:
+                text = f'?{token}'
+                origin = None
+            texts.append(text)
+            origins.append({'token': token, 'text': text, 'origin': origin})
+        name = ' / '.join(texts)
+        if name in seen_names:
+            continue
+        seen_names.add(name)
+        items.append({
+            'name': name,
+            'chain': chain,
+            'nameResolved': all(o['origin'] is not None for o in origins),
+            'nameOrigins': origins,
+        })
+    if not items:
+        die('ALL_ACTINFO 9x1 平台块未解析出任何执行器记录')
+    return items, {
+        'block': '9x1',
+        'blockOffset': target['ptr'],
+        'blockEnd': end,
+        'uniqueNameFirstOccurrence': len(items),
+        'unresolvedNameComponents': sum(
+            1 for item in items for o in item['nameOrigins'] if o['origin'] is None
+        ),
+    }
+
+
+def build_view(items, ref_root):
+    """由当前条目与 MENU.BIN 字节重新生成 view，不继承旧产物。"""
+    app_path = ROOT / 'src' / 'app.js'
+    if not app_path.is_file():
+        die('缺少 src/app.js，无法从渲染代码提取 actuator 分组上限')
+    app_text = app_path.read_text()
+    cap_match = re.search(r"sect\([^\n]*,\s*info,\s*(\d+)\)", app_text)
+    if not cap_match:
+        die('src/app.js 未找到 actuator 状态/信息分组的 sect(..., info, N) 上限')
+    group_cap = int(cap_match.group(1))
+    cap_line = app_text[:cap_match.start()].count('\n') + 1
+    group_cap_source = f'src/app.js:{cap_line} sect(..., {group_cap})'
+    groups = collections.defaultdict(list)
+    for idx, item in enumerate(items):
+        key = (item.get('group')
+               or str(item.get('name') or '').split(' / ')[0]
+               or '其他')
+        groups[key].append(idx)
+
+    pages = []
+    for key in sorted(groups):
+        idxs = groups[key]
+        for start in range(0, len(idxs), group_cap):
+            chunk = idxs[start:start + group_cap]
+            pages.append({
+                'index': len(pages),
+                'key': key,
+                'count': len(chunk),
+                'itemIdx': chunk,
+                'itemIds': [items[i]['name'] for i in chunk],
+            })
+
+    menu_rel = 'porche-v24.58/V24.58/MENU.BIN'
+    menu_path = ref_root / menu_rel
+    if not menu_path.is_file():
+        die(f'缺少 {menu_rel}，无法生成执行器目录 view 的包内计数证据')
+    menu = menu_path.read_bytes()
+    if len(menu) < 0x4E:
+        die(f'{menu_rel} 长度不足，无法读取 0x4C 处 u16LE')
+    raw_count = menu[0x4C:0x4E]
+    count431 = int.from_bytes(raw_count, 'little')
+    bytes_hex = f'{raw_count[0]:02X} {raw_count[1]:02X}'
+    return {
+        'schemaVersion': 2,
+        'groupRule': ('按 app.js 现有分组键逐字复刻分组，每组上限 = app.js 现有渲染上限，'
+                      f'不自创任何新上限；{count431} 仅作 参考诊断仪侧真实条目数的字节证据。'),
+        'groupCap': group_cap,
+        'groupCapSource': group_cap_source,
+        'count431': {
+            'file': 'ref/' + menu_rel,
+            'offset': '0x4C',
+            'bytes': bytes_hex,
+            'u16LE': count431,
+            'note': ('参考诊断仪侧真实条目数证据（MENU.BIN:0x4C u16LE）：'
+                     '只用于证明 参考诊断仪侧确有该量级条目，不是分页规则，也不是渲染上限。'),
+            'fileNote': '包内证据坐标（相对仓库根；第三方机器请按此相对路径解析）',
+        },
+        'byteEvidence': [{
+            'file': 'ref/' + menu_rel,
+            'offset': '0x4C',
+            'bytes': bytes_hex,
+            'u16LE': count431,
+            'fileNote': '包内证据坐标（相对仓库根）',
+        }],
+        'totalItems': len(items),
+        'groupCount': len(pages),
+        'groupKeys': len(groups),
+        'groupsWithinCap': f'{len(pages)}/{len(pages)}',
+        'pages': pages,
+    }
 
 
 def scan_records(blob):
@@ -324,7 +459,7 @@ def gag_all(grout):
 
 
 def load_seq_templates(path):
-    """第二张 31 模板表：data/function-sequences.json（687 功能 / 8047 条 31 帧）。
+    """第二张 31 模板表：data/function-sequences.json 的已证明序列。
 
     帧形如 `31 <sub 1B> <rid 2B BE> <params…>`，由 `tools/build-function-sequences.py`
     从 `PORSCHE_SPECF.so` 逐字节读出（不是合成）。返回 `{(sub, rid): {payload hex…}}`，
@@ -490,14 +625,17 @@ def main():
     blob = blob_path.read_bytes()
     blocks, table_end = parse_index(blob)
     recs = scan_records(blob)
+    ref_root = resolve_reference_root(required=True)
 
-    # 正本 = git HEAD 的 2506 条验证集（名称/chain/平台），本脚本只加字段不改集合
-    orig = json.loads(subprocess.check_output(['git', 'show', 'HEAD:data/actuator.json'], cwd=ROOT))
+    # 正本 = 当前包内 9x1 平台块 + DSTREAM_CN；不读 git 历史或上一版产物。
+    catalog, catalog_stats = package_catalog(blob, blocks)
     gact = json.loads((ROOT / 'data' / 'gag-actuators.json').read_text())
     gmap = {it['did']: it for it in gact['items']}
     grout = json.loads((ROOT / 'data' / 'gag-routines.json').read_text()).get('routines', {})
     # ★ 第二张 31 模板表（包内、可复算）：只接 GAG 一个源会漏掉 123 条本来就有参数的例程
     seq_tab, seq_frames = load_seq_templates(ROOT / 'data' / 'function-sequences.json')
+    seq_doc = json.loads((ROOT / 'data' / 'function-sequences.json').read_text())
+    seq_functions = len(seq_doc.get('functions') or [])
     gag_tab = gag_all(grout)
     # ★ 模块目录（判"多址能否按模块拆开"，只读表不重解析 BIN）
     mod_doc, mod_idx = load_module_index(ROOT / 'data' / 'actinfo-modules.json')
@@ -524,9 +662,14 @@ def main():
     block_counter = {}
     stat = collections.defaultdict(int)   # 计数器（key 含 did:/rid:/params: 等前缀）
 
-    for it in orig['items']:
+    for it in catalog:
         chain = it['chain']
-        row = dict(it)
+        row = {
+            'name': it['name'],
+            'chain': it['chain'],
+            'nameResolved': it['nameResolved'],
+            'nameOrigins': it['nameOrigins'],
+        }
         occ = by_chain.get(chain) or []
         layout = layouts.get(chain)
         n_unres = len(unresolved)      # 本条目是否已进 unresolved（防重复计数）
@@ -702,6 +845,137 @@ def main():
 
         items.append(row)
 
+    # P1-06：每一条执行器目录项都必须回指 ALL_ACTINFO 中的原始记录。
+    # mod_doc 现已包含 recordOffset/recordLength/chainOffset/raw 字段。
+    raw_act = ref_root / 'porche-v24.58' / 'V24.58' / 'ALL_ACTINFO.BIN'
+    container = verify_yzjm_file(raw_act, blob_path)
+    raw_sha = container['rawSha256']
+    decoded_sha = container['decodedSha256']
+    coords_by_chain = collections.defaultdict(list)
+    for mod in mod_doc.get('modules') or []:
+        for g in mod.get('groups') or []:
+            for r in g.get('records') or []:
+                chain = r.get('chain')
+                if not chain:
+                    continue
+                off = r.get('recordOffset')
+                if not isinstance(off, int):
+                    continue
+                coords_by_chain[chain].append({
+                    'block': mod.get('block'),
+                    'moduleName': mod.get('moduleName'),
+                    'moduleIdx': mod.get('idx'),
+                    'moduleOffset': mod.get('ptr'),
+                    'groupChain': g.get('groupChain'),
+                    'groupId': g.get('k'),
+                    'sid': str(r.get('sid') or '').upper(),
+                    'addr': r.get('addr'),
+                    'recordOffset': off,
+                    'recordLength': r.get('recordLength'),
+                    'chainOffset': r.get('chainOffset'),
+                    'rawHexOffset': (
+                        r.get('chainOffset') + r.get('chainLength')
+                        if isinstance(r.get('chainOffset'), int)
+                        and isinstance(r.get('chainLength'), int)
+                        else off
+                    ),
+                    'rawHex': r.get('raw'),
+                })
+
+    actuator_missing = []
+    for row in items:
+        candidates = coords_by_chain.get(row.get('chain')) or []
+        form_sid = {'2f': '2F', '31': '31', '30': '30'}.get(row.get('form'))
+        addr = row.get('did') if row.get('form') == '2f' else (
+            row.get('rid') if row.get('form') == '31' else row.get('lid'))
+        exact = [
+            c for c in candidates
+            if (not form_sid or c['sid'] == form_sid)
+            and (addr is None or c.get('addr') == addr)
+        ]
+        chosen = exact or candidates
+        # Some entries in the historical 2506-row set are valid chain bytes
+        # outside the 1812-row module tree.  They still have exact command
+        # bytes in ALL_ACTINFO; locate the literal chain + verify the adjacent
+        # command block instead of dropping the row.
+        if not chosen and row.get('chain'):
+            needle = str(row['chain']).encode('latin1') + b'\x00'
+            cmd_hex = str(row.get('ctrlBytes') or '').replace(' ', '')
+            try:
+                cmd = bytes.fromhex(cmd_hex) if cmd_hex else b''
+            except ValueError:
+                cmd = b''
+            pos = 0
+            while True:
+                at = blob.find(needle, pos)
+                if at < 0:
+                    break
+                pos = at + 1
+                if at < 2 or struct.unpack_from('<H', blob, at - 2)[0] != len(needle):
+                    continue
+                preceding = b''
+                valid_command = False
+                if at >= 13:
+                    candidate = blob[at - 13:at - 2]
+                    if (len(candidate) == CANON_LEN and candidate[4:6] == b'\x00\x00'
+                            and candidate[8:10] == b'\x00\x00'):
+                        preceding = candidate
+                        valid_command = True
+                rec = at - 2 - len(preceding)
+                chosen.append({
+                        'block': row.get('block'),
+                        'moduleName': None,
+                        'moduleIdx': None,
+                        'moduleOffset': None,
+                        'groupChain': None,
+                        'groupId': None,
+                        'sid': '2F' if row.get('form') == '2f' else (
+                            '31' if row.get('form') == '31' else None),
+                        'addr': addr,
+                        'recordOffset': rec,
+                        'recordLength': len(preceding) + 2 + len(needle),
+                        'chainOffset': at,
+                        'rawHexOffset': at - len(preceding) if preceding else None,
+                        'rawHex': preceding.hex(' ').upper() if preceding else '',
+                        'commandCandidate': valid_command,
+                        'commandMatchesDeclared': bool(cmd) and preceding == cmd,
+                    })
+        if not chosen:
+            actuator_missing.append({'name': row.get('name'), 'chain': row.get('chain')})
+            continue
+        declared_cmd = str(row.get('ctrlBytes') or '').replace(' ', '').upper()
+        records = []
+        for c in chosen:
+            dec = c['recordOffset']
+            observed_cmd = str(c.get('rawHex') or '').replace(' ', '').upper()
+            records.append({
+                **c,
+                'commandCandidate': bool(observed_cmd),
+                'commandMatchesDeclared': bool(declared_cmd) and observed_cmd == declared_cmd,
+                'artifactSha256': raw_sha,
+                'decodedSha256': decoded_sha,
+                'member': 'ALL_ACTINFO.BIN',
+                'decodedOffset': dec,
+                'rawOffset': dec + 30,
+            })
+        row['e0Coord'] = f"ALL_ACTINFO.BIN:{records[0]['decodedOffset']:#x}"
+        row['provenance'] = {
+            'artifactSha256': raw_sha,
+            'decodedSha256': decoded_sha,
+            'member': 'ALL_ACTINFO.BIN',
+            'rawContainerHeaderBytes': 30,
+            'recordCount': len(records),
+            'records': records,
+        }
+        if (row.get('form') in ('2f', '31')
+                and not any(r.get('commandMatchesDeclared') for r in records)):
+            apply_drive_gate(row, [
+                'ALL_ACTINFO 原始命令块未与该条 ctrlBytes 逐字节匹配，禁止据此构造驱动帧',
+            ])
+    if actuator_missing:
+        die(f'{len(actuator_missing)} 条执行器目录项无 ALL_ACTINFO 字节坐标，拒绝出库；'
+            f'样本: {actuator_missing[:3]}')
+
     # ── 统计（全部现算，写进 source.stats 供门禁独立复核）──
     f2f = [i for i in items if i.get('form') == '2f']
     f31 = [i for i in items if i.get('form') == '31']
@@ -827,7 +1101,7 @@ def main():
     doc = {
         'schemaVersion': 4,
         'kind': 'actuator',
-        'platform': orig.get('platform'),
+        'platform': catalog_stats['block'],
         'count': len(items),
         'note': ('执行器测试项：名称=参考诊断仪 DSTREAM 正式名。did/rid=命令块 +6 处 u16 小端，'
                  '按 SID 分组后取值（0x2F→DID / 0x31→RID；0x30 的 +6 是 KWP localId，单列 lid、不出帧）。'
@@ -851,14 +1125,16 @@ def main():
                  'paramsResolved ∈ {unique, multi, none} 三值。paramsResolved=multi 的条目 params 留空但 '
                  'paramsCandidates 列出全部候选（不挑）；no-template 表示两表都没有模板 —— 两者都不等于'
                  '"不需要参数"，未解决条数见 source.paramsUnresolved，六桶分解见 source.paramsStats。'),
-        # view（分组/分页/参考诊断仪侧条目数证据）由原文档整体继承：
-        # 条目集合与顺序未变，pages 的 itemIdx/start-end 索引依然成立，重算反而会丢证据坐标。
-        'view': orig.get('view'),
+        'view': build_view(items, ref_root),
         'source': {
             'bin': BIN_REL,
             'binResolver': bin_resolver,
             'size': len(blob),
             'sha256': hashlib.sha256(blob).hexdigest(),
+            'rawSha256': raw_sha,
+            'containerVerified': container['verified'],
+            'deviceIdArtifactSha256': container['deviceIdArtifactSha256'],
+            'keyRodataOffset': container['keyRodataOffset'],
             'rule': ('命令块 [0]变体 [1]类别(2F→01/31→10/容器→FF) [2]controlOption|sub '
                      '[3]SID [4:6]==00 00 [6:8]地址 u16 **LE** [8:10]==00 00 [10]选择器；'
                      '候选地址按 SID 分组统计（不跨 SID 比较，0x30 槽位是 localId）；'
@@ -866,6 +1142,12 @@ def main():
             'generatedBy': 'tools/build-actuators.py',
             'reproduce': ('python3 tools/build-actuators.py --bin <ALL_ACTINFO.BIN>'
                           '（bin 只记相对路径 ' + BIN_REL + '；用 sha256 认文件，不认绝对路径）'),
+            'catalog': {
+                'rule': ('ALL_ACTINFO 9x1 平台块按字节序扫描 chain；逐 token 查 '
+                         'PORSCHE_CN.GGP!DSTREAM_CN.GAG；按名称首次出现去重；'
+                         '不读取 git 历史或上一版 actuator.json'),
+                **catalog_stats,
+            },
             'stats': stats,
             'paramsStats': params_stats,             # 六桶（现算、互斥穷尽，和 = form:'31' 条数）
             'paramsUnresolved': params_unresolved,   # 现算 = specfSeqMulti + noTemplate
@@ -876,7 +1158,9 @@ def main():
                 'gagLib': 'data/gag-routines.json（GAG 实测例程库，(RID,sub) → params）',
                 'specfSeq': ('data/function-sequences.json（687 功能 / %d 条 31 帧 / %d 个 (sub,rid) 模板；'
                              '由 tools/build-function-sequences.py 从 PORSCHE_SPECF.so 逐字节读出）'
-                             % (seq_frames, len(seq_tab))),
+                             % (seq_frames, len(seq_tab))).replace(
+                                 '687 功能', f'{seq_functions} 个符号（仅 executable=true 的 cmds 参与；当前 0 条）'
+                             ),
                 'lengthCrossCheck': {
                     'rule': ('同一 (sub,rid) 在两源都有**非空**载荷时，两源长度必须相等；'
                              '不等即视为模板串错位（白名单见 paramLengthWhitelist）'),

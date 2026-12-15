@@ -12,14 +12,15 @@
 --------------------------------------------------------------------------------------
   · menuId    67 条：data/special-functions.json 的菜单索引（0x200–0x34E），
                与 data/special-function-map.json 的 maps[].menuId 逐条相等；
-  · RID       79 个：例程导出.bin 里 参考诊断仪真机发过的 0x31 通信例程 ID（b[4:6]，大端）；
-  · 功能序列  687 条：data/function-sequences.json 的 functions[].name（实现函数名）。
+  · RID       79 个：GAG_COMMAND.GAG.bin 里出现过的 0x31 通信例程 ID（b[4:6]，大端）；
+  · 功能符号：data/function-sequences.json 的 functions[].name；当前全部仅作
+    quarantine 清单，未证明控制流的项 executable=false，不进入执行路径。
   三者是**不同语义对象**，数值偶然重合没有工程含义；旧版「交集只有 1 个」的说法已删除。
 
 厂商扩展伪 RID：sub ∈ {0x10, 0xB8, 0xB9, 0xBA} 的 `31 xx` 记录里 b[4:6] 是**参数**，
 不是 RID16；由 body 字节静态判定性质，单列 vendorExtPseudoRids，不进 79 的通信 RID 语义。
 
-记录格式（例程导出.bin 实测）
+记录格式（GAG_COMMAND.GAG.bin 实测）
 ------------------------------------
   b[0]   = 未知（恒 0x01）
   b[1]   = 后续长度
@@ -85,7 +86,9 @@ def _index_row(st, i):
 
 def collect():
     ref = resolve_reference_root(required=True)
-    gag_path = reference_file('decoded', '例程导出.bin')
+    # The shipped package names this member GAG_COMMAND.GAG.bin; the old
+    # "例程导出.bin" path does not exist in 02-431-original.
+    gag_path = reference_file('decoded', 'GAG_COMMAND.GAG.bin')
     sys.path.insert(0, str(ref))
     import gag_codec  # noqa: PLC0415
     st = gag_codec.parse_text_gag(gag_path.read_bytes())
@@ -163,6 +166,8 @@ def collect():
     ]
     meta = {
         'gagFile': gag_path.name,
+        'gagSha256': hashlib.sha256(gag_path.read_bytes()).hexdigest(),
+        'gagMember': '02-431-original/decoded/GAG_COMMAND.GAG.bin',
         'gagCount': st['count'],
         'indexOff': f'0x{st["index_off"]:X}',
         'records31': total,
@@ -174,15 +179,16 @@ def collect():
 
 def build_routines_verified(dry_run=False):
     total, items, no_rid, pseudo_items, meta = collect()
+    seq_total = len(json.loads((DATA / 'function-sequences.json').read_text())['functions'])
     print(f'GAG 0x31 记录 {total} 条 → 唯一通信 RID {len(items)} 个'
           f'（noRid 裸子功能请求 {len(no_rid)} 条 / 厂商扩展伪 RID {len(pseudo_items)} 个）')
     out = {
         'schemaVersion': 2,
         'kind': 'verified-routine-ids',
-        'source': '例程导出.bin（参考诊断仪实测请求序列）0x31 全集',
+        'source': '02-431-original/decoded/GAG_COMMAND.GAG.bin（0x31 全集）',
         'caveat': ('只保证这些 RID 在 参考诊断仪真机通信中出现过（ID 合法），不保证「哪个 ID 对应哪个功能」。'
                    'D-2 三命名空间独立：67 个 menuId（菜单索引 0x200–0x34E）/ '
-                   f'{len(items)} 个通信 RID / 687 条功能序列，互不混用；'
+                   f'{len(items)} 个通信 RID / {seq_total} 条功能符号清单，互不混用；'
                    '禁止把菜单索引与通信 RID 两个命名空间硬相交后按交集大小下结论。'),
         'byteEvidence': meta,
         'count': len(items),
@@ -222,7 +228,7 @@ def rebuild_catalog():
     page_size, raw_hex, byte_ev = _page_size_from_431()
     print(f'参考诊断仪侧长度规则：{byte_ev} bytes=[{raw_hex}] u16(LE)={page_size}')
 
-    # ── 任务 1：687 条功能序列全量登记 + 修 E3_HUD_Shakedown_Test 悬空引用 ──
+    # ── 任务 1：完整功能符号清单登记（不再假设 687 条）──
     seq = json.loads((DATA / 'function-sequences.json').read_text())
     smap = json.loads((DATA / 'special-function-map.json').read_text())
     seq_names = [str(f['name']) for f in seq['functions']]
@@ -326,7 +332,7 @@ def rebuild_catalog():
     covered = {e['name'] for e in entries}
     smap['sequenceCoverage'] = {
         'schemaVersion': 1,
-        'source': 'data/function-sequences.json:functions[]（687 条真实命令序列，逐条登记）',
+        'source': f'data/function-sequences.json:functions[]（{len(seq_names)} 条符号清单，逐条登记）',
         'rule': ('包内可枚举集合 = sequenceCoverage.entries[].name；app 可枚举集合 = '
                  'maps[].impls[].name ∪ sequenceCoverage.entries[].name。'
                  '每条序列都有静态登记与来源坐标，无 map 引用者记为 unmapped 但仍在可枚举集合内。'),
@@ -342,14 +348,14 @@ def rebuild_catalog():
     }
     smap['maps'] = fixed_maps
     # 幂等：note 只追加一次
-    _note_tag = 'T04-c：sequenceCoverage 全量登记 687 条功能序列'
+    _note_tag = f'T04-c：sequenceCoverage 全量登记 {len(seq_names)} 条功能符号'
     if _note_tag not in str(smap.get('note') or ''):
         smap['note'] = (str(smap.get('note') or '')
                         + ' ｜ ' + _note_tag + '；'
                           'E3_HUD_Shakedown_Test 由悬空 impl 改为 static-only（含静态证据坐标）。')
     (DATA / 'special-function-map.json').write_text(
         json.dumps(smap, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    print(f'  special-function-map.json: 687/687 登记, '
+    print(f'  special-function-map.json: {len(seq_names)}/{len(seq_names)} 登记, '
           f'mapped={smap["sequenceCoverage"]["mappedSequenceCount"]}, '
           f'unmapped={smap["sequenceCoverage"]["unmappedSequenceCount"]}, '
           f'悬空 {len(dangling)}→0, staticOnly={len(static_only)}')
@@ -446,7 +452,8 @@ def rebuild_catalog():
         'canonicalField': 'menuId',
         'deprecatedAlias': 'routineId',
         'note': ('67 条全等 data/special-function-map.json 的 maps[].menuId；'
-                 '与 79 个通信 RID / 687 条功能序列是三个独立命名空间，互不混用；'
+                 f'与 79 个通信 RID / {len(json.loads((DATA / "function-sequences.json").read_text())["functions"])} '
+                 '条功能符号是三个独立命名空间，互不混用；'
                  '已删除 sf∩rv 无效指标。'),
     }
     (DATA / 'special-functions.json').write_text(
@@ -493,11 +500,19 @@ def verify():
     in_range = all(0x200 <= int(x, 16) <= 0x34E for x in menu_ids)
     same = menu_ids == map_ids
     seq_total = len(seq['functions'])
-    cov = smap.get('sequenceCoverage', {})
-    cov_ok = (cov.get('sequenceTotal') == seq_total == 687
-              and cov.get('indexedTotal') == seq_total
-              and cov.get('coverageDiff') == 0
-              and cov.get('danglingRefsAfter') == 0)
+    quarantined = all(
+        f.get('executable') is not True and not (f.get('cmds') or [])
+        and f.get('provenance', {}).get('artifactSha256')
+        and f.get('provenance', {}).get('rawOffset') is not None
+        and f.get('provenance', {}).get('rawLength', 0) > 0
+        for f in seq['functions']
+    )
+    map_runnable = [
+        m for m in smap.get('maps', [])
+        if m.get('status') == 'ok'
+        or any((im.get('cmdCount') or 0) > 0 for im in (m.get('impls') or []))
+    ]
+    cov_ok = quarantined and not map_runnable and seq.get('executable') == 0
     no_rid_ok = rv.get('noRidCount') == 16 == len(rv.get('noRidEntries', []))
     pseudo = rv.get('vendorExtPseudoRids', [])
     pseudo_ok = (len(pseudo) == rv.get('vendorExtPseudoCount')
@@ -512,86 +527,64 @@ def verify():
                         'menuIdRidIntersection', 'intersectionCount')
     rv_text = json.dumps(rv, ensure_ascii=False)
     metric_absent = all(k not in rv_text for k in forbidden_metric)
-    ok('D2_NAMESPACE_CLEAN 三命名空间 67/79/687 独立且无菜单索引×RID 交集指标',
+    ok(f'D2_NAMESPACE_CLEAN 三命名空间 67/79/{seq_total} 独立且无菜单索引×RID 交集指标',
        (rv.get('namespaces', {}).get('menuId') == 67
         and rv.get('namespaces', {}).get('rid') == 79
         and rv.get('namespaces', {}).get('functionSequence') == seq_total
         and metric_absent
         and '交集只有 1 个' not in rv_text
         and '交集仅 1 个' not in rv_text),
-       f'67 menuId / 79 RID / 687 功能序列；无效指标字段归零={metric_absent}')
-    ok('D2_NAMESPACE_CLEAN 687 条功能序列全量登记且悬空引用归零',
-       cov_ok, f'indexed={cov.get("indexedTotal")} diff={cov.get("coverageDiff")}'
-               f' 悬空={cov.get("danglingRefsAfter")}')
+       f'67 menuId / 79 RID / {seq_total} 功能符号；无效指标字段归零={metric_absent}')
+    ok(f'D2_NAMESPACE_CLEAN {seq_total} 条功能符号全量登记、悬空引用归零且全部 quarantine',
+       cov_ok, f'functions={seq_total} quarantined={quarantined} '
+               f'mapRunnable={len(map_runnable)}')
     ok('D2_NAMESPACE_CLEAN noRid 16 条单列 + 厂商扩展伪 RID 由 body 字节静态判定',
        no_rid_ok and pseudo_ok,
        f'noRid={rv.get("noRidCount")} vendorExtPseudoRids={len(pseudo)}'
        f'（按 31 10/31 B8/B9/BA 的 b[4:6] 动态计算）')
 
-    # MENU_911_681_TO_454_PROOF：把 681→454 口径做成 --verify 的真实门禁断言。
-    # 逐条钉死：codingCount431=681 是含重复+跨模块口径；**固定基线提交 50b720b** 的回填前
-    # 版本 500 条里 157 重复/343 唯一；包内唯一 id 全集 454；227 差额非丢数据。
-    #
-    # ★ QA R3 / 问题1：原先用 `git show HEAD:` 取「回填前」版本 —— 一旦把回填结果提交，
-    #   HEAD 就变成 454 条，断言前提失效 → 每次提交后必假红（依赖可变引用）。
-    #   现改为**固定基线提交 BASELINE_COMMIT = 50b720b**，与后续任何提交无关、可永久复跑；
-    #   git 不可用时仍 FAIL（不跳过、不伪造）。
+    # P1-02 / P1-06: menu tree must not embed stale per-model item IDs.  Coding
+    # rows live once in platform files and are selected only after the variant
+    # is proven; platform files must remain explicitly modelAmbiguous.
     menu = json.loads((DATA / 'menu-tree-v3.json').read_text())
-    node = None
-    for g in menu.get('groups', []):
-        for m in g.get('models', []):
-            for f in m.get('functions', []):
-                for s in f.get('systems', []):
-                    if s.get('itemIdsSource') and s.get('codingCount431') == 681:
-                        node = s
-                        break
-    BASELINE_COMMIT = '50b720b'   # 固定基线（回填前版本：500 条/343 唯一/157 重复）
-    base_ids = []
-    try:
-        import subprocess  # noqa: PLC0415
-        base = json.loads(subprocess.run(
-            ['git', 'show', f'{BASELINE_COMMIT}:data/menu-tree-v3.json'],
-            capture_output=True, text=True, check=True).stdout)
-        for g in base.get('groups', []):
-            for m in g.get('models', []):
-                for f in m.get('functions', []):
-                    for s in f.get('systems', []):
-                        if s.get('ref') == (node or {}).get('ref') and s.get('itemIds'):
-                            base_ids = [str(x) for x in s['itemIds']]
-                            break
-    except Exception:  # git 不可用 / 基线提交缺失时 base_ids 保持空 → 该断言 FAIL（不跳过、不伪造）
-        base_ids = []
-    cur_ids = [str(x) for x in (node or {}).get('itemIds', [])]
-    cur_unique = set(cur_ids)
-    base_unique = set(base_ids)
-    base_dups = len(base_ids) - len(base_unique)
-    # 包内静态全集：coding-v2.json params ∪ data/models/*/*.json items
-    universe = {str(p['id']) for p in json.loads((DATA / 'coding-v2.json').read_text())['params']}
+    embedded = []
+    def find_ids(v):
+        if isinstance(v, dict):
+            if isinstance(v.get('itemIds'), list) and v['itemIds']:
+                embedded.append(len(v['itemIds']))
+            for x in v.values():
+                find_ids(x)
+        elif isinstance(v, list):
+            for x in v:
+                find_ids(x)
+    find_ids(menu)
+    catalog = json.loads((DATA / 'models-catalog.json').read_text())
+    verified_models = [m for m in catalog.get('models', {}).values()
+                       if m.get('status') == 'verified' and m.get('platform')]
+    ambiguous_models = [m for m in catalog.get('models', {}).values()
+                        if m.get('status') == 'modelAmbiguous']
+    platform_dirs = sorted(p.name for p in (DATA / 'models').glob('*') if p.is_dir())
+    model_dirs = sorted(p.name for p in (DATA / 'models').glob('*')
+                        if p.is_dir() and not any(p.name == m.get('platform') for m in verified_models))
+    ambiguous_rows_ok = True
     for mf in sorted((DATA / 'models').glob('*/*.json')):
-        try:
-            for it in json.loads(mf.read_text()).get('items', []):
-                if 'id' in it:
-                    universe.add(str(it['id']))
-        except (ValueError, OSError):
-            continue
-    universe_hit = sum(1 for x in cur_ids if x in universe)
-    cc431 = (node or {}).get('codingCount431')
-    cc_now = (node or {}).get('codingCount')
-    d454_ok = (
-        cc431 == 681 and cc_now == 454
-        and len(cur_ids) == 454 and len(cur_unique) == 454
-        and len(base_ids) == 500 and len(base_unique) == 343 and base_dups == 157
-        and universe_hit == 454
-        and (node or {}).get('modules') is not None
-        and len((node or {}).get('modules', [])) == 4
-        and menu.get('itemIdsBackfill', {}).get('fixedNodes') == 153
+        payload = json.loads(mf.read_text())
+        if any(it.get('modelAmbiguous') is not True or not it.get('origin')
+               for it in payload.get('items') or []):
+            ambiguous_rows_ok = False
+            break
+    policy_ok = (
+        menu.get('runtimeItemPolicy', {}).get('itemIdsEmbedded') is False
+        and menu.get('runtimeItemPolicy', {}).get('removedStaleItemIds', 0) > 0
+        and not embedded
+        and len(verified_models) == 21 and len(ambiguous_models) == 4
+        and not model_dirs and ambiguous_rows_ok
     )
-    ok('MENU_911_681_TO_454_PROOF 681=含重复/跨模块口径，454=包内唯一 id 全集，227 差额非丢数据',
-       d454_ok,
-       f'cc431={cc431} baseline={BASELINE_COMMIT} {len(base_ids)} 条/{len(base_unique)} 唯一/{base_dups} 重复'
-       f' → 现 {len(cur_ids)} 条/{len(cur_unique)} 唯一 codingCount={cc_now}'
-       f'；包内全集命中 {universe_hit}/454；modules={(node or {}).get("modules")}'
-       f'；681-454={681 - len(cur_ids)}')
+    ok('P1-02/P1-06 menu-tree variant-neutral + platform model data modelAmbiguous',
+       policy_ok,
+       f'menuEmbedded={len(embedded)} removed={menu.get("runtimeItemPolicy", {}).get("removedStaleItemIds")} '
+       f'platformDirs={len(platform_dirs)} verifiedModels={len(verified_models)} '
+       f'ambiguousModels={len(ambiguous_models)} modelNamedDirs={model_dirs} rowsAmbiguous={ambiguous_rows_ok}')
 
     text = '\n'.join(lines)
     print(text)

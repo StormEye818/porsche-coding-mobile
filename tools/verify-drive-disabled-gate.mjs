@@ -2,13 +2,13 @@
 /**
  * verify-drive-disabled-gate.mjs —— 执行层 driveDisabled 闸的可判伪回归。
  *
- * 背景（2026-11-17）：UI 把 133 条 form=31 的 driveDisabled 条目置灰，
+ * 背景（2026-11-17）：UI 把 form=31 的 driveDisabled 条目置灰，
  * 但 `.actRun → runRoutine()` 不经过 schema.featureFramesFor 的 0x2F 闸。
  * 绕过 DOM 后每条都会发 `31 <sub> <rid>`（params 必然为空串）——
  * 即我们判定「不能定型」的那批裸帧。
  *
  * 本脚本同时验三层：
- *   ① 纯策略 drivableReason() 对真实 data/actuator.json 的 133 条逐条给理由；
+ *   ① 纯策略 drivableReason() 对真实 data/actuator.json 的全部禁用条目逐条给理由；
  *   ② 源码结构：app.js 的 4 个 runRoutine 调用点**每一个**前面都有同一个
  *      assertDrivableRoutine()（不允许在四处各抄判断）；
  *   ③ 动态注入：4 个调用点各触发一次禁用 rid，断言
@@ -39,23 +39,34 @@ const act = JSON.parse(read('../data/actuator.json'));
 const items = Array.isArray(act.items) ? act.items : [];
 const disabled31 = items.filter((e) => e && e.form === '31' && e.driveDisabled === true
   && Number.isInteger(e.rid));
+const all31 = items.filter((e) => e && e.form === '31');
+const expectedDisabled31 = all31.filter((e) =>
+  e.paramsResolved === 'none'
+  || e.paramsResolved === 'multi'
+  || e.ridResolve === 'ambiguous'
+  || !((e.provenance?.records || []).some((r) => r.commandMatchesDeclared === true)));
 const sample = disabled31.find((e) => String(e.name || '').includes('滑动天窗'))
   || disabled31.find((e) => e.paramsResolved === 'multi')
   || disabled31[0];
 assert.ok(sample, 'data/actuator.json 里必须有 form=31 的 driveDisabled 条目');
 
-// ① 纯策略：理由必须逐条来自数据，不许编
+// ① 纯策略：禁用集合必须从包内可观察字段重算，理由必须逐条来自数据，不许编
 {
-  ok('真实数据规模：driveDisabled 的 0x31 条目 133 条 / 多候选 39 条',
-    disabled31.length === 133 && disabled31.filter((e) => e.paramsResolved === 'multi').length === 39,
-    `实测 ${disabled31.length} / ${disabled31.filter((e) => e.paramsResolved === 'multi').length}`);
+  const multi = disabled31.filter((e) => e.paramsResolved === 'multi').length;
+  ok('真实数据：driveDisabled 的 0x31 集合与包内字段重算结果逐条相等',
+    disabled31.length === expectedDisabled31.length
+      && disabled31.every((e) => expectedDisabled31.includes(e)),
+    `禁用 ${disabled31.length} / 重算 ${expectedDisabled31.length} / 多候选 ${multi}`);
+  ok('真实数据：每条禁用 0x31 都有非空包内理由',
+    disabled31.every((e) => typeof e.driveDisabledReason === 'string'
+      && e.driveDisabledReason.trim().length > 0));
   const bad = disabled31.filter((e) => drivableReason('routine', e) !== String(e.driveDisabledReason).trim());
-  ok('drivableReason() 对 133 条逐一返回数据里的理由', bad.length === 0,
+  ok(`drivableReason() 对 ${disabled31.length} 条逐一返回数据里的理由`, bad.length === 0,
     `不符 ${bad.length} 条`);
   ok('drivableReason() 未知类别不默认放行',
     typeof drivableReason('unknown', {}) === 'string');
   const idx = buildActuatorRoutineIndex(items);
-  ok('buildActuatorRoutineIndex() 覆盖全部 133 条禁用 rid',
+  ok(`buildActuatorRoutineIndex() 覆盖全部 ${disabled31.length} 条禁用 rid`,
     disabled31.every((e) => idx.get(e.rid)?.driveDisabled === true), `索引 ${idx.size} 项`);
 }
 
@@ -171,65 +182,22 @@ for (const site of callSites) {
     calls.includes(expected), `txLog [${calls.join(', ')}]`);
 }
 
-// ③-b 回归：全部原厂功能序列零误伤（2026-11-17）
+// ③-b P1-04：旧 687 条序列已退回符号隔离清单；没有任何未证明的控制流可执行
 {
   const seq = JSON.parse(read('../data/function-sequences.json'));
   const fns = Array.isArray(seq) ? seq : (seq.functions || []);
-  const disabled = new Set(disabled31.map((e) => e.rid));
-  let frames31 = 0;
-  let framesWithParams = 0;
-  let candidateSeq = 0;
-  let candidateWithParams = 0;
-  let unmarkedAllowed = 0;
-  const rejected = [];
-  const examples = new Map();
-  for (const f of fns) {
-    let candidate = false;
-    let candidateParams = false;
-    for (const c of (f.cmds || [])) {
-      const raw = String(c).replace(/\s/g, '').toUpperCase();
-      if (!/^31/.test(raw)) continue;
-      const sub = parseInt(raw.slice(2, 4), 16);
-      const rid = parseInt(raw.slice(4, 8), 16);
-      const params = raw.slice(8);
-      frames31 += 1;
-      if (params) framesWithParams += 1;
-      // 逐帧问闸——与生产序列调用点一样显式标 fromSequence（整条命令逐字节回放）
-      const why = getRoutineGateReason(sub, rid, params, { fromSequence: true });
-      if (why) rejected.push(`${f.name}:${raw} → ${why}`);
-      // 反证：不带来源标记时，原厂序列里那些「禁用 rid + 空 params」帧仍必须红
-      if (!params && disabled.has(rid) && sub !== 0x02 && sub !== 0x03) {
-        if (getRoutineGateReason(sub, rid, params) === null) unmarkedAllowed += 1;
-      }
-      if ((sub === 0x02 || sub === 0x03) || !disabled.has(rid)) continue;
-      candidate = true;
-      if (params) {
-        candidateParams = true;
-        if (!examples.has(rid)) examples.set(rid, { fn: f.name, sub, rid, params, raw });
-      }
-    }
-    if (candidate) candidateSeq += 1;
-    if (candidateParams) candidateWithParams += 1;
-  }
-  ok('回放场景规模与取证一致：186 条序列涉及禁用 rid / 158 条自带参数',
-    fns.length === 687 && candidateSeq === 186 && candidateWithParams === 158,
-    `函数 ${fns.length} · 涉及 ${candidateSeq} · 带参 ${candidateWithParams}`);
-  ok(`全部 687 条序列逐帧过闸：31 帧 ${frames31} 条（带参 ${framesWithParams}）零拒绝`,
-    rejected.length === 0, rejected.slice(0, 3).join(' | '));
-  ok('去掉来源标记后，原厂序列中的空参禁用帧仍被拦（闸没有被整体放宽）',
-    unmarkedAllowed === 0, ` mistakenly allowed ${unmarkedAllowed}`);
-
-  // 反例正向：从 186 里挑两条带参帧，发出的 payload 必须与包内原厂命令逐字节相同
-  const wants = [0x0402, 0x0406].map((r) => examples.get(r)).filter(Boolean);
-  ok('两条指定反例（0x0402 / 0x0406）都在带参禁用场景中', wants.length === 2,
-    `找到 ${wants.length} 条`);
-  for (const ex of wants) {
-    const { calls, coder } = coderFor(ex.rid);
-    assert.equal(getRoutineGateReason(ex.sub, ex.rid, ex.params, { fromSequence: true }), null);
-    await coder.runRoutine(ex.sub, ex.rid, ex.params, { poll: false, fromSequence: true });
-    ok(`${ex.fn}：真发出与包内原厂命令逐字节相同的 ${ex.raw}`,
-      calls.includes(ex.raw), `txLog [${calls.join(', ')}]`);
-  }
+  const frames = fns.flatMap((f) => f.cmds || []);
+  ok('功能序列已是纯隔离清单：全部符号保留但零可执行命令',
+    seq.kind === 'function-sequences' && seq.executable === 0
+      && fns.every((f) => f.executable === false && Array.isArray(f.cmds) && f.cmds.length === 0)
+      && frames.length === 0,
+    `函数 ${fns.length} · executable=${seq.executable} · cmds=${frames.length}`);
+  ok('隔离清单中每条符号都有 SHA/成员/VA/原始字节坐标',
+    fns.every((f) => /^[0-9a-f]{64}$/i.test(f.provenance?.artifactSha256 || '')
+      && f.provenance?.member === 'PORSCHE_SPECF.so'
+      && /^0x[0-9A-Fa-f]+$/.test(f.provenance?.va || '')
+      && Number.isInteger(f.provenance?.rawOffset)
+      && Number.isInteger(f.provenance?.rawLength)));
 }
 
 // 恢复：同一个索引下，未禁用的 rid 必须能正常发出 31 帧

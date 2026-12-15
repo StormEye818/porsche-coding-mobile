@@ -201,46 +201,39 @@ const famEntries = familyDefaultEntries();
     const m = py.match(re);
     if (m) truncations.push(...m);
   }
-  // 按 provenance 显式过滤（团队规格增量 2），不按「候选数 > 16 就归 120」。
+  // P1-03：fam120 只作为 comm-addr-table 的隔离统计/派生依据，不再进入
+  // runtime bind-plan；因此运行时 famEntries 必须为 0，原始 120 条仍须可追溯。
   const over16 = famEntries.filter(([, v]) => (v.pairs || []).length > 16).length;
-  const distinctGroupProv = new Set();
-  let addrTableProvCount = 0;
-  for (const [, v] of Object.entries(plan.ecu || {})) {
-    for (const p of v.provenance || []) {
-      if (p.provenance === 'tierA' || p.provenance === 'crossgen') distinctGroupProv.add(p.provenance);
-      if (typeof p.provenance === 'string' && p.provenance.startsWith('commCat10-addressTable')) addrTableProvCount += 1;
-    }
-  }
-  ok('OEM_DIFF_TRUNCATION_REMOVED 5 处候选截断全删（按 provenance 过滤；tierA/crossgen 独立标源）',
-    truncations.length === 0 && over16 === 90
-      && distinctGroupProv.has('tierA') && distinctGroupProv.has('crossgen')
-      && addrTableProvCount > 0 && plan.stats.truncationFixed === 90,
-    `残留候选截断=${truncations.length} fam120候选>16=${over16} 独立provenance=${[...distinctGroupProv].sort().join(',')} 地址表provenance条数=${addrTableProvCount} truncationFixed=${plan.stats.truncationFixed}`);
+  const derived = readJson('data/bind-plan-derived.json');
+  const derivedRows = Object.keys(derived.ecu || {}).length;
+  ok('OEM_DIFF_TRUNCATION_REMOVED 候选截断全删；fam120 不进入 runtime bind-plan',
+    truncations.length === 0 && famEntries.length === 0 && over16 === 0
+      && comm.limitCheck.fam120 === 120
+      && derived.notForRuntime === true && derivedRows > 0
+      && plan.stats.runtimeDerivedDropped > 0,
+    `残留候选截断=${truncations.length} runtimeFam120=${famEntries.length}`
+      + ` commFam120=${comm.limitCheck.fam120} derivedRows=${derivedRows}`
+      + ` runtimeDerivedDropped=${plan.stats.runtimeDerivedDropped}`);
 }
 
-// ⑥ 120 条错配归零（按 provenance 显式过滤，不按候选数 >16 归 120）
+// ⑥ 120 条错配归零；P1-03 后 runtime 不再放 fam120，隔离检查仍保留原统计
 {
   const n = famEntries.length;
   const bad = mismatchCount(famEntries);
-  const hasAddrTable = famEntries.every(([, v]) => {
-    const p = JSON.stringify(v.provenance || []);
-    return p.includes('commCat10-addressTable') && p.includes('ownerSysId');
-  });
-  ok('OEM_DIFF_120_MISMATCH_ZERO 120 条错配归零（provenance 显式过滤 commCat10-family-default）',
-    n === 120 && bad === 0 && hasAddrTable && plan.stats.commFamilyDefault === 120
-      && plan.stats.mismatchFixed === 120,
-    `fam120=${n} 错配残留=${bad} 地址表provenance齐备=${hasAddrTable} stats.commFamilyDefault=${plan.stats.commFamilyDefault}`);
+  ok('OEM_DIFF_120_MISMATCH_ZERO 120 条原统计保留，runtime 零条且零错配',
+    n === 0 && bad === 0 && comm.limitCheck.fam120 === 120
+      && plan.stats.commFamilyDefault === 120,
+    `runtimeFam120=${n} 错配残留=${bad}`
+      + ` commFam120=${comm.limitCheck.fam120} stats.commFamilyDefault=${plan.stats.commFamilyDefault}`);
 }
 
 // ⑦ fam120 {3:28,13:2,16:90}
 {
-  const d = plan.stats.candidateDistribution || {};
+  const d = comm.limitCheck.fam120CandidateDistribution || {};
   ok('OEM_DIFF_FAM120_DIST fam120 候选分布 {3:28,13:2,16:90}（各自标源、不与 402/527 混算）',
     JSON.stringify(d) === JSON.stringify({ 3: 28, 13: 2, 16: 90 })
-      && comm.limitCheck.fam120CandidateDistribution['3'] === 28
-      && comm.limitCheck.fam120CandidateDistribution['13'] === 2
-      && comm.limitCheck.fam120CandidateDistribution['16'] === 90,
-    `bind-plan.stats=${JSON.stringify(d)} comm-addr.limitCheck=${JSON.stringify(comm.limitCheck.fam120CandidateDistribution)}`);
+      && famEntries.length === 0,
+    `comm-addr.limitCheck=${JSON.stringify(d)} runtimeFam120=${famEntries.length}`);
 }
 
 // ⑧ 身份链 163/163 + 148/148 + 12/12
@@ -264,7 +257,7 @@ const famEntries = familyDefaultEntries();
 
 // ⑨ 120/120 与 163/163 分列独立断言，禁止混算分母
 {
-  const n120 = famEntries.length;
+  const n120 = comm.limitCheck.fam120;
   const n163 = Object.keys(ident.identToVariant || {}).length;
   const doubled = Object.entries(plan.ecu || {}).filter(([, v]) => {
     const p = JSON.stringify(v.provenance || []);
@@ -272,8 +265,10 @@ const famEntries = familyDefaultEntries();
   }).length;
   ok('OEM_DIFF_DENOMINATOR_SPLIT 120/120（分派规则）与 163/163（身份链）分列独立断言、禁止混算',
     n120 === 120 && n163 === 163 && n120 !== n163 && doubled === 0
+      && famEntries.length === 0
       && /分列独立断言|禁止混算/.test(comm.limitCheck.denominatorDiscipline),
-    `120=${n120} 163=${n163} 混算条目=${doubled} 分母纪律字段=有`);
+    `comm120=${n120} ident163=${n163} runtimeFam120=${famEntries.length}`
+      + ` 混算条目=${doubled} 分母纪律字段=有`);
 }
 
 L.push('');

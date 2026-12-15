@@ -98,9 +98,20 @@ console.log('\n[C] 绑定计划（data/bind-plan.json）—— T02 全代真值'
       && !(ic.cands.length === 1 && ic.cands[0].toLowerCase() === '0x07f1'),
     JSON.stringify(ic && ic.cands));
   const pdc = plan.ecu['0x0b12'];
-  ok('PDC 候选含已证 0x7CF', pdc && pdc.cands.some((c) => c.toLowerCase() === '0x07cf'), JSON.stringify(pdc && pdc.cands));
+  const { readFileSync: readDerived } = await import('node:fs');
+  const derived = JSON.parse(readDerived(new URL('../data/bind-plan-derived.json', import.meta.url), 'utf8'));
+  ok('P1-03：PDC runtime 只留静态 0x070A；0x07CF 留在独立 notForRuntime 文件',
+    pdc && pdc.cands.length === 1 && pdc.cands[0].toLowerCase() === '0x070a'
+      && derived.notForRuntime === true
+      && (derived.ecu['0x0b12']?.cands || []).some((c) => c.toLowerCase() === '0x07cf'),
+    `runtime=${JSON.stringify(pdc?.cands)} derived=${JSON.stringify(derived.ecu['0x0b12']?.cands)}`);
   const pasm = plan.ecu['0x0b13'];
-  ok('PASM n=1 → 走探针（非直绑）', pasm && pasm.bindDirect === false && pasm.cands.some((c) => c.toLowerCase() === '0x07d0'), JSON.stringify(pasm));
+  ok('P1-03：PASM n=1 非直绑，runtime 仅静态 0x0755；0x07D0 隔离不进真车路径',
+    pasm && pasm.bindDirect === false
+      && pasm.cands.length === 1 && pasm.cands[0].toLowerCase() === '0x0755'
+      && !pasm.cands.some((c) => c.toLowerCase() === '0x07d0')
+      && (derived.ecu['0x0b13']?.cands || []).some((c) => c.toLowerCase() === '0x07d0'),
+    `runtime=${JSON.stringify(pasm?.cands)} derived=${JSON.stringify(derived.ecu['0x0b13']?.cands)}`);
   // ★ 2026-11-12：旧代 KWP 的 comm cat=0x10 地址对落在 0x05xx/0x06xx（包内精确证据），
   //   不属于 UDS 0x600-0x7FF 段。改为「合法 11 位 + 低段须有本 ECU/同代 comm 证据」双闸。
   ok('全部地址对合法 11 位请求/应答（0<tx≤0x7F7, 0<rx≤0x7FF）',

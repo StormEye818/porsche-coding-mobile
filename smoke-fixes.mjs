@@ -14,6 +14,7 @@ import { parseDtcPayload } from './src/dtc.js';
 import { parseAddrPair, overrideFor } from './src/addr.js';
 import { LinkDoctor } from './src/link-doctor.js';
 import { parseFieldInput, fieldInRange, extractField, injectField, featureFramesFor } from './src/schema.js';
+import { MEASURE_PAGE_SIZE, paginateMeasures } from './src/measure-page.js';
 import { autoPickVariant, pickModelByName } from './src/variant.js';
 import { familyCandidates, identMatch } from './src/probe.js';
 import { specialFunctionsFor, FEATURE_DATA_SOURCES } from './src/special-catalog.js';
@@ -368,7 +369,7 @@ console.log('\n[6] parseResp ISO-TP');
 // ===== 7. 非 ASAP1A seed/key（真值对拍 真值对拍）=====
 console.log('\n[7] 非 ASAP1A seed/key —— 真值对拍 真值');
 {
-  const { computeNonAsapKey, nonAsapForName, nonAsapForModule, platformForModel, MODEL_PLATFORM, NON_ASAP_BY_MODULE }
+  const { computeNonAsapKey, nonAsapForName, nonAsapForModule, platformForModel, MODEL_PLATFORM, MODEL_PLATFORM_STATUS, NON_ASAP_BY_MODULE }
     = await import('./src/seedkey-nonasap.js');
   const { resolveKeyByName } = await import('./src/seedkey-resolver.js');
   const { variantForName } = await import('./src/seedkey-name-map.js');
@@ -455,38 +456,21 @@ console.log('\n[7] 非 ASAP1A seed/key —— 真值对拍 真值');
   ok('911（997）→ 9X7', platformForModel('911（997）') === '9X7');
   ok('未知车型 → null（不猜）', platformForModel('不存在的车') === null);
   {
-    // 用 data/models/*.json 的 items[].platform 反查 MODEL_PLATFORM 的正确性
-    const { readFileSync, readdirSync, statSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    const seen = new Map();
-    const walk = (d) => {
-      for (const e of readdirSync(d)) {
-        const p = join(d, e);
-        if (statSync(p).isDirectory()) walk(p);
-        else if (e.endsWith('.json')) {
-          try {
-            const j = JSON.parse(readFileSync(p, 'utf8'));
-            const plat = j?.items?.[0]?.platform;
-            if (j?.model && plat) {
-              if (!seen.has(j.model)) seen.set(j.model, new Set());
-              seen.get(j.model).add(plat);
-            }
-          } catch { /* 坏文件跳过 */ }
-        }
-      }
-    };
-    walk('data/models');
-    let bad = [];
-    for (const [model, plats] of seen) {
-      const want = platformForModel(model);
-      // 数据里一个车型可能跨多平台（如 GT2（996）），只要表里的值在集合里就算对
-      if (!want) bad.push(`${model} → null，数据是 ${[...plats]}`);
-      else if (!plats.has(want)) bad.push(`${model} → ${want}，数据是 ${[...plats]}`);
-    }
-    ok(`model→platform 对照车数据（${seen.size} 个车型）`, bad.length === 0, bad.slice(0, 3).join(' | '));
-    ok('MODEL_PLATFORM 无多余条目（表里每条都在数据里）',
-       Object.keys(MODEL_PLATFORM).every((k) => seen.has(k)),
-       Object.keys(MODEL_PLATFORM).filter((k) => !seen.has(k)).join(','));
+    // P1-02：车型正文不再复制到 data/models；model→platform 的包内证据源是
+    // data/model-bindings.json（MENU + SYSP + TEXT_CN 坐标），运行时表必须逐条一致。
+    const bindings = JSON.parse(readFileSync('./data/model-bindings.json', 'utf8'));
+    const rows = Object.entries(bindings.models || {});
+    const bad = rows.filter(([model, row]) => platformForModel(model) !== row.platform
+      || MODEL_PLATFORM_STATUS[model] !== row.status);
+    ok(`model→platform 对照包内 MENU/SYSP 证据（${rows.length} 个车型）`,
+      rows.length === 25 && bad.length === 0,
+      bad.slice(0, 3).map(([m]) => m).join(' | '));
+    ok('MODEL_PLATFORM 与 model-bindings 键集完全一致（无 isDefault/车型复制兜底）',
+      JSON.stringify(Object.keys(MODEL_PLATFORM).sort()) === JSON.stringify(rows.map(([m]) => m).sort())
+        && rows.filter(([, r]) => r.status === 'modelAmbiguous').length === 4
+        && rows.filter(([, r]) => r.status === 'modelAmbiguous').every(([, r]) => r.platform === null),
+      `verified=${rows.filter(([, r]) => r.status === 'verified').length}`
+        + ` ambiguous=${rows.filter(([, r]) => r.status === 'modelAmbiguous').length}`);
   }
   // ⚠️ 这三个在 ASAP1A 表里已有正解，非 ASAP1A **绝不能抢**
   ok('Allrad 不被非 ASAP1A 抢走', nonAsapForName('Allrad') === null);
@@ -1185,12 +1169,18 @@ console.log('\n[15] 特殊功能 / 例程 0x31');
 
   // ── 完整命令序列（2026-10-20）──
   const seq = readJson('./data/function-sequences.json');
-  ok('命令序列表存在', Array.isArray(seq.functions) && seq.functions.length > 300,
-     `${seq.functions.length} 个函数`);
-  const zm = (seq.zhMatches || []).filter((m) => m.candidates && m.candidates.length);
-  ok('中文功能能对上函数序列（≥30 条）', zm.length >= 30, `${zm.length} 条`);
-  ok('9X1（981）的功能优先匹配 P9x1_* 函数',
-     zm.some((m) => m.candidates[0].name.startsWith('P9x1_')));
+  ok('P1-04：1595 个符号全部进入隔离清单，0 executable / 0 cmds',
+     seq.kind === 'function-sequences' && seq.count === 1595 && seq.functions.length === 1595
+       && seq.executable === 0
+       && seq.functions.every((f) => f.executable === false && Array.isArray(f.cmds) && f.cmds.length === 0),
+     `${seq.functions.length} 个符号 / executable=${seq.executable}`);
+  ok('P1-04：旧中文关键词候选已清空，不再由语义词猜命令',
+     !Array.isArray(seq.zhMatches) || seq.zhMatches.length === 0,
+     `zhMatches=${seq.zhMatches?.length ?? 0}`);
+  ok('9X1 的 P9x1_* 符号保留为取证索引，但不可执行',
+     seq.functions.some((f) => f.name.startsWith('P9x1_') && f.executable === false)
+       && seq.functions.filter((f) => f.name.startsWith('P9x1_'))
+         .every((f) => f.cmds.length === 0));
   // 序列里的 31 子功能必须合法（否则是数据被误判成命令）
   const OK_SUB = new Set([0x01, 0x02, 0x03, 0x04, 0x06, 0x0B, 0x0C, 0x0D, 0x10,
     0xB8, 0xB9, 0xBA, 0xBB]);
@@ -1205,8 +1195,10 @@ console.log('\n[15] 特殊功能 / 例程 0x31');
      bad31.slice(0, 3).join(' '));
   ok('app.js 有序列执行器（seqRun + runSequence）',
      appSrc.includes('class="seqRun"') && appSrc.includes('const runSequence'));
-  ok('序列执行前会二次确认且提示写入条数',
-     /runSequence[\s\S]{0,900}写入类/.test(appSrc));
+  ok('P1-04：runSequence 在会话/总线前调用 auditCommandSequence，未证明序列直接拒绝',
+     /const gate = auditCommandSequence\(f\)/.test(appSrc)
+       && /if \(!gate\.ok\)[\s\S]{0,220}return;/.test(appSrc)
+       && appSrc.indexOf('const gate = auditCommandSequence') < appSrc.indexOf('if (!needLink())', appSrc.indexOf('const runSequence')));
 
   // ── 67 条菜单项 → 各平台实现（2026-10-20）──
   // 这张表决定「诊断仪有的功能，本 App 能不能做」。它是人工核对的，不是关键词猜的，
@@ -1214,7 +1206,11 @@ console.log('\n[15] 特殊功能 / 例程 0x31');
   const map = readJson('./data/special-function-map.json');
   ok('菜单项映射表覆盖全部 67 条', map.count === 67 && map.maps.length === 67, `${map.count} 条`);
   const mappedOk = map.maps.filter((m) => m.status === 'ok');
-  ok('大部分菜单项有可执行实现（≥60）', mappedOk.length >= 60, `${mappedOk.length}/67`);
+  ok('P1-04：67 条菜单项零 executable 实现（仅 no-seq/no-impl 隔离态）',
+     mappedOk.length === 0 && map.mapped === 0
+       && map.maps.every((m) => ['no-seq', 'no-impl'].includes(m.status)
+         && (m.impls || []).every((x) => x.cmdCount === 0 && (x.rids || []).length === 0)),
+     `mapped=${map.mapped} statusOk=${mappedOk.length}`);
   ok('每条有实现的项都带平台与命令数',
      mappedOk.every((m) => m.impls.length && m.impls.every((x) => x.platforms.length && x.cmdCount > 0)));
   // 981 只能做 9X1 上真正实现过、且映射已确认的那些（67 条是跨平台并集：
@@ -1222,10 +1218,9 @@ console.log('\n[15] 特殊功能 / 例程 0x31');
   const visible = map.maps.filter((m) => m.status === 'ok' && m.verified !== false);
   const p9n = visible.filter((m) => m.impls
     .some((x) => x.platforms.includes('9X1') || x.platforms.includes('ALL'))).length;
-  ok('9X1 平台可执行项 ≥28（981/718 的实际覆盖面）', p9n >= 28, `${p9n}/67`);
   const g2n = visible.filter((m) => m.impls
     .some((x) => x.platforms.includes('G2') || x.platforms.includes('ALL'))).length;
-  ok('G2（92A Cayenne）平台可执行项 ≥38', g2n >= 38, `${g2n}/67`);
+  ok('P1-04：9X1/G2 均无自造可执行序列项', p9n === 0 && g2n === 0, `${p9n}/${g2n}`);
   // 语义对不上的映射不能进 app（否则按钮会做错事）
   const unverified = map.maps.filter((m) => m.verified === false);
   ok('未确认的映射都带原因，且 app 会过滤掉',
@@ -1307,16 +1302,23 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
      && (await import('./src/seedkey-pswcalc.js')).PENDING_MODES[0x7a] === undefined
      && (await import('./src/seedkey-pswcalc.js')).PENDING_MODES[0x7b] === undefined);
 
-  // ② DTC 两种协议头不能混
+  // ② DTC 必须由包内 descriptor 给条长/头长；未给 descriptor 不再猜 3B code+status
   {
-    const uds = parseDtcPayload([0x59, 0x02, 0x08, 0x01, 0x23, 0x45]);
-    ok('DTC UDS 59 头 → P0123', uds.protocol === 'uds' && uds.dtcs.length === 1
-       && uds.dtcs[0].code === 'P0123' && uds.dtcs[0].status === 0x45, JSON.stringify(uds.dtcs));
-    const kwp = parseDtcPayload([0x58, 0x01, 0x01, 0x23, 0x45]);
-    ok('DTC KWP 58 头 → P0123（不再按 UDS 错位）', kwp.protocol === 'kwp' && kwp.dtcs.length === 1
-       && kwp.dtcs[0].code === 'P0123' && kwp.dtcs[0].status === 0x45, JSON.stringify(kwp.dtcs));
+    const uds = parseDtcPayload([0x59, 0x02, 0x08, 0x01, 0x23, 0x45],
+      { entryLen: 3, headerLen: 3, format: 12, count: 1 });
+    ok('DTC UDS 59：按 descriptor 切成 1 条原始记录，不猜 code/status',
+      uds.protocol === 'uds' && uds.descriptorUsed === true && uds.decoded === false
+        && uds.dtcs.length === 0 && uds.records.length === 1
+        && uds.records[0].hex === '01 23 45', JSON.stringify(uds.records));
+    const kwp = parseDtcPayload([0x58, 0x01, 0x01, 0x23, 0x45],
+      { entryLen: 3, headerLen: 2, format: 12, count: 1 });
+    ok('DTC KWP 58：按 descriptor 跳过自身头长，不按 UDS 错位',
+      kwp.protocol === 'kwp' && kwp.descriptorUsed === true && kwp.decoded === false
+        && kwp.dtcs.length === 0 && kwp.records.length === 1
+        && kwp.records[0].hex === '01 23 45', JSON.stringify(kwp.records));
     const unk = parseDtcPayload([0x62, 0x01]);
-    ok('未知 DTC 头 → unknown，不猜', unk.protocol === 'unknown' && unk.dtcs.length === 0);
+    ok('缺 descriptor → unknown/raw-only，不猜 3B', unk.protocol === 'unknown'
+      && unk.dtcs.length === 0 && unk.reason === 'descriptor-missing');
   }
 
   // ③ 手工地址解析 / 覆盖
@@ -1699,22 +1701,23 @@ console.log('\n[20] 真车链路：CAF1 多帧 / 寻址 / 协议分派');
   // ★ 2026-11-16：78 语义由「源码正则」升级为**行为断言**。
   //   旧断言 `/\(p\.code \|\| 0\) === 0x78/.test(coderSrc)` 只证明「源码里有这行字」，
   //   改个变量名/换个写法就骗过去了（自证）；而且它锁定的正是被推翻的「续等重发」实现。
-  //   现在真发帧验铁律：78 = 已受理待处理 → 只补保活、**原帧绝不重发**。
+  //   现在真发帧验铁律：默认不发送包外保活、原帧绝不重发；仅显式
+  //   engineeringKeepalive=true 才进入 OUR_DESIGN 续等。
   {
     const ecu78 = new MockAdapter({ latencyMs: 0, delay78: { nrcTimes: 2, delayMs: 0 } });
-    const e78 = new Elm327(ecu78, { timeoutMs: 3000 });
-    await e78.init({ protocol: 6 });
-    const c78 = new Coder(e78, { tx: 0x7E0, rx: 0x7E8, verbose: false });
+    const elm78 = new Elm327(ecu78, { timeoutMs: 3000 });
+    await elm78.init({ protocol: 6 });
+    const c78 = new Coder(elm78, { tx: 0x7E0, rx: 0x7E8, verbose: false });
     await c78.setAddress(0x7E0, 0x7E8, '78校验ECU');
     const mark78 = ecu78.txLog.length;
-    const r78 = await c78.uds('2E0102AABB', 8000, { pendingWait: true }).catch(() => null);
+    let e78 = null;
+    await c78.uds('2E0102AABB', 8000, { pendingWait: true }).catch((e) => { e78 = e; });
     const after78 = ecu78.txLog.slice(mark78).map((x) => x.replace(/\s+/g, '').toUpperCase());
     const nWrite78 = after78.filter((f) => f === '2E0102AABB').length;
     const nKeep78 = after78.filter((f) => f === '3E00').length;
-    ok('NRC 7F 78 只续等、不重发原帧（写帧恰 1 次 / 2 次保活 / 最终拿到 6E）',
-      !!r78 && r78.body[0] === 0x6e && nWrite78 === 1 && nKeep78 === 2,
-      `写帧=${nWrite78} 次 · 3E00=${nKeep78} 次 · 响应=`
-        + (r78 ? r78.body.map((b) => b.toString(16).padStart(2, '0')).join(' ') : 'null'));
+    ok('默认 NRC 7F 78：原帧只发 1 次、3E00=0、结果不明上浮',
+      !!e78 && e78.nrc === 0x78 && nWrite78 === 1 && nKeep78 === 0,
+      `写帧=${nWrite78} · 3E00=${nKeep78} · nrc=${e78?.nrc}`);
   }
   // ★ 任务清单④：件号 token 采集扩 1A 87/91/92/94（不只 1A84）
   ok('件号 token 采集（1A87/91/92/94 + 0x20 分词）', /lastPartTokens/.test(coderSrc));
@@ -1903,43 +1906,48 @@ console.log('\n[F14] 功能全集同步可达 / D-2 命名空间');
         + ` ｜ app+catalog+compiled=${dryField('app') + dryField('catalog') + dryField('compiled')}`
       : `--dry 未通过（不能说明差集归零）：${dry.why || '末行不是 SYNC_DATA_CONSISTENT top=…'}`);
 
-  // D-2 三命名空间：67 menuId / 79 RID / 687 功能序列，无 sf∩rv 指标
+  // D-2 三命名空间：67 menuId / 79 RID / 1595 隔离符号，无 sf∩rv 指标
   const sf = readD('special-functions.json');
   const rv = readD('routines-verified.json');
   const smap = readD('special-function-map.json');
   const seq = readD('function-sequences.json');
-  ok('F14 D2_NAMESPACE_CLEAN 67 menuId / 79 RID / 687 功能序列三命名空间独立',
+  ok('F14 D2_NAMESPACE_CLEAN 67 menuId / 79 RID / 1595 隔离符号三命名空间独立',
     sf.namespace?.canonicalField === 'menuId' && sf.functions.length === 67
-      && rv.items.length === 79 && seq.functions.length === 687
+      && rv.items.length === 79 && seq.functions.length === 1595
       && rv.namespaces?.menuId === 67 && rv.namespaces?.rid === 79
-      && rv.namespaces?.functionSequence === 687,
-    `67/79/687；menuId 逐条等 map=${JSON.stringify(sf.functions.map((f) => f.menuId)) === JSON.stringify(smap.maps.map((m) => m.menuId))}`);
+      && rv.namespaces?.functionSequence === 1595
+      && seq.executable === 0,
+    `67/79/1595 executable=${seq.executable}`
+      + `；menuId 逐条等 map=${JSON.stringify(sf.functions.map((f) => f.menuId)) === JSON.stringify(smap.maps.map((m) => m.menuId))}`);
   ok('F14 D2_RID_79_79 79 个 RID 全带字节坐标 + noRid 16 单列',
     rv.items.every((x) => Array.isArray(x.byteCoords) && x.byteCoords.length
       && x.byteCoords.every((c) => c.idxOff && c.payloadOff && c.cmdId && c.body))
       && rv.noRidCount === 16 && rv.noRidEntries.length === 16,
     `indexOff=${rv.byteEvidence?.indexOff} records31=${rv.byteEvidence?.records31}`
       + ` vendorExtPseudoRids=${rv.vendorExtPseudoCount}`);
-  ok('F14 D2 悬空引用 E3_HUD_Shakedown_Test 归零且附静态证据坐标',
-    smap.sequenceCoverage?.danglingRefsAfter === 0
-      && smap.sequenceCoverage?.indexedTotal === 687
-      && smap.sequenceCoverage?.coverageDiff === 0
-      && (smap.sequenceCoverage?.staticOnlyEntries || []).length === 1
-      && smap.sequenceCoverage.staticOnlyEntries[0].staticEvidence.length >= 3);
+  ok('F14 D2 P1-04：菜单映射零 executable、全部实现 cmdCount=0，不再以关键词制造悬空实现',
+    smap.mapped === 0
+      && smap.maps.every((m) => ['no-seq', 'no-impl'].includes(m.status)
+        && (m.impls || []).every((x) => x.cmdCount === 0 && (x.rids || []).length === 0)),
+    `mapped=${smap.mapped} statuses=${JSON.stringify([...new Set(smap.maps.map((m) => m.status))])}`);
   const mView = readD('measure.json').view;
   const aView = readD('actuator.json').view;
-  ok('F14 767 只是 MENU.BIN:0x4C 条目计数证据，不是分页规则/渲染上限',
-    mView?.count431?.u16LE === 767 && mView.count431.bytes === 'FF 02'
-      && /不是分页规则/.test(mView.count431.note)
-      && aView?.count431?.u16LE === 767
-      && mView?.groupCap === 30 && aView?.groupCap === 40
-      && mView.totalItems === 1719 && aView.totalItems === 2506,
-    `bytes=[${mView?.count431?.bytes}] u16LE=767 / groupCap ${mView?.groupCap}:${aView?.groupCap}`);
-  ok('F14 任一分组下条目数 ≤ app 现有渲染上限（X/X 两组全绿）',
-    mView.pages.every((p) => p.count <= 30) && aView.pages.every((p) => p.count <= 40)
-      && mView.groupsWithinCap === `${mView.pages.length}/${mView.pages.length}`
+  const measureParams = readD('measure.json').params;
+  ok('F14 767 只保留为 actuator 的 MENU.BIN 证据；measure 已取消数据层分组上限',
+    aView?.count431?.u16LE === 767 && aView.count431.bytes === 'FF 02'
+      && /不是分页规则/.test(aView.count431.note)
+      && mView?.groupCap === 0 && (mView.pages || []).length === 0
+      && aView?.groupCap === 40 && aView.totalItems === 2506,
+    `measure.groupCap=${mView?.groupCap} actuator=${aView?.groupCap}`
+      + ` actuator.767=${aView?.count431?.u16LE}`);
+  const mPage0 = paginateMeasures(measureParams, 0, MEASURE_PAGE_SIZE);
+  ok('F14 P2-02 渲染分页：measure 全量稳定 30/页，actuator 每组 ≤40',
+    MEASURE_PAGE_SIZE === 30 && mPage0.total === 49370 && mPage0.rows.length <= 30
+      && mPage0.pages === Math.ceil(49370 / 30)
+      && aView.pages.every((p) => p.count <= 40)
       && aView.groupsWithinCap === `${aView.pages.length}/${aView.pages.length}`,
-    `measure ${mView.groupsWithinCap} 组 ≤30 / actuator ${aView.groupsWithinCap} 组 ≤40`);
+    `measure=${mPage0.rows.length}/${mPage0.total} · ${mPage0.pages} 页`
+      + ` / actuator ${aView.groupsWithinCap} 组 ≤40`);
   // ★ 裁定 B：枚举/构帧实现必须在 app.js 已 import 的 src/schema.js 里，
   //   且真的进 app.bundle.js；www/index.html bootstrap 真的调用 enumeratePages。
   const appImports = readFileSync('./src/app.js', 'utf8');

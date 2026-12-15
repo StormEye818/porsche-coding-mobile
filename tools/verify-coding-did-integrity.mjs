@@ -203,6 +203,8 @@ walk('data/models', targets);
 const grand = { lid: 0, sid22: 0, matched22: 0, smallSid: 0 };
 const localOnlyAbsent = [];
 let scanned = 0;
+let rec1a = null;
+let kwpRel = null;
 for (const [rel, anchor] of targets) {
   // 干净 clone 里 rebuild-all.py 本地中间表天然缺席；被忽略才允许跳过。
   if (!existsSync(join(ROOT, rel))) {
@@ -214,7 +216,15 @@ for (const [rel, anchor] of targets) {
     continue;
   }
   // 存在的文件（无论 tracked 还是本地）一律全量真扫，判据不变。
-  const s = scan(read(rel), rel, anchor);
+  const capture = rel.startsWith('data/models/') && !rec1a
+    ? (rec) => {
+        if (!rec1a && rec.fields.readSid === 0x1A) {
+          rec1a = rec;
+          kwpRel = rel;
+        }
+      }
+    : null;
+  const s = scan(read(rel), rel, anchor, capture);
   grand.lid += s.lid; grand.sid22 += s.sid22;
   grand.matched22 += s.matched22; grand.smallSid += s.smallSid;
   if (s.violations.length) {
@@ -245,16 +255,11 @@ if (!rec22) {
 }
 
 /* ── (d) 反例注入：真 0x1A 条目改成 16 位 → 必须转红 ──────────────── */
-// coding.json 只含 9X1 设码项（无 0x1A）；从含 KWP 记录的 models 表示里取真条目。
-const kwpRel = 'data/models/Boxster_981_/TVTuner_Delphi_A2.json';
-const kwpBuf = read(kwpRel);
-let rec1a = null;
-scan(kwpBuf, kwpRel, '"id"', (rec) => {
-  if (!rec1a && rec.fields.readSid === 0x1A) rec1a = rec;
-});
+// coding.json 不含 0x1A；反例从本轮全量扫描实际命中的平台模型记录里取。
 if (!rec1a) {
   fail('COUNTEREXAMPLE_1A no real 0x1A record found');
 } else {
+  const kwpBuf = rec1a.buf;
   const before = kwpBuf.subarray(rec1a.start, rec1a.lidStart).toString('utf8');
   const after = kwpBuf.subarray(rec1a.lidEnd, rec1a.end).toString('utf8');
   // 反例必须越过新上限 0xffff（0x1a/0x21 按值定宽，pid≥0x100 走 2 字节 BE 属合法）。

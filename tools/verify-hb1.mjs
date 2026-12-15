@@ -142,24 +142,30 @@ L.push('=== HB-1 十条硬断言（PRD §3.1 HB-1 / §7 T5） ===');
     `9X6=${sum(b6)}/29 9X7=${sum(b7)}/41 tiers=${labels.join(',')}`);
 }
 
-// ── 07 gen=null / apply=false / runtimeModules:{} 归零 ───────────────
+// ── 07 仅 P1-02 的 4 个 modelAmbiguous 允许 gen=null/apply=false ─────
 {
-  const genNull = [], applyFalse = [], emptyRt = [];
+  const genNull = [], applyFalse = [], emptyRt = [], validAmbiguous = [];
   for (const [p, e] of Object.entries(allm.platforms || {})) {
     if (!e.gen) genNull.push(p);
     if (e.applyPlatformSysIds === false) applyFalse.push(p);
     if (!e.modules || Object.keys(e.modules).length === 0) emptyRt.push(p);
   }
   for (const [m, e] of Object.entries(allm.models || {})) {
-    if (e.applyPlatformSysIds === false) applyFalse.push(`model:${m}`);
-    if (!e.gen) genNull.push(`model:${m}`);
+    const ambiguous = e.confidence === 'modelAmbiguous'
+      && e.platform === null && e.gen === null && e.applyPlatformSysIds === false;
+    if (ambiguous) validAmbiguous.push(m);
+    else {
+      if (e.applyPlatformSysIds === false) applyFalse.push(`model:${m}`);
+      if (!e.gen) genNull.push(`model:${m}`);
+    }
   }
   const srcGen = readText('src/model-sysid-map.js') || '';
   const dsnEmpty = Object.values(dsn.platforms || {}).filter((e) => Object.keys(e.runtimeModules || {}).length === 0).length;
-  ok('HB1-T5-07 gen=null / apply=false / runtimeModules:{} 归零',
+  ok('HB1-T5-07 仅 4 个 modelAmbiguous 保留 gen=null/apply=false，其余与空表归零',
     genNull.length === 0 && applyFalse.length === 0 && emptyRt.length === 0 && dsnEmpty === 0
-      && !/apply=false/.test(JSON.stringify(allm)),
-    `genNull=${genNull.length} applyFalse=${applyFalse.length} 空modules=${emptyRt.length} dsn空表=${dsnEmpty} src长度=${srcGen.length}`);
+      && validAmbiguous.length === 4,
+    `ambiguous=${validAmbiguous.length} unexpectedGenNull=${genNull.length} unexpectedApplyFalse=${applyFalse.length}`
+      + ` 空modules=${emptyRt.length} dsn空表=${dsnEmpty} src长度=${srcGen.length}`);
 }
 
 // ── 08 17 槽 VIN TBB ────────────────────────────────────────────────

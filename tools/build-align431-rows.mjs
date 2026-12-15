@@ -148,16 +148,16 @@ const BASELINE_OVERRIDE = Object.freeze({
       { kind: 'evidence', file: 'GAP-INVENTORY-20261112.md', token: 'U-2 单一真值', note: 'BUCKET-LISTS 归桶依据 = U-2 单一真值表' },
       { kind: 'evidence', file: 'src/schema.js', token: 'extractField', note: '位域提取（bitsize>8 逐条）' },
     ] } },
-  80: { codePath: 'src/schema.js:decodeValue', evidence431: 'src/app.js:rangeHint(18407/18407)',
+  80: { codePath: 'src/schema.js:decodeValue', evidence431: 'src/app.js:rangeHint(13188/13188)',
     gate: 'tools/verify-u2-numbers.mjs', assertion: 'U2_D5_13873',
     check: { kind: 'all', of: [
-      { kind: 'evidence', file: 'src/app.js', token: '18407/18407', note: 'D-5 maxText 现值 18407/18407 一致（34 为历史值）' },
+      { kind: 'evidence', file: 'src/app.js', token: '13188/13188', note: 'D-5 maxText 平台 canonical 现值 13188/13188（18407 为历史副本口径）' },
       { kind: 'evidence', file: 'src/schema.js', token: 'decodeValue', note: 'D-5 按位宽显示上限 2^bitsize-1' },
     ] } },
-  81: { codePath: 'src/schema.js:canWrite', evidence431: 'data/menu-tree-v3.json:itemIdsBackfill',
+  81: { codePath: 'src/schema.js:canWrite', evidence431: 'data/menu-tree-v3.json:runtimeItemPolicy',
     gate: 'tools/verify-d3-id-union.py', assertion: 'D3_ID_UNION',
     check: { kind: 'all', of: [
-      { kind: 'evidence', file: 'data/menu-tree-v3.json', token: '"itemIdsBackfill"', note: '代码-数据断接：153 节点 itemIds 回填完成（500 截断归零）' },
+      { kind: 'evidence', file: 'data/menu-tree-v3.json', token: '"itemIdsEmbedded":false', note: 'P1-02：菜单树不再保存车型复制 itemIds，稳定 ID 由平台数据解析' },
       { kind: 'evidence', file: 'src/schema.js', token: 'canWrite', note: '写服务集闸（0x3B/0x2E）' },
     ] } },
 });
@@ -181,21 +181,21 @@ const DEFERRED_EVIDENCE = Object.freeze({
   READ_FRAME_ID: { file: 'src/coder.js', token: 'checkRx', note: '回帧 ID 硬校验（FilterId 语义）' },
   OEM_SESSION_EVIDENCE: { file: 'src/oem-session-table.js', token: 'OEM_SESSION_BY_SYSID', note: '逐 ECU 原厂会话静态表' },
   U2_NUMBER_DIFF_ZERO: { file: 'tools/verify-u2-numbers.mjs', token: 'measureNumberSources', note: 'U-2 权威数字清单动态机读，非硬编码' },
-  U2_D5_13873: { file: 'src/app.js', token: '18407/18407', note: 'D-5 maxText 现值 18407/18407 按位宽显示' },
-  U2_NAMESPACE_SEPARATED: { file: 'data/routines-verified.json', token: 'namespaces', note: 'D-2 67 menuId / 79 RID / 687 功能序列三命名空间独立' },
+  U2_D5_13873: { file: 'src/app.js', token: '13188/13188', note: 'D-5 maxText 平台 canonical 现值 13188/13188 按位宽显示' },
+  U2_NAMESPACE_SEPARATED: { file: 'data/routines-verified.json', token: 'namespaces', note: 'D-2 67 menuId / 79 RID / 1595 隔离符号三命名空间独立' },
   U1_TRIPLE_ZERO_MISSING: { file: 'tools/verify-u1-triple.mjs', token: 'carrierStatusOf', note: 'U-1 三件套按磁盘实况逐行重算' },
   'HB1-T5-01': { file: 'data/dsn-module-sysids.json', token: 'canonicalType', note: 'HB-1 9X6/9X7 canonicalType 严格超集' },
   OEM_DIFF_PROBE_PHASE: { file: 'src/app.js', token: 'probeChainFor', note: '②-a 探针阶段每候选 1 帧 221409/1A9F' },
   OEM_DIFF_IDENTITY_PHASE_2B: { file: 'src/coder.js', token: 'oemIdentityResponses', note: '②-b 身份裁决移到进模块后按 cat=0x60 四帧' },
   SEEDKEY_PRODUCTION_REACHABLE: { file: 'data/drivelinks.json', token: 'modeVerified', note: 'seed/key 生产链按记录复合低字节动态标注 modeVerified' },
   WRITE_GATE_13_CHECKS: { file: 'src/write-alignment.js', token: 'evaluateWriteAlignmentChecks', note: '13 项写对齐每次实跑重算' },
-  FEATURE_SET_FUNCSEQ: { file: 'data/special-function-map.json', token: 'sequenceCoverage', note: '687 条功能序列全量登记，悬空引用归零' },
-  FEATURE_SET_MEASURE: { file: 'data/measure.json', token: 'groupCap', note: 'measure 1719 全量按 app 现有上限分组' },
+  FEATURE_SET_FUNCSEQ: { file: 'data/special-function-map.json', token: '"mapped": 0', note: '1595 个功能符号全部隔离，0 executable / 0 菜单绑定' },
+  FEATURE_SET_MEASURE: { file: 'data/measure.json', token: '"groupCap":0', note: 'measure 49370 全量保留，由 UI 过滤后稳定分页' },
   FEATURE_SET_ROUTINES: { file: 'data/routines-verified.json', token: 'noRidEntries', note: 'noRid 16 条单列 + 79 RID 字节坐标' },
   FEATURE_SET_TOPJSON: { file: 'scripts/sync.mjs', token: 'SYNC_DATA_CONSISTENT', note: '顶层 json 差集显式归零' },
-  FEATURE_SET_TRUNC500: { file: 'data/menu-tree-v3.json', token: 'itemIdsBackfill', note: '153 个 500 截断节点回填完成' },
+  FEATURE_SET_TRUNC500: { file: 'data/menu-tree-v3.json', token: '"itemIdsEmbedded":false', note: '菜单树 variant-neutral，522449 条车型复制 itemIds 已移除' },
   NORID_STATIC_CARRIER: { file: 'data/routines-verified.json', token: 'noRidEntries', note: 'noRid 16 条 GAG 字节坐标静态载体' },
-  MENU_TREE_NO_TRUNCATION: { file: 'data/menu-tree-v3.json', token: 'itemIdsBackfill', note: 'menu-tree 500 截断归零且逐节点一致' },
+  MENU_TREE_NO_TRUNCATION: { file: 'data/menu-tree-v3.json', token: '"itemIdsEmbedded":false', note: 'menu-tree 改为 variant-neutral，itemIds 不再存车型副本' },
   UI_TEXT_GAG_IDX_COORD: { file: 'data/vehicle-id-type-map.json', token: 'menuTexts', note: 'GAG_TEXT_CN idx 1961..1992 32 条文本表 + TWIN_GROUPS 不承诺左右' },
 });
 
@@ -222,7 +222,7 @@ const IMPL_DEPENDENCIES = Object.freeze({
     { file: 'tools/verify-u2-numbers.mjs', token: 'U2_D5_13873' },
     { file: 'tools/verify-fullchain-audit.mjs', token: 'NORID_STATIC_CARRIER' },
     // 不再依赖本地 ignored 文件；使用 tracked --verify 载体（第 586 行同断言）。
-    { file: 'tools/build-routines-verified.py', token: 'MENU_911_681_TO_454_PROOF' },
+    { file: 'tools/build-routines-verified.py', token: 'D2_RID_79_79' },
     { file: GAP_FILE, token: 'U-2 单一真值' },
     { file: 'package.json', token: 'audit:align431' },
   ]),
@@ -787,7 +787,7 @@ const evidence = (note, file, token) => ({ kind: 'evidence', file, token, note }
   }
 }
 
-// ④ D-2 三命名空间（67 menuId / 79 通信 RID / 687 功能序列，各自标源）
+// ④ D-2 三命名空间（67 menuId / 79 通信 RID / 1595 隔离符号，各自标源）
 {
   // ★ QA R1 / G4+G6：每行给**与命名空间语义直接对应**的 token（不是 `functions`/`items` 这种出现即真的弱串）。
   const trip = [
@@ -796,7 +796,7 @@ const evidence = (note, file, token) => ({ kind: 'evidence', file, token, note }
     { k: 'RID', v: 'data/routines-verified.json:items', file: 'data/routines-verified.json',
       token: '"noRidEntries"', label: '79 条通信 RID（0x0–0xF021）', cp: 'src/app.js:runSequence' },
     { k: 'FUNCSEQ', v: 'data/function-sequences.json:functions', file: 'data/special-function-map.json',
-      token: '"sequenceCoverage":{"schemaVersion":1', label: '687 条功能序列', cp: 'src/schema.js:enumeratePages' },
+      token: '"mapped": 0', label: '1595 个功能符号（全部隔离，0 executable）', cp: 'src/function-sequence.js:assertExecutableSequence' },
   ];
   for (const t of trip) {
     add(`AD-D2-${t.k}`, 'D2-NAMESPACE', 'D-2 三命名空间分列', {
@@ -804,24 +804,24 @@ const evidence = (note, file, token) => ({ kind: 'evidence', file, token, note }
       evidence431: t.v,
       codePath: t.cp,
       gate: 'tools/verify-u2-numbers.mjs', assertion: 'U2_NAMESPACE_SEPARATED',
-      diffCmd: `node tools/verify-u2-numbers.mjs | grep -F '67/79/687'`,
+      diffCmd: `node tools/verify-u2-numbers.mjs | grep -F '67/79/1595'`,
       check: evidence(`${t.k} 命名空间专属标记（${t.token}）`, t.file, t.token),
     });
   }
 }
 
-// ⑤ D-5 18407（枚举 maxText 异常值：现值即实测值，不清洗；v0.8.5 数据全量重算后条目 13873→18407）
+// ⑤ D-5 13188（平台 canonical 编码池去重后的 maxText 现值）
 {
-  add('AD-D5-MAXTEXT', 'D5-MAXTEXT', 'D-5 枚举 18407 条 / 24 值', {
-    originalText: '18407 条 / 24 值由 GAG_EXPRESS.GAG.bin 46205 条 BitLength= 逐条复算 2^BitLength-1 → 18407/18407 一致；禁止清洗成自创值（34 为历史值）',
+  add('AD-D5-MAXTEXT', 'D5-MAXTEXT', 'D-5 枚举 13188 条 / 24 值', {
+    originalText: '平台 canonical 编码池去重后 maxText 现值 13188/13188 与记录 bitsize 一致；18407 为旧多车型副本口径，禁止继续吸收副本',
     evidence431: 'GAG_EXPRESS.GAG.bin:BitLength= 46205 条',
     codePath: 'src/coder.js:validateParam',
     gate: 'tools/verify-u2-numbers.mjs', assertion: 'U2_D5_13873',
-    diffCmd: 'node tools/verify-u2-numbers.mjs | grep -F 18407',
+    diffCmd: 'node tools/verify-u2-numbers.mjs | grep -F 13188',
     nextCarrier: 'T04：落盘 tools/export-enum-maxtext.py 静态表 + tools/verify-d5-maxtext.mjs 断言',
     scanCmd: scanCmdFor('D5', '34 条'),
     carrierPhase: 'T04',
-    check: deferred('D-5 18407/18407 静态复跑门禁待落盘', 'T04'),
+    check: deferred('D-5 13188/13188 静态复跑门禁待落盘', 'T04'),
   });
 }
 
@@ -943,8 +943,8 @@ const evidence = (note, file, token) => ({ kind: 'evidence', file, token, note }
   const fq = readJson('data/function-sequences.json');
   const me = readJson('data/measure.json');
   const five = [
-    { k: 'FUNCSEQ', label: 'function-sequences.json 687 条 → 489 条无任何 map 引用（UI 不可达）', ev: `data/function-sequences.json:count=${fq ? fq.count : 0}` },
-    { k: 'MEASURE', label: 'measure.json 1719 条 → app .slice(0,30) 仅 480 条可点击', ev: `data/measure.json:params=${me ? (me.params || []).length : 0}` },
+    { k: 'FUNCSEQ', label: 'function-sequences.json 1595 个符号全部隔离，0 executable 且 UI 只读', ev: `data/function-sequences.json:count=${fq ? fq.count : 0}` },
+    { k: 'MEASURE', label: 'measure.json 49370 条全量保留，UI 过滤后稳定分页不截断', ev: `data/measure.json:params=${me ? (me.params || []).length : 0}` },
     { k: 'ROUTINES', label: 'routines*.json / special-functions*.json app 零 fetch', ev: 'data/routines.json:params / data/special-functions.json:functions' },
     { k: 'TOPJSON', label: '顶层 27 个 json 不被 fetch', ev: 'data/menu-tree-v3.json:topLevel' },
     { k: 'TRUNC500', label: '500 截断本身（MENU.BIN u16 真实条目数，0x01F4 0 命中）', ev: 'MENU.BIN:u16 条目数' },
@@ -1056,17 +1056,17 @@ const evidence = (note, file, token) => ({ kind: 'evidence', file, token, note }
     check: evidence('门禁自证：7B 边界单帧 / 8B 起分段 / 11B / 71 个实测 DID 逐条拼回逐字节相等',
       'tools/verify-isotp-tx.mjs', 'ISOTP_TX_SEGMENTATION_OEM'),
   });
-  add('AD-BEHAV-78-SINGLE-SEND', 'BEHAVIOR-SESSION', '7F xx 78 语义：不重发、补保活续等', {
-    originalText: '7F xx 78 = ECU 已受理、正在处理：原请求只上总线 1 次，绝不重发；改为补保活 3E 00 续等，迟到的最终响应（正响应或非 78 的 NRC）上浮；保活自身回 7F 3E xx 不算失败。431 侧依据：全部 Resend Frame 串只挂在超时分支，Set7F78Ctrl 仅被 libOBD2_SPEC_APP.so 引用，2E/3B/27/17 无 SID 特判',
-    evidence431: 'libCOMM_ABSTRACT_LAYER.so:Resend Frame（仅超时分支）/ Set7F78Ctrl 导入方唯一',
+  add('AD-BEHAV-78-SINGLE-SEND', 'BEHAVIOR-SESSION', 'P2-01 7F xx 78：默认不重发、不补包外 3E00', {
+    originalText: '7F xx 78 在默认真车路径不得重发原请求，也不得依据 OUR_DESIGN 假设自动补 3E00；原帧只发 1 次、包外保活 0 次，直接以 CodingError(nrc=0x78) 上浮“结果不明/回读核验”。仅显式 engineeringKeepalive=true 的实验模式才保留旧续等，且日志标 OUR_DESIGN',
+    evidence431: 'libCOMM_ABSTRACT_LAYER.so:0x39510',
     codePath: 'src/coder.js:uds',
-    gate: 'tools/verify-keepalive-78.mjs', assertion: 'KEEPALIVE_78_SINGLE_SEND',
+    gate: 'tools/verify-keepalive-78.mjs', assertion: 'KEEPALIVE_78_DEFAULT_OFF',
     diffCmd: 'node tools/verify-keepalive-78.mjs',
-    nextCarrier: 'src/coder.js:pendingRounds 分支（78→78→6E 全链；31 01 的 pendingWait 作用域保持不变）',
+    nextCarrier: 'src/coder.js 默认失败分支 + 显式 engineeringKeepalive 工程分支',
     scanCmd: 'node -e "const s=require(\'fs\').readFileSync(\'src/coder.js\',\'utf8\');console.log(\'KEEPALIVE\',/KEEPALIVE_MS/.test(s))"',
     carrierPhase: 'T05',
-    check: evidence('门禁自证：写帧恰好 1 次 / 3E00 恰好 2 次 / 迟到 NRC 0x79 上浮 / 耗尽报「结果不明」时写帧仍为 1',
-      'tools/verify-keepalive-78.mjs', 'KEEPALIVE_78_SINGLE_SEND'),
+    check: evidence('门禁自证：默认写帧 1 次 / 3E00=0 / nrc=0x78；仅工程开关允许 3E00 续等',
+      'tools/verify-keepalive-78.mjs', 'KEEPALIVE_78_DEFAULT_OFF'),
   });
   add('AD-BEHAV-COMM-TIMEOUT', 'BEHAVIOR-TIMEOUT', '等待参数单一真值表（5000/8000/16000）', {
     originalText: '等待参数单一真值：LINK_DEFAULT 5000 / IDENTIFY 8000 / RESET 16000 ms，取自 libCOMM_ABSTRACT_LAYER.so 的 .data 全局 int（文件偏移 0xC2024 / VA 0xC3024，init 88 13 00 00 = 5000）；未知角色必须抛错、不得回落默认值；未定值的 5 处跨库候选列入 unresolvedCandidates，且必须证明 timeoutFor() 解析不到它们',

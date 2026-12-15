@@ -40,11 +40,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from package_container import verify_yzjm_file
 from reference_paths import add_analysis_to_path, reference_file
 
 ROOT = Path(__file__).resolve().parents[1]
 SYS = reference_file('decoded', 'PORSCHE_SYS_DATA.BIN')
-CMDGAG = reference_file('decoded', '例程导出.bin')
+RAW_SYS = reference_file('porche-v24.58', 'V24.58', 'PORSCHE_SYS_DATA.BIN')
+CMDGAG = reference_file('decoded', 'GAG_COMMAND.GAG.bin')
 OUT = ROOT / 'data' / 'sysdata-comm.json'
 
 add_analysis_to_path()
@@ -131,9 +133,12 @@ def parse_subs(b, co, n_off, subs_off, cat):
             cmds.append(struct.unpack_from('<I', b, q)[0])
             q += 4
         out.append({
+            'decodedOffset': p,
+            'recordLength': q - p,
             'tx': (tx_rx >> 16) >> 5,
             'rx': (tx_rx & 0xFFFF) >> 5,
             'raw': f'0x{tx_rx:08X}',
+            'pairRawHex': b[p:p + 8].hex(),
             'm': m,
             'cmds': [f'0x{c:08X}' for c in cmds],
         })
@@ -143,6 +148,7 @@ def parse_subs(b, co, n_off, subs_off, cat):
 
 def main():
     b = SYS.read_bytes()
+    container = verify_yzjm_file(RAW_SYS, SYS)
     look = load_cmd_dict()
     # 根表：[u8 count][[u8 type][u32 off]×count]
     n_root = b[0]
@@ -175,7 +181,10 @@ def main():
                     'cat': cat,
                     'commOff': f'0x{co:X}',
                     'sysDataOff': f'0x{so:X}',
+                    'decodedOffset': co,
+                    'rawOffset': co + 30,
                 }
+                blk['rawHeaderHex'] = b[co:co + 16].hex()
                 subs = None
                 if cat in (1, 2, 4):
                     if cat == 1:
@@ -226,6 +235,14 @@ def main():
     doc = {
         'schemaVersion': 1,
         'source': 'decoded PORSCHE_SYS_DATA.BIN comm 子表 + GetCommData @FILE:0x15580 逐指令语义',
+        'artifacts': {
+            'rawSha256': container['rawSha256'],
+            'decodedSha256': container['decodedSha256'],
+            'member': 'PORSCHE_SYS_DATA.BIN',
+            'rawOffsetForDecodedZero': 30,
+            'containerVerified': container['verified'],
+            'deviceIdArtifactSha256': container['deviceIdArtifactSha256'],
+        },
         'format': ('blocks[i].cat=类别（token+0x63d 值域 1/2/3/4/0x10/0x20/0x30/0x4F/0x50/0x60）；'
                    'subs[j].tx/rx=(A&0xFFFF>>5, C&0xFFFF>>5)（家族默认地址，实车对 DME/网关已证，'
                    'PSM 等 981 不符 → 只作参考不作权威）；cmds=命令 ID（u32）；'

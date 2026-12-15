@@ -153,7 +153,7 @@ record('INJECT_ANCHOR_SEED', read('src/seedkey.js').includes(seedMarker));
 record('INJECT_ANCHOR_NAME', read('src/seedkey-name-map.js').includes(nameMarker));
 record('INJECT_ANCHOR_DTC', read('src/dtc.js').includes(dtcMarker));
 
-/* ── ③ DTC：descriptor 驱动条长，未知 format fail-closed ────────────── */
+/* ── ③ DTC（P1-05）：descriptor 只决定真实记录边界；不猜 code/status ───── */
 const FORMAT1_BODY = [0x59, 0x02, 0x89, 0xC1, 0x11, 0x00, 0x22];
 const FORMAT1_DESC = { entryLen: 2, headerLen: 3, format: 1, count: null };
 const FORMAT2_BODY = [0x59, 0x02, 0x89, 0x00, 0xC7, 0x31, 0x04, 0x12, 0x08];
@@ -162,65 +162,71 @@ const FORMAT2_DESC = { entryLen: 3, headerLen: 3, format: 2, count: null };
 const samples = [
   {
     name: 'DTC_FORMAT1', body: FORMAT1_BODY, descriptor: FORMAT1_DESC,
-    expected: [{ code: 'U0001', status: 0x11 }, { code: 'P0000', status: 0x22 }],
+    records: 2,
   },
   {
     name: 'DTC_FORMAT2', body: FORMAT2_BODY, descriptor: FORMAT2_DESC,
-    expected: [{ code: 'P00C7', status: 0x31 }, { code: 'P0412', status: 0x08 }],
+    records: 2,
   },
   {
     name: 'DTC_FORMAT3_4B', body: [0x59, 0x02, 0x89, 0x00, 0xC7, 0x11, 0x91, 0x04, 0x12, 0x22, 0x08],
     descriptor: { entryLen: 4, headerLen: 3, format: 3, count: null },
-    expected: [{ code: 'P00C711', status: 0x91 }, { code: 'P041222', status: 0x08 }],
+    records: 2,
   },
   {
     // UDS 常见 3 字节条目：format=3 + entryLen=3 → 2B DTC + 1B status。
     name: 'DTC_FORMAT3_UDS3', body: [0x59, 0x02, 0x89, 0x00, 0xC7, 0x11, 0x04, 0x12, 0x22],
     descriptor: { entryLen: 3, headerLen: 3, format: 3, count: null },
-    expected: [{ code: 'P00C7', status: 0x11 }, { code: 'P0412', status: 0x22 }],
+    records: 2,
   },
   {
     // count 优先：body 里有 2 条，descriptor 说 1 条 → 只解析 1 条。
     name: 'DTC_COUNT_PRIORITY', body: FORMAT2_BODY,
     descriptor: { entryLen: 3, headerLen: 3, format: 2, count: 1 },
-    expected: [{ code: 'P00C7', status: 0x31 }],
+    records: 1,
   },
   {
     // headerLen 跳头：59 02 89 AA 之后才是数据。
     name: 'DTC_HEADER_LEN', body: [0x59, 0x02, 0x89, 0xAA, 0x00, 0xC7, 0x31],
     descriptor: { entryLen: 3, headerLen: 4, format: 2, count: null },
-    expected: [{ code: 'P00C7', status: 0x31 }],
+    records: 1,
   },
 ];
 
 for (const s of samples) {
   const r = parseDtcPayload(s.body, s.descriptor);
   same(`${s.name}_PROTOCOL`, r.protocol, 'uds');
-  same(`${s.name}_COUNT`, r.dtcs.length, s.expected.length);
-  same(`${s.name}_CODES`, r.dtcs.map((x) => x.code), s.expected.map((x) => x.code));
-  same(`${s.name}_STATUS`, r.dtcs.map((x) => x.status), s.expected.map((x) => x.status));
+  same(`${s.name}_RECORD_COUNT`, r.records.length, s.records);
+  same(`${s.name}_NO_GUESSED_CODES`, r.dtcs.length, 0);
+  same(`${s.name}_DECODED_FALSE`, r.decoded, false);
   same(`${s.name}_DESCRIPTOR_USED`, r.descriptorUsed, true);
+  same(`${s.name}_BOUNDARIES`, r.records.every((x, i) =>
+    x.offset === s.descriptor.headerLen + i * s.descriptor.entryLen
+      && x.bytes.length === s.descriptor.entryLen), true);
 }
 
 const unknownSample = parseDtcPayload(FORMAT2_BODY,
-  { entryLen: 3, headerLen: 3, format: 9, count: null });
+  { entryLen: 3, headerLen: 3, format: 13, count: null });
 same('DTC_UNKNOWN_FORMAT_PROTOCOL', unknownSample.protocol, 'unknown');
 same('DTC_UNKNOWN_FORMAT_DTCS', unknownSample.dtcs.length, 0);
 same('DTC_UNKNOWN_FORMAT_RAW', unknownSample.raw.map((x) => x.toString(16).padStart(2, '0')).join(' '),
   '59 02 89 00 c7 31 04 12 08');
 
 const fallbackUds = parseDtcPayload(FORMAT2_BODY);
-same('DTC_FALLBACK_UDS_PROTOCOL', fallbackUds.protocol, 'uds');
-same('DTC_FALLBACK_UDS_CODES', fallbackUds.dtcs.map((x) => x.code), ['P00C7', 'P0412']);
+same('DTC_FALLBACK_UDS_PROTOCOL', fallbackUds.protocol, 'unknown');
+same('DTC_FALLBACK_UDS_CODES', fallbackUds.dtcs.length, 0);
 same('DTC_FALLBACK_UDS_FLAG', fallbackUds.descriptorUsed, false);
 const fallbackKwp = parseDtcPayload([0x58, 0x02, 0x00, 0xC7, 0x31]);
-same('DTC_FALLBACK_KWP_PROTOCOL', fallbackKwp.protocol, 'kwp');
-same('DTC_FALLBACK_KWP_CODES', fallbackKwp.dtcs.map((x) => x.code), ['P00C7']);
+same('DTC_FALLBACK_KWP_PROTOCOL', fallbackKwp.protocol, 'unknown');
+same('DTC_FALLBACK_KWP_CODES', fallbackKwp.dtcs.length, 0);
 same('DTC_FALLBACK_KWP_FLAG', fallbackKwp.descriptorUsed, false);
 
 record('DTC_CALLSITE_DESCRIPTOR',
-  /parseDtcPayload\(r\.body,\s*\{\s*entryLen:\s*3,\s*headerLen:\s*dtcHeaderLen,\s*format:\s*2,\s*count:\s*null\s*\}\)/.test(norm(appSrc)));
-record('DTC_CALLSITE_HONESTY', appSrc.includes('不是从 ECU 动态读出的 descriptor'));
+  /descriptorFromTable|selectDtcDescriptor/.test(appSrc)
+  && /parseDtcPayload\(r\.body,\s*descriptor\)/.test(appSrc)
+  && !/entryLen:\s*3/.test(appSrc));
+record('DTC_CALLSITE_HONESTY',
+  appSrc.includes('缺少包内 DTC descriptor') && appSrc.includes('不做固定 3B 猜测'));
 
 /* ── 反例注入：临时 .mjs 模块，真执行后必须转红 ─────────────────────── */
 const tmp = mkdtempSync(join(tmpdir(), 'audit-fixes-v084-'));
@@ -254,9 +260,8 @@ try {
     ? injDtcMod.parseDtcPayload(FORMAT1_BODY, FORMAT1_DESC)
     : null;
   record('INJECT_DTC_ENTRYLEN3_RED',
-    Boolean(injectedFormat1) && (injectedFormat1.dtcs.length !== 2
-      || injectedFormat1.dtcs.some((d, i) => d.code !== samples[0].expected[i].code)),
-    `injected=${JSON.stringify(injectedFormat1 && injectedFormat1.dtcs.map((x) => x.code))}`);
+    Boolean(injectedFormat1) && injectedFormat1.records.length !== 2,
+    `injected=${JSON.stringify(injectedFormat1 && injectedFormat1.records.map((x) => x.hex))}`);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

@@ -30,6 +30,7 @@
  */
 
 import { extractField, injectField, decodeValue, encodeValue, canWrite, fieldInRange, READ_SIDS, WRITE_SIDS, writeLidBytes, SAFETY } from './schema.js';
+import { decodeRawValue, encodePhysicalValue, mergeMaskedRaw } from './value-codec.js';
 import { seedKeyProviderVerified } from './seedkey.js';
 import { oemSessionFor } from './oem-session-table.js';
 import {
@@ -40,7 +41,7 @@ import { needsSegmentation } from './isotp-tx.js';
 import { assertDrivableRoutine } from './routine-gate.js';
 
 // ═══════════════════════════════════════════════════════════════
-//  7F <sid> 78（responsePending）的续等参数
+//  7F <sid> 78（responsePending）的默认边界与实验续等参数
 //
 //  ⚠️⚠️ 这两个数的**定义**在 `src/comm-timeouts.js` 的 `OUR_DESIGN` 命名空间里
 //     （与 `EVIDENCE_OEM` 硬隔离），本文件只引用、不定义。看到它们不要在任何
@@ -55,7 +56,10 @@ import { assertDrivableRoutine } from './routine-gate.js';
 //      100% 位于序列索引 0、100% 在会话帧之前，即**只在建链时发一次**，
 //      处理过程中不保活。
 //
-//     KEEPALIVE_MS 的取值理由（ISO 14229-2 的 S3server = 5000ms 会话保持定时器）：
+//     P2-01：默认 `engineeringKeepalive=false`。收到 78 后不重发原请求、不发送
+//     包外 3E00、不自行延长等待；立即以 CodingError(nrc=0x78) 上报“结果不明/回读核验”。
+//
+//     KEEPALIVE_MS 仅服务显式 `engineeringKeepalive=true` 的 OUR_DESIGN 实验分支：
 //      取它的一半 2500ms 作保活节拍 —— 保证「ECU 判会话超时之前，我们一定先补过
 //      一次 3E 00」，同时两次保活之间不会把 CAN 打得太密。它**同时**决定
 //      「收到 78 之后等多久再去问一趟」，因此必须 ≤ S3/2，否则保活本身失效。
@@ -68,7 +72,7 @@ import { assertDrivableRoutine } from './routine-gate.js';
 //    · `coder.keepAliveMs = 10`   —— 实例级保活节拍
 //    · `uds(..., { maxPendingMs })` —— 单次调用的续等总上限
 //
-//  门禁：tools/verify-keepalive-78.mjs（6 条行为断言，断言名 KEEPALIVE_78_SINGLE_SEND）。
+//  门禁：tools/verify-keepalive-78.mjs（断言名 KEEPALIVE_78_DEFAULT_OFF）。
 // ═══════════════════════════════════════════════════════════════
 // 具名转出（保持既有 import 路径可用；取值的唯一定义仍在 comm-timeouts.js）
 export { KEEPALIVE_MS, MAX_PENDING_MS };
@@ -628,6 +632,9 @@ export class Coder {
     // ★ 2026-11-16 78 续等节拍（可读写）。取值定义在 comm-timeouts.js 的 OUR_DESIGN，
     //   实例级可覆盖：测试把它设成 10，避免一条用例白等 2.5s × N 轮。
     this.keepAliveMs = KEEPALIVE_MS;
+    // 包外 3E00 续等只在显式工程兼容模式启用。默认 false：收到首次 78
+    // 就上报“结果不明，回读核验”，不加发总线帧，也不延长等待。
+    this.engineeringKeepalive = false;
     // ★ 78 续等总上限（实例默认，单次调用可用 { maxPendingMs } 覆盖）。
     this.maxPendingMs = MAX_PENDING_MS;
     this.seedKeyProvider = null;   // ← 算法插槽
@@ -1542,6 +1549,7 @@ export class Coder {
     const posNum = (v) => (Number.isFinite(v) && v > 0 ? v : null);
     const kaMs = posNum(this.keepAliveMs) ?? KEEPALIVE_MS;
     const capMs = posNum(maxPendingMs) ?? posNum(this.maxPendingMs) ?? MAX_PENDING_MS;
+    const engineeringKeepalive = pendingWait === true && this.engineeringKeepalive === true;
 
     let deadline = Date.now() + Math.max(1000, timeoutMs);
     let pendingRounds = 0;          // 已收到的 `7F <sid> 78` 轮数
@@ -1639,14 +1647,15 @@ export class Coder {
       }
       if (nrc != null) {
         if (nrc === 0x78) {
-          if (!pendingWait) {
+          if (!engineeringKeepalive) {
             // 未声明续等的调用点（31 / 2F / 27 / 17 / 11 / 14 …）：78 **单发上浮**，
             // 本层不重发、不吞掉。例程层由 runRoutine 转 `31 03` 跟随轮询。
             throw new CodingError(
-              `服务 ${payloadHex} 回 7F ${hex2(reqSid)} 78（ECU 已受理、仍在处理）——`
-              + '本层不重发原帧；例程请走 31 03 跟随轮询，读写请回读核验', 0x78);
+              `服务 ${payloadHex} 回 7F ${hex2(reqSid)} 78（ECU 已受理、仍在处理）`
+              + `${pendingWait ? '，结果不明' : ''} —— 默认路径不发送包外 3E00、不重发原帧；`
+              + '例程请走 31 03 跟随轮询，读写请回读核验', 0x78);
           }
-          // 「ECU 已受理、正在处理」→ 延长等待，**不重发原帧**。
+          // 显式工程兼容模式才有下面的 OUR_DESIGN 续等；这不是原厂原始行为。
           if (pendingRounds === 0) {
             pendingCapAt = Date.now() + Math.max(1000, capMs);
           }
@@ -1656,7 +1665,7 @@ export class Coder {
             throw new CodingError(`${this.pendingTimeoutMessage(payloadHex, pendingRounds, kaMs)}`, 0x78);
           }
           this._trace(
-            `  (7F ${hex2(reqSid)} 78 响应挂起 —— 第 ${pendingRounds} 轮补 `
+            `  ([OUR_DESIGN] 7F ${hex2(reqSid)} 78 —— 第 ${pendingRounds} 轮补 `
             + `${KEEPALIVE_FRAME} 保活续等；原帧不重发)`);
           continue;
         }
@@ -1694,7 +1703,7 @@ export class Coder {
   pendingTimeoutMessage(payloadHex, rounds, kaMs = KEEPALIVE_MS) {
     return `服务 ${payloadHex} 结果不明（ECU 长时间处理未返回）→ 请回读核验，禁止自动重试`
       + `（已续等 ${rounds} 轮、共 ${rounds} 次 ${KEEPALIVE_FRAME} 保活`
-      + `（每轮 ${kaMs}ms）；原请求全程只发过 1 次，未重发）`;
+      + `（[OUR_DESIGN] 每轮 ${kaMs}ms）；原请求全程只发过 1 次，未重发）`;
   }
 
   /** 调试轨迹（可关） */
@@ -1907,6 +1916,26 @@ export class Coder {
       throw new CodingError(`当前 ECU 写流未验证，保持只读：${this.diagProfile?.reason || '缺少当前进程的运行验证'}`);
     }
     if (!dryRun) this.assertWriteRelease('applyChange');
+    if (!canWrite(p)) {
+      throw new CodingError(`参数 ${p?.name || p?.id || '(未命名)'} 未通过写入定义闸：` +
+        `${p?.modelAmbiguous ? '车型/变体归属未证明' : '写服务、LID 或公式未闭合'}，拒绝写入`);
+    }
+    // The UI parses physical text before calling Coder, while other callers
+    // can still pass raw bits directly.  Re-evaluate the package formula at
+    // this boundary so an unsupported / non-invertible formula can never
+    // reach security access or the wire even when the UI gate is bypassed.
+    if (p?.formulaId || p?.formulaDef || p?.formulaKind) {
+      const decoded = decodeRawValue(value, p);
+      if (!decoded.ok) {
+        throw new CodingError(`参数 ${p.name} 的公式值未闭合（${decoded.reason || 'raw-only'}），拒绝构写`);
+      }
+      const encoded = encodePhysicalValue(decoded.value, p);
+      const want = BigInt(value);
+      const got = encoded.ok ? BigInt(encoded.rawValue) : null;
+      if (!encoded.ok || got !== want) {
+        throw new CodingError(`参数 ${p.name} 的公式逆变换未通过（${encoded.reason || 'roundtrip-mismatch'}），拒绝构写`);
+      }
+    }
 
     // ★ LID 来自参数条目，绝不硬编码 —— 猜错 DID 会写坏别的块。
     const lidRaw = p.lid ?? p.did;
@@ -2001,7 +2030,14 @@ export class Coder {
     this._say(`  原字段值: ${decodeValue(p, oldField)}`);
 
     // 2. 计算新块
-    const after = injectField(before, p, value);
+    let writeFieldValue = value;
+    if (p?.formulaId || p?.formulaDef || p?.formulaKind) {
+      writeFieldValue = mergeMaskedRaw(oldField, value, p);
+      if (writeFieldValue == null) {
+        throw new CodingError(`参数 ${p.name} 的 BitMask 合并失败，拒绝构写`);
+      }
+    }
+    const after = injectField(before, p, writeFieldValue);
     if (!after) throw new CodingError('参数超出字段位宽或编码块长度');
     if (after.length !== before.length) throw new CodingError('长度变化异常');
 

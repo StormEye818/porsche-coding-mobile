@@ -4709,36 +4709,105 @@
   }
  },
  "models": {
-  "Boxster（981）": {
-   "platform": "9X1",
-   "gen": "0x0e",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 48
-  },
-  "Boxster（982）": {
-   "platform": "9X1",
-   "gen": "0x0e",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 48
-  },
-  "Boxster（986）": {
+  "911（996）": {
    "platform": "9X6",
+   "status": "verified",
    "gen": "0x01",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 29
   },
-  "Boxster（987）": {
+  "Boxster（986）": {
+   "platform": "9X6",
+   "status": "verified",
+   "gen": "0x01",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 29
+  },
+  "Cayenne-9PA（至2010年款止）": {
+   "platform": "E1",
+   "status": "verified",
+   "gen": "0x03",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 35
+  },
+  "911（997）": {
    "platform": "9X7",
+   "status": "verified",
    "gen": "0x05",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 40
   },
+  "Cayman（987）": {
+   "platform": "9X7",
+   "status": "verified",
+   "gen": "0x05",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 40
+  },
+  "Boxster（987）": {
+   "platform": "9X7",
+   "status": "verified",
+   "gen": "0x05",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 40
+  },
+  "Carrera GT": {
+   "platform": null,
+   "status": "modelAmbiguous",
+   "gen": null,
+   "confidence": "modelAmbiguous",
+   "applyPlatformSysIds": false,
+   "moduleCount": 0
+  },
+  "GT2（996）": {
+   "platform": null,
+   "status": "modelAmbiguous",
+   "gen": null,
+   "confidence": "modelAmbiguous",
+   "applyPlatformSysIds": false,
+   "moduleCount": 0
+  },
+  "GT3（996）": {
+   "platform": null,
+   "status": "modelAmbiguous",
+   "gen": null,
+   "confidence": "modelAmbiguous",
+   "applyPlatformSysIds": false,
+   "moduleCount": 0
+  },
+  "911（964/993）": {
+   "platform": null,
+   "status": "modelAmbiguous",
+   "gen": null,
+   "confidence": "modelAmbiguous",
+   "applyPlatformSysIds": false,
+   "moduleCount": 0
+  },
+  "Cayenne-92A（2011 - 2017）": {
+   "platform": "E2",
+   "status": "verified",
+   "gen": "0x0b",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 59
+  },
+  "Panamera-970（至2016年款止）": {
+   "platform": "G1",
+   "status": "verified",
+   "gen": "0x0c",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 46
+  },
   "Cayman（981）": {
    "platform": "9X1",
+   "status": "verified",
    "gen": "0x0e",
    "confidence": "high",
    "applyPlatformSysIds": true,
@@ -4746,143 +4815,99 @@
   },
   "Cayman（982）": {
    "platform": "9X1",
+   "status": "verified",
    "gen": "0x0e",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 48
   },
-  "Cayman（987）": {
-   "platform": "9X7",
-   "gen": "0x05",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 40
-  },
-  "Cayman GT4 Clubsport": {
+  "Boxster（981）": {
    "platform": "9X1",
+   "status": "verified",
    "gen": "0x0e",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 48
   },
-  "911（992）": {
-   "platform": "992",
-   "gen": "0x14",
+  "Boxster（982）": {
+   "platform": "9X1",
+   "status": "verified",
+   "gen": "0x0e",
    "confidence": "high",
    "applyPlatformSysIds": true,
-   "moduleCount": 58
+   "moduleCount": 48
   },
   "911（991）": {
    "platform": "9X1",
+   "status": "verified",
    "gen": "0x0e",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 48
-  },
-  "911（997）": {
-   "platform": "9X7",
-   "gen": "0x05",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 40
-  },
-  "911（996）": {
-   "platform": "9X6",
-   "gen": "0x01",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 29
-  },
-  "GT2（996）": {
-   "platform": "9X1",
-   "gen": "0x0e",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 48
-  },
-  "GT3（996）": {
-   "platform": "9X1",
-   "gen": "0x0e",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 48
-  },
-  "911（964/993）": {
-   "platform": "9X6",
-   "gen": "0x01",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 29
-  },
-  "Macan": {
-   "platform": "CAJUN",
-   "gen": "0x0f",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 55
-  },
-  "Cayenne-9PA（至2010年款止）": {
-   "platform": "G1",
-   "gen": "0x0c",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 46
-  },
-  "Cayenne-92A（2011 - 2017）": {
-   "platform": "G2",
-   "gen": "0x12",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 90
-  },
-  "Cayenne-9YA（自2018年款起）": {
-   "platform": "G3",
-   "gen": "0x16",
-   "confidence": "medium",
-   "applyPlatformSysIds": true,
-   "moduleCount": 64
-  },
-  "Panamera-970（至2016年款止）": {
-   "platform": "E1",
-   "gen": "0x03",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 35
-  },
-  "Panamera-971（2017-2024）": {
-   "platform": "E2",
-   "gen": "0x0b",
-   "confidence": "high",
-   "applyPlatformSysIds": true,
-   "moduleCount": 59
-  },
-  "Panamera-YA（自2024年款起）": {
-   "platform": "E3",
-   "gen": "0x12",
-   "confidence": "medium",
-   "applyPlatformSysIds": true,
-   "moduleCount": 84
   },
   "918 Spyder": {
    "platform": "918S",
+   "status": "verified",
    "gen": "0x10",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 28
   },
-  "Carrera GT": {
+  "Macan": {
+   "platform": "CAJUN",
+   "status": "verified",
+   "gen": "0x0f",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 55
+  },
+  "Cayenne-9YA（自2018年款起）": {
+   "platform": "E3",
+   "status": "verified",
+   "gen": "0x12",
+   "confidence": "medium",
+   "applyPlatformSysIds": true,
+   "moduleCount": 84
+  },
+  "Panamera-971（2017-2024）": {
+   "platform": "G2",
+   "status": "verified",
+   "gen": "0x12",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 90
+  },
+  "Cayman GT4 Clubsport": {
    "platform": "CS1",
+   "status": "verified",
    "gen": "0x13",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 14
   },
+  "911（992）": {
+   "platform": "992",
+   "status": "verified",
+   "gen": "0x14",
+   "confidence": "high",
+   "applyPlatformSysIds": true,
+   "moduleCount": 58
+  },
   "Taycan": {
    "platform": "J1",
+   "status": "verified",
    "gen": "0x15",
    "confidence": "high",
    "applyPlatformSysIds": true,
    "moduleCount": 69
+  },
+  "Panamera-YA（自2024年款起）": {
+   "platform": "G3",
+   "status": "verified",
+   "gen": "0x16",
+   "confidence": "medium",
+   "applyPlatformSysIds": true,
+   "moduleCount": 64
   }
  }
 }

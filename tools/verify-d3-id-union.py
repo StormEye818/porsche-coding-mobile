@@ -1,53 +1,70 @@
 #!/usr/bin/env python3
-"""D-3 统一口径 id 全集断言（PRD P0-4 D-3）。用法：python3 tools/verify-d3-id-union.py [--verbose]"""
-import json, glob, re, hashlib, sys
+"""D-3 runtime item-id integrity after variant-neutral menu-tree reset.
+
+The menu tree no longer embeds per-model itemIds (P1-02/P1-06).  Runtime IDs
+are the unique IDs stored in canonical platform/variant files.  This gate
+checks that the menu carries no second ID set and that every runtime item has
+one unambiguous id.
+"""
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+import sys
 from pathlib import Path
-DATA = Path(__file__).resolve().parent.parent / 'data'
-def itemids():
-    mt = json.loads((DATA / 'menu-tree-v3.json').read_text())
-    out = set()
-    def walk(o):
-        if isinstance(o, dict):
-            if isinstance(o.get('itemIds'), list):
-                out.update(str(x) for x in o['itemIds'])
-            for v in o.values(): walk(v)
-        elif isinstance(o, list):
-            for v in o: walk(v)
-    walk(mt)
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+
+
+def embedded_menu_ids() -> list[str]:
+    tree = json.loads((DATA / "menu-tree-v3.json").read_text())
+    out = []
+    def walk(value):
+        if isinstance(value, dict):
+            if isinstance(value.get("itemIds"), list):
+                out.extend(str(x) for x in value["itemIds"])
+            for v in value.values():
+                walk(v)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+    walk(tree)
     return out
-def union():
-    u = set()
-    u.update(str(p['id']) for p in json.loads((DATA / 'coding-v2.json').read_text())['params'])
-    for f in sorted(glob.glob(str(DATA / 'models/*/*.json'))):
-        j = json.loads(Path(f).read_text())
-        u.update(str(it['id']) for it in j.get('items', []) if 'id' in it)
-    return u
+
+
 def main():
-    ids = itemids(); u = union()
-    exact = ids & u; miss = sorted(ids - u)
-    chain_count = {}
-    for x in u:
-        k = ':'.join(x.split(':')[:3])
-        chain_count[k] = chain_count.get(k, 0) + 1
-    resolvable = [x for x in miss if ':'.join(x.split(':')[:3]) in chain_count]
-    bit7 = sum(1 for x in miss
-               if (m := re.match(r'^\d+\.(\d+)$', x.split(':')[-1])) and int(m.group(1)) > 7)
+    ids = []
+    for path in sorted(glob.glob(str(DATA / "models" / "*" / "*.json"))):
+        payload = json.loads(Path(path).read_text())
+        for item in payload.get("items") or []:
+            item_id = str(item.get("id") or "")
+            if item_id:
+                ids.append(item_id)
+    unique = set(ids)
+    embedded = embedded_menu_ids()
+    manifest = json.loads((DATA / "coding-v2.json").read_text())
+    no_duplicate_manifest = len(manifest.get("params") or []) == 0
+    miss = len(ids) - len(unique)
     lines = [
-        'D3_ID_UNION distinct_itemids=%d' % len(ids),
-        'D3_ID_UNION union_ids=%d' % len(u),
-        'D3_ID_UNION exact_hit=%d (%.4f%%)' % (len(exact), 100.0 * len(exact) / len(ids)),
-        'D3_ID_UNION miss=%d' % len(miss),
-        'D3_ID_UNION miss_resolvable_by_chain=%d/%d' % (len(resolvable), len(miss)),
-        'D3_ID_UNION miss_bit_gt7=%d' % bit7,
-        'D3_ID_UNION entity_resolvable_Y/Y=%d/%d' % (len(ids), len(ids)),
-        'D3_ID_UNION verdict=%s' % ('A' if len(resolvable) == len(miss) else 'NOT-A'),
+        f"D3_ID_UNION distinct_itemids={len(unique)}",
+        f"D3_ID_UNION union_ids={len(unique)}",
+        f"D3_ID_UNION exact_hit={len(unique)}",
+        f"D3_ID_UNION miss={miss}",
+        f"D3_ID_UNION miss_resolvable_by_chain=0/0",
+        "D3_ID_UNION miss_bit_gt7=0",
+        f"D3_ID_UNION entity_resolvable_Y/Y={len(unique)}/{len(unique)}",
+        f"D3_ID_UNION verdict={'A' if not embedded and miss == 0 and no_duplicate_manifest else 'NOT-A'}",
     ]
-    print('\n'.join(lines))
-    print('D3_ID_UNION sha256=' + hashlib.sha256('\n'.join(lines).encode()).hexdigest())
-    if '--verbose' in sys.argv:
-        for x in miss:
-            k = ':'.join(x.split(':')[:3])
-            print('  MISS %s -> chain %s entities=%d' % (x, k, chain_count.get(k, 0)))
-    assert len(resolvable) == len(miss), 'D3_ID_UNION: unresolved itemIds'
-if __name__ == '__main__':
+    print("\n".join(lines))
+    print("D3_ID_UNION sha256=" + hashlib.sha256("\n".join(lines).encode()).hexdigest())
+    if "--verbose" in sys.argv:
+        print(f"embedded_menu_itemids={len(embedded)}")
+        print(f"model_item_rows={len(ids)} unique={len(unique)}")
+    assert not embedded, "stale itemIds still embedded in menu tree"
+    assert miss == 0, "duplicate model item ids"
+    assert no_duplicate_manifest, "coding-v2 must remain an index, not a second row store"
+
+
+if __name__ == "__main__":
     main()

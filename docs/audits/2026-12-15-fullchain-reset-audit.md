@@ -6,19 +6,44 @@
 
 ## 修复实施记录（追加）
 
-2026-12-15 在 `develop` HEAD `e1b4204f` 的未提交工作树中先落地 Phase 0 和 P0
-可闭环部分，未改变下面原始审计结论的基线意义：
+2026-12-15 在 `develop`（基于 `c3439249`）完成本轮可安全收口部分；下面原始审计
+正文保留为基线记录，不改变其取证意义：
 
-- 真实端口默认进入写发布锁定；`Coder.writeRelease` 必须显式发布，模拟端口不冒充真车。
-- P0-01 的默认变体回退与身份阻断旁路已删除并补回归。
-- P0-03 的静默位掩码截断已删除；可表示性成为构帧不变量。
-- P0-02 的精确名称未验证 provider 旁路已关闭；包内 VA/签名/向量全量绑定仍未完成。
-- P0-04 的静态快照授权已删除，运行时授权只接受当前进程真实执行后铸造的证明；
-  期望帧从原始包字节重新生成与校验仍归 P1-06。
-- P1-01～P1-06、P2-01、P2-02 尚未关闭，因此本报告结论“不能宣称全链路对齐”
-  仍然有效，真实车写入继续阻止。
+- **真实写发布闸**：`Coder.writeRelease` 默认 `false`；真实端口在发帧前拒绝写类
+  SID，模拟端口只用于离线演示/回放，不冒充真车。
+- **P0-01（#10，已关闭）**：删除默认变体回退与身份阻断旁路；重进模块仍保持只读。
+- **P0-03（#11，已关闭）**：删除静默位掩码截断，可表示性成为构帧不变量。
+- **P0-02（#8，保持 open）**：精确名称未验证 provider 旁路已关闭；
+  函数 VA、签名哈希、seed 宽度与包内输入/输出向量的强制绑定仍未完成，纳入 #8。
+- **P0-04（#9，保持 open）**：静态快照授权已删除，运行时授权只接受当前进程真实
+  执行后铸造的证明；期望帧由原始包字节生成并全量校验仍未完成，纳入 #9。
+- **P1-01**：新增 `src/value-codec.js`，区分 raw/base type 与 physical/data type，
+  实现 `IDENTICAL / LINEAR / TEXTTABLE / SCALE-LINEAR / TAB-INTP`、大小端、BitMask、
+  文本/字节块、有符号/浮点往返；不支持或不可逆公式保持 raw-only 并拒写。
+- **P1-02**：删除 `isDefault` 车型吸收；运行时改为 14 个平台 canonical 目录、
+  2,589 变体 / 518,203 条记录，全部 `modelAmbiguous:true` 且 `canWrite=0`；
+  4 个平台无法唯一证明的车型继续显式 ambiguous。
+- **P1-03**：`data/bind-plan.json` 只保留 `commCat10` 静态 pair；
+  `data/bind-plan-derived.json` 独立并标 `notForRuntime:true`。130 个高风险 sysId
+  中 runtime 114、显式 fail-closed 16、未处置 0；623 个 sysId 无静默缺口。
+- **P1-04**：`data/function-sequences.json` 改为 1,595 个符号的纯隔离清单
+  （`executable:0`、`cmds:[]`），菜单实现映射不绑定未证明命令；
+  `src/function-sequence.js` 在会话/总线前拦截未证明序列。
+- **P1-05**：DTC 文本表按 `TCODE_CN.GAG` 重建 50,870 条并保留坐标；descriptor
+  由 `PORSCHE_SYS_DATA.BIN` 真实 8 字节结构解析（643 sysId / 597 default / 46 变体
+  消歧）。运行时按 `entryLen/headerLen/count` 切记录；12 个 format 分支在独立向量
+  落盘前保持 `decoded:false`，不把边界解析冒称语义解析。
+- **P1-06**：按 `libDEVICEID.so` 的 `keygen@0x70D4 / andr_memfread@0x7758` 重算 YZJM
+  并做全量字节比较；模型/测量/DTC/actuator/coding-v2 均带原始与解码坐标。
+  actuator 的 2,506 条目录改由当前 `ALL_ACTINFO.BIN` 9x1 块与 `DSTREAM_CN` 独立
+  枚举，不读取 git 历史或上一版产物。
+- **P2-01**：默认 `7F xx 78` 不重发、不补 `3E00`，以 `CodingError(nrc=0x78)` 返回
+  结果不明；只有显式工程开关保留 `OUR_DESIGN` 续等。
+- **P2-02**：测量页保留全量 49,370 条并改为 30 条稳定分页，移除数据层截断。
 
-回归入口：`node tools/verify-p0-reset-fixes.mjs`；同时已接入 `npm test`。
+新增回归入口 `node tools/verify-p1-p2-reset-fixes.mjs` 已接入 `npm test`；
+本轮审计账本为 123/123 行 A。P0-02/#8 与 P0-04/#9 未关闭，因此原始结论
+“不能宣称全链路对齐”仍有效，真实车辆写入继续 fail-closed。
 
 ## 结论
 

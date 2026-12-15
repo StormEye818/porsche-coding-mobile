@@ -7,7 +7,7 @@
  *   ② 与 data/comm-addr-table.json、data/bind-plan.json 双向核对；
  *   ③ 复算 623 / 408 / 296 / 172→0 / 302 / 281（大小写 + 0x 前缀归一）；
  *   ④ 校验 0x0e23 首选真值、0x0f4d 四元对象、Macan 0x0f23/0x0f34 双绑、
- *      Boxster/Cayman 文件集+items 签名校验、每条 cat=0x10 行带 provable。
+ *      平台 canonical 目录契约（不再按车型复制/合并数据集）、每条 cat=0x10 行带 provable。
  *
  * 反例注入必红：错 rx / 删 0x0e23 真值候选 / 删 0x0f4d 四元字段 /
  *   Macan 单绑 / 未做签名校验即允许合并。
@@ -354,42 +354,20 @@ assertEq('STATIC_TRUTH_SAME_BLOCKOFF_PAIR',
   (e59.blockOff || []).length > 0,
   `0x0e59=${JSON.stringify(e59.blockOff)} 0x0e5a=${JSON.stringify(e5a.blockOff)}`);
 
-// ⑫ Boxster/Cayman 文件集 + items 签名全等才允许合并（反例：986 vs 987）
-const mergePairs = [
-  ['Boxster_981_', 'Cayman_981_'],
-  ['Boxster_982_', 'Cayman_982_'],
-  ['Boxster_987_', 'Cayman_987_'],
-  ['Boxster_986_', 'Cayman_987_'],
-];
+// ⑫ P1-02：车型→平台关系由 MENU/SYSP 证明，平台数据只保存一份。
+// 不允许再按车型复制目录，也不允许用“文件集 + items 签名相同”暗中合并车型。
 const modelRoot = join(ROOT, 'data', 'models');
-const sigOf = (dir, file) => {
-  const items = JSON.parse(readFileSync(join(modelRoot, dir, file), 'utf8')).items || [];
-  return JSON.stringify(items.map((i) => [i.module, i.lid, i.readSid]));
-};
-const mergeProblems = [];
-for (const [left, right] of mergePairs) {
-  const aFiles = readdirSync(join(modelRoot, left)).filter((f) => f.endsWith('.json')).sort();
-  const bFiles = readdirSync(join(modelRoot, right)).filter((f) => f.endsWith('.json')).sort();
-  const onlyA = aFiles.filter((f) => !bFiles.includes(f));
-  const onlyB = bFiles.filter((f) => !aFiles.includes(f));
-  const shared = aFiles.filter((f) => bFiles.includes(f));
-  const sigDiff = shared.filter((f) => sigOf(left, f) !== sigOf(right, f));
-  const equal = onlyA.length === 0 && onlyB.length === 0 && sigDiff.length === 0;
-  const label = `${left}|${right}`;
-  const stored = (bp.datasetMerge || {})[label] || {};
-  if (stored.allowed !== equal || stored.signatureEqual !== equal ||
-      stored.fileSetEqual !== (onlyA.length === 0 && onlyB.length === 0) ||
-      stored.signatureDiff !== sigDiff.length) {
-    mergeProblems.push(`${label}:stored=${JSON.stringify(stored)} recomputed=${equal}`);
-  }
-}
+const modelDirs = readdirSync(modelRoot).sort();
+const canonicalPlatforms = Object.keys(allSysids.platforms || {}).sort();
+const oldModelDirs = modelDirs.filter((d) => /^(Boxster|Cayman|911|Macan|Cayenne|Panamera|Taycan)/i.test(d));
 const sourcePy = readText('tools/export-bind-plan.py');
-const hasSignatureCheck = sourcePy.includes('model_items_signature') &&
-  sourcePy.includes('signatureEqual') && sourcePy.includes('sig_diff');
-assertEq('STATIC_TRUTH_DATASET_SIGNATURE_EQUAL',
-  mergeProblems.length === 0 && hasSignatureCheck && (bp.datasetMerge || {})['Boxster_981_|Cayman_981_']?.allowed === true &&
-  (bp.datasetMerge || {})['Boxster_986_|Cayman_987_']?.allowed === false,
-  `problems=${mergeProblems.length} hasSignatureCheck=${hasSignatureCheck}`);
+const noCopyMerge = !('datasetMerge' in bp)
+  && !sourcePy.includes('dataset_merge_policy')
+  && !sourcePy.includes('model_items_signature');
+assertEq('STATIC_TRUTH_PLATFORM_CANONICAL_MODELS',
+  JSON.stringify(modelDirs) === JSON.stringify(canonicalPlatforms)
+    && oldModelDirs.length === 0 && noCopyMerge,
+  `dirs=${modelDirs.join(',')} oldModelDirs=${oldModelDirs.length} noCopyMerge=${noCopyMerge}`);
 
 const failed = results.filter((r) => !r.ok).length;
 console.log(failed ? `STATIC_TRUTH_FAIL failed=${failed} total=${results.length}` : `STATIC_TRUTH_PASS count=${results.length}`);

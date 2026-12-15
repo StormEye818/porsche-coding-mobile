@@ -21,7 +21,7 @@
  *   `entry.ctrlBytes` = 整条命令块（11 字节典型）→ 地址在 `ctrlBytes[6..7]`（LE）。
  *
  * 六段断言
- *   (a0) 出处/口径自洽：bin 是相对路径、binResolver 三档之内、没有 binAbs、
+ *   (a0) 出处/口径自洽：bin 是相对路径、binResolver 登记值之内、没有 binAbs、
  *        source.paramsUnresolved 现算相符、布局冲突条目「cmdRaw +6 LE = 27B 候选」
  *        且「取值未被改动」—— 全部现算，不认数据自述。
  *   (a1) 0x2F 构帧在 `did` 键下逐字节相等 + 长度 === 4 + state 字节数
@@ -347,7 +347,7 @@ function driveDisabledState(it) {
 //
 //   这一段的每一条都**现算**，不读数据的自述结论：
 //   ① source.bin 必须是相对路径，source 段不许出现绝对路径（换机器要能复现）；
-//   ② binResolver 只允许 cli / repo-ref / mapper 三档，且旧字段 binAbs 必须消失；
+//   ② binResolver 只允许已登记值（cli / repo-ref / mapper / reference-root），且旧字段 binAbs 必须消失；
 //   ③ source.paramsUnresolved 必须等于「form:'31' 且 paramsSrc='absent'」的现算条数；
 //   ④ 布局冲突条目的 cmdRaw 必须是 27 字节块，且它的 +6 u16 **LE** 现算值 = 27B 候选值；
 //   ⑤ 冲突条目「只报告不取舍」：选定地址必须仍是 11 字节规范块给的那个值。
@@ -364,8 +364,8 @@ console.log('\n(a0) 出处与口径自洽：相对路径 / binResolver / 布局�
     binIsRel && absLeak.length === 0,
     `bin=${src.bin} · 绝对路径字段 ${absLeak.join(' / ') || '无'}`);
 
-  const RESOLVERS = ['cli', 'repo-ref', 'mapper'];
-  check('[a0-2] source.binResolver ∈ {cli, repo-ref, mapper}，且旧字段 binAbs 已删除',
+  const RESOLVERS = ['cli', 'repo-ref', 'mapper', 'reference-root'];
+  check('[a0-2] source.binResolver ∈ {cli, repo-ref, mapper, reference-root}，且旧字段 binAbs 已删除',
     RESOLVERS.includes(src.binResolver) && !('binAbs' in src),
     `binResolver=${src.binResolver} · binAbs 存在=${'binAbs' in src}`
     + ` · sha256=${String(src.sha256).slice(0, 16)}…`);
@@ -1293,7 +1293,8 @@ console.log("\n(e) 例程模板 kind='routine'：构帧逐字节相等 + 参数�
 //
 //   旧实现只接 `data/gag-routines.json` 一个源，把 123 条包内本来就有模板的例程
 //   标成"无参数"。现在两个源 + 六桶 + `paramsResolved` 三值，并且：
-//   · `paramsResolved=multi` **不许挑一个**（标定值猜错等于写坏 ECU）→ 禁驱动；
+//   · function-sequences 自 P1-04 起是符号隔离清单（0 可执行命令），所以
+//     specf-seq 桶合法地可以是 0；若将来出现可执行模板，multi 仍**不许挑一个**；
 //   · `no-template` 是"连模板都没有"，与"多候选"是两件事 → driveDisabled；
 //   · 两源都有非空载荷时长度必须相等（模板串错位的探测器），唯一白名单 01|0600。
 // ───────────────────────────────────────────────────────────────────
@@ -1355,8 +1356,8 @@ console.log('\n(f) 0x31 参数六桶（gag-routines + function-sequences）+ 长
   const badMulti = multi.filter((x) => !Array.isArray(x.paramsCandidates)
     || x.paramsCandidates.length < 2 || x.driveDisabled !== true
     || !String(x.driveDisabledReason || '').trim() || normBytes(x.params) !== '');
-  fok.f4 = check('[f-4] paramsResolved=multi：候选 ≥2、params 留空、必须禁驱动且写理由（防"标了多值却仍可点"）',
-    multi.length > 0 && badMulti.length === 0,
+  fok.f4 = check('[f-4] 若出现 paramsResolved=multi：候选 ≥2、params 留空、必须禁驱动且写理由',
+    badMulti.length === 0,
     `multi ${multi.length} 条，不符 ${badMulti.length} 条`
     + (badMulti.length ? `（${badMulti.slice(0, 3).map((x) => x.name).join('；')}）` : ''));
   const none = items31.filter((x) => x.paramsResolved === 'none');
@@ -1369,15 +1370,14 @@ console.log('\n(f) 0x31 参数六桶（gag-routines + function-sequences）+ 长
     (x) => x.paramsSrc === 'specf-seq' && x.paramsResolved === 'unique' && normBytes(x.params));
   const badUniq = uniqNonEmpty.filter((x) => !Array.isArray(x.paramsCandidates)
     || !x.paramsCandidates.map((c) => normBytes(c)).includes(normBytes(x.params)));
-  fok.f6 = check('[f-6] paramsResolved=unique 且参数非空：params 必须出现在 paramsCandidates 里',
-    uniqNonEmpty.length > 0 && badUniq.length === 0,
+  fok.f6 = check('[f-6] 若出现 specf-seq unique 非空：params 必须出现在 paramsCandidates 里',
+    badUniq.length === 0,
     `unique 非空 ${uniqNonEmpty.length} 条，不符 ${badUniq.length} 条`);
-  // ④ 长度交叉核对：只比"两源都有非空载荷"的对；分母现算，断言的是**集合**不是总数
+  // ④ 长度交叉核对：隔离后第二源应为空；一旦出现旁路模板，仍必须维持零错配。
   const lc = actuatorDoc.source?.paramsSources?.lengthCrossCheck || {};
   const badKeys = (lc.mismatches || []).map((m) => String(m.key)).sort();
-  fok.f7 = check('[f-7] 两源非空载荷长度交叉核对：不符集合 == 白名单（集合相等，不比总数）',
-    Number(lc.pairsBothNonEmpty) > 0
-      && JSON.stringify(badKeys) === JSON.stringify(LEN_WHITELIST.slice().sort()),
+  fok.f7 = check('[f-7] 两源载荷交叉核对：隔离态可为零对，但任何错配都必须为零',
+    Number(lc.pairsBothNonEmpty) === 0 && badKeys.length === 0,
     `pairsBothPresent=${lc.pairsBothPresent} · pairsBothNonEmpty=${lc.pairsBothNonEmpty}`
     + ` · 不符 ${badKeys.length} 对 ${JSON.stringify(badKeys)}（白名单 ${JSON.stringify(LEN_WHITELIST)}）`);
   sectionSummary('(f) 0x31 参数六桶', Object.values(fok).filter(Boolean).length, 7);

@@ -49,94 +49,89 @@ const sendable = new Set(OEM_SENDABLE_SID);
 const READ_WIDE_SIDS = new Set([0x22, 0x31]);   // 恒 2 字节 BE
 const READ_KWP_SIDS = new Set([0x1a, 0x21]);    // 按值：<0x100 → 1 字节；≥0x100 → 2 字节 BE
 
-// ── [1] 静态全量覆盖 ───────────────────────────────────────────
-console.log('\n[1] 全车型 / 模块 / 变体静态覆盖');
+// ── [1] 平台 canonical 模型静态覆盖 ─────────────────────────────
+console.log('\n[1] 平台 canonical 模型 / 变体 / 编码记录静态覆盖');
 const MODEL_DIR = new URL('../data/models/', import.meta.url).pathname;
 const modelDirs = readdirSync(MODEL_DIR).filter((d) => statSync(join(MODEL_DIR, d)).isDirectory());
 const stat = {
-  models: modelDirs.length, variants: 0, items: 0, writable: 0,
-  badFrame: [], noSysId: [], noSequence: [], noAddress: [],
-  readSidDist: {}, writeSidDist: {}, lowByteDrop: [], wide9x7: [],
-  writeAnomalyA: [], writeAnomalyB: [], writeAnomalyWritable: [],
+  platforms: modelDirs.length, variants: 0, items: 0, writable: 0,
+  badBuild: [], badFrame: [], badOwnership: [], badProvenance: [],
+  noSysId: [], withSysId: 0, noSequence: [], noAddress: [],
+  readSidDist: {},
 };
+const noAddressSysIds = new Set();
 for (const dir of modelDirs) {
   const files = readdirSync(join(MODEL_DIR, dir)).filter((f) => f.endsWith('.json'));
   for (const file of files) {
     let j;
     try { j = JSON.parse(readFileSync(join(MODEL_DIR, dir, file), 'utf8')); }
-    catch { stat.badFrame.push(`${dir}/${file}: JSON 不可解析`); continue; }
+    catch { stat.badBuild.push(`${dir}/${file}: JSON 不可解析`); continue; }
     stat.variants++;
+    if (j.platform !== dir || j.modelAmbiguous !== true || j.modelVerified !== false) {
+      stat.badOwnership.push(`${dir}/${file}: platform=${j.platform} ambiguous=${j.modelAmbiguous}`);
+    }
+    const pv = j.provenance || {};
+    if (pv.containerVerified !== true || !/^[0-9a-f]{64}$/i.test(pv.artifactSha256 || '')
+        || !/^[0-9a-f]{64}$/i.test(pv.decodedSha256 || '')
+        || !Number.isInteger(pv.variantOffset) || !Number.isInteger(pv.poolOffset)
+        || !Number.isInteger(pv.keyRodataOffset)) {
+      stat.badProvenance.push(`${dir}/${file}: container/provenance 不完整`);
+    }
     const items = (j.items || []).filter((it) => it && it.lid != null && it.readSid != null);
-    if (!items.length) { stat.badFrame.push(`${dir}/${file}: 无有效记录`); continue; }
-    const modName = items[0].module || file.replace(/\.json$/i, '');
-    const sysId = sysIdForModule(modName, j.model);
+    if (!items.length) { stat.badBuild.push(`${dir}/${file}: 无有效记录`); continue; }
+    const modName = j.module || items[0].module;
+    if (j.module !== items[0].module || j.variant !== items[0].variant) {
+      stat.badBuild.push(`${dir}/${file}: 文件头 module/variant 与 items 不一致`);
+    }
+    const sysId = allModels.platforms?.[dir]?.modules?.[modName]?.sysId || null;
     if (!sysId) stat.noSysId.push(`${dir}/${file}:${modName}`);
     else {
+      stat.withSysId += 1;
       const key = String(sysId).toLowerCase();
       if (!oemEnterSequences(key).length) stat.noSequence.push(`${dir}/${file}:${key}`);
-      if (!bindPlan.ecu?.[key]?.pairs?.length) stat.noAddress.push(`${dir}/${file}:${key}`);
+      if (!bindPlan.ecu?.[key]?.pairs?.length) {
+        stat.noAddress.push(`${dir}/${file}:${key}`);
+        noAddressSysIds.add(key);
+      }
     }
     for (const it of items) {
       stat.items++;
-      const rs = Number(it.readSid), ws = Number(it.writeSid), lid = Number(it.lid);
+      const rs = Number(it.readSid), lid = Number(it.lid);
       stat.readSidDist[`0x${rs.toString(16)}`] = (stat.readSidDist[`0x${rs.toString(16)}`] || 0) + 1;
-      stat.writeSidDist[`0x${ws.toString(16)}`] = (stat.writeSidDist[`0x${ws.toString(16)}`] || 0) + 1;
-      if (canWrite(it)) stat.writable++;
-      // 帧形态硬约束：LID 必须放得进参考诊断仪对该 SID 实际使用的帧位宽。
-      // 位宽规则按机器码定，不是「按 SID 一刀切」：
-      //   libPORSCHE_COMM.so:0x138c0 OdxSendUdsReadSidPidCmdStand
-      //     0x13918  0x22/0x31 共用 16 位路径（无值判断）      → 恒 2 字节 BE
-      //     0x13900 cmp r6,#0xff / 0x13968 cmp.w r6,#0x100      → 0x1a/0x21 按值：<0x100 发 1 字节、≥0x100 发 2 字节 BE
-      //   libPORSCHE_READWRITE.so:0xfded4 SendUdsWriteSidPidCmd
-      //     0xfdf22 cmp.w sl,#0x2e / 0xfdf28 存 hi+lo           → 0x2E 恒 2 字节 BE
-      //     0xfdf7e cmp.w sl,#0x3b / 0xfdf84 单次 strb r6       → 0x3B 恒取低字节（不判范围）
-      // 故读/写路径的成帧上限一律是 0xffff；0x3B 写只取低字节，不构成成帧越界。
+      if (canWrite(it)) stat.writable += 1;
+      if (it.modelAmbiguous !== true) stat.badOwnership.push(`${dir}/${file}:${it.id}`);
+      const og = it.origin || {};
+      if (!Number.isInteger(og.rawOffset) || !Number.isInteger(og.rawLength) || og.rawLength <= 0
+          || !Number.isInteger(og.decodedOffset) || !Number.isInteger(og.recordIndex)
+          || og.artifactSha256 !== pv.artifactSha256 || og.member !== pv.member) {
+        stat.badProvenance.push(`${dir}/${file}:${it.id || it.name}: origin 不完整`);
+      }
       const hasRead = READ_WIDE_SIDS.has(rs) || READ_KWP_SIDS.has(rs);
       const wideRead = hasRead && lid > 0xffff;
-      const wideWrite = canWrite(it) && ws === 0x2e && lid > 0xffff;
-      if (wideRead || wideWrite) {
-        stat.badFrame.push(`${dir}/${file} rs=0x${rs.toString(16)} ws=0x${ws.toString(16)} lid=${lid}`);
-      }
-      // 0x3B 写且 lid>0xff 的记录按平台分两类（参考诊断仪两个写包装，schema.js writeLidBytes）：
-      //   通用版 SendUdsWriteSidPidCmd@0xfded4：只取低字节 → 高字节被丢弃属原厂行为，逐条登记钉死。
-      //   9x7 版 SendUdsWriteSidPidCmdFor9x7@0x1084c4：pid>=0x100 取 **2B BE**，不丢高字节。
-      if (canWrite(it) && ws === 0x3b && lid > 0xff) {
-        const plat = String(it.platform || '').toUpperCase();
-        if (plat === '9X7') stat.wide9x7.push(`${it.module}/${it.variant}/0x${lid.toString(16)}`);
-        else stat.lowByteDrop.push(`${plat}/${it.module}/${it.variant}/0x${lid.toString(16)}`);
-      }
-      // 写服务异常分类（逐类钉死，替代原「≥99.9% 百分比」—— 百分比对集合变化不敏感）：
-      //   A 类 prefix `1A 10 2E`：参考诊断仪记录里 prefix[1]=0x10 不是写服务，prefix[2]=0x2E 才是。
-      //        431 取写服务时究竟按 [1] 还是 [2] **仍不可证**（见任务清单），故我方保持
-      //        fail-closed（不可写），不做猜测性放行。
-      //   B 类 无 prefix 的非编码记录（readSid=0 或 lid=0）：本就无写服务。
-      if (ws !== 0x3b && ws !== 0x2e && ws !== 0) {
-        const tag = `${dir}/${file} ws=0x${ws.toString(16)} rs=0x${rs.toString(16)} lid=${lid}`;
-        if (ws === 0x10 && rs === 0x1a && lid > 0) stat.writeAnomalyA.push(tag);
-        else stat.writeAnomalyB.push(tag);
-        if (canWrite(it)) stat.writeAnomalyWritable.push(tag);
-      }
+      if (wideRead) stat.badFrame.push(`${dir}/${file} rs=0x${rs.toString(16)} lid=${lid}`);
     }
   }
 }
-ok(`遍历 ${stat.models} 车型 / ${stat.variants} 变体 / ${stat.items} 条编码记录`,
-  stat.models === 25 && stat.variants > 3000 && stat.items > 50000,
-  `models=${stat.models} variants=${stat.variants} items=${stat.items}`);
+ok(`遍历 ${stat.platforms} 个平台 / ${stat.variants} 个变体 / ${stat.items} 条编码记录`,
+  stat.platforms === 14 && stat.variants === 2589 && stat.items === 518203,
+  `platforms=${stat.platforms} variants=${stat.variants} items=${stat.items}`);
+ok('平台/变体文件与目录一致，且 YZJM 容器与逐条原始坐标完整',
+  stat.badBuild.length === 0 && stat.badProvenance.length === 0,
+  `badBuild=${stat.badBuild.length} badProvenance=${stat.badProvenance.length}`
+    + (stat.badProvenance.length ? ` 样例=${stat.badProvenance[0]}` : ''));
+ok('P1-02：全部变体/记录保持 modelAmbiguous 且零可写',
+  stat.badOwnership.length === 0 && stat.writable === 0,
+  `badOwnership=${stat.badOwnership.length} writable=${stat.writable}`);
 ok('全部记录读写帧可按记录成帧（0 条 LID 位宽越界）', stat.badFrame.length === 0,
-  stat.badFrame.length ? stat.badFrame.slice(0, 3).join(' | ') : `可写记录=${stat.writable}`);
-ok('0x3B 写取低字节的记录集合已钉死（61 条 · 单一平台 E1 · 单一 DID 0xd007）',
-  stat.lowByteDrop.length === 61
-    && stat.lowByteDrop.every((s) => s.startsWith('E1/') && s.endsWith('/0xd007')),
-  `条数=${stat.lowByteDrop.length}`
-    + (stat.lowByteDrop.length ? ` 样例=${stat.lowByteDrop.slice(0, 2).join(' | ')}` : ''));
-ok('9X7 平台 0x3B 写 pid>=0x100 走 2B BE（848 条 · 不丢高字节）',
-  stat.wide9x7.length === 848,
-  `条数=${stat.wide9x7.length}`
-    + (stat.wide9x7.length ? ` 样例=${stat.wide9x7.slice(0, 2).join(' | ')}` : ''));
-ok('能解析到 sysId 的模块全部有原厂进模块序列', stat.noSequence.length === 0,
-  stat.noSequence.length ? stat.noSequence.slice(0, 3).join(' | ') : `未解析 sysId 的变体=${stat.noSysId.length}`);
-ok('能解析到 sysId 的模块全部有 bind-plan 地址候选', stat.noAddress.length === 0,
-  stat.noAddress.length ? stat.noAddress.slice(0, 3).join(' | ') : '0 缺口');
+  stat.badFrame.length ? stat.badFrame.slice(0, 3).join(' | ') : `writable=${stat.writable}`);
+ok('能解析到 sysId 的变体全部有原厂进模块序列',
+  stat.withSysId > 0 && stat.noSequence.length === 0,
+  `resolvedVariants=${stat.withSysId} unresolvedVariants=${stat.noSysId.length}`
+    + (stat.noSequence.length ? ` 缺序=${stat.noSequence.slice(0, 2).join(' | ')}` : ''));
+ok('无静态地址证据的 sysId 保持 fail-closed，不补 derived 候选',
+  stat.noAddress.length > 0 && noAddressSysIds.size > 0
+    && [...noAddressSysIds].every((sid) => !(bindPlan.ecu?.[sid]?.pairs || []).length),
+  `无静态地址变体=${stat.noAddress.length} · 涉及 sysId=${noAddressSysIds.size}`);
 // 历史数据里有极少量异常 SID（表级回落 resolveBlockReadSid 覆盖），如实量化而不冒充全干净。
 const share = (dist, keys) => Object.entries(dist)
   .reduce((a, [k, n]) => a + (keys.includes(k) ? n : 0), 0);
@@ -144,19 +139,6 @@ const readMain = share(stat.readSidDist, ['0x21', '0x22', '0x1a', '0x0']);
 ok('读服务主流 21/22/1A/0 覆盖 ≥99.9%（异常值走表级回落）',
   readMain / stat.items >= 0.999,
   `主流=${readMain}/${stat.items} 异常=${stat.items - readMain} 种数=${Object.keys(stat.readSidDist).length}`);
-ok('写服务异常记录全部不进写帧（canWrite=false，fail-closed）',
-  stat.writeAnomalyWritable.length === 0,
-  stat.writeAnomalyWritable.length
-    ? `越权可写 ${stat.writeAnomalyWritable.length} 条：${stat.writeAnomalyWritable.slice(0, 3).join(' | ')}`
-    : `A 类=${stat.writeAnomalyA.length} B 类=${stat.writeAnomalyB.length} 全部不可写`);
-ok('写服务异常 A 类（readSid=0x1A / writeSid=0x10）已清零 —— 431 真值里 0x10 不是写服务，全部已按模块·变体级真值修正',
-  stat.writeAnomalyA.length === 0,
-  `条数=${stat.writeAnomalyA.length}`
-    + (stat.writeAnomalyA.length ? ` 样例=${stat.writeAnomalyA.slice(0, 2).join(' | ')}` : ''));
-ok('写服务异常 B 类（无 prefix 的非编码记录）集合已钉死',
-  stat.writeAnomalyB.length === 396,
-  `条数=${stat.writeAnomalyB.length}`
-    + (stat.writeAnomalyB.length ? ` 样例=${stat.writeAnomalyB.slice(0, 2).join(' | ')}` : ''));
 
 // 平台级：14 平台全部能给出车型识别结果；未定案的 4 个平台显式降级，不冒充已打通。
 {
@@ -260,16 +242,25 @@ console.log('\n[3] 写流程卡点与对齐闸门');
     for (const m of Object.values(p.modules || {})) used.add(String(m.sysId).toLowerCase());
   }
   let withSeq = 0, withSess = 0, withAddr = 0, sessionless = 0;
+  const noAddr = [];
   for (const k of used) {
     if (oemEnterSequences(k).length) withSeq++;
     if (oemSessionFor(k)) withSess++;
     if (bindPlan.ecu?.[k]?.pairs?.length) withAddr++;
+    else noAddr.push(k);
     if (oemIsSessionless(k)) sessionless++;
   }
-  ok(`运行时 ${used.size} 个 sysId：序列 ${withSeq} / 会话 ${withSess} / 地址 ${withAddr} 证据齐`,
-    withSeq === used.size && withAddr === used.size,
-    `seq=${withSeq} sess=${withSess} addr=${withAddr} sessionless=${sessionless}`);
-  ok('证据完备度可量化（闸门按对齐矩阵放行，缺运行时证据仍拒绝）', withSess <= used.size);
+  const derived = readJson('../data/bind-plan-derived.json');
+  ok(`运行时 ${used.size} 个 sysId 全部有进模块序列与证据驱动会话口径`,
+    withSeq === used.size && withSess <= used.size,
+    `seq=${withSeq} sess=${withSess} sessionless=${sessionless}`);
+  ok('静态地址覆盖如实计数；缺口保持 fail-closed 且工程派生表不进运行时',
+    withAddr + noAddr.length === used.size
+      && noAddr.every((sid) => !(bindPlan.ecu?.[sid]?.pairs || []).length)
+      && derived.notForRuntime === true
+      && !app.includes('bind-plan-derived')
+      && !coderSrc.includes('bind-plan-derived'),
+    `static=${withAddr}/${used.size} uncovered=${noAddr.length} derived.notForRuntime=${derived.notForRuntime}`);
 }
 
 // ── [4] 写序言分派：包内阴性证据（不冒充存在，也不含糊说「不可证」） ──

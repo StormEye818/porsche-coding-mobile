@@ -100,15 +100,21 @@ ck('ADAPTER_PURE_NO_MUTATION', JSON.stringify(e4d) === before4d);
 
 // ── 真值排序 + derived 不得冒充 static truth ───────────────────────────────
 const rawRows23 = bindPlanRuntimeRows(e23, { sysId: '0x0e23' });
-const lastStatic = rawRows23.reduce((acc, r, i) => (r.provable === 'static' ? i : acc), -1);
-const firstDerived = rawRows23.findIndex((r) => r.provable === 'derived');
-ck('TRUTH_BEFORE_DERIVED',
-  firstDerived > -1 && lastStatic > -1 && lastStatic < firstDerived,
-  `lastStatic=${lastStatic} firstDerived=${firstDerived}`);
+const optRows23 = bindPlanRuntimeRows(e23, { sysId: '0x0e23', includeDerived: true });
+const derivedDoc = JSON.parse(readFileSync(
+  new URL('../data/bind-plan-derived.json', import.meta.url), 'utf8'));
+ck('P03_DEFAULT_RUNTIME_ZERO_DERIVED',
+  rawRows23.length > 0 && rawRows23.every((r) => r.provable === 'static'),
+  `defaultRows=${rawRows23.length} derived=${rawRows23.filter((r) => r.provable === 'derived').length}`);
+ck('P03_OFFLINE_DERIVED_SEPARATE_NOT_FOR_RUNTIME',
+  derivedDoc.notForRuntime === true
+    && Object.keys(derivedDoc.ecu || {}).length > 0
+    && optRows23.every((r) => r.provable === 'static'),
+  `derivedFileEntries=${Object.keys(derivedDoc.ecu || {}).length} runtimeRows=${optRows23.length}`);
 ck('DERIVED_NOT_LABELLED_STATIC_TRUTH',
-  rawRows23.filter((r) => r.provable === 'derived')
-    .every((r) => r.source !== 'truth' && r.source !== 'commCat10'),
-  `derived=${rawRows23.filter((r) => r.provable === 'derived').length}`);
+  Object.values(derivedDoc.ecu || {}).every((r) =>
+    r.kind === 'engineering-derived' && r.notForRuntime === true),
+  `derived=${Object.keys(derivedDoc.ecu || {}).length}`);
 ck('NO_REQUEST_KEY_LOW16_AS_CAN',
   rawRows23.every((r) => !/^0x0030/i.test(r.tx) && r.tx <= 0x7ff && r.rx <= 0x7ff));
 
@@ -119,9 +125,9 @@ const allRows = Object.keys(plan.ecu)
   .reduce((sum, sid) => sum + selectAddrRows(plan, [sid]).length, 0);
 console.log(`STAT REAL_RUNTIME_ROWS_TOTAL=${allRows}`);
 console.log(`STAT SYSIDS_WITH_REQUEST_KEYS=${withKeys.length} EXECUTED_ROWS_GT_ZERO=${executed.length}`);
-ck('REAL_EXECUTION_COVERAGE_WITH_REQUEST_KEYS',
-  withKeys.length > 0 && executed.length === withKeys.length,
-  `${executed.length}/${withKeys.length}`);
+ck('P03_STATIC_EXECUTION_COVERAGE_EXPLICIT',
+  withKeys.length > 0 && executed.length > 0 && executed.length <= withKeys.length,
+  `static executable ${executed.length}/${withKeys.length}; uncovered=${withKeys.length - executed.length} (fail-closed, no derived fallback)`);
 ck('SWEEP_PLAN_SAME_CONTRACT_AS_SELECT',
   sweepPlan({ bindPlan: plan, sysIds: ['0x0e23'] }).length === rows23.length
     && sweepPlan({ bindPlan: plan, sysIds: ['0x0e23'], skip: [0x070d] }).length === 0,

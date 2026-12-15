@@ -1,0 +1,2714 @@
+{
+ "schemaVersion": 2,
+ "kind": "model-bindings",
+ "source": "PORSCHE_SYSP.so PorscheGetModelByVehicleId/PorscheGetVehiclePlatform + PORSCHE_CN.GGP TEXT_CN + MENU.BIN model nodes",
+ "artifacts": {
+  "syp": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+  "menu": "a8b0a1407883b72fedaa2e0be6c818a88f5f7754c089d6d8ab6788f678b21f58",
+  "ggp": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3"
+ },
+ "rule": "Only a single exact package model/platform pair is verified. No regex/default absorption; UNKNOW and unmatched labels are modelAmbiguous.",
+ "rawVehicleBindings": [
+  {
+   "vehicleId": 1,
+   "modelKey": "0xFF000001",
+   "modelText": "911（996）",
+   "menuLabels": [
+    "911（996）"
+   ],
+   "platform": "9X6",
+   "platformRaw": "9X6",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1963,
+    "recordOffset": 17030,
+    "recordLength": 8,
+    "payloadOffset": 1616674,
+    "payloadLength": 11,
+    "rawOffset": 1616674,
+    "rawLength": 11,
+    "decodedOffset": 1615941
+   },
+   "menuNodes": [
+    {
+     "offset": 685,
+     "length": 47,
+     "text": "911（996）",
+     "textId": 4278190081,
+     "ecu": 1
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 0,
+    "offset": 12,
+    "target": 172916
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 0,
+    "offset": 14,
+    "target": 156522,
+    "stringOffset": 355517,
+    "stringLength": 3,
+    "stringHex": "395836"
+   }
+  },
+  {
+   "vehicleId": 2,
+   "modelKey": "0xFF000002",
+   "modelText": "Boxster（986）",
+   "menuLabels": [
+    "Boxster（986）"
+   ],
+   "platform": "9X6",
+   "platformRaw": "9X6",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1962,
+    "recordOffset": 17022,
+    "recordLength": 8,
+    "payloadOffset": 1616687,
+    "payloadLength": 15,
+    "rawOffset": 1616687,
+    "rawLength": 15,
+    "decodedOffset": 1615954
+   },
+   "menuNodes": [
+    {
+     "offset": 815,
+     "length": 47,
+     "text": "Boxster（986）",
+     "textId": 4278190082,
+     "ecu": 2
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 1,
+    "offset": 23,
+    "target": 172938
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 1,
+    "offset": 14,
+    "target": 156522,
+    "stringOffset": 355517,
+    "stringLength": 3,
+    "stringHex": "395836"
+   }
+  },
+  {
+   "vehicleId": 3,
+   "modelKey": "0xFF00000F",
+   "modelText": "Cayenne-9PA（至2010年款止）",
+   "menuLabels": [
+    "Cayenne-9PA（至2010年款止）"
+   ],
+   "platform": "E1",
+   "platformRaw": "E1",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1973,
+    "recordOffset": 17110,
+    "recordLength": 8,
+    "payloadOffset": 1652730,
+    "payloadLength": 28,
+    "rawOffset": 1652730,
+    "rawLength": 28,
+    "decodedOffset": 1651997
+   },
+   "menuNodes": [
+    {
+     "offset": 937,
+     "length": 47,
+     "text": "Cayenne-9PA（至2010年款止）",
+     "textId": 4278190095,
+     "ecu": 3
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 2,
+    "offset": 27,
+    "target": 172946
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 2,
+    "offset": 20,
+    "target": 156534,
+    "stringOffset": 355521,
+    "stringLength": 2,
+    "stringHex": "4531"
+   }
+  },
+  {
+   "vehicleId": 4,
+   "modelKey": "0xFF000004",
+   "modelText": "Cayman",
+   "menuLabels": [
+    "Cayman"
+   ],
+   "platform": null,
+   "platformRaw": "9X7",
+   "status": "modelAmbiguous",
+   "reason": "menu-model-not-unique",
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1968,
+    "recordOffset": 17070,
+    "recordLength": 8,
+    "payloadOffset": 1616723,
+    "payloadLength": 7,
+    "rawOffset": 1616723,
+    "rawLength": 7,
+    "decodedOffset": 1615990
+   },
+   "menuNodes": [],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 3,
+    "offset": 31,
+    "target": 172954
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 3,
+    "offset": 11,
+    "target": 156516,
+    "stringOffset": 355524,
+    "stringLength": 3,
+    "stringHex": "395837"
+   }
+  },
+  {
+   "vehicleId": 5,
+   "modelKey": "0xFF000005",
+   "modelText": "911（997）",
+   "menuLabels": [
+    "911（997）"
+   ],
+   "platform": "9X7",
+   "platformRaw": "9X7",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1967,
+    "recordOffset": 17062,
+    "recordLength": 8,
+    "payloadOffset": 1616732,
+    "payloadLength": 11,
+    "rawOffset": 1616732,
+    "rawLength": 11,
+    "decodedOffset": 1615999
+   },
+   "menuNodes": [
+    {
+     "offset": 1143,
+     "length": 47,
+     "text": "911（997）",
+     "textId": 4278190085,
+     "ecu": 5
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 4,
+    "offset": 35,
+    "target": 172962
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 4,
+    "offset": 11,
+    "target": 156516,
+    "stringOffset": 355524,
+    "stringLength": 3,
+    "stringHex": "395837"
+   }
+  },
+  {
+   "vehicleId": 6,
+   "modelKey": "0x00300152",
+   "modelText": "Cayman/Boxster（987）",
+   "menuLabels": [
+    "Cayman（987）",
+    "Boxster（987）"
+   ],
+   "platform": "9X7",
+   "platformRaw": "9X7",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 188222,
+    "recordOffset": 1507102,
+    "recordLength": 8,
+    "payloadOffset": 1727677,
+    "payloadLength": 22,
+    "rawOffset": 1727677,
+    "rawLength": 22,
+    "decodedOffset": 1726944
+   },
+   "menuNodes": [
+    {
+     "offset": 1357,
+     "length": 47,
+     "text": "Cayman（987）",
+     "textId": 4278190105,
+     "ecu": 6
+    },
+    {
+     "offset": 1404,
+     "length": 47,
+     "text": "Boxster（987）",
+     "textId": 4278190086,
+     "ecu": 6
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 5,
+    "offset": 39,
+    "target": 172970
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 5,
+    "offset": 11,
+    "target": 156516,
+    "stringOffset": 355524,
+    "stringLength": 3,
+    "stringHex": "395837"
+   }
+  },
+  {
+   "vehicleId": 7,
+   "modelKey": "0xFF000007",
+   "modelText": "Carrera GT",
+   "menuLabels": [
+    "Carrera GT"
+   ],
+   "platform": null,
+   "platformRaw": "UNKNOW",
+   "status": "modelAmbiguous",
+   "reason": "platform-unknown",
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1965,
+    "recordOffset": 17046,
+    "recordLength": 8,
+    "payloadOffset": 1616762,
+    "payloadLength": 11,
+    "rawOffset": 1616762,
+    "rawLength": 11,
+    "decodedOffset": 1616029
+   },
+   "menuNodes": [
+    {
+     "offset": 1602,
+     "length": 47,
+     "text": "Carrera GT",
+     "textId": 4278190087,
+     "ecu": 7
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 6,
+    "offset": 47,
+    "target": 172986
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 6,
+    "offset": 23,
+    "target": 156540,
+    "stringOffset": 355569,
+    "stringLength": 6,
+    "stringHex": "554e4b4e4f57"
+   }
+  },
+  {
+   "vehicleId": 8,
+   "modelKey": "0xFF000008",
+   "modelText": "GT2（996）",
+   "menuLabels": [
+    "GT2（996）"
+   ],
+   "platform": null,
+   "platformRaw": "UNKNOW",
+   "status": "modelAmbiguous",
+   "reason": "platform-unknown",
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1972,
+    "recordOffset": 17102,
+    "recordLength": 8,
+    "payloadOffset": 1616775,
+    "payloadLength": 11,
+    "rawOffset": 1616775,
+    "rawLength": 11,
+    "decodedOffset": 1616042
+   },
+   "menuNodes": [
+    {
+     "offset": 1708,
+     "length": 47,
+     "text": "GT2（996）",
+     "textId": 4278190088,
+     "ecu": 8
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 7,
+    "offset": 51,
+    "target": 172994
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 7,
+    "offset": 23,
+    "target": 156540,
+    "stringOffset": 355569,
+    "stringLength": 6,
+    "stringHex": "554e4b4e4f57"
+   }
+  },
+  {
+   "vehicleId": 9,
+   "modelKey": "0xFF000009",
+   "modelText": "GT3（996）",
+   "menuLabels": [
+    "GT3（996）"
+   ],
+   "platform": null,
+   "platformRaw": "UNKNOW",
+   "status": "modelAmbiguous",
+   "reason": "platform-unknown",
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1971,
+    "recordOffset": 17094,
+    "recordLength": 8,
+    "payloadOffset": 1616788,
+    "payloadLength": 11,
+    "rawOffset": 1616788,
+    "rawLength": 11,
+    "decodedOffset": 1616055
+   },
+   "menuNodes": [
+    {
+     "offset": 1814,
+     "length": 47,
+     "text": "GT3（996）",
+     "textId": 4278190089,
+     "ecu": 9
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 8,
+    "offset": 55,
+    "target": 173002
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 8,
+    "offset": 23,
+    "target": 156540,
+    "stringOffset": 355569,
+    "stringLength": 6,
+    "stringHex": "554e4b4e4f57"
+   }
+  },
+  {
+   "vehicleId": 10,
+   "modelKey": "0xFF00000A",
+   "modelText": "911（964/993）",
+   "menuLabels": [
+    "911（964/993）"
+   ],
+   "platform": null,
+   "platformRaw": "UNKNOW",
+   "status": "modelAmbiguous",
+   "reason": "platform-unknown",
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1970,
+    "recordOffset": 17086,
+    "recordLength": 8,
+    "payloadOffset": 1616801,
+    "payloadLength": 15,
+    "rawOffset": 1616801,
+    "rawLength": 15,
+    "decodedOffset": 1616068
+   },
+   "menuNodes": [
+    {
+     "offset": 1920,
+     "length": 47,
+     "text": "911（964/993）",
+     "textId": 4278190090,
+     "ecu": 10
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 9,
+    "offset": 59,
+    "target": 173010
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 9,
+    "offset": 23,
+    "target": 156540,
+    "stringOffset": 355569,
+    "stringLength": 6,
+    "stringHex": "554e4b4e4f57"
+   }
+  },
+  {
+   "vehicleId": 11,
+   "modelKey": "0xFF000010",
+   "modelText": "Cayenne-92A（2011 - 2017）",
+   "menuLabels": [
+    "Cayenne-92A（2011 - 2017）"
+   ],
+   "platform": "E2",
+   "platformRaw": "E2",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1980,
+    "recordOffset": 17166,
+    "recordLength": 8,
+    "payloadOffset": 1652760,
+    "payloadLength": 27,
+    "rawOffset": 1652760,
+    "rawLength": 27,
+    "decodedOffset": 1652027
+   },
+   "menuNodes": [
+    {
+     "offset": 2026,
+     "length": 47,
+     "text": "Cayenne-92A（2011 - 2017）",
+     "textId": 4278190096,
+     "ecu": 11
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 10,
+    "offset": 63,
+    "target": 173018
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 10,
+    "offset": 26,
+    "target": 156546,
+    "stringOffset": 355528,
+    "stringLength": 2,
+    "stringHex": "4532"
+   }
+  },
+  {
+   "vehicleId": 12,
+   "modelKey": "0xFF00001D",
+   "modelText": "Panamera-970（至2016年款止）",
+   "menuLabels": [
+    "Panamera-970（至2016年款止）"
+   ],
+   "platform": "G1",
+   "platformRaw": "G1",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1991,
+    "recordOffset": 17254,
+    "recordLength": 8,
+    "payloadOffset": 7260750,
+    "payloadLength": 29,
+    "rawOffset": 7260750,
+    "rawLength": 29,
+    "decodedOffset": 7260017
+   },
+   "menuNodes": [
+    {
+     "offset": 2300,
+     "length": 47,
+     "text": "Panamera-970（至2016年款止）",
+     "textId": 4278190109,
+     "ecu": 12
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 11,
+    "offset": 67,
+    "target": 173026
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 11,
+    "offset": 29,
+    "target": 156552,
+    "stringOffset": 355531,
+    "stringLength": 2,
+    "stringHex": "4731"
+   }
+  },
+  {
+   "vehicleId": 13,
+   "modelKey": "0x000003FB",
+   "modelText": "Cayman/Boxster（981）",
+   "menuLabels": [
+    "Cayman（981）",
+    "Boxster（981）"
+   ],
+   "platform": "9X1",
+   "platformRaw": "9X1",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 200030,
+    "recordOffset": 1601566,
+    "recordLength": 8,
+    "payloadOffset": 1657167,
+    "payloadLength": 22,
+    "rawOffset": 1657167,
+    "rawLength": 22,
+    "decodedOffset": 1656434
+   },
+   "menuNodes": [
+    {
+     "offset": 2550,
+     "length": 47,
+     "text": "Cayman（981）",
+     "textId": 4278190106,
+     "ecu": 13
+    },
+    {
+     "offset": 2644,
+     "length": 47,
+     "text": "Boxster（981）",
+     "textId": 4278190093,
+     "ecu": 13
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 12,
+    "offset": 71,
+    "target": 173034
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 12,
+    "offset": 17,
+    "target": 156528,
+    "stringOffset": 355534,
+    "stringLength": 3,
+    "stringHex": "395831"
+   }
+  },
+  {
+   "vehicleId": 14,
+   "modelKey": "0xFF00000E",
+   "modelText": "911（991）",
+   "menuLabels": [
+    "911（991）"
+   ],
+   "platform": "9X1",
+   "platformRaw": "9X1",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1974,
+    "recordOffset": 17118,
+    "recordLength": 8,
+    "payloadOffset": 1616869,
+    "payloadLength": 11,
+    "rawOffset": 1616869,
+    "rawLength": 11,
+    "decodedOffset": 1616136
+   },
+   "menuNodes": [
+    {
+     "offset": 2913,
+     "length": 47,
+     "text": "911（991）",
+     "textId": 4278190094,
+     "ecu": 14
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 13,
+    "offset": 78,
+    "target": 173048
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 13,
+    "offset": 17,
+    "target": 156528,
+    "stringOffset": 355534,
+    "stringLength": 3,
+    "stringHex": "395831"
+   }
+  },
+  {
+   "vehicleId": 15,
+   "modelKey": "0xFF00001E",
+   "modelText": "Macan (95B)",
+   "menuLabels": [
+    "Macan (95B)"
+   ],
+   "platform": null,
+   "platformRaw": "CAJUN",
+   "status": "modelAmbiguous",
+   "reason": "menu-model-not-unique",
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1990,
+    "recordOffset": 17246,
+    "recordLength": 8,
+    "payloadOffset": 7260781,
+    "payloadLength": 12,
+    "rawOffset": 7260781,
+    "rawLength": 12,
+    "decodedOffset": 7260048
+   },
+   "menuNodes": [],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 14,
+    "offset": 82,
+    "target": 173056
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 14,
+    "offset": 32,
+    "target": 156558,
+    "stringOffset": 355538,
+    "stringLength": 5,
+    "stringHex": "43414a554e"
+   }
+  },
+  {
+   "vehicleId": 16,
+   "modelKey": "0xFF000013",
+   "modelText": "918 Spyder",
+   "menuLabels": [
+    "918 Spyder"
+   ],
+   "platform": "918S",
+   "platformRaw": "918S",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1977,
+    "recordOffset": 17142,
+    "recordLength": 8,
+    "payloadOffset": 3975176,
+    "payloadLength": 11,
+    "rawOffset": 3975176,
+    "rawLength": 11,
+    "decodedOffset": 3974443
+   },
+   "menuNodes": [
+    {
+     "offset": 3163,
+     "length": 47,
+     "text": "918 Spyder",
+     "textId": 4278190099,
+     "ecu": 16
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 15,
+    "offset": 86,
+    "target": 173064
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 15,
+    "offset": 35,
+    "target": 156564,
+    "stringOffset": 355544,
+    "stringLength": 4,
+    "stringHex": "39313853"
+   }
+  },
+  {
+   "vehicleId": 17,
+   "modelKey": "0xFF000014",
+   "modelText": "Cayenne-9YA（自2018年款起）",
+   "menuLabels": [
+    "Cayenne-9YA（自2018年款起）"
+   ],
+   "platform": "E3",
+   "platformRaw": "E3",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1984,
+    "recordOffset": 17198,
+    "recordLength": 8,
+    "payloadOffset": 4067808,
+    "payloadLength": 28,
+    "rawOffset": 4067808,
+    "rawLength": 28,
+    "decodedOffset": 4067075
+   },
+   "menuNodes": [
+    {
+     "offset": 18595,
+     "length": 47,
+     "text": "Cayenne-9YA（自2018年款起）",
+     "textId": 4278190100,
+     "ecu": 17
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 16,
+    "offset": 90,
+    "target": 173072
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 16,
+    "offset": 38,
+    "target": 156570,
+    "stringOffset": 355549,
+    "stringLength": 2,
+    "stringHex": "4533"
+   }
+  },
+  {
+   "vehicleId": 18,
+   "modelKey": "0xFF000015",
+   "modelText": "Panamera-971（2017-2024）",
+   "menuLabels": [
+    "Panamera-971（2017-2024）"
+   ],
+   "platform": "G2",
+   "platformRaw": "G2",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1983,
+    "recordOffset": 17190,
+    "recordLength": 8,
+    "payloadOffset": 4067838,
+    "payloadLength": 26,
+    "rawOffset": 4067838,
+    "rawLength": 26,
+    "decodedOffset": 4067105
+   },
+   "menuNodes": [
+    {
+     "offset": 22609,
+     "length": 47,
+     "text": "Panamera-971（2017-2024）",
+     "textId": 4278190101,
+     "ecu": 18
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 17,
+    "offset": 94,
+    "target": 173080
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 17,
+    "offset": 41,
+    "target": 156576,
+    "stringOffset": 355552,
+    "stringLength": 2,
+    "stringHex": "4732"
+   }
+  },
+  {
+   "vehicleId": 19,
+   "modelKey": "0xFF000016",
+   "modelText": "Cayman GT4 Clubsport",
+   "menuLabels": [
+    "Cayman GT4 Clubsport"
+   ],
+   "platform": "CS1",
+   "platformRaw": "CS1",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1982,
+    "recordOffset": 17182,
+    "recordLength": 8,
+    "payloadOffset": 4883879,
+    "payloadLength": 21,
+    "rawOffset": 4883879,
+    "rawLength": 21,
+    "decodedOffset": 4883146
+   },
+   "menuNodes": [
+    {
+     "offset": 26250,
+     "length": 47,
+     "text": "Cayman GT4 Clubsport",
+     "textId": 4278190102,
+     "ecu": 19
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 18,
+    "offset": 98,
+    "target": 173088
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 18,
+    "offset": 44,
+    "target": 156582,
+    "stringOffset": 355555,
+    "stringLength": 3,
+    "stringHex": "435331"
+   }
+  },
+  {
+   "vehicleId": 20,
+   "modelKey": "0xFF000017",
+   "modelText": "911（992）",
+   "menuLabels": [
+    "911（992）"
+   ],
+   "platform": "992",
+   "platformRaw": "992",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1981,
+    "recordOffset": 17174,
+    "recordLength": 8,
+    "payloadOffset": 5321511,
+    "payloadLength": 11,
+    "rawOffset": 5321511,
+    "rawLength": 11,
+    "decodedOffset": 5320778
+   },
+   "menuNodes": [
+    {
+     "offset": 27057,
+     "length": 47,
+     "text": "911（992）",
+     "textId": 4278190103,
+     "ecu": 20
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 19,
+    "offset": 102,
+    "target": 173096
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 19,
+    "offset": 47,
+    "target": 156588,
+    "stringOffset": 355559,
+    "stringLength": 3,
+    "stringHex": "393932"
+   }
+  },
+  {
+   "vehicleId": 21,
+   "modelKey": "0xFF000018",
+   "modelText": "Taycan",
+   "menuLabels": [
+    "Taycan"
+   ],
+   "platform": "J1",
+   "platformRaw": "J1",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1988,
+    "recordOffset": 17230,
+    "recordLength": 8,
+    "payloadOffset": 5508363,
+    "payloadLength": 7,
+    "rawOffset": 5508363,
+    "rawLength": 7,
+    "decodedOffset": 5507630
+   },
+   "menuNodes": [
+    {
+     "offset": 29622,
+     "length": 47,
+     "text": "Taycan",
+     "textId": 4278190104,
+     "ecu": 21
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 20,
+    "offset": 106,
+    "target": 173104
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 20,
+    "offset": 50,
+    "target": 156594,
+    "stringOffset": 355563,
+    "stringLength": 2,
+    "stringHex": "4a31"
+   }
+  },
+  {
+   "vehicleId": 22,
+   "modelKey": "0xFF00001C",
+   "modelText": "Panamera-YA（自2024年款起）",
+   "menuLabels": [
+    "Panamera-YA（自2024年款起）"
+   ],
+   "platform": "G3",
+   "platformRaw": "G3",
+   "status": "verified",
+   "reason": null,
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1992,
+    "recordOffset": 17262,
+    "recordLength": 8,
+    "payloadOffset": 6804583,
+    "payloadLength": 28,
+    "rawOffset": 6804583,
+    "rawLength": 28,
+    "decodedOffset": 6803850
+   },
+   "menuNodes": [
+    {
+     "offset": 32499,
+     "length": 47,
+     "text": "Panamera-YA（自2024年款起）",
+     "textId": 4278190108,
+     "ecu": 22
+    }
+   ],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 21,
+    "offset": 110,
+    "target": 173112
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "table": 156494,
+    "slot": 21,
+    "offset": 53,
+    "target": 156600,
+    "stringOffset": 355566,
+    "stringLength": 2,
+    "stringHex": "4733"
+   }
+  },
+  {
+   "vehicleId": 23,
+   "modelKey": "0xFF00001F",
+   "modelText": "Macan (XA)",
+   "menuLabels": [
+    "Macan (XA)"
+   ],
+   "platform": null,
+   "platformRaw": "UNKNOW",
+   "status": "modelAmbiguous",
+   "reason": "platform-unknown",
+   "modelTextOrigin": {
+    "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+    "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+    "memberOffset": 733,
+    "memberLength": 7366717,
+    "recordIndex": 1989,
+    "recordOffset": 17238,
+    "recordLength": 8,
+    "payloadOffset": 7260795,
+    "payloadLength": 11,
+    "rawOffset": 7260795,
+    "rawLength": 11,
+    "decodedOffset": 7260062
+   },
+   "menuNodes": [],
+   "modelTableEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetModelByVehicleId",
+    "functionVA": "0x2A340",
+    "table": 172892,
+    "slot": 22,
+    "offset": 114,
+    "target": 173120
+   },
+   "platformEvidence": {
+    "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+    "functionVA": "0x26344",
+    "reason": "vehicle-id-out-of-range",
+    "table": 156494,
+    "count": 22
+   }
+  }
+ ],
+ "models": {
+  "911（996）": {
+   "status": "verified",
+   "platform": "9X6",
+   "menuNode": {
+    "offset": 685,
+    "length": 47,
+    "rawHex": "2f00ffffffff010000ffffffffff0800000020000000000000000004e48900000100031f0e0000833b0000dc020000",
+    "textId": 4278190081,
+    "text": "911（996）",
+    "ecu": 1,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1963,
+     "recordOffset": 17030,
+     "recordLength": 8,
+     "payloadOffset": 1616674,
+     "payloadLength": 11,
+     "rawOffset": 1616674,
+     "rawLength": 11,
+     "decodedOffset": 1615941
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 1,
+     "modelText": "911（996）",
+     "platformRaw": "9X6",
+     "platform": "9X6",
+     "status": "verified",
+     "menuNode": {
+      "offset": 685,
+      "length": 47,
+      "rawHex": "2f00ffffffff010000ffffffffff0800000020000000000000000004e48900000100031f0e0000833b0000dc020000",
+      "textId": 4278190081,
+      "ecu": 1
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 0,
+      "offset": 14,
+      "target": 156522,
+      "stringOffset": 355517,
+      "stringLength": 3,
+      "stringHex": "395836"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Boxster（986）": {
+   "status": "verified",
+   "platform": "9X6",
+   "menuNode": {
+    "offset": 815,
+    "length": 47,
+    "rawHex": "2f00ffffffff020000ffffffffff0800000020000000000000000004e4890000020003420e0000a63b00005e030000",
+    "textId": 4278190082,
+    "text": "Boxster（986）",
+    "ecu": 2,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1962,
+     "recordOffset": 17022,
+     "recordLength": 8,
+     "payloadOffset": 1616687,
+     "payloadLength": 15,
+     "rawOffset": 1616687,
+     "rawLength": 15,
+     "decodedOffset": 1615954
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 2,
+     "modelText": "Boxster（986）",
+     "platformRaw": "9X6",
+     "platform": "9X6",
+     "status": "verified",
+     "menuNode": {
+      "offset": 815,
+      "length": 47,
+      "rawHex": "2f00ffffffff020000ffffffffff0800000020000000000000000004e4890000020003420e0000a63b00005e030000",
+      "textId": 4278190082,
+      "ecu": 2
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 1,
+      "offset": 14,
+      "target": 156522,
+      "stringOffset": 355517,
+      "stringLength": 3,
+      "stringHex": "395836"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Cayenne-9PA（至2010年款止）": {
+   "status": "verified",
+   "platform": "E1",
+   "menuNode": {
+    "offset": 937,
+    "length": 47,
+    "rawHex": "2f00ffffffff0f0000ffffffffff0800000020000000000000000084f58d0000030003650e0000c93b0000d8030000",
+    "textId": 4278190095,
+    "text": "Cayenne-9PA（至2010年款止）",
+    "ecu": 3,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1973,
+     "recordOffset": 17110,
+     "recordLength": 8,
+     "payloadOffset": 1652730,
+     "payloadLength": 28,
+     "rawOffset": 1652730,
+     "rawLength": 28,
+     "decodedOffset": 1651997
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 3,
+     "modelText": "Cayenne-9PA（至2010年款止）",
+     "platformRaw": "E1",
+     "platform": "E1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 937,
+      "length": 47,
+      "rawHex": "2f00ffffffff0f0000ffffffffff0800000020000000000000000084f58d0000030003650e0000c93b0000d8030000",
+      "textId": 4278190095,
+      "ecu": 3
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 2,
+      "offset": 20,
+      "target": 156534,
+      "stringOffset": 355521,
+      "stringLength": 2,
+      "stringHex": "4531"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "911（997）": {
+   "status": "verified",
+   "platform": "9X7",
+   "menuNode": {
+    "offset": 1143,
+    "length": 47,
+    "rawHex": "2f00ffffffff050000ffffffffff0800000020000000000000000024f78d0000050003ab0e00000f3c0000a6040000",
+    "textId": 4278190085,
+    "text": "911（997）",
+    "ecu": 5,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1967,
+     "recordOffset": 17062,
+     "recordLength": 8,
+     "payloadOffset": 1616732,
+     "payloadLength": 11,
+     "rawOffset": 1616732,
+     "rawLength": 11,
+     "decodedOffset": 1615999
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 5,
+     "modelText": "911（997）",
+     "platformRaw": "9X7",
+     "platform": "9X7",
+     "status": "verified",
+     "menuNode": {
+      "offset": 1143,
+      "length": 47,
+      "rawHex": "2f00ffffffff050000ffffffffff0800000020000000000000000024f78d0000050003ab0e00000f3c0000a6040000",
+      "textId": 4278190085,
+      "ecu": 5
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 4,
+      "offset": 11,
+      "target": 156516,
+      "stringOffset": 355524,
+      "stringLength": 3,
+      "stringHex": "395837"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Cayman（987）": {
+   "status": "verified",
+   "platform": "9X7",
+   "menuNode": {
+    "offset": 1357,
+    "length": 47,
+    "rawHex": "2f00ffffffff190000ffffffffff0800000020000000000000000024f78d0000060003ce0e0000323c0000ab050000",
+    "textId": 4278190105,
+    "text": "Cayman（987）",
+    "ecu": 6,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1987,
+     "recordOffset": 17222,
+     "recordLength": 8,
+     "payloadOffset": 6532615,
+     "payloadLength": 14,
+     "rawOffset": 6532615,
+     "rawLength": 14,
+     "decodedOffset": 6531882
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 6,
+     "modelText": "Cayman（987）",
+     "platformRaw": "9X7",
+     "platform": "9X7",
+     "status": "verified",
+     "menuNode": {
+      "offset": 1357,
+      "length": 47,
+      "rawHex": "2f00ffffffff190000ffffffffff0800000020000000000000000024f78d0000060003ce0e0000323c0000ab050000",
+      "textId": 4278190105,
+      "ecu": 6
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 5,
+      "offset": 11,
+      "target": 156516,
+      "stringOffset": 355524,
+      "stringLength": 3,
+      "stringHex": "395837"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Boxster（987）": {
+   "status": "verified",
+   "platform": "9X7",
+   "menuNode": {
+    "offset": 1404,
+    "length": 47,
+    "rawHex": "2f00ffffffff060000ffffffffff0800000020000000000000000024f78d0000060003ce0e0000323c0000ab050000",
+    "textId": 4278190086,
+    "text": "Boxster（987）",
+    "ecu": 6,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1966,
+     "recordOffset": 17054,
+     "recordLength": 8,
+     "payloadOffset": 1616745,
+     "payloadLength": 15,
+     "rawOffset": 1616745,
+     "rawLength": 15,
+     "decodedOffset": 1616012
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 6,
+     "modelText": "Boxster（987）",
+     "platformRaw": "9X7",
+     "platform": "9X7",
+     "status": "verified",
+     "menuNode": {
+      "offset": 1404,
+      "length": 47,
+      "rawHex": "2f00ffffffff060000ffffffffff0800000020000000000000000024f78d0000060003ce0e0000323c0000ab050000",
+      "textId": 4278190086,
+      "ecu": 6
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 5,
+      "offset": 11,
+      "target": 156516,
+      "stringOffset": 355524,
+      "stringLength": 3,
+      "stringHex": "395837"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Carrera GT": {
+   "status": "modelAmbiguous",
+   "platform": null,
+   "menuNode": {
+    "offset": 1602,
+    "length": 47,
+    "rawHex": "2f00ffffffff070000ffffffffff0800000000000000000000000004f0010000070003f10e0000553c000071060000",
+    "textId": 4278190087,
+    "text": "Carrera GT",
+    "ecu": 7,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1965,
+     "recordOffset": 17046,
+     "recordLength": 8,
+     "payloadOffset": 1616762,
+     "payloadLength": 11,
+     "rawOffset": 1616762,
+     "rawLength": 11,
+     "decodedOffset": 1616029
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 7,
+     "modelText": "Carrera GT",
+     "platformRaw": "UNKNOW",
+     "platform": null,
+     "status": "modelAmbiguous",
+     "menuNode": {
+      "offset": 1602,
+      "length": 47,
+      "rawHex": "2f00ffffffff070000ffffffffff0800000000000000000000000004f0010000070003f10e0000553c000071060000",
+      "textId": 4278190087,
+      "ecu": 7
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 6,
+      "offset": 23,
+      "target": 156540,
+      "stringOffset": 355569,
+      "stringLength": 6,
+      "stringHex": "554e4b4e4f57"
+     },
+     "reason": "platform-unknown"
+    }
+   ],
+   "reason": "platform-unknown"
+  },
+  "GT2（996）": {
+   "status": "modelAmbiguous",
+   "platform": null,
+   "menuNode": {
+    "offset": 1708,
+    "length": 47,
+    "rawHex": "2f00ffffffff080000ffffffffff0800000000000000000000000004e4010000080003140f0000783c0000db060000",
+    "textId": 4278190088,
+    "text": "GT2（996）",
+    "ecu": 8,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1972,
+     "recordOffset": 17102,
+     "recordLength": 8,
+     "payloadOffset": 1616775,
+     "payloadLength": 11,
+     "rawOffset": 1616775,
+     "rawLength": 11,
+     "decodedOffset": 1616042
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 8,
+     "modelText": "GT2（996）",
+     "platformRaw": "UNKNOW",
+     "platform": null,
+     "status": "modelAmbiguous",
+     "menuNode": {
+      "offset": 1708,
+      "length": 47,
+      "rawHex": "2f00ffffffff080000ffffffffff0800000000000000000000000004e4010000080003140f0000783c0000db060000",
+      "textId": 4278190088,
+      "ecu": 8
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 7,
+      "offset": 23,
+      "target": 156540,
+      "stringOffset": 355569,
+      "stringLength": 6,
+      "stringHex": "554e4b4e4f57"
+     },
+     "reason": "platform-unknown"
+    }
+   ],
+   "reason": "platform-unknown"
+  },
+  "GT3（996）": {
+   "status": "modelAmbiguous",
+   "platform": null,
+   "menuNode": {
+    "offset": 1814,
+    "length": 47,
+    "rawHex": "2f00ffffffff090000ffffffffff0800000000000000000000000004e4010000090003370f00009b3c000045070000",
+    "textId": 4278190089,
+    "text": "GT3（996）",
+    "ecu": 9,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1971,
+     "recordOffset": 17094,
+     "recordLength": 8,
+     "payloadOffset": 1616788,
+     "payloadLength": 11,
+     "rawOffset": 1616788,
+     "rawLength": 11,
+     "decodedOffset": 1616055
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 9,
+     "modelText": "GT3（996）",
+     "platformRaw": "UNKNOW",
+     "platform": null,
+     "status": "modelAmbiguous",
+     "menuNode": {
+      "offset": 1814,
+      "length": 47,
+      "rawHex": "2f00ffffffff090000ffffffffff0800000000000000000000000004e4010000090003370f00009b3c000045070000",
+      "textId": 4278190089,
+      "ecu": 9
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 8,
+      "offset": 23,
+      "target": 156540,
+      "stringOffset": 355569,
+      "stringLength": 6,
+      "stringHex": "554e4b4e4f57"
+     },
+     "reason": "platform-unknown"
+    }
+   ],
+   "reason": "platform-unknown"
+  },
+  "911（964/993）": {
+   "status": "modelAmbiguous",
+   "platform": null,
+   "menuNode": {
+    "offset": 1920,
+    "length": 47,
+    "rawHex": "2f00ffffffff0a0000ffffffffff0800000000000000000000000004608900000a00035a0f0000be3c0000af070000",
+    "textId": 4278190090,
+    "text": "911（964/993）",
+    "ecu": 10,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1970,
+     "recordOffset": 17086,
+     "recordLength": 8,
+     "payloadOffset": 1616801,
+     "payloadLength": 15,
+     "rawOffset": 1616801,
+     "rawLength": 15,
+     "decodedOffset": 1616068
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 10,
+     "modelText": "911（964/993）",
+     "platformRaw": "UNKNOW",
+     "platform": null,
+     "status": "modelAmbiguous",
+     "menuNode": {
+      "offset": 1920,
+      "length": 47,
+      "rawHex": "2f00ffffffff0a0000ffffffffff0800000000000000000000000004608900000a00035a0f0000be3c0000af070000",
+      "textId": 4278190090,
+      "ecu": 10
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 9,
+      "offset": 23,
+      "target": 156540,
+      "stringOffset": 355569,
+      "stringLength": 6,
+      "stringHex": "554e4b4e4f57"
+     },
+     "reason": "platform-unknown"
+    }
+   ],
+   "reason": "platform-unknown"
+  },
+  "Cayenne-92A（2011 - 2017）": {
+   "status": "verified",
+   "platform": "E2",
+   "menuNode": {
+    "offset": 2026,
+    "length": 47,
+    "rawHex": "2f00ffffffff100000ffffffffff0800000020000000000000005425f78f00000b00037d0f0000e13c000019080000",
+    "textId": 4278190096,
+    "text": "Cayenne-92A（2011 - 2017）",
+    "ecu": 11,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1980,
+     "recordOffset": 17166,
+     "recordLength": 8,
+     "payloadOffset": 1652760,
+     "payloadLength": 27,
+     "rawOffset": 1652760,
+     "rawLength": 27,
+     "decodedOffset": 1652027
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 11,
+     "modelText": "Cayenne-92A（2011 - 2017）",
+     "platformRaw": "E2",
+     "platform": "E2",
+     "status": "verified",
+     "menuNode": {
+      "offset": 2026,
+      "length": 47,
+      "rawHex": "2f00ffffffff100000ffffffffff0800000020000000000000005425f78f00000b00037d0f0000e13c000019080000",
+      "textId": 4278190096,
+      "ecu": 11
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 10,
+      "offset": 26,
+      "target": 156546,
+      "stringOffset": 355528,
+      "stringLength": 2,
+      "stringHex": "4532"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Panamera-970（至2016年款止）": {
+   "status": "verified",
+   "platform": "G1",
+   "menuNode": {
+    "offset": 2300,
+    "length": 47,
+    "rawHex": "2f00ffffffff1d0000ffffffffff0800000020000000000000005425f78f00000c0003a00f0000043d00002b090000",
+    "textId": 4278190109,
+    "text": "Panamera-970（至2016年款止）",
+    "ecu": 12,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1991,
+     "recordOffset": 17254,
+     "recordLength": 8,
+     "payloadOffset": 7260750,
+     "payloadLength": 29,
+     "rawOffset": 7260750,
+     "rawLength": 29,
+     "decodedOffset": 7260017
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 12,
+     "modelText": "Panamera-970（至2016年款止）",
+     "platformRaw": "G1",
+     "platform": "G1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 2300,
+      "length": 47,
+      "rawHex": "2f00ffffffff1d0000ffffffffff0800000020000000000000005425f78f00000c0003a00f0000043d00002b090000",
+      "textId": 4278190109,
+      "ecu": 12
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 11,
+      "offset": 29,
+      "target": 156552,
+      "stringOffset": 355531,
+      "stringLength": 2,
+      "stringHex": "4731"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Cayman（981）": {
+   "status": "verified",
+   "platform": "9X1",
+   "menuNode": {
+    "offset": 2550,
+    "length": 47,
+    "rawHex": "2f00ffffffff1a0000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+    "textId": 4278190106,
+    "text": "Cayman（981）",
+    "ecu": 13,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1986,
+     "recordOffset": 17214,
+     "recordLength": 8,
+     "payloadOffset": 6532631,
+     "payloadLength": 14,
+     "rawOffset": 6532631,
+     "rawLength": 14,
+     "decodedOffset": 6531898
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 13,
+     "modelText": "Cayman（981）",
+     "platformRaw": "9X1",
+     "platform": "9X1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 2550,
+      "length": 47,
+      "rawHex": "2f00ffffffff1a0000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+      "textId": 4278190106,
+      "ecu": 13
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 12,
+      "offset": 17,
+      "target": 156528,
+      "stringOffset": 355534,
+      "stringLength": 3,
+      "stringHex": "395831"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Cayman（982）": {
+   "status": "verified",
+   "platform": "9X1",
+   "menuNode": {
+    "offset": 2597,
+    "length": 47,
+    "rawHex": "2f00ffffffff1b0000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+    "textId": 4278190107,
+    "text": "Cayman（982）",
+    "ecu": 13,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1985,
+     "recordOffset": 17206,
+     "recordLength": 8,
+     "payloadOffset": 6532647,
+     "payloadLength": 14,
+     "rawOffset": 6532647,
+     "rawLength": 14,
+     "decodedOffset": 6531914
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 13,
+     "modelText": "Cayman（982）",
+     "platformRaw": "9X1",
+     "platform": "9X1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 2597,
+      "length": 47,
+      "rawHex": "2f00ffffffff1b0000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+      "textId": 4278190107,
+      "ecu": 13
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 12,
+      "offset": 17,
+      "target": 156528,
+      "stringOffset": 355534,
+      "stringLength": 3,
+      "stringHex": "395831"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Boxster（981）": {
+   "status": "verified",
+   "platform": "9X1",
+   "menuNode": {
+    "offset": 2644,
+    "length": 47,
+    "rawHex": "2f00ffffffff0d0000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+    "textId": 4278190093,
+    "text": "Boxster（981）",
+    "ecu": 13,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1975,
+     "recordOffset": 17126,
+     "recordLength": 8,
+     "payloadOffset": 1616852,
+     "payloadLength": 15,
+     "rawOffset": 1616852,
+     "rawLength": 15,
+     "decodedOffset": 1616119
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 13,
+     "modelText": "Boxster（981）",
+     "platformRaw": "9X1",
+     "platform": "9X1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 2644,
+      "length": 47,
+      "rawHex": "2f00ffffffff0d0000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+      "textId": 4278190093,
+      "ecu": 13
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 12,
+      "offset": 17,
+      "target": 156528,
+      "stringOffset": 355534,
+      "stringLength": 3,
+      "stringHex": "395831"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Boxster（982）": {
+   "status": "verified",
+   "platform": "9X1",
+   "menuNode": {
+    "offset": 2691,
+    "length": 47,
+    "rawHex": "2f00ffffffff120000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+    "textId": 4278190098,
+    "text": "Boxster（982）",
+    "ecu": 13,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1978,
+     "recordOffset": 17150,
+     "recordLength": 8,
+     "payloadOffset": 1987145,
+     "payloadLength": 15,
+     "rawOffset": 1987145,
+     "rawLength": 15,
+     "decodedOffset": 1986412
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 13,
+     "modelText": "Boxster（982）",
+     "platformRaw": "9X1",
+     "platform": "9X1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 2691,
+      "length": 47,
+      "rawHex": "2f00ffffffff120000ffffffffff0800000020000000000000005425f78f00000d0003c30f0000273d0000b20a0000",
+      "textId": 4278190098,
+      "ecu": 13
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 12,
+      "offset": 17,
+      "target": 156528,
+      "stringOffset": 355534,
+      "stringLength": 3,
+      "stringHex": "395831"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "911（991）": {
+   "status": "verified",
+   "platform": "9X1",
+   "menuNode": {
+    "offset": 2913,
+    "length": 47,
+    "rawHex": "2f00ffffffff0e0000ffffffffff0800000020000000000000005425f78f00000e0003e60f00004a3d0000900b0000",
+    "textId": 4278190094,
+    "text": "911（991）",
+    "ecu": 14,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1974,
+     "recordOffset": 17118,
+     "recordLength": 8,
+     "payloadOffset": 1616869,
+     "payloadLength": 11,
+     "rawOffset": 1616869,
+     "rawLength": 11,
+     "decodedOffset": 1616136
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 14,
+     "modelText": "911（991）",
+     "platformRaw": "9X1",
+     "platform": "9X1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 2913,
+      "length": 47,
+      "rawHex": "2f00ffffffff0e0000ffffffffff0800000020000000000000005425f78f00000e0003e60f00004a3d0000900b0000",
+      "textId": 4278190094,
+      "ecu": 14
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 13,
+      "offset": 17,
+      "target": 156528,
+      "stringOffset": 355534,
+      "stringLength": 3,
+      "stringHex": "395831"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "918 Spyder": {
+   "status": "verified",
+   "platform": "918S",
+   "menuNode": {
+    "offset": 3163,
+    "length": 47,
+    "rawHex": "2f00ffffffff130000ffffffffff0800000020000000000000000025f68d00001000032c100000903d00008a0c0000",
+    "textId": 4278190099,
+    "text": "918 Spyder",
+    "ecu": 16,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1977,
+     "recordOffset": 17142,
+     "recordLength": 8,
+     "payloadOffset": 3975176,
+     "payloadLength": 11,
+     "rawOffset": 3975176,
+     "rawLength": 11,
+     "decodedOffset": 3974443
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 16,
+     "modelText": "918 Spyder",
+     "platformRaw": "918S",
+     "platform": "918S",
+     "status": "verified",
+     "menuNode": {
+      "offset": 3163,
+      "length": 47,
+      "rawHex": "2f00ffffffff130000ffffffffff0800000020000000000000000025f68d00001000032c100000903d00008a0c0000",
+      "textId": 4278190099,
+      "ecu": 16
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 15,
+      "offset": 35,
+      "target": 156564,
+      "stringOffset": 355544,
+      "stringLength": 4,
+      "stringHex": "39313853"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Macan": {
+   "status": "verified",
+   "platform": "CAJUN",
+   "menuNode": {
+    "offset": 3365,
+    "length": 47,
+    "rawHex": "2f00ffffffff110000ffffffffff0800000020000000000000005425f78f00000f0003091000006d3d0000540d0000",
+    "textId": 4278190097,
+    "text": "Macan",
+    "ecu": 15,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1979,
+     "recordOffset": 17158,
+     "recordLength": 8,
+     "payloadOffset": 1714960,
+     "payloadLength": 6,
+     "rawOffset": 1714960,
+     "rawLength": 6,
+     "decodedOffset": 1714227
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 15,
+     "modelText": "Macan",
+     "platformRaw": "CAJUN",
+     "platform": "CAJUN",
+     "status": "verified",
+     "menuNode": {
+      "offset": 3365,
+      "length": 47,
+      "rawHex": "2f00ffffffff110000ffffffffff0800000020000000000000005425f78f00000f0003091000006d3d0000540d0000",
+      "textId": 4278190097,
+      "ecu": 15
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 14,
+      "offset": 32,
+      "target": 156558,
+      "stringOffset": 355538,
+      "stringLength": 5,
+      "stringHex": "43414a554e"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Cayenne-9YA（自2018年款起）": {
+   "status": "verified",
+   "platform": "E3",
+   "menuNode": {
+    "offset": 18595,
+    "length": 47,
+    "rawHex": "2f00ffffffff140000ffffffffff0800000020000000000000204d25f78f0000110003d2480000f548000018490000",
+    "textId": 4278190100,
+    "text": "Cayenne-9YA（自2018年款起）",
+    "ecu": 17,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1984,
+     "recordOffset": 17198,
+     "recordLength": 8,
+     "payloadOffset": 4067808,
+     "payloadLength": 28,
+     "rawOffset": 4067808,
+     "rawLength": 28,
+     "decodedOffset": 4067075
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 17,
+     "modelText": "Cayenne-9YA（自2018年款起）",
+     "platformRaw": "E3",
+     "platform": "E3",
+     "status": "verified",
+     "menuNode": {
+      "offset": 18595,
+      "length": 47,
+      "rawHex": "2f00ffffffff140000ffffffffff0800000020000000000000204d25f78f0000110003d2480000f548000018490000",
+      "textId": 4278190100,
+      "ecu": 17
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 16,
+      "offset": 38,
+      "target": 156570,
+      "stringOffset": 355549,
+      "stringLength": 2,
+      "stringHex": "4533"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Panamera-971（2017-2024）": {
+   "status": "verified",
+   "platform": "G2",
+   "menuNode": {
+    "offset": 22609,
+    "length": 47,
+    "rawHex": "2f00ffffffff150000ffffffffff0800000020000000000000005c25f78f000012000380580000a3580000c6580000",
+    "textId": 4278190101,
+    "text": "Panamera-971（2017-2024）",
+    "ecu": 18,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1983,
+     "recordOffset": 17190,
+     "recordLength": 8,
+     "payloadOffset": 4067838,
+     "payloadLength": 26,
+     "rawOffset": 4067838,
+     "rawLength": 26,
+     "decodedOffset": 4067105
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 18,
+     "modelText": "Panamera-971（2017-2024）",
+     "platformRaw": "G2",
+     "platform": "G2",
+     "status": "verified",
+     "menuNode": {
+      "offset": 22609,
+      "length": 47,
+      "rawHex": "2f00ffffffff150000ffffffffff0800000020000000000000005c25f78f000012000380580000a3580000c6580000",
+      "textId": 4278190101,
+      "ecu": 18
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 17,
+      "offset": 41,
+      "target": 156576,
+      "stringOffset": 355552,
+      "stringLength": 2,
+      "stringHex": "4732"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Cayman GT4 Clubsport": {
+   "status": "verified",
+   "platform": "CS1",
+   "menuNode": {
+    "offset": 26250,
+    "length": 47,
+    "rawHex": "2f00ffffffff160000ffffffffff0800000000000000000000000025f2890000130003b9660000dc660000ff660000",
+    "textId": 4278190102,
+    "text": "Cayman GT4 Clubsport",
+    "ecu": 19,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1982,
+     "recordOffset": 17182,
+     "recordLength": 8,
+     "payloadOffset": 4883879,
+     "payloadLength": 21,
+     "rawOffset": 4883879,
+     "rawLength": 21,
+     "decodedOffset": 4883146
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 19,
+     "modelText": "Cayman GT4 Clubsport",
+     "platformRaw": "CS1",
+     "platform": "CS1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 26250,
+      "length": 47,
+      "rawHex": "2f00ffffffff160000ffffffffff0800000000000000000000000025f2890000130003b9660000dc660000ff660000",
+      "textId": 4278190102,
+      "ecu": 19
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 18,
+      "offset": 44,
+      "target": 156582,
+      "stringOffset": 355555,
+      "stringLength": 3,
+      "stringHex": "435331"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "911（992）": {
+   "status": "verified",
+   "platform": "992",
+   "menuNode": {
+    "offset": 27057,
+    "length": 47,
+    "rawHex": "2f00ffffffff170000ffffffffff0800000020000000000000204c05b78f0000140003e0690000036a0000266a0000",
+    "textId": 4278190103,
+    "text": "911（992）",
+    "ecu": 20,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1981,
+     "recordOffset": 17174,
+     "recordLength": 8,
+     "payloadOffset": 5321511,
+     "payloadLength": 11,
+     "rawOffset": 5321511,
+     "rawLength": 11,
+     "decodedOffset": 5320778
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 20,
+     "modelText": "911（992）",
+     "platformRaw": "992",
+     "platform": "992",
+     "status": "verified",
+     "menuNode": {
+      "offset": 27057,
+      "length": 47,
+      "rawHex": "2f00ffffffff170000ffffffffff0800000020000000000000204c05b78f0000140003e0690000036a0000266a0000",
+      "textId": 4278190103,
+      "ecu": 20
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 19,
+      "offset": 47,
+      "target": 156588,
+      "stringOffset": 355559,
+      "stringLength": 3,
+      "stringHex": "393932"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Taycan": {
+   "status": "verified",
+   "platform": "J1",
+   "menuNode": {
+    "offset": 29622,
+    "length": 47,
+    "rawHex": "2f00ffffffff180000ffffffffff0800000020000000000000200d35f78f0000150003e5730000087400002b740000",
+    "textId": 4278190104,
+    "text": "Taycan",
+    "ecu": 21,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1988,
+     "recordOffset": 17230,
+     "recordLength": 8,
+     "payloadOffset": 5508363,
+     "payloadLength": 7,
+     "rawOffset": 5508363,
+     "rawLength": 7,
+     "decodedOffset": 5507630
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 21,
+     "modelText": "Taycan",
+     "platformRaw": "J1",
+     "platform": "J1",
+     "status": "verified",
+     "menuNode": {
+      "offset": 29622,
+      "length": 47,
+      "rawHex": "2f00ffffffff180000ffffffffff0800000020000000000000200d35f78f0000150003e5730000087400002b740000",
+      "textId": 4278190104,
+      "ecu": 21
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 20,
+      "offset": 50,
+      "target": 156594,
+      "stringOffset": 355563,
+      "stringLength": 2,
+      "stringHex": "4a31"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  },
+  "Panamera-YA（自2024年款起）": {
+   "status": "verified",
+   "platform": "G3",
+   "menuNode": {
+    "offset": 32499,
+    "length": 47,
+    "rawHex": "2f00ffffffff1c0000ffffffffff0800000020000000000000005d3df78f0000160003227f0000457f0000687f0000",
+    "textId": 4278190108,
+    "text": "Panamera-YA（自2024年款起）",
+    "ecu": 22,
+    "textOrigin": {
+     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+     "member": "PORSCHE_CN.GGP!TEXT_CN.GAG",
+     "memberOffset": 733,
+     "memberLength": 7366717,
+     "recordIndex": 1992,
+     "recordOffset": 17262,
+     "recordLength": 8,
+     "payloadOffset": 6804583,
+     "payloadLength": 28,
+     "rawOffset": 6804583,
+     "rawLength": 28,
+     "decodedOffset": 6803850
+    }
+   },
+   "evidence": [
+    {
+     "vehicleId": 22,
+     "modelText": "Panamera-YA（自2024年款起）",
+     "platformRaw": "G3",
+     "platform": "G3",
+     "status": "verified",
+     "menuNode": {
+      "offset": 32499,
+      "length": 47,
+      "rawHex": "2f00ffffffff1c0000ffffffffff0800000020000000000000005d3df78f0000160003227f0000457f0000687f0000",
+      "textId": 4278190108,
+      "ecu": 22
+     },
+     "platformEvidence": {
+      "function": "PORSCHE_SYSP.so:PorscheGetVehiclePlatform",
+      "functionVA": "0x26344",
+      "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+      "member": "libPORSCHE_SYSP.so",
+      "table": 156494,
+      "slot": 21,
+      "offset": 53,
+      "target": 156600,
+      "stringOffset": 355566,
+      "stringLength": 2,
+      "stringHex": "4733"
+     },
+     "reason": null
+    }
+   ],
+   "reason": null
+  }
+ }
+}

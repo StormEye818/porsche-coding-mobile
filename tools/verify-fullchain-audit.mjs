@@ -269,11 +269,9 @@ console.log('\n[4] 审计其余修复回归');
     !frames(m).some((x) => /^10[0-9A-F]{2}$/i.test(x)), frames(m).join(' → ') || '(空)');
   ok('协议层含统一 sessionless 护栏', /统一护栏跳过会话建立/.test(coderSrc));
 
-  // C3：写帧收到 7F 78 不得重发原请求（重复写入红线）。
-  // ★ 2026-11-16 语义更新：78 = 「ECU 已受理、正在处理」，正确做法是**补保活 3E 00
-  //   续等**并把迟到的最终响应（正响应或非 78 的 NRC）上浮，**不是**当场报错、
-  //   更不是重发原帧。这里用一个「先 78、下一帧回 NRC 0x79」的 ECU 验证整条链：
-  //   写帧只上总线 1 次 + 保活帧恰好 1 次 + 迟到的 NRC 0x79 上浮。
+  // C3（P2-01）：写帧收到 7F 78 不得重发原请求，也不得凭 OUR_DESIGN 假设
+  // 主动补 3E00。默认路径当场以 nrc=0x78 结束，并提示结果不明、需回读核验；
+  // 只有显式 engineeringKeepalive=true 才允许实验性续等。
   let hits = 0;
   let sawWrite = false;
   let gaveFinal = false;
@@ -301,9 +299,10 @@ console.log('\n[4] 审计其余修复回归');
   const writeAssembled = m2.txPayloads.filter((p) => p.startsWith('3B'));
   const afterWrite = writeIdx >= 0 ? m2.txLog.slice(writeIdx) : [];
   const keepFrames = afterWrite.filter((x) => norm1(x) === '3E00');
-  ok('写帧收到 7F 78 只发 1 次、补 3E00 续等并上浮迟到的 NRC（不重发）',
+  ok('默认收到 7F 78：写帧只发 1 次、零 3E00 续等、以结果不明 nrc=0x78 收口',
     writeLogical.length === 1 && writeAssembled.length === 1
-    && keepFrames.length === 1 && !!err && err.nrc === 0x79,
+    && keepFrames.length === 0 && !!err && err.nrc === 0x78
+    && /结果不明|回读/.test(err.message),
     `写载荷×${writeLogical.length}（mock 重组完成 ${writeAssembled.length} 次 · 重发会让这两数变 2）`
       + ` · 写后 3E00×${keepFrames.length} · nrc=${err ? err.nrc : '无'}`
       + ` / ${err ? err.message.slice(0, 40) : ''}`);
@@ -763,15 +762,21 @@ console.log('\n[7] 修复②：绑定后身份裁决（22F19E/1A9B + identMatch�
   const menuTree = JSON.parse(R('../data/menu-tree-v3.json'));
   const mEnum = enumeratePages(measure, 'params');
   const aEnum = enumeratePages(actuator, 'items');
-  ok('FEATURE_SET_FUNCSEQ 687 条功能序列全量登记、差集=0',
-    fq.functions.length === 687 && smap.sequenceCoverage?.indexedTotal === 687
-      && smap.sequenceCoverage.coverageDiff === 0
-      && smap.sequenceCoverage.danglingRefsAfter === 0,
-    `${fq.functions.length}/687 diff=${smap.sequenceCoverage?.coverageDiff}`);
-  ok('FEATURE_SET_MEASURE measure 1719/1719 全量可枚举且每组 ≤ 现渲染上限',
-    mEnum.total === 1719 && mEnum.diff === 0
-      && measure.view.pages.every((p) => p.count <= measure.view.groupCap),
-    `${mEnum.items.length}/${mEnum.total} 条 / ${mEnum.pages} 组`);
+  ok('FEATURE_SET_FUNCSEQ 1595 个符号全部隔离、零可执行命令、特殊菜单零绑定',
+    fq.kind === 'function-sequences'
+      && fq.count === 1595 && fq.functions.length === fq.count
+      && fq.executable === 0
+      && fq.functions.every((f) => f.executable === false
+        && Array.isArray(f.cmds) && f.cmds.length === 0)
+      && smap.count === 67 && smap.mapped === 0
+      && Object.values(smap.maps || {}).every((m) =>
+        (m.impls || []).every((impl) => impl.cmdCount === 0 && (impl.rids || []).length === 0)),
+    `functions=${fq.functions.length}/${fq.count} executable=${fq.executable} mapped=${smap.mapped}`);
+  ok('FEATURE_SET_MEASURE measure 49370 条全量可枚举且不再由数据层截断',
+    mEnum.total === measure.params.length && mEnum.total === 49370
+      && mEnum.items.length === mEnum.total && mEnum.diff === 0
+      && measure.view.groupCap === 0 && (measure.view.pages || []).length === 0,
+    `${mEnum.items.length}/${mEnum.total} 条 / ${mEnum.pages} 页`);
   ok('FEATURE_SET_ROUTINES noRid 16 + 79 RID 字节坐标静态载体',
     rv.items.length === 79 && nr.length === 16
       && rv.items.every((x) => Array.isArray(x.byteCoords) && x.byteCoords.length > 0),
@@ -780,14 +785,18 @@ console.log('\n[7] 修复②：绑定后身份裁决（22F19E/1A9B + identMatch�
     aEnum.total === 2506 && aEnum.diff === 0
       && actuator.view.pages.every((p) => p.count <= actuator.view.groupCap),
     `${aEnum.items.length}/${aEnum.total} 条 / ${aEnum.pages} 组`);
-  ok('FEATURE_SET_TRUNC500 menu-tree 无 500 截断节点且逐节点一致',
-    !!menuTree.itemIdsBackfill && (() => {
-      let bad = 0;
+  ok('FEATURE_SET_TRUNC500 menu-tree 已切为 variant-neutral，彻底移除车型复制 itemIds',
+    !('itemIdsBackfill' in menuTree) && (() => {
+      let arrays = 0, nonEmpty = 0, count = 0;
       for (const g of menuTree.groups || []) for (const m of g.models || [])
         for (const f of m.functions || []) for (const s of f.systems || [])
-          if (Array.isArray(s.itemIds) && s.itemIds.length === 500) bad += 1;
-      return bad === 0;
-    })(), `fixedNodes=${menuTree.itemIdsBackfill?.fixedNodes}`);
+          if (Array.isArray(s.itemIds)) {
+            arrays += 1;
+            count += s.itemIds.length;
+            if (s.itemIds.length) nonEmpty += 1;
+          }
+      return arrays > 0 && nonEmpty === 0 && count === 0;
+    })(), 'itemIdsBackfill=absent · itemIds 数组保持为空');
   // ⑦ 构帧实跑：从静态记录生成 elm.cmd 帧并命中 txLog
   const mF = new MockAdapter({ latencyMs: 0 });
   const eF = new Elm327(mF, { timeoutMs: 2000 });

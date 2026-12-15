@@ -48,13 +48,15 @@ function dtcCodeFromWidth(bytes) {
 }
 
 /**
- * 解析故障码应答。参考诊断仪路径必须给 descriptor；不给则是旧 3B 兼容回退。
+ * 解析故障码应答。参考诊断仪路径必须给包内真实 descriptor；不给时只返回
+ * 原始字节，不再用固定 3B 猜测冒充“已按描述符解析”。
  *
  * descriptor 字段：
  *   - `entryLen`  : 每条字节数（正整数），按它步进（参考诊断仪 `add r1,r8`）；
  *   - `headerLen` : 应答头字节数（非负整数），按它跳头；
- *   - `format`    : 1/2/3 = DTC 标识字节数的上限；status 恒取该条**最后一字节**。
- *                   （UDS 常见 3 字节条目 = format:3 + entryLen:3 → 2B DTC + 1B status。）
+ *   - `format`    : 包内 descriptor 的 1..12 分派值。当前只按真实
+ *                   entryLen/headerLen/count 分条并展示原始记录；12 个形状
+ *                   尚未都有独立向量前，不把任何分支猜成 code+status。
  *   - `count`     : 优先采用的条数；null/缺省 = `floor(data.length / entryLen)`，
  *                   与参考诊断仪整数除法一致；给得超出可容纳条数时截断，不越界读。
  *
@@ -68,7 +70,9 @@ function dtcCodeFromWidth(bytes) {
  */
 export function parseDtcPayload(body, descriptor = null) {
   const b = Array.from(body || []);
-  const unknown = (descriptorUsed = false) => ({ protocol: 'unknown', dtcs: [], raw: b, descriptorUsed });
+  const unknown = (descriptorUsed = false, reason = 'unknown-format') => ({
+    protocol: 'unknown', dtcs: [], records: [], raw: b, descriptorUsed, reason,
+  });
   if (!b.length) return unknown();
 
   // ★ 参考诊断仪描述符路径：条长/头长/count 全部来自调用点的显式参数，不再写死 3。
@@ -78,56 +82,38 @@ export function parseDtcPayload(body, descriptor = null) {
     const headerLen = Number.isInteger(d.headerLen) && d.headerLen >= 0 ? d.headerLen : -1;
     const fmt = d.format;
     const hasCount = Number.isInteger(d.count) && d.count >= 0;
-    if (!entryLen || headerLen < 0 || headerLen > b.length || ![1, 2, 3].includes(fmt)) {
-      return unknown(false);
+    if (!entryLen || headerLen < 0 || headerLen > b.length
+        || !Number.isInteger(fmt) || fmt < 1 || fmt > 12) {
+      return unknown(false, 'descriptor-invalid');
     }
     const data = b.slice(headerLen);
     const byLen = Math.floor(data.length / entryLen);
     const count = hasCount ? Math.min(d.count, byLen) : byLen;
-    // format 是 DTC 标识字节数的上限，status 取条目末字节；两者都只由显式 descriptor 决定。
-    const codeLen = Math.min(fmt, entryLen - 1);
-    if (codeLen < 1) return unknown(false);
-    const dtcs = [];
+    const records = [];
     for (let i = 0; i < count; i++) {
       const off = i * entryLen;
-      dtcs.push({
-        code: dtcCodeFromWidth(data.slice(off, off + codeLen)),
-        status: data[off + entryLen - 1],
+      const bytes = data.slice(off, off + entryLen);
+      records.push({
+        index: i,
+        offset: headerLen + off,
+        bytes,
+        hex: bytes.map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join(' '),
       });
     }
     const protocol = b[0] === 0x58 ? 'kwp' : b[0] === 0x59 ? 'uds' : 'descriptor';
-    return { protocol, dtcs, raw: b, descriptorUsed: true };
+    // The twelve format branches in PorscheReadDtc@0x15b50 have different
+    // packings (CalcDtcCount treats formats 3/4/5 differently).  Until each
+    // branch has an exact independent vector, the safe common denominator is
+    // the package descriptor's record boundary and declared count.  Do not
+    // reinterpret the bytes as "code + status" merely because a format is
+    // small.
+    return {
+      protocol, dtcs: [], records, raw: b, descriptorUsed: true,
+      decoded: false, format: fmt, declaredCount: hasCount ? d.count : null,
+      truncated: hasCount && d.count > byLen,
+      reason: `format-${fmt}-record-boundaries-only`,
+    };
   }
 
-  // UDS ReadDTCInformation 0x59：59 <sub> <statusAvailabilityMask> + 3 字节/条
-  // （无 descriptor 的兼容回退路径，不是参考诊断仪的做法）
-  if (b[0] === 0x59 && b.length >= 3) {
-    const data = b.slice(3);
-    const dtcs = [];
-    for (let i = 0; i + 2 < data.length; i += 3) {
-      dtcs.push({
-        code: dtcCodeFromBytes(data[i], data[i + 1]),
-        status: data[i + 2],
-      });
-    }
-    return { protocol: 'uds', dtcs, raw: b, descriptorUsed: false };
-  }
-
-  // KWP ReadDTCByStatus 0x58：58 <count> + 3 字节/条（兼容回退）
-  if (b[0] === 0x58 && b.length >= 2) {
-    const data = b.slice(2);
-    const byLen = Math.floor(data.length / 3);
-    const count = Number.isFinite(b[1]) && b[1] > 0 ? Math.min(b[1], byLen) : byLen;
-    const dtcs = [];
-    for (let i = 0; i < count; i++) {
-      const o = i * 3;
-      dtcs.push({
-        code: dtcCodeFromBytes(data[o], data[o + 1]),
-        status: data[o + 2],
-      });
-    }
-    return { protocol: 'kwp', dtcs, raw: b, descriptorUsed: false };
-  }
-
-  return unknown(false);
+  return unknown(false, 'descriptor-missing');
 }

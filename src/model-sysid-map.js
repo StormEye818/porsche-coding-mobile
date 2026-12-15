@@ -2,15 +2,9 @@
 // 编译：node tools/build-model-sysid-map.mjs
 // RE-CODINGADDR-20261110 §6 步骤1-3 在全量车型的落地：25 车型 / 14 平台定案。
 export const MODEL_SYSID_INDEX = {
- "Boxster（981）": {
-  "platform": "9X1",
-  "gen": "0x0e",
-  "confidence": "high",
-  "apply": true
- },
- "Boxster（982）": {
-  "platform": "9X1",
-  "gen": "0x0e",
+ "911（996）": {
+  "platform": "9X6",
+  "gen": "0x01",
   "confidence": "high",
   "apply": true
  },
@@ -20,9 +14,63 @@ export const MODEL_SYSID_INDEX = {
   "confidence": "high",
   "apply": true
  },
+ "Cayenne-9PA（至2010年款止）": {
+  "platform": "E1",
+  "gen": "0x03",
+  "confidence": "high",
+  "apply": true
+ },
+ "911（997）": {
+  "platform": "9X7",
+  "gen": "0x05",
+  "confidence": "high",
+  "apply": true
+ },
+ "Cayman（987）": {
+  "platform": "9X7",
+  "gen": "0x05",
+  "confidence": "high",
+  "apply": true
+ },
  "Boxster（987）": {
   "platform": "9X7",
   "gen": "0x05",
+  "confidence": "high",
+  "apply": true
+ },
+ "Carrera GT": {
+  "platform": null,
+  "gen": null,
+  "confidence": "modelAmbiguous",
+  "apply": false
+ },
+ "GT2（996）": {
+  "platform": null,
+  "gen": null,
+  "confidence": "modelAmbiguous",
+  "apply": false
+ },
+ "GT3（996）": {
+  "platform": null,
+  "gen": null,
+  "confidence": "modelAmbiguous",
+  "apply": false
+ },
+ "911（964/993）": {
+  "platform": null,
+  "gen": null,
+  "confidence": "modelAmbiguous",
+  "apply": false
+ },
+ "Cayenne-92A（2011 - 2017）": {
+  "platform": "E2",
+  "gen": "0x0b",
+  "confidence": "high",
+  "apply": true
+ },
+ "Panamera-970（至2016年款止）": {
+  "platform": "G1",
+  "gen": "0x0c",
   "confidence": "high",
   "apply": true
  },
@@ -38,21 +86,15 @@ export const MODEL_SYSID_INDEX = {
   "confidence": "high",
   "apply": true
  },
- "Cayman（987）": {
-  "platform": "9X7",
-  "gen": "0x05",
-  "confidence": "high",
-  "apply": true
- },
- "Cayman GT4 Clubsport": {
+ "Boxster（981）": {
   "platform": "9X1",
   "gen": "0x0e",
   "confidence": "high",
   "apply": true
  },
- "911（992）": {
-  "platform": "992",
-  "gen": "0x14",
+ "Boxster（982）": {
+  "platform": "9X1",
+  "gen": "0x0e",
   "confidence": "high",
   "apply": true
  },
@@ -62,33 +104,9 @@ export const MODEL_SYSID_INDEX = {
   "confidence": "high",
   "apply": true
  },
- "911（997）": {
-  "platform": "9X7",
-  "gen": "0x05",
-  "confidence": "high",
-  "apply": true
- },
- "911（996）": {
-  "platform": "9X6",
-  "gen": "0x01",
-  "confidence": "high",
-  "apply": true
- },
- "GT2（996）": {
-  "platform": "9X1",
-  "gen": "0x0e",
-  "confidence": "high",
-  "apply": true
- },
- "GT3（996）": {
-  "platform": "9X1",
-  "gen": "0x0e",
-  "confidence": "high",
-  "apply": true
- },
- "911（964/993）": {
-  "platform": "9X6",
-  "gen": "0x01",
+ "918 Spyder": {
+  "platform": "918S",
+  "gen": "0x10",
   "confidence": "high",
   "apply": true
  },
@@ -98,51 +116,27 @@ export const MODEL_SYSID_INDEX = {
   "confidence": "high",
   "apply": true
  },
- "Cayenne-9PA（至2010年款止）": {
-  "platform": "G1",
-  "gen": "0x0c",
-  "confidence": "high",
-  "apply": true
- },
- "Cayenne-92A（2011 - 2017）": {
-  "platform": "G2",
-  "gen": "0x12",
-  "confidence": "high",
-  "apply": true
- },
  "Cayenne-9YA（自2018年款起）": {
-  "platform": "G3",
-  "gen": "0x16",
-  "confidence": "medium",
-  "apply": true
- },
- "Panamera-970（至2016年款止）": {
-  "platform": "E1",
-  "gen": "0x03",
-  "confidence": "high",
-  "apply": true
- },
- "Panamera-971（2017-2024）": {
-  "platform": "E2",
-  "gen": "0x0b",
-  "confidence": "high",
-  "apply": true
- },
- "Panamera-YA（自2024年款起）": {
   "platform": "E3",
   "gen": "0x12",
   "confidence": "medium",
   "apply": true
  },
- "918 Spyder": {
-  "platform": "918S",
-  "gen": "0x10",
+ "Panamera-971（2017-2024）": {
+  "platform": "G2",
+  "gen": "0x12",
   "confidence": "high",
   "apply": true
  },
- "Carrera GT": {
+ "Cayman GT4 Clubsport": {
   "platform": "CS1",
   "gen": "0x13",
+  "confidence": "high",
+  "apply": true
+ },
+ "911（992）": {
+  "platform": "992",
+  "gen": "0x14",
   "confidence": "high",
   "apply": true
  },
@@ -150,6 +144,12 @@ export const MODEL_SYSID_INDEX = {
   "platform": "J1",
   "gen": "0x15",
   "confidence": "high",
+  "apply": true
+ },
+ "Panamera-YA（自2024年款起）": {
+  "platform": "G3",
+  "gen": "0x16",
+  "confidence": "medium",
   "apply": true
  }
 };

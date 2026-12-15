@@ -1,11 +1,11 @@
 # 当前状态与待办
 
-> 最后核对：2026-12-15，`develop` HEAD `e1b4204f`（已合入 origin/main v0.8.5 全量：
-> DID 高字节真值重建、阶段 2 补齐、写服务真值、fail-closed 收紧；本机全链门禁
-> 通过，退出码 0）。12-15 真车复测：issue #3 整组 NRC31 已消除并关闭（981 三模块），
-> 残留块转入 #6；见 [`docs/realcar/2026-12-15-981-issue3-nrc31-accept.md`](./realcar/2026-12-15-981-issue3-nrc31-accept.md)。
-> 同日零基线全链审计发现新的 4 项 P0、6 项 P1、2 项 P2；本工作树正在按该报告修复，
-> 尚未提交，真实链路写发布保持关闭。
+> 最后核对：2026-12-15，`develop`（本批基于 `c3439249`；零基线审计后的 P0-01/P0-03、
+> P1-01～P1-06、P2-01/P2-02 修复已落入工作树，真实链路写发布保持关闭）。12-15
+> 真车复测：issue #3 整组 NRC31 已消除并关闭（981 三模块），残留块转入 #6；见
+> [`docs/realcar/2026-12-15-981-issue3-nrc31-accept.md`](./realcar/2026-12-15-981-issue3-nrc31-accept.md)。
+> 零基线审计的 P0-01/#10、P0-03/#11 已关闭；P0-02/#8、P0-04/#9 仍为 open，不能宣称
+> 全链路已与 431 完全对齐。
 >
 > 本文件是当前状态的唯一入口。`HANDOFF.md`、`TAKEOVER*.md`、
 > `GAP-INVENTORY-20261112.md` 等保留为历史记录、取证过程和方法说明；
@@ -20,7 +20,7 @@
 
 - **真实链路写发布闸**：`Coder.writeRelease` 默认 `false`。真实端口在发帧前拒绝
   `11/14/17/27/2E/2F/31/3B` 写类 SID；离线 `MockAdapter` 仍可执行演示和回放。
-  P1/P2 未闭合前，产品代码不设置 `writeRelease=true`。
+  P0-02/#8 与 P0-04/#9 关闭前，产品代码不设置 `writeRelease=true`。
 - **P0-01**：读回后的零/多拟合不再落定默认变体；身份
   `mismatch/truncated/unknown` 或 `identityUnresolved` 时，即使全变体映射同构也不得
   自动选择，重进模块不会把默认值变成可写变体。
@@ -33,7 +33,40 @@
   `verifyWriteBehaviorRuntime()` 实际运行 `Coder + MockAdapter` 后铸造的不可伪造证明；
   静态 13 项快照和复制/重建对象不能授权写入。生成器先重组 CAF0 物理分片，再校验
   逻辑业务帧。
+- **P1-01（公式与编解码）**：`src/value-codec.js` 分离 `BaseDataType`/`DataType`，
+  支持 `IDENTICAL / LINEAR / TEXTTABLE / SCALE-LINEAR / TAB-INTP`、大小端、BitMask、
+  ASCII/UNICODE2/UTF8/bytefield、有符号与浮点类型；写路径做物理值→原始值→再解码
+  round-trip，未知类型/多义文本映射保持 raw-only 并拒绝写入。
+- **P1-02（模型归属）**：`data/model-map.json` 不再使用 `isDefault` 吸收规则；
+  运行时只保留 14 个平台 canonical 目录、2,589 个变体和 518,203 条记录，全量标记
+  `modelAmbiguous:true`（平台可证、平台内车型→变体仍不唯一），`canWrite()` 实际为 0。
+- **P1-03（静态/派生地址分离）**：`data/bind-plan.json` 只保留 `commCat10` 静态 pair；
+  派生候选独立到 `data/bind-plan-derived.json`（`notForRuntime:true`）。623 个 sysId
+  全部有静态覆盖或显式隔离登记；130 个高风险 sysId 中 runtime 114、fail-closed 隔离 16、
+  未处置 0。
+- **P1-04（特殊功能序列）**：`tools/build-function-sequences.py` 改为纯符号隔离清单
+  （1,595 个符号，`executable:0`、`cmds:[]`）；菜单实现映射不绑定未证明命令。
+  `src/function-sequence.js` 在会话/总线前拒绝未证明序列，裸 `31 xx` 不再猜参数。
+- **P1-05（DTC）**：`tools/export-dtc-table.py` 从 `PORSCHE_CN.GGP!TCODE_CN.GAG`
+  重建 50,870 条 code/description 并保留 raw/decoded 坐标；`tools/export-dtc-descriptors.py`
+  从包内 sysData 读取真实 8 字节 descriptor（643 sysId / 597 default / 46 变体消歧）。
+  运行时只按 `entryLen/headerLen/count` 切记录，未建立独立语义向量的 format 一律
+  `decoded:false` 显示原始记录；无 descriptor 时不猜固定 3B 记录。
+- **P1-06（包内重建与 provenance）**：`tools/package_container.py` 按 `libDEVICEID.so`
+  `keygen@0x70D4 / andr_memfread@0x7758` 重算 YZJM 并全量字节比较；模型、测量、DTC、
+  actuator 与 `coding-v2` 平台索引均带原始/解码 SHA、偏移和记录坐标。
+  `tools/build-actuators.py` 的执行器目录现在由当前 `ALL_ACTINFO.BIN` 的 `9x1` 字节块
+  和 `DSTREAM_CN` 独立重建（不读取 git 历史或上一版 `data/actuator.json`），逐条保留
+  名称组件 origin 与 2,506 条唯一名称首次出现顺序。
+- **P2-01（默认 78）**：默认 `engineeringKeepalive=false`；收到 `7F xx 78` 时原请求
+  只发一次、不补 `3E00`，以 `CodingError(nrc=0x78)` 和回读核验收口；只有显式工程开关
+  才启用旧 `OUR_DESIGN` 续等。
+- **P2-02（测量页）**：`data/measure.json` 全量 49,370 条进入运行时，移除数据层
+  `view.groupCap`/`pages` 截断；`src/measure-page.js` 按 30 条稳定分页，页面显示类型、
+  公式、精度、单位和原始坐标。
 - 新回归入口 `node tools/verify-p0-reset-fixes.mjs` 已接入 `npm test`。
+- 新回归入口 `node tools/verify-p1-p2-reset-fixes.mjs` 已接入 `npm test`，覆盖上述
+  P1/P2 数据、包内字节复算与消费者行为。
 
 仍未闭合：
 
@@ -43,7 +76,15 @@
 - **P0-04 剩余包内期望帧绑定**：运行授权已经不再信任静态布尔，但期望帧仍由当前模板
   形态常量给出；从原始 SO/GAG 字节生成并校验期望帧的 package-proof 输入尚未重建，
   同归 P1-06。
-- **P1-01～P1-06、P2-01、P2-02** 均未从审计关闭；在它们完成前保持真实链路只读。
+
+边界说明：
+
+- P1-05 当前只建立 descriptor 边界/count/原始记录闭合；12 个 format 分支在各自独立
+  输入/输出向量落盘前保持 `decoded:false`，不得写成“12 种 DTC 语义已全部解析完成”。
+- P1-02 的 `modelAmbiguous` 是安全姿态：平台归属已验证，但平台内具体车型→变体尚未
+  唯一证明，因此不能据此开放写入。
+
+在 P0-02/#8 与 P0-04/#9 关闭前，真实车辆传输层继续保持写入 fail-closed。
 
 ## 1. 当前产品问题
 
@@ -57,6 +98,8 @@
 
 已关闭：
 
+- #10 / P0-01 身份未识别后的默认变体回退：已删除默认填充并加入重进模块只读回归，已关闭。
+- #11 / P0-03 越界值静默位掩码截断：可表示性已改为构帧不变量，已关闭。
 - #3 / R-06 `2200xx` 编码 DID 整组 NRC31：2026-12-15 真车复测验收通过并关闭——DID 高字节真值生效（`22F1F0 → 62F1F0`），IC 56/56、BCM_hinten 29/35、BCM_vorne 41/56 正响应，编码块层面 0 个 NRC31；残留 NRC22/NRC33 块转入 #6。见 [验收记录](./realcar/2026-12-15-981-issue3-nrc31-accept.md)。
 - #2 / R-05 非标准 CAN 地址流控：2026-12-01 于 OBDLink MX+ 实车验收通过（模式 1 生效，身份 `050018`），见 [验收记录](./realcar/2026-12-01-981-BCM-hinten-fc-accept.md)。
 - #4 Android 12+ 蓝牙运行时权限闪退：修复提交 `ffb27ee`，2026-11-30 完成推送、真机验收并关闭 issue。
@@ -142,10 +185,11 @@ node tools/verify-reference-paths.mjs
 | D-2 | 例程 ID→功能语义 | 79/79 例程已有字节坐标，门禁 `D2_RID_79_79` |
 | D-3 | `itemIds`、`coding-v2` 口径与 500 截断 | `itemIdsBackfill` 已落地，500 截断归零，门禁 `D3_ID_UNION` |
 | D-4 | VIN 字符集主链/OBD 链口径 | 已统一为 `vinCharsetFilter`，门禁 `VIN_CHAIN_CONSISTENT` |
-| D-5 | 枚举 `maxText` 异常值 | 现值 18407/18407 与原厂位宽规则一致（v0.8.5 数据全量重算后条目 13873→18407）；“34 条”为历史值，不再清洗 |
+| D-5 | 枚举 `maxText` 异常值 | 平台 canonical `data/models` 现值 13,188/13,188 与位宽规则一致；18,407 为旧多车型副本口径，历史“34 条”不再清洗 |
 
 现行全链审计以 `npm run audit:align431` 为准。当前机读账本为
-`41 baseline + 202 added = 243` 行，全部为 A。
+`41 baseline + 82 added = 123` 行，全部为 A；该结果只证明现有审计账本闭合，
+不替代 P0-02/#8、P0-04/#9 的剩余证据绑定，也不开放真实车辆写入。
 
 以下内容同样不得再直接当作当前待办：
 

@@ -128,7 +128,7 @@ if (!process.argv.includes('--refill')) {
     '  if (typeof enumeratePages !== "function" || typeof featureFramesFor !== "function")',
     '    throw new Error("app 运行时缺 __pcEnumeratePages/__pcFeatureFramesFor");',
     //   真的枚举全量分组并挂到 window，不是只 fetch 完就放着。
-    //   measure 1719 / actuator 2506 逐组 ≤ app 现有渲染上限，差集=0。
+    //   measure 49370（UI 过滤后分页）/ actuator 2506，差集=0。
     '  const measure = enumeratePages(catalog.sources["measure.json"], "params");',
     '  const actuator = enumeratePages(catalog.sources["actuator.json"], "items");',
     '  window.__featureCatalog = catalog;',
@@ -195,6 +195,9 @@ if (!process.argv.includes('--refill')) {
                               //   EVIDENCE_OEM.DATA_FILE 只是出证字符串。证据本体（含 5 条
                               //   unresolvedCandidates 的 reloc/disasm）留仓库侧供门禁读，
                               //   不进安装包。两边相等由 tools/verify-comm-timeouts.mjs 双向断言。
+    'bind-plan-derived.json', // P1-03 工程派生候选，notForRuntime=true；真车路径禁止消费
+    'model-bindings.json',    // 构建期模型归属证据；已编译为 src/model-platform-table.js +
+                              //   data/model-map.json，运行时零 fetch
   ]);
   // ★ T04-c 任务 3：功能全集「零 fetch」数据源的运行时可达清单。
   //   src/special-catalog.js 的 FEATURE_DATA_SOURCES 与本数组同源等长；
@@ -242,12 +245,18 @@ if (!process.argv.includes('--refill')) {
   // 避免与 www/ 下其它同名产物冲突；同时拷一份 schema.js 过去。
   const SCHEMA_SRC = path.join(MOBILE, 'src', 'schema.js');
   const SCHEMA_DST = path.join(WWW, 'www-schema.js');
+  const VALUE_CODEC_SRC = path.join(MOBILE, 'src', 'value-codec.js');
+  const VALUE_CODEC_DST = path.join(WWW, 'value-codec.js');
   const catalogText = fs.readFileSync(CATALOG_SRC, 'utf8');
   const rewritten = catalogText.replace(/from '\.\/schema\.js'/g, "from './www-schema.js'");
   if (!DRY) {
     fs.copyFileSync(CATALOG_SRC, CATALOG_DST);
     fs.writeFileSync(CATALOG_DST, rewritten, 'utf8');
     fs.copyFileSync(SCHEMA_SRC, SCHEMA_DST);
+    // P1-01：schema.js 现在 import './value-codec.js'；feature-catalog 单独以 ESM
+    // 加载 www-schema.js 时，依赖必须同目录存在，否则 UI bootstrap 在真 WebView
+    // 与 e2e 沙箱都会 MODULE_NOT_FOUND。
+    fs.copyFileSync(VALUE_CODEC_SRC, VALUE_CODEC_DST);
   }
   const catalogSrcText = fs.readFileSync(CATALOG_SRC, 'utf8');
   if (!fs.readFileSync(SCHEMA_SRC, 'utf8').includes('export function enumeratePages')) {
@@ -296,8 +305,10 @@ if (!process.argv.includes('--refill')) {
     ['coding.json', '编码表 v1（v2 缺项时的兼容回落）'],
     ['drivelinks.json', '驾驶链接表'],
     ['dtc.json', '故障码表'],
+    ['dtc-descriptors.json', 'DTC 描述符（与 dtc.json 配套，app 运行时 fetch）'],
     ['ecu-addresses.json', 'ECU 地址表'],
     ['ecu-part-map.json', 'ECU 零件号映射'],
+    ['express-formulas.json', '公式定义与原始字节坐标（app 运行时 fetch）'],
     ['function-sequences.json', '功能序列（建链/会话帧序）'],
     ['gag-actuators.json', 'GAG 实测 2F 帧'],
     ['ident-registry.json', '识别串→家族注册表'],

@@ -107,10 +107,18 @@ def reference_file(*parts: str) -> Path:
 
 
 def add_analysis_to_path() -> Path | None:
-    """Expose analysis helpers such as ``gag_codec`` and ``resolve2``."""
+    """Expose package-root codecs (``gag_codec``) and analysis helpers.
+
+    ``gag_codec.py`` lives at the reference root, while resolve2/other helpers
+    live under ``analysis/``.  Historically only the latter was inserted,
+    which made a fresh generator run fail even though the evidence was inside
+    the package.
+    """
     if ANALYSIS is None:
         return None
-    value = str(ANALYSIS)
-    if value not in sys.path:
-        sys.path.insert(0, value)
+    for path in (ANALYSIS, REF_ROOT):
+        if path is not None:
+            value = str(path)
+            if value not in sys.path:
+                sys.path.insert(0, value)
     return ANALYSIS

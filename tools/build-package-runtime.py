@@ -1,0 +1,901 @@
+#!/usr/bin/env python3
+"""Rebuild runtime coding/measurement data with byte-level provenance.
+
+The generated records keep both the original YZJM artifact coordinate and the
+decoded ALLDATA coordinate.  Model files are platform-scoped (one physical
+record is written once) and are explicitly marked modelAmbiguous until a
+package record proves a unique model→variant relation.  Unsupported formulas
+remain raw-only; their bit widths and bytes are never replaced with defaults.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import struct
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from package_ir import (
+    LANG,
+    dstream_by_id,
+    formula_definition,
+    formula_definition_json,
+    jsonable,
+    text_by_id,
+)
+from package_container import verify_yzjm_file
+from reference_paths import reference_file, resolve_reference_root
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+MODELS_OUT = DATA / "models"
+CATALOG = DATA / "models-catalog.json"
+FORMULAS = DATA / "express-formulas.json"
+MEASURE = DATA / "measure.json"
+CODING_V2 = DATA / "coding-v2.json"
+
+REF_ROOT = resolve_reference_root(required=True)
+RAW_ROOT = REF_ROOT / "porche-v24.58" / "V24.58"
+DECODED_ROOT = REF_ROOT / "decoded"
+PLATFORMS = sorted(p.name.removesuffix("_ALLDATA.BIN")
+                   for p in DECODED_ROOT.glob("*_ALLDATA.BIN"))
+
+NRE = re.compile(rb"0x[0-9A-Fa-f]{6,8}(?:\$0x[0-9A-Fa-f]{6,8})*\x00")
+EXPRESS_HI = {
+    0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90,
+    0xA0, 0xB0, 0xC0, 0xD0, 0xE0, 0xF0,
+}
+USED_FORMULAS: dict[int, dict] = {}
+CODING_SEEN: set[tuple] = set()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def safe_name(name: str) -> str:
+    s = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(name)).strip("._")
+    return s[:120] or "unnamed"
+
+
+def parse_modules(blob: bytes) -> list[dict]:
+    if not blob:
+        return []
+    count = blob[0]
+    if not 1 <= count <= 200:
+        raise ValueError(f"bad module count {count}")
+    p = 1
+    out = []
+    for i in range(count):
+        at = p
+        if p + 2 > len(blob):
+            raise ValueError("truncated module table")
+        nlen = struct.unpack_from("<H", blob, p)[0]
+        if not (2 <= nlen <= 160) or p + 2 + nlen + 4 > len(blob):
+            raise ValueError(f"bad module name length {nlen}")
+        raw = blob[p + 2:p + 2 + nlen]
+        if not raw.endswith(b"\x00"):
+            raise ValueError("module name missing NUL")
+        name = raw[:-1].decode("latin1")
+        ptr = struct.unpack_from("<I", blob, p + 2 + nlen)[0]
+        out.append({
+            "index": i,
+            "name": name,
+            "entryOffset": at,
+            "nameOffset": p + 2,
+            "nameLength": nlen,
+            "pointerOffset": p + 2 + nlen,
+            "ptr": ptr,
+        })
+        p += 2 + nlen + 4
+    return out
+
+
+def parse_variants(blob: bytes, start: int, end: int) -> list[dict]:
+    if not (0 <= start and start + 5 <= min(end, len(blob))):
+        return []
+    n = struct.unpack_from("<I", blob, start)[0]
+    if not 1 <= n <= 400:
+        return []
+    p = start + 5
+    out = []
+    bad = 0
+    for _ in range(min(n * 3, 400)):
+        if p + 2 > end:
+            break
+        entry = p
+        nlen = struct.unpack_from("<H", blob, p)[0]
+        if not (2 <= nlen <= 160) or p + 2 + nlen + 4 > end:
+            p += 1
+            bad += 1
+            if bad > 200:
+                break
+            continue
+        raw = blob[p + 2:p + 2 + nlen]
+        if not raw.endswith(b"\x00") or any(c < 32 or c > 126 for c in raw[:-1]):
+            p += 1
+            bad += 1
+            if bad > 200:
+                break
+            continue
+        name = raw[:-1].decode("ascii")
+        ptr = struct.unpack_from("<I", blob, p + 2 + nlen)[0]
+        out.append({
+            "index": len(out),
+            "name": name,
+            "entryOffset": entry,
+            "nameOffset": p + 2,
+            "nameLength": nlen,
+            "pointerOffset": p + 2 + nlen,
+            "ptr": ptr,
+        })
+        p += 2 + nlen + 4
+        bad = 0
+    return out
+
+
+def did_from_prefix(prefix: bytes, read_sid: int) -> int:
+    # In the seven-byte UDS prefix the DID is the low 16 bits at +3
+    # (22 2E 00 f0 f1 00 00 -> DID 0xF1F0).  KWP LIDs in this same table
+    # have a zero high byte, so taking the low byte is byte-identical for
+    # the observed 21 rows and avoids widening a service that uses one-byte
+    # local identifiers.
+    if read_sid == 0x22 and len(prefix) >= 7:
+        return struct.unpack_from("<I", prefix, 3)[0] & 0xFFFF
+    return prefix[3] if len(prefix) > 3 else 0
+
+
+def parse_coding_records(blob: bytes, start: int, end: int) -> list[dict]:
+    """Modern 9X1-style records: u32 count + [7B prefix][name][8B suffix]."""
+    if start + 4 > end:
+        return []
+    count = struct.unpack_from("<I", blob, start)[0]
+    if not 1 <= count <= 4096:
+        return []
+    rows = []
+    p = start + 4
+    for index in range(count):
+        if p + 9 > end:
+            return []
+        pre = blob[p:p + 7]
+        nlen = struct.unpack_from("<H", blob, p + 7)[0]
+        if not (2 <= nlen <= 160) or p + 9 + nlen + 8 > end:
+            return []
+        name_with_nul = blob[p + 9:p + 9 + nlen]
+        if not NRE.fullmatch(name_with_nul):
+            return []
+        suf_at = p + 9 + nlen
+        suf = blob[suf_at:suf_at + 8]
+        chain = name_with_nul[:-1].decode("ascii")
+        rid = (pre[0], pre[1])
+        formula_id = struct.unpack_from("<I", suf, 4)[0]
+        rows.append({
+            "recordIndex": index,
+            "recordOffset": p,
+            "chainOffset": p + 9,
+            "chainLength": len(name_with_nul),
+            "recordLength": 7 + 2 + nlen + 8,
+            "chain": chain,
+            "byte": suf[1],
+            "bit": suf[3],
+            "formulaId": formula_id,
+            "lid": did_from_prefix(pre, pre[0]),
+            "readSid": rid[0],
+            "writeSid": rid[1],
+            "proxyPrefixHex": pre.hex(),
+            "suffixHex": suf.hex(),
+        })
+        p = suf_at + 8
+    return rows
+
+
+def parse_legacy14_coding_records(blob: bytes, start: int, end: int) -> list[dict]:
+    """Nine-byte-prefix legacy coding records.
+
+    Exact layout observed at 9X7 pool 0x13AE8B:
+      [u32 readSid][u32 writeSid][u32 lid][u16 nameLen][chain\\0]
+      [u16 byte][u8 bit][u32 formula]
+
+    The function has no resynchronisation or keyword matching.  Any malformed
+    row invalidates the candidate for the whole pool.
+    """
+    if start + 4 > end:
+        return []
+    count = struct.unpack_from("<I", blob, start)[0]
+    if not 1 <= count <= 4096:
+        return []
+    rows = []
+    p = start + 4
+    for index in range(count):
+        if p + 14 > end:
+            return []
+        header = blob[p:p + 12]
+        nlen = struct.unpack_from("<H", blob, p + 12)[0]
+        if not (2 <= nlen <= 160) or p + 14 + nlen + 7 > end:
+            return []
+        name_with_nul = blob[p + 14:p + 14 + nlen]
+        if not NRE.fullmatch(name_with_nul):
+            return []
+        suf_at = p + 14 + nlen
+        suf = blob[suf_at:suf_at + 7]
+        read_sid, write_sid, lid = struct.unpack("<3I", header)
+        rows.append({
+            "recordIndex": index,
+            "recordOffset": p,
+            "chainOffset": p + 14,
+            "chainLength": len(name_with_nul),
+            "recordLength": 14 + nlen + 7,
+            "chain": name_with_nul[:-1].decode("ascii"),
+            "byte": struct.unpack_from("<H", suf, 0)[0],
+            "bit": suf[2],
+            "formulaId": struct.unpack_from("<I", suf, 3)[0],
+            "lid": lid,
+            "readSid": read_sid,
+            "writeSid": write_sid,
+            "proxyPrefixHex": header.hex(),
+            "suffixHex": suf.hex(),
+        })
+        p = suf_at + 7
+    return rows
+
+
+def parse_legacy7_coding_records(blob: bytes, start: int, end: int) -> list[dict]:
+    """E1-style coding records: 7B prefix + name + 7B suffix."""
+    if start + 4 > end:
+        return []
+    count = struct.unpack_from("<I", blob, start)[0]
+    if not 1 <= count <= 4096:
+        return []
+    rows = []
+    p = start + 4
+    for index in range(count):
+        if p + 9 > end:
+            return []
+        pre = blob[p:p + 7]
+        nlen = struct.unpack_from("<H", blob, p + 7)[0]
+        if not (2 <= nlen <= 160) or p + 9 + nlen + 7 > end:
+            return []
+        name_with_nul = blob[p + 9:p + 9 + nlen]
+        if not NRE.fullmatch(name_with_nul):
+            return []
+        suf_at = p + 9 + nlen
+        suf = blob[suf_at:suf_at + 7]
+        rows.append({
+            "recordIndex": index,
+            "recordOffset": p,
+            "chainOffset": p + 9,
+            "chainLength": len(name_with_nul),
+            "recordLength": 9 + nlen + 7,
+            "chain": name_with_nul[:-1].decode("ascii"),
+            "byte": struct.unpack_from("<H", suf, 0)[0],
+            "bit": suf[2],
+            "formulaId": struct.unpack_from("<I", suf, 3)[0],
+            "lid": struct.unpack_from("<I", pre, 3)[0] & 0xFFFF,
+            "readSid": pre[0],
+            "writeSid": pre[1],
+            "proxyPrefixHex": pre.hex(),
+            "suffixHex": suf.hex(),
+        })
+        p = suf_at + 7
+    return rows
+
+
+def pool_bounds(pools: tuple[int, ...], idx: int, variant_ptr: int, limit: int) -> tuple[int, int] | None:
+    start = pools[idx]
+    if not (variant_ptr + 20 < start < limit):
+        return None
+    later = [p for p in pools if start < p <= limit]
+    end = min(later) if later else limit
+    return start, end
+
+
+def chain_material(chain: str) -> tuple[list, str]:
+    ids = [int(x, 16) for x in chain.split("$") if x]
+    path = []
+    for n in ids:
+        row = dstream_by_id(n)
+        path.append(row.get("text") if row and row.get("text") else f"0x{n:08X}")
+    return ids, path
+
+
+def formula_fields(fid: int) -> tuple[dict, dict]:
+    f = formula_definition(fid)
+    USED_FORMULAS[int(fid)] = f
+    bits = f.get("bitLength")
+    bit_source = "BitLength" if isinstance(bits, int) and bits > 0 else None
+    dt_for_width = str(f.get("dataType") or f.get("baseDataType") or "")
+    max_len = f.get("maxLength")
+    if bit_source is None and isinstance(max_len, int) and max_len > 0:
+        if dt_for_width == "A_UNICODE2STRING":
+            bits = max_len * 16
+            bit_source = "MaxLength×16(UNICODE2)"
+        elif dt_for_width in ("A_ASCIISTRING", "A_UTF8STRING"):
+            bits = max_len * 8
+            bit_source = f"MaxLength×8({dt_for_width})"
+        elif dt_for_width == "A_BYTEFIELD":
+            bits = max_len * 8
+            bit_source = "MaxLength×8(A_BYTEFIELD)"
+    if (not isinstance(bits, int) or bits < 1) and f.get("effectiveBitLength"):
+        bits = f.get("effectiveBitLength")
+        bit_source = "EffectiveBitLength"
+    if not isinstance(bits, int) or bits < 1:
+        bits = 0
+    bdt = f.get("baseDataType")
+    dt = f.get("dataType")
+    kind = f.get("kind")
+    fields = {
+        "formulaId": f["idHex"],
+        "formulaKind": kind,
+        "dataType": dt,
+        "baseDataType": bdt,
+        "encoding": f.get("encoding"),
+        "highLow": f.get("highLow"),
+        "bitMask": f.get("bitMask"),
+        "precision": f.get("precision"),
+        "unitId": f.get("unitId"),
+        "unit": f.get("unit"),
+        "bitsize": bits,
+        "bitLengthSource": bit_source,
+        "physicalMin": f.get("lower"),
+        "physicalMax": f.get("upper"),
+        "codecSupported": bool(f.get("codecSupported")),
+        "codecUnsupportedReason": f.get("codecUnsupportedReason"),
+    }
+    return f, fields
+
+
+def ui_kind(formula: dict) -> str:
+    if not formula.get("ok"):
+        return "raw"
+    dt = str(formula.get("dataType") or formula.get("baseDataType") or "")
+    if dt == "A_BYTEFIELD":
+        return "bytes"
+    if dt in ("A_ASCIISTRING", "A_UNICODE2STRING", "A_UTF8STRING"):
+        return "string"
+    if formula.get("kind") == "TEXTTABLE":
+        return "enum"
+    return "number"
+
+
+def enum_from_formula(formula: dict) -> dict | None:
+    if formula.get("kind") != "TEXTTABLE":
+        return None
+    out = {}
+    for m in formula.get("maps") or []:
+        if not isinstance(m, dict) or m.get("label") is None:
+            continue
+        lo, hi = m.get("lower"), m.get("upper")
+        key = str(lo) if lo == hi else f"{lo}..{hi}"
+        out[key] = str(m["label"])
+    return out or None
+
+
+def build_coding_item(platform: str, module: dict, variant: dict, row: dict,
+                      pools: tuple[int, ...], pool: str, origin_base: dict) -> dict:
+    formula = formula_definition(row["formulaId"])
+    _, ff = formula_fields(row["formulaId"])
+    ids, path = chain_material(row["chain"])
+    name = next((x for x in reversed(path) if not x.startswith("0x")), path[-1] if path else row["chain"])
+    bits = ff["bitsize"]
+    if bits and bits <= 53:
+        rmax = (1 << bits) - 1
+        max_text = None
+    elif bits:
+        rmax = None
+        max_text = str((1 << bits) - 1)
+    else:
+        rmax = None
+        max_text = None
+    kind = ui_kind(formula)
+    enum = enum_from_formula(formula)
+    rec_off = row["recordOffset"]
+    item = {
+        "id": (
+            f"{platform.lower()}:{module['name']}:{variant['name']}:"
+            f"{row['chain']}:{row['byte']}.{row['bit']}:0x{rec_off:X}"
+        ),
+        "platform": platform,
+        "module": module["name"],
+        "variant": variant["name"],
+        "chain": row["chain"],
+        "path": path,
+        "name": name,
+        "byte": row["byte"],
+        "bit": row["bit"],
+        "bitsize": bits,
+        "min": 0,
+        "max": rmax,
+        "maxText": max_text,
+        "kind": kind,
+        "level": "source-defined",
+        "risk": "high" if enum and len(enum) > 2 else "low",
+        "lid": row["lid"],
+        "readSid": row["readSid"],
+        "writeSid": row["writeSid"],
+        "sidPairOk": {0x21: 0x3B, 0x22: 0x2E, 0x1A: 0x3B}.get(row["readSid"]) == row["writeSid"],
+        "modelAmbiguous": True,
+        **ff,
+        "origin": {
+            "artifactSha256": origin_base["artifactSha256"],
+            "member": f"{platform}_ALLDATA.BIN",
+            "rawOffset": rec_off + 30,
+            "rawLength": row["recordLength"],
+            "decodedOffset": rec_off,
+            "recordIndex": row["recordIndex"],
+            "layout": pool,
+            "formulaOriginRef": f"data/express-formulas.json#{formula['idHex']}",
+        },
+    }
+    return item
+
+
+def record_pool_start(pools: tuple[int, ...], row: dict, pool: str) -> int:
+    # The exact pool start is attached by the caller below; keeping this helper
+    # explicit makes accidentally substituting a page offset impossible.
+    return int(row.get("_poolStart", 0))
+
+
+def write_platform_models(platform: str):
+    orig_path = RAW_ROOT / f"{platform}_ALLDATA.BIN"
+    dec_path = DECODED_ROOT / f"{platform}_ALLDATA.BIN"
+    orig = orig_path.read_bytes()
+    blob = dec_path.read_bytes()
+    container = verify_yzjm_file(orig_path, dec_path)
+    original_sha = container["rawSha256"]
+    decoded_sha = container["decodedSha256"]
+    modules = parse_modules(blob)
+    pointers = sorted(m["ptr"] for m in modules)
+    max_end = len(blob)
+    by_module = defaultdict(dict)
+    parsed_variants = []
+    all_pool_pointers = []
+    for m in modules:
+        later = [p for p in pointers if p > m["ptr"]]
+        mod_end = min(later) if later else max_end
+        for v in parse_variants(blob, m["ptr"], mod_end):
+            if v["ptr"] + 20 >= len(blob):
+                continue
+            pools = tuple(struct.unpack_from("<5I", blob, v["ptr"]))
+            parsed_variants.append((m, v, pools))
+            all_pool_pointers.extend(p for p in pools if p)
+
+    # Pointer order gives a byte-proven upper bound for each pool.  The old
+    # 30,000-byte ceiling truncated large valid coding tables and is gone.
+    pool_limits = sorted(set(p for p in all_pool_pointers if 0 < p < len(blob)))
+    for m, v, pools in parsed_variants:
+        # The five pool slots are part of the package record, not guesses:
+        # slot 0 identity, slot 1 measurement, slot 2 coding, slot 3
+        # routine/actuator, slot 4 DTC.  A zero slot means absent.  Never
+        # fall back to another slot: that previously turned E1/9X6 identity
+        # tables into fabricated coding records.
+        pool_idx = 2
+        pool_ptr = pools[pool_idx]
+        if not (v["ptr"] < pool_ptr < len(blob)):
+            continue
+        later = [q for q in pool_limits if q > pool_ptr]
+        pool_end = min(later) if later else len(blob)
+        candidates = []
+        for layout, parser in (
+            ("coding", parse_coding_records),
+            ("legacy14-coding", parse_legacy14_coding_records),
+        ):
+            all_rows = parser(blob, pool_ptr, pool_end)
+            parsed = []
+            rejected = 0
+            for row in all_rows:
+                if row["readSid"] not in (0x1A, 0x21, 0x22):
+                    rejected += 1
+                    continue
+                if row["writeSid"] not in (0, 0x2E, 0x3B):
+                    rejected += 1
+                    continue
+                fdef = formula_definition(row["formulaId"])
+                if not fdef.get("ok"):
+                    rejected += 1
+                    continue
+                _, width_fields = formula_fields(row["formulaId"])
+                if width_fields["bitsize"] < 1 or width_fields["bitsize"] > 4096:
+                    rejected += 1
+                    continue
+                parsed.append(row)
+            if parsed:
+                candidates.append((len(parsed), layout, pool_idx, pool_ptr, parsed, rejected))
+        if not candidates:
+            continue
+        # Both layouts are deterministic byte grammars.  Prefer the layout
+        # that accounts for the most semantically complete records; rows
+        # rejected by the access/formula checks are never emitted.
+        _, layout, pool_idx, pool_ptr, rows, rejected = max(
+            candidates, key=lambda x: (x[0], -x[5], x[1] == "coding")
+        )
+        rows = [
+            {
+                **row,
+                "_layout": layout,
+                "_poolIndex": pool_idx,
+                "_poolStart": pool_ptr,
+            }
+            for row in rows
+        ]
+        items = []
+        seen = set()
+        for row in rows:
+            key = (row["chain"], row["byte"], row["bit"], row["formulaId"],
+                   row["readSid"], row["writeSid"], row["lid"])
+            if key in seen:
+                continue
+            seen.add(key)
+            origin = {
+                "artifactSha256": original_sha,
+                "decodedSha256": decoded_sha,
+                "rawContainerHeaderBytes": 30,
+            }
+            item = build_coding_item(
+                platform, m, v, row, pools,
+                f"{row['_layout']}:pool{row['_poolIndex']}", origin,
+            )
+            items.append(item)
+            USED_FORMULAS[row["formulaId"]] = formula_definition(row["formulaId"])
+            ck = (
+                item.get("module"), item.get("variant"), item.get("chain"),
+                item.get("byte"), item.get("bit"), item.get("formulaId"),
+                item.get("readSid"), item.get("writeSid"), item.get("lid"),
+            )
+            if ck not in CODING_SEEN:
+                CODING_SEEN.add(ck)
+        if items:
+            by_module[m["name"]][v["name"]] = {
+                "items": items,
+                "module": m,
+                "variant": v,
+                "poolLayout": f"{layout}:pool{pool_idx}",
+                "poolOffset": pool_ptr,
+                "poolEnd": pool_end,
+                "rejectedRowsInPool": rejected,
+            }
+
+    out_dir = MODELS_OUT / platform
+    out_dir.mkdir(parents=True, exist_ok=True)
+    index = {"platform": platform, "modules": {}}
+    groups_for_all = {}
+    total = 0
+    for mod_name, variants in sorted(by_module.items()):
+        mod_slug = safe_name(mod_name)
+        mod_out = {
+            "module": mod_name,
+            "count": sum(len(v["items"]) for v in variants.values()),
+            "variants": [],
+        }
+        for var_name, entry in sorted(variants.items()):
+            fname = f"{mod_slug}__{safe_name(var_name)}.json"
+            url = f"data/models/{platform}/{fname}"
+            payload = {
+                "schemaVersion": 3,
+                "platform": platform,
+                "module": mod_name,
+                "variant": var_name,
+                "modelOwnership": "modelAmbiguous",
+                "modelAmbiguous": True,
+                "modelVerified": False,
+                "modelAmbiguityReason": (
+                    "平台 ALLDATA 只证明平台归属；包内未形成该车型到变体的唯一关系"
+                ),
+                "provenance": {
+                    "artifactSha256": original_sha,
+                    "decodedSha256": decoded_sha,
+                    "member": f"{platform}_ALLDATA.BIN",
+                    "rawContainerHeaderBytes": 30,
+                    "decode": "YZJM custom 32-bit transform (analysis/ykey.py)",
+                    "containerVerified": container["verified"],
+                    "deviceIdArtifactSha256": container["deviceIdArtifactSha256"],
+                    "keyRodataOffset": container["keyRodataOffset"],
+                    "keyRodataLength": container["keyRodataLength"],
+                    "moduleOffset": entry["module"]["ptr"],
+                    "variantOffset": entry["variant"]["ptr"],
+                    "variantEntryOffset": entry["variant"]["entryOffset"],
+                    "pool": entry["poolLayout"],
+                    "poolOffset": entry["poolOffset"],
+                    "poolEnd": entry["poolEnd"],
+                    "rejectedRowsInPool": entry["rejectedRowsInPool"],
+                },
+                "items": entry["items"],
+            }
+            (out_dir / fname).write_text(
+                json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            mod_out["variants"].append({
+                "name": var_name,
+                "file": fname,
+                "url": url,
+                "count": len(entry["items"]),
+                "modelAmbiguous": True,
+                "recordOrigin": payload["provenance"],
+            })
+            total += len(entry["items"])
+            groups = defaultdict(int)
+            for item in entry["items"]:
+                groups[(item.get("path") or ["(未命名)"])[0]] += 1
+            for name, count in groups.items():
+                groups_for_all.setdefault(mod_name, defaultdict(int))[name] += count
+        mod_out["variants"].sort(key=lambda x: (0 if "BaseSys" in x["name"] else 1, x["name"]))
+        mod_out["default"] = mod_out["variants"][0]["url"]
+        mod_out["file"] = mod_out["variants"][0]["url"]
+        mod_out["variant"] = mod_out["variants"][0]["name"]
+        mod_out["modelAmbiguous"] = True
+        index["modules"][mod_name] = mod_out
+    index["count"] = total
+    return index, groups_for_all
+
+
+def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sha: str):
+    modules = parse_modules(blob)
+    pointers = sorted(m["ptr"] for m in modules)
+    rows = []
+    for m in modules:
+        later = [p for p in pointers if p > m["ptr"]]
+        mod_end = min(later) if later else len(blob)
+        for v in parse_variants(blob, m["ptr"], mod_end):
+            if v["ptr"] + 20 >= len(blob):
+                continue
+            pools = tuple(struct.unpack_from("<5I", blob, v["ptr"]))
+            if any(p and not (v["ptr"] < p <= len(blob)) for p in pools):
+                continue
+            mb = pool_bounds(pools, 1, v["ptr"], len(blob))
+            if not mb:
+                continue
+            mp, ce = mb
+            best_base = 0
+            best_ok = -1
+            for base in range(16):
+                okc = 0
+                for i in range(base, ce - mp - 16, 16):
+                    r = blob[mp + i:mp + i + 16]
+                    dsid = struct.unpack_from("<I", r, 5)[0]
+                    boff = struct.unpack_from("<H", r, 9)[0]
+                    exp = struct.unpack_from("<I", r, 12)[0]
+                    if (r[0] in (0x1A, 0x21, 0x22) and boff < 4096
+                            and r[11] < 8 and (exp >> 24) in EXPRESS_HI):
+                        d = dstream_by_id(dsid)
+                        f = formula_definition(exp)
+                        _, ff = formula_fields(exp)
+                        if (d and d.get("text") and f.get("ok")
+                                and 1 <= ff["bitsize"] <= 4096):
+                            okc += 1
+                if okc > best_ok:
+                    best_base, best_ok = base, okc
+            if best_ok < 1:
+                continue
+            seen = set()
+            for i in range(best_base, ce - mp - 16, 16):
+                off = mp + i
+                r = blob[off:off + 16]
+                sid = r[0]
+                pid = struct.unpack_from("<I", r, 1)[0]
+                dsid = struct.unpack_from("<I", r, 5)[0]
+                byte = struct.unpack_from("<H", r, 9)[0]
+                bit = r[11]
+                fid = struct.unpack_from("<I", r, 12)[0]
+                if (sid not in (0x1A, 0x21, 0x22) or byte >= 4096 or bit >= 8
+                        or (fid >> 24) not in EXPRESS_HI):
+                    continue
+                f = formula_definition(fid)
+                d = dstream_by_id(dsid)
+                if not d or not d.get("text"):
+                    continue
+                key = (m["name"], v["name"], off)
+                if key in seen:
+                    continue
+                seen.add(key)
+                USED_FORMULAS[fid] = f
+                _, ff = formula_fields(fid)
+                compound = d["text"].startswith("SubIndex")
+                supported = bool(ff.get("codecSupported")) and not compound
+                rows.append({
+                    "id": f"{platform.lower()}:{m['name']}:{v['name']}:{d['text']}:0x{off:X}",
+                    "platform": platform,
+                    "module": m["name"],
+                    "variant": v["name"],
+                    "name": d["text"],
+                    "nameId": f"0x{dsid:08X}",
+                    "byte": byte,
+                    "bit": bit,
+                    "kind": ui_kind(f),
+                    "enum": enum_from_formula(f),
+                    "level": "source-defined",
+                    "risk": "medium",
+                    "readSid": sid,
+                    "pid": pid & 0xFFFF,
+                    "pidRaw": pid,
+                    **ff,
+                    "codecSupported": supported,
+                    "formulaUnsupported": compound,
+                    "codecUnsupportedReason": (
+                        "compound-subindex-record" if compound
+                        else ff.get("codecUnsupportedReason")
+                    ),
+                    "modelAmbiguous": True,
+                    "origin": {
+                        "artifactSha256": original_sha,
+                        "member": f"{platform}_ALLDATA.BIN",
+                        "rawOffset": off + 30,
+                        "rawLength": 16,
+                        "decodedOffset": off,
+                        "recordIndex": i // 16,
+                        "nameId": f"0x{dsid:08X}",
+                        "nameOrigin": d.get("origin"),
+                        "formulaOriginRef": f"data/express-formulas.json#{f['idHex']}",
+                    },
+                })
+    return rows
+
+
+def build_catalog(platform_indexes: dict, groups_by_platform: dict):
+    bindings = json.loads((DATA / "model-bindings.json").read_text(encoding="utf-8"))
+    models = {}
+    for label, binding in bindings["models"].items():
+        platform = binding.get("platform")
+        if not platform or binding.get("status") != "verified":
+            models[label] = {
+                "slug": None,
+                "platform": None,
+                "status": "modelAmbiguous",
+                "reason": binding.get("reason") or "no-exact-package-binding",
+                "total": 0,
+                "modules": [],
+                "evidence": binding.get("evidence") or [],
+            }
+            continue
+        pidx = platform_indexes[platform]
+        mods = []
+        for name, row in sorted(pidx["modules"].items()):
+            mod = json.loads(json.dumps(row, ensure_ascii=False))
+            mod["modelAmbiguous"] = True
+            mod["groups"] = [
+                {"name": g, "count": c}
+                for g, c in sorted(groups_by_platform[platform].get(name, {}).items(),
+                                   key=lambda kv: (-kv[1], kv[0]))
+            ]
+            mods.append(mod)
+        models[label] = {
+            "slug": f"platform/{platform}",
+            "platform": platform,
+            "status": "verified",
+            "modelAmbiguous": True,
+            "modelAmbiguityReason": (
+                "已证明车型平台；平台内具体变体归属尚未由包内记录唯一证明"
+            ),
+            "total": pidx["count"],
+            "modules": mods,
+            "evidence": binding.get("evidence") or [],
+        }
+    return {
+        "schemaVersion": 3,
+        "source": "data/model-bindings.json + platform ALLDATA records with per-row origin",
+        "models": models,
+    }
+
+
+def main() -> None:
+    if MODELS_OUT.resolve() != (DATA / "models").resolve():
+        raise SystemExit("refuse to clean unexpected models path")
+    if MODELS_OUT.exists():
+        shutil.rmtree(MODELS_OUT)
+    MODELS_OUT.mkdir(parents=True)
+
+    platform_indexes = {}
+    groups_by_platform = {}
+    for platform in PLATFORMS:
+        idx, groups = write_platform_models(platform)
+        platform_indexes[platform] = idx
+        groups_by_platform[platform] = groups
+        print(f"  {platform}: {idx['count']} coding records")
+
+    catalog = build_catalog(platform_indexes, groups_by_platform)
+    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+    # Measurement is the existing 9X1 dataset, rebuilt from raw bytes rather
+    # than carrying forward fields that were not present in the package.
+    orig9 = RAW_ROOT / "9X1_ALLDATA.BIN"
+    dec9 = DECODED_ROOT / "9X1_ALLDATA.BIN"
+    container9 = verify_yzjm_file(orig9, dec9)
+    measure = parse_measure_rows(
+        "9X1", dec9.read_bytes(),
+        container9["rawSha256"], container9["decodedSha256"],
+    )
+    measure_doc = {
+        "schemaVersion": 2,
+        "source": "decoded/9X1_ALLDATA.BIN measurement pool with original-file coordinates",
+        "kind": "measurement",
+        "artifacts": {
+            "member": "9X1_ALLDATA.BIN",
+            "rawSha256": container9["rawSha256"],
+            "decodedSha256": container9["decodedSha256"],
+            "rawOffsetForDecodedZero": 30,
+            "deviceIdArtifactSha256": container9["deviceIdArtifactSha256"],
+            "containerVerified": True,
+        },
+        "count": len(measure),
+        "params": measure,
+        "view": {
+            "groupCap": 0,
+            "note": "pagination is applied by the UI after filtering; no data truncation",
+            "pages": [],
+        },
+    }
+    MEASURE.write_text(json.dumps(measure_doc, ensure_ascii=False, separators=(",", ":")) + "\n",
+                       encoding="utf-8")
+
+    formula_keys = (
+        "id", "idHex", "ok", "reason", "kind", "codecSupported",
+        "codecUnsupportedReason", "effectiveBitLength", "bitLength",
+        "bitMask", "highLow", "baseDataType", "dataType", "encoding",
+        "xa", "xb", "xc", "segments", "lower", "upper", "precision",
+        "minLength", "maxLength", "termination", "lengthInfo", "radix",
+        "signedLiterals", "maps", "unitId", "unit", "unitRaw",
+        "unitOrigin", "sourceText", "origin",
+    )
+    formulas = {
+        f"0x{k:08X}": {
+            key: jsonable(v.get(key))
+            for key in formula_keys
+            if key in v
+        }
+        for k, v in sorted(USED_FORMULAS.items())
+    }
+    FORMULAS.write_text(json.dumps({
+        "schemaVersion": 1,
+        "kind": "express-formulas",
+        "source": "PORSCHE_CN.GGP!EXPRESS.GAG with byte coordinates",
+        "count": len(formulas),
+        "formulas": formulas,
+    }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    # This compatibility file used to duplicate every platform record.  The
+    # duplicate exceeded GitHub's 100 MiB file limit and made one runtime
+    # truth live in two mutable files.  It is now an explicit index into the
+    # canonical model payloads; app.js and generators consume those payloads.
+    CODING_V2.write_text(json.dumps({
+        "schemaVersion": 3,
+        "source": "tools/build-package-runtime.py",
+        "kind": "coding-index",
+        "count": len(CODING_SEEN),
+        "catalog": "data/models-catalog.json",
+        "platforms": {
+            p: {
+                "count": idx["count"],
+                "files": [
+                    v["url"]
+                    for mod in idx["modules"].values()
+                    for v in mod["variants"]
+                ],
+            }
+            for p, idx in sorted(platform_indexes.items())
+            if idx["count"]
+        },
+        "params": [],
+        "note": (
+            "Coding records are stored once in platform/variant model files. "
+            "Each item carries raw/decoded ALLDATA coordinates and formulaId; "
+            "data/express-formulas.json holds the formula byte origin."
+        ),
+    }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    print(f"catalog: {sum(1 for x in catalog['models'].values() if x['status'] == 'verified')}"
+          f"/{len(catalog['models'])} exact model bindings")
+    print(f"measure: {len(measure)} rows; formulas: {len(formulas)}; coding-v2: {len(CODING_SEEN)}")
+
+
+if __name__ == "__main__":
+    main()

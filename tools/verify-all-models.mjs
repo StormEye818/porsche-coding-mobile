@@ -59,8 +59,8 @@ console.log('\n[A] 步骤1 换表（全车型 sysIds）');
   const emptyModules = Object.entries(allm.platforms).filter(([, e]) =>
     !e.modules || Object.keys(e.modules).length === 0);
   const unapplied = Object.entries(allm.models || {}).filter(([, m]) => !m.applyPlatformSysIds);
-  ok('全 14 平台均有唯一静态映射（无 low/unresolved、无 gen=null、无未启用覆盖）',
-    weak.length === 0 && noGen.length === 0 && emptyModules.length === 0 && unapplied.length === 0,
+  ok('全 14 平台唯一静态映射 + 4 个 modelAmbiguous 车型不吸收平台',
+    weak.length === 0 && noGen.length === 0 && emptyModules.length === 0 && unapplied.length === 4,
     `弱平台=${weak.length} genNull=${noGen.length} 空模块=${emptyModules.length} 未启用车型=${unapplied.length}`);
   for (const p of ['CS1', 'E1']) {
     const e = allm.platforms[p];
@@ -92,7 +92,9 @@ console.log('\n[B] 运行时按车型解析（src/model-sysid-map.js）');
 {
   ok('981 IC 与全局表一致', sysIdForModule('Kombiinstrument_MM', 'Cayman（981）') === '0x0e08');
   ok('Macan ACC3 → 0x0f40', sysIdForModule('ACC3', 'Macan') === '0x0f40');
-  ok('Cayenne 9PA ACC3 → 0x0c40', sysIdForModule('ACC3', 'Cayenne-9PA（至2010年款止）') === '0x0c40');
+  ok('Cayenne 9PA 归 E1；Panamera 970/ACC3 才归 G1 0x0c40',
+    sysIdForModule('ACC3', 'Cayenne-9PA（至2010年款止）') === null
+      && sysIdForModule('ACC3', 'Panamera-970（至2016年款止）') === '0x0c40');
   ok('992 BV_AirbaUDS → 0x14xx', /^0x14/.test(sysIdForModule('BV_AirbaUDS', '911（992）') || ''));
   ok('Taycan → 0x15 代', MODEL_SYSID_INDEX['Taycan']?.gen === '0x15');
   ok('中文标签只在 981 生效（非 981 返回 null，不跨代平移）',
@@ -137,31 +139,27 @@ console.log('\n[D] 步骤3 绑定计划（全代多源）');
 {
   const cands = (sid) => (plan.ecu[sid]?.cands || []).map((c) => parseInt(c, 16));
   ok('981 DME=0x7E0', cands('0x0e01').includes(0x7E0));
-  ok('981 PASM 含 0x7D0（跨代路由行）', cands('0x0e13').includes(0x7D0));
+  ok('981 PASM 仅保留本 ECU 静态真值 0x0755/0x07BF，不含派生 0x07D0',
+    cands('0x0e13').includes(0x0755) && !cands('0x0e13').includes(0x7D0));
   const ic981Pairs = plan.ecu['0x0e08']?.pairs || [];
-  ok('981 IC 本代真值 0x0714（0x0714/0x077E commCat10 静态 rx=tx+0x6A；0x07F1 仅派生候选）',
-    cands('0x0e08').includes(0x0714) && cands('0x0e08').includes(0x07F1)
+  ok('981 IC 仅保留本 ECU 静态真值 0x0714/0x077E，派生 0x07F1 不进真车路径',
+    cands('0x0e08').includes(0x0714) && !cands('0x0e08').includes(0x07F1)
     && ic981Pairs.some((p) => p.tx?.toLowerCase() === '0x0714'
       && p.rx?.toLowerCase() === '0x077e' && p.rxRule === 'rx=tx+0x6A'
-      && p.rxSource === 'commCat10' && p.provable === 'static')
-    && ic981Pairs.some((p) => p.tx?.toLowerCase() === '0x07f1'
-      && p.rx?.toLowerCase() === '0x07f9' && p.provable === 'derived'));
+      && p.rxSource === 'commCat10' && p.provable === 'static'));
   ok('981 IC ≠ PSM（集合无交集）',
     !cands('0x0e08').some((c) => cands('0x0e05').includes(c)));
   const s981 = J('981-sysids.json');
   const resolved = Object.values(s981.modules).filter((m) => (m.sysIds || []).some((s) => cands(s).length)).length;
   ok(`981 ≥40/48 静态解出（实际 ${resolved}）`, resolved >= 40);
   const ic0bPairs = plan.ecu['0x0b08']?.pairs || [];
-  ok('0x0B IC 真值双候选 {0x0714,0x07F1}（0x0714/0x077E 本代静态首选，0x07F1/0x07F9 派生非首选）',
-    JSON.stringify([...cands('0x0b08')].sort((a, b) => a - b)) === JSON.stringify([0x714, 0x7F1])
+  ok('0x0B IC 仅保留本 ECU 静态 0x0714/0x077E，派生 0x07F1/0x07F9 分离',
+    JSON.stringify([...cands('0x0b08')].sort((a, b) => a - b)) === JSON.stringify([0x714])
     && ic0bPairs[0]?.tx?.toLowerCase() === '0x0714'
     && ic0bPairs[0]?.rx?.toLowerCase() === '0x077e'
     && ic0bPairs[0]?.rxRule === 'rx=tx+0x6A'
-    && ic0bPairs[0]?.provable === 'static'
-    && ic0bPairs[1]?.tx?.toLowerCase() === '0x07f1'
-    && ic0bPairs[1]?.rx?.toLowerCase() === '0x07f9'
-    && ic0bPairs[1]?.provable === 'derived');
-  ok('0x0B 对账基线：PASM 含 0x07D0', cands('0x0b13').includes(0x7D0));
+    && ic0bPairs[0]?.provable === 'static');
+  ok('0x0B PASM 不把跨代 0x07D0 塞进真车候选', !cands('0x0b13').includes(0x7D0));
   const allSids = Object.keys(plan.ecu);
   ok('新代 0x10+ 条目已建立', allSids.some((s) => s.startsWith('0x10')) && allSids.some((s) => s.startsWith('0x14')));
   ok('全车型 coverage 已算且 ≥300 模块静态',

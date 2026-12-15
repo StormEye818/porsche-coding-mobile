@@ -3,9 +3,9 @@
 > 🔴 **当前状态与待办以 [`docs/CURRENT-STATUS.md`](./docs/CURRENT-STATUS.md) 为准。**
 > 新 agent 先读那一份；本文件保留工具链、算法语义和历史推进方法。
 >
-> **§5 的 mode/变体剩余清单是历史记录，不再代表当前待办。** 后续收口已由
-> `npm run audit:align431` 的 243 行全 A 账本覆盖；仍需处理的是当前状态页列出的
-> 实车阻塞、QA 门禁和文档任务。
+> **§5 的 mode/变体剩余清单是历史记录，不再代表当前待办。** 当前审计以
+> `npm run audit:align431` 的现跑输出为准（2026-12-15 为基线 41 + 新增 82 = 123 行全 A）；
+> 实车写入仍以 [`docs/CURRENT-STATUS.md`](./docs/CURRENT-STATUS.md) 的 P0 阻塞状态为准。
 >
 > 细节在 `HANDOFF.md`（按时间追加的完整记录），**别从头读它**，查具体踩坑时再 grep。
 >
@@ -14,19 +14,18 @@
 >
 > ⚠️ 本页及续篇中的旧覆盖率/「已全对齐」表述均为历史资料，不再作为实车写入验收。
 >
-> **唯一权威证明命令：`npm run audit:align431`** —— 基线 41 + 新增 202 = **243 行全 A / 非 A 0 /
-> 退出码 0**（sha256 稳定，两次独立运行逐字节相同）。下面的分步计数只是它的输入，会随每轮变动，
-> **以命令输出为准，不要把这个列表当硬编码依据**（这页历史上就因为写了 28 步 / smoke 373 /
-> fullchain-audit 89 而落后过一整轮）。
+> **权威证明命令：`npm run audit:align431`** —— 2026-12-15 现跑为基线 41 + 新增 82 =
+> **123 行全 A / 非 A 0 / 退出码 0**（两次独立运行规范化指纹相同）。下面的分步计数只是它的输入，
+> 会随每轮变动，**以命令输出为准，不要把这个列表当硬编码依据**。
 >
-> 当前 `npm test` **34 步** 全绿（实测 8m32s，退出码 0）：
+> 2026-12-15 当前门禁实测（完整 `npm test` 见同批提交）：
 ```
-test-align431 49 · smoke-fixes 376 · e2e-flow 127 · walkthrough 84 · verify-all-models 79
+test-align431 49 · smoke-fixes 375 · e2e-flow 124 · walkthrough 84 · verify-all-models 79
 verify-runtime-safety 30 · verify-sysdata-comm 16 · verify-oem-session 32 · verify-oem-frames 37
-verify-fullchain 38 · verify-write-gate 60 · verify-fullchain-audit 95 · verify-hb1 10
+verify-fullchain 39 · verify-write-gate 62 · verify-fullchain-audit 95 · verify-hb1 10
 verify-oem-probe-diff 9 · verify-menu-tree-no-truncation 8 · D2 6 · verify-ui-text-gag 5
 verify-www-data-identical 22 · verify-catalog-frame-bytes 61 · verify-isotp-tx 18
-verify-keepalive-78 6 · verify-comm-timeouts 20
+verify-keepalive-78 5 · verify-comm-timeouts 20
 ```
 >
 > **2026-11-17 新增一层：行为对齐（238 → 243 行）。** 原 238 行全部回答「该发什么字节」，
@@ -422,7 +421,7 @@ A: `xcrun devicectl list devices` 看状态。`available (paired)` 但装不上�
 
 - `tools/verify-pending.mjs` **69 通过 / 0 失败 / 0 刻意拒写**（32 点 oracle 真值）
 - `tools/sa2-registry-selfcheck.py`（Unicorn 真 .so）**135/135 变体 · 675/675 用例 · 0 失败**
-- `smoke-fixes.mjs` **376/0** · `name-map-coverage` **131 可算 + 1 空壳 + 0 拒写**
+- `smoke-fixes.mjs` **375/0** · `name-map-coverage` **131 可算 + 1 空壳 + 0 拒写**
 - **registry 生成物重生成（v2）**：`tools/gen-seedkey-registry.py` 重写 ——
   生成段（SA2 50 = verify 46 + oracle 补跑 4 / ADD 44 / 特殊 3 / INLINE_VM 4 = rodata 重提取）
   + 维护段 `analysis/seedkey-registry-extra.js`（RC/循环/CRC/MULADD 族，32 点对拍冻结）。

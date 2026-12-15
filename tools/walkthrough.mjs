@@ -363,7 +363,7 @@ if (!TRUTH) {
 }
 
 // ────────────────────────────────────────────────────────────────────────
-// ui-sim：任意车型 → 任意模块 遍历（抽样 ≥3 车型 × ≥5 模块）
+// ui-sim：平台 canonical → 模块遍历（抽样 3 平台 × ≥5 模块）
 //   通用规则全链路：记录 SID 派生家族（familyOfItems）→ 记录读帧形态（21/22/1A）→
 //   读写帧可按记录成帧（配对表已拆，参考诊断仪直接用记录 readSid/writeSid 发帧）→
 //   严格 mock 读块 + 写块回读。零特判：全部走记录字段，无车型/模块分支。
@@ -373,7 +373,7 @@ if (!TRUTH) {
   const { READ_SIDS, WRITE_SIDS, resolveBlockReadSid } = await import('../src/schema.js');
   const { readdirSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
-  const SAMPLE_MODELS = ['Cayman_981_', 'Boxster_982_', '911_992_'];
+  const SAMPLE_MODELS = ['9X1', '992', 'E2'];
   let walked = 0, moduleGaps = [];
   for (const model of SAMPLE_MODELS) {
     const dir = join('data/models', model);

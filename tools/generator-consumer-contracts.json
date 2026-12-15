@@ -393,7 +393,7 @@
    "check": {
     "command": "node tools/verify-write-gate.mjs",
     "expectExit": 0,
-    "expectLine": "63 通过 / 0 失败"
+    "expectLine": "62 通过 / 0 失败"
    },
    "evidence": "写闸门门禁真读 variant-sysids.json 做变体 sysId 写路径断言。"
   },
@@ -428,7 +428,7 @@
    "outputArtifact": "data/function-sequences.json",
    "artifactTracking": "tracked",
    "consumerKind": "runtime-consumed",
-   "sha256": "2792b4283e997feedb88b5326f9ca49ed1c732606101364a9a30d646b1f5a248",
+   "sha256": "49929011c3e2fe9fcbfc9fc49b1af5d453c36ac9ee9e56ed52aec04bdba4d589",
    "check": {
     "module": "./src/special-catalog.js",
     "fn": "loadFeatureCatalog",

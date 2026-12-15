@@ -5,7 +5,7 @@
  * 覆盖：连接 → 读 VIN → 定车型 → 进模块读编码 → 读版本信息 → 写入闸门
  * 跑法: node e2e-flow.mjs
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { MockAdapter } from './src/mock-adapter.js';
 import { Elm327 } from './src/elm327.js';
@@ -24,6 +24,24 @@ const ok = (n, c, x = '') => {
   if (c) { pass++; console.log(`  ok   ${n}${x ? ' — ' + x : ''}`); }
   else { fail++; console.log(`  FAIL ${n}${x ? ' — ' + x : ''}`); }
 };
+
+// P1-02/P1-06：车型已不再复制模块正文。测试构造“当前车型候选模块”时，
+// 从平台 canonical 目录现场汇聚 module → variants，绝不读取已删除的车型目录。
+const platformModuleCache = new Map();
+function platformModuleInfos(platform) {
+  if (platformModuleCache.has(platform)) return platformModuleCache.get(platform);
+  const dir = `./data/models/${platform}`;
+  const byModule = new Map();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    const doc = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8'));
+    if (!byModule.has(doc.module)) byModule.set(doc.module, { module: doc.module, variants: [], count: 0 });
+    const out = byModule.get(doc.module);
+    out.variants.push({ name: doc.variant, file });
+    out.count += (doc.items || []).length;
+  }
+  platformModuleCache.set(platform, byModule);
+  return byModule;
+}
 
 // ─────────────────────────────────────────────────────────────────
 // T04 · e2e 重放向量纳管（ARCH §5.3）
@@ -287,7 +305,8 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   const m7 = new MockAdapter({ latencyMs: 0, replay: REPLAY_DME });
   const e7 = new Elm327(m7, { timeoutMs: 2000 });
   // 家族按通用规则从**记录 SID 字段**派生（familyOfItems）：981 DME 记录 21/3B 主导 → KWP 流
-  const rec981 = JSON.parse(readFileSync('./data/models/Cayman_981_/DME_BDE_Continental_BaseSys.json', 'utf8'));
+  const rec981 = JSON.parse(readFileSync(
+    './data/models/9X1/DME_BDE_Continental__DME_BDE_Continental_BaseSys.json', 'utf8'));
   const fam981 = familyOfItems(rec981.items);
   ok('KWP 车家族由记录 SID 派生（通用规则）', fam981 === 'kwp', fam981);
   const c7 = new Coder(e7, { tx: 0x7E0, rx: 0x7E8, ecuName: 'DME', family: fam981 });
@@ -343,8 +362,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
     JSON.stringify(c7.lastPartTokens));
   {
     const pm = JSON.parse(readFileSync('./data/ecu-part-map.json', 'utf8'));
-    const cat = JSON.parse(readFileSync('./data/models-catalog.json', 'utf8'));
-    const names = (cat.models['Cayman（981）'].modules.find((mm) => mm.module === 'DME_BDE_Continental').variants || [])
+    const names = (platformModuleInfos('9X1').get('DME_BDE_Continental')?.variants || [])
       .map((v) => v.name);
     const picked = pickVariantByPart(pm.byPart, pm.byHwPart, {
       partNumber: c7.lastPartNo, partTokens: c7.lastPartTokens,
@@ -362,7 +380,6 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   {
     const reg = JSON.parse(readFileSync('./data/ident-registry.json', 'utf8'));
     const mf = JSON.parse(readFileSync('./data/module-family.json', 'utf8'));
-    const cat = JSON.parse(readFileSync('./data/models-catalog.json', 'utf8'));
     const mt3 = JSON.parse(readFileSync('./data/menu-tree-v3.json', 'utf8'));
     let menuMods = null;
     for (const g of mt3.groups || []) for (const m of g.models || []) {
@@ -373,7 +390,8 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
     ok('ECM 菜单候选含事故双家族（BV_ECM_UDS + DME_BDE_Continental）',
       !!menuMods && menuMods.includes('BV_ECM_UDS') && menuMods.includes('DME_BDE_Continental'),
       JSON.stringify(menuMods));
-    const entries = (menuMods || []).map((mod) => ({ mod, mi: (cat.models['Cayman（981）'].modules || []).find((x) => x.module === mod) })).filter((e) => e.mi);
+    const m9x1 = platformModuleInfos('9X1');
+    const entries = (menuMods || []).map((mod) => ({ mod, mi: m9x1.get(mod) })).filter((e) => e.mi);
     const pick = pickFamilyByEvidence(entries, {
       identTokens: ['P200'],
       partNo: '98161864015', partTokens: c7.lastPartTokens,
@@ -443,34 +461,29 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   //   依据 RE-DISCOVERY：参考诊断仪对 n=0 的记录**不发探针**，直接绑定；
   //   我们等价实现 = 一帧族存活帧（UDS 3E00 / KWP 裸 3E），判据是「回帧来自该 rx 且有 body」。
   //   身份不在这里裁决，交给进模块后的首参数读帧。
-  //   ★ 431 真值：0x0b08 两条候选——0x0714/0x077E（commCat10 · static · rx=tx+0x6A，首选）
-  //     与 0x07F1/0x07F9（tableA-same-sys · derived · rx=tx+8，旧路径次选）。
-  //     ATCRA 一律取 pairs 对应 rx，不再硬编码 tx+8；首选候选排首位，命中即停。
+  //   P1-03：runtime 只保留 commCat10 静态真值 0x0714/0x077E；
+  //   0x07F1/0x07F9 工程派生候选隔离到 bind-plan-derived.json，不参与真车探测。
   {
     const plan = JSON.parse(readFileSync('./data/bind-plan.json', 'utf8'));
+    const derived = JSON.parse(readFileSync('./data/bind-plan-derived.json', 'utf8'));
     const ic = plan.ecu['0x0b08'];
     ok('IC 混合 n → 禁止直绑（不能跨行吞并）', ic && ic.nMixed === true && ic.bindDirect === false, JSON.stringify(ic));
 
-    // 候选集与 pair 证据与 431 真值一一对应（不再单押 0x7F1）：
-    //   0x0714/0x077E = rx=tx+0x6A · commCat10 · static（首选）；
-    //   0x07F1/0x07F9 = rx=tx+8 · tableA-same-sys · derived（旧路径次选，不再是唯一首选真值）
     const candTxs = (ic.cands || []).map((x) => parseInt(x, 16));
     const pair714 = (ic.pairs || []).find((p) => parseInt(p.tx, 16) === 0x0714);
-    const pair7F1 = (ic.pairs || []).find((p) => parseInt(p.tx, 16) === 0x07F1);
-    const cands431Ok = candTxs.includes(0x0714) && candTxs.includes(0x07F1)
+    const derivedHas7F1 = (derived.ecu?.['0x0b08']?.cands || [])
+      .some((c) => parseInt(c, 16) === 0x07F1);
+    const cands431Ok = candTxs.length === 1 && candTxs[0] === 0x0714
       && !!pair714 && parseInt(pair714.rx, 16) === 0x077E
       && pair714.rxRule === 'rx=tx+0x6A' && pair714.rxSource === 'commCat10' && pair714.provable === 'static'
-      && !!pair7F1 && parseInt(pair7F1.rx, 16) === 0x07F9 && pair7F1.rxRule === 'rx=tx+8'
-      && pair7F1.rxSource === 'tableA-same-sys' && pair7F1.provable === 'derived';
-    ok('IC 候选=431 双候选 0x0714/0x077E(static,首选)+0x07F1/0x07F9(derived,次选)',
+      && derived.notForRuntime === true && derivedHas7F1;
+    ok('IC runtime 只留 0x0714/0x077E static；0x07F1 derived 隔离',
       cands431Ok,
-      `cands=${candTxs.map((t) => '0x' + t.toString(16)).join(',')} pair714=${JSON.stringify(pair714)} pair7F1=${JSON.stringify(pair7F1)}`);
+      `runtime=${JSON.stringify(ic.cands)} derived=${JSON.stringify(derived.ecu?.['0x0b08']?.cands)}`);
 
-    // 拓扑 A：两条候选的 rx 都能应答（0x0714→0x077E，0x7F1→0x7F9）。
-    //   按 431 真值首选候选 0x0714 排在 cands 首位，命中即停 —— 不该发出第二候选的帧。
+    // 拓扑 A：runtime 的静态候选 0x0714→0x077E 可达；derived 的 0x07F1 不进探测链。
     const ecus = {
       0x0714: { name: 'IC', dsn: 'Kombiinstrument_9x1', kwp: false },
-      0x07F1: { name: 'IC', dsn: 'Kombiinstrument_9x1', kwp: false },
     };
     const mIC = new MockAdapter({ latencyMs: 0, strictAddress: true, ecus });
     const eIC = new Elm327(mIC, { timeoutMs: 2000 });
@@ -494,7 +507,7 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
       const idOk = !ids.length || ids.includes(rx);
       if (idOk && body) { hit = { tx, rx, body }; break; }
     }
-    ok('按 431 真值首选 0x0714/0x077E 绑定成功且命中即停（不探次候选 0x7F1）',
+    ok('按 runtime 静态真值 0x0714/0x077E 绑定成功，派生候选 0x7F1 不参与探测',
       !!hit && hit.tx === 0x0714 && hit.rx === 0x077E
       && probed.length === 1 && probed[0] === 0x0714,
       hit && `bind=0x${hit.tx.toString(16)}/0x${hit.rx.toString(16)} probed=${probed.map((t) => '0x' + t.toString(16)).join(',')}`);
@@ -514,40 +527,25 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
       `ids=${idsBad.map((x) => x.toString(16)).join('/')}`);
   }
 
-  // ── NRC 0x78（任务清单⑤）：**只续等（补保活 3E00），绝不重发原帧**；其余 NRC 单发不重试 ──
-  //   真实帧序（delay78 契约，nrcTimes = 78 的总次数，含原请求那一次）：
-  //     ① TX 21A1 ← RX 7F 21 78
-  //     ② TX 3E00 ← RX 7F 21 78        （保活轮，ECU 仍在算）
-  //     ③ TX 3E00 ← RX 7F 3E 00 + 61 A1 <data>（最终正响应只挂在保活轮上带出）
-  //   ⚠️ 旧断言写的是"续等时把原帧再发一遍"—— 那是被推翻的行为（重发 31 01/2E/27
-  //      等于重复提交），改成"原帧全程只发 1 次 + 保活轮数可数"。
+  // ── NRC 0x78（P2-01）：默认零包外保活；仅显式工程模式保留 OUR_DESIGN 续等 ──
   const m78 = new MockAdapter({ latencyMs: 0, delay78: { nrcTimes: 2 } });
   const c78 = new Coder(new Elm327(m78, { timeoutMs: 3000 }), { tx: 0x7E0, rx: 0x7E8 });
-  // 期望载荷独立取自**另一台无 delay78 的 mock**：它就是"61 A1 之后的那段字节"。
-  // 这里自己按行剥 `7e8` 前缀拼字节（不借 readBlock，避免"用被测代码做期望"）。
-  const m78ref = new MockAdapter({ latencyMs: 0 });
-  const e78ref = new Elm327(m78ref, { timeoutMs: 1000 });
-  const rawRef = (await e78ref.cmd('21A1', 1000) || '').trim();
-  const refHex = rawRef.split('\n')
-    .map((l) => l.trim().replace(/^[0-9a-fA-F]{3}\s*/, '').replace(/[^0-9a-fA-F]/g, ''))
-    .filter(Boolean).join('').toUpperCase();
-  const refBody = (refHex.match(/../g) || []).map((h) => parseInt(h, 16));
-  const refPayload = (refBody[0] === 0x61 && refBody[1] === 0xA1) ? refBody.slice(2) : [];
   const blk78 = await c78.readBlock(0xA1, 0x21).catch(() => null);
   const f78 = m78.txLog.filter((c) => !/^(AT|ST)/.test(c));
-  const samePayload = !!blk78 && refPayload.length > 0
-    && blk78.length === refPayload.length && blk78.every((b, i) => (b & 0xff) === refPayload[i]);
-  ok('7F 78 续等后拿到正响应（返回体 = 61A1 之后的载荷，逐字节相等）',
-    samePayload, `返回 ${blk78 && blk78.map((b) => b.toString(16).padStart(2, '0')).join(' ')}`
-    + ` vs 期望载荷 ${refPayload.map((b) => b.toString(16).padStart(2, '0')).join(' ')}`);
-  ok('[78] 原请求帧在 txLog 中恰好出现 1 次（78 ≠ 未收到，绝不重发）',
-    f78.filter((f) => f === '21A1').length === 1, JSON.stringify(f78));
-  ok('[78] 保活帧 3E00 恰好 2 次（78 挂在原请求 + 第 1 轮保活上）',
-    f78.filter((f) => f === '3E00').length === 2, JSON.stringify(f78));
-  ok('[78] 保活帧自身的应答被忽略（未污染返回体：不含 7F/7E 包头）',
-    samePayload && (blk78[0] & 0xff) !== 0x7f && (blk78[0] & 0xff) !== 0x7e
-      && m78.stats.nrc78 === 2,
-    `首字节=0x${blk78 ? (blk78[0] & 0xff).toString(16) : '--'} nrc78=${m78.stats.nrc78}`);
+  ok('[78] 默认路径不构写、不重发、不发送 3E00（结果不明上浮）',
+    blk78 === null && f78.filter((f) => f === '21A1').length === 1
+      && f78.filter((f) => f === '3E00').length === 0
+      && m78.stats.nrc78 === 1,
+    JSON.stringify(f78));
+  const m78e = new MockAdapter({ latencyMs: 0, delay78: { nrcTimes: 2 } });
+  const c78e = new Coder(new Elm327(m78e, { timeoutMs: 3000 }), { tx: 0x7E0, rx: 0x7E8 });
+  c78e.engineeringKeepalive = true;
+  const blk78e = await c78e.readBlock(0xA1, 0x21).catch(() => null);
+  const f78e = m78e.txLog.filter((c) => !/^(AT|ST)/.test(c));
+  ok('[78][OUR_DESIGN] 仅显式工程模式发送 2 次 3E00 并拿到正响应',
+    !!blk78e && f78e.filter((f) => f === '21A1').length === 1
+      && f78e.filter((f) => f === '3E00').length === 2 && m78e.stats.nrc78 === 2,
+    JSON.stringify(f78e));
   let nrcErr = null;
   // 其余 NRC：用一台只回 7F 21 12 的 mock（21A2 → 单发即败）
   const mNrc = new MockAdapter({
@@ -567,7 +565,8 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
 {
   // ── UDS 车重放（718 流 · Boxster（982）· 22 11 02 直读成功路径）──
   //   家族同样由记录 SID 派生（BV_ECM_UDS 记录全 22/2E → UDS 流）；两套都逐帧断言。
-  const rec718 = JSON.parse(readFileSync('./data/models/Boxster_982_/BV_ECM_UDS_BaseSys.json', 'utf8'));
+  const rec718 = JSON.parse(readFileSync(
+    './data/models/9X1/BV_ECM_UDS__BV_ECM_UDS_BaseSys.json', 'utf8'));
   const fam718 = familyOfItems(rec718.items);
   ok('UDS 车家族由记录 SID 派生（BV_ECM_UDS 全 22/2E）', fam718 === 'uds', fam718);
   const it718 = rec718.items.find((x) => x && x.readSid === 0x22 && x.lid != null);
@@ -640,8 +639,8 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
   const reg = JSON.parse(readFileSync('./data/ident-registry.json', 'utf8'));
   const pm = JSON.parse(readFileSync('./data/ecu-part-map.json', 'utf8'));
   const mf = JSON.parse(readFileSync('./data/module-family.json', 'utf8'));
-  const cat = JSON.parse(readFileSync('./data/models-catalog.json', 'utf8'));
   const mt3 = JSON.parse(readFileSync('./data/menu-tree-v3.json', 'utf8'));
+  const m9x1 = platformModuleInfos('9X1');
   const menuModules = (labelRe) => {
     for (const g of mt3.groups || []) for (const m of g.models || []) {
       if (m.id === 'Cayman（981）') for (const fn of m.functions || []) for (const s of fn.systems || []) {
@@ -668,11 +667,11 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
   {
     const menuMods = menuModules(/ESP\/PSM/);
     ok('PSM 菜单候选=Cayman 981 ESP/PSM 条目', JSON.stringify(menuMods) === '["PSM"]', JSON.stringify(menuMods));
-    const entries = (menuMods || []).map((mod) => ({ mod, mi: (cat.models['Cayman（981）'].modules || []).find((x) => x.module === mod) })).filter((e) => e.mi);
+    const entries = (menuMods || []).map((mod) => ({ mod, mi: m9x1.get(mod) })).filter((e) => e.mi);
     // 跨家族判别集：识别串必须从混合候选里挑出 PSM（而非 ECM 族）
     const mixed = [...entries,
-      { mod: 'DME_BDE_Continental', mi: cat.models['Cayman（981）'].modules.find((x) => x.module === 'DME_BDE_Continental') },
-      { mod: 'BV_ECM_UDS', mi: cat.models['Cayman（981）'].modules.find((x) => x.module === 'BV_ECM_UDS') }];
+      { mod: 'DME_BDE_Continental', mi: m9x1.get('DME_BDE_Continental') },
+      { mod: 'BV_ECM_UDS', mi: m9x1.get('BV_ECM_UDS') }];
     const pickPsm = pickFamilyByEvidence(mixed, {
       identTokens: [c8.identByCmd['22F1A2']],
       partTokens: c8.lastPartTokens,
@@ -683,7 +682,7 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
   }
   {
     // 出帧：PSM 记录=22/2E 族（UDS）→ 读帧 `22 <DID16>`，绝无 21 <LID8>
-    const rec = JSON.parse(readFileSync('./data/models/Cayman_981_/PSM_a2_1.json', 'utf8'));
+    const rec = JSON.parse(readFileSync('./data/models/9X1/PSM__PSM_a2_1.json', 'utf8'));
     ok('PSM 记录 SID 族=22/2E（UDS）', rec.items.every((i) => i.readSid === 0x22), String(rec.items[0]?.readSid));
     const lid = rec.items.find((i) => i.lid != null).lid;
     const did = lid.toString(16).padStart(4, '0').toUpperCase();
@@ -706,10 +705,10 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
   {
     const menuMods = menuModules(/前端电子/);
     ok('BCM 菜单候选=Cayman 981 前端电子条目', JSON.stringify(menuMods) === '["BCM_vorne"]', JSON.stringify(menuMods));
-    const entries = (menuMods || []).map((mod) => ({ mod, mi: (cat.models['Cayman（981）'].modules || []).find((x) => x.module === mod) })).filter((e) => e.mi);
+    const entries = (menuMods || []).map((mod) => ({ mod, mi: m9x1.get(mod) })).filter((e) => e.mi);
     // 跨模块判别集：050018 同时存在于 BCM_hinten/BCM_vorne 变体表 —— 菜单上下文 + 注册表落 BCM_vorne 变体
     const mixed = [...entries,
-      { mod: 'BCM_hinten', mi: cat.models['Cayman（981）'].modules.find((x) => x.module === 'BCM_hinten') }];
+      { mod: 'BCM_hinten', mi: m9x1.get('BCM_hinten') }];
     const pickBcm = pickFamilyByEvidence(mixed, {
       identTokens: [c8b.identByCmd['22F1A2']],
       registry: reg, byPart: pm.byPart, moduleFamily: mf, observedFamily: 'uds',
@@ -718,7 +717,8 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
     ok('BCM 变体=BCM_vorne_9x1_Basis_GT4（识别串注册表）', pickBcm.variant === 'BCM_vorne_9x1_Basis_GT4', String(pickBcm.variant));
   }
   {
-    const rec = JSON.parse(readFileSync('./data/models/Cayman_981_/BCM_vorne_9x1_Basis_GT4.json', 'utf8'));
+    const rec = JSON.parse(readFileSync(
+      './data/models/9X1/BCM_vorne__BCM_vorne_9x1_Basis_GT4.json', 'utf8'));
     ok('BCM 记录 SID 族=22/2E（UDS）', rec.items.every((i) => i.readSid === 0x22), String(rec.items[0]?.readSid));
     const lid = rec.items.find((i) => i.lid != null).lid;
     const did = lid.toString(16).padStart(4, '0').toUpperCase();
@@ -762,35 +762,53 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
   const measure = enumeratePages(catalog.sources['measure.json'], 'params');
   const actuator = enumeratePages(catalog.sources['actuator.json'], 'items');
   const sequences = catalog.sources['function-sequences.json'];
-  const coverage = catalog.sources['special-function-map.json']?.sequenceCoverage;
-  ok('F13 enumeratePages 枚举测量全集 1719/1719（差集=0，无截断）',
-    measure.total === 1719 && measure.items.length === 1719 && measure.diff === 0,
+  const specialMap = catalog.sources['special-function-map.json'];
+  const { MEASURE_PAGE_SIZE, paginateMeasures } = await import('./src/measure-page.js');
+  ok('F13 enumeratePages 枚举测量全集 49370/49370（差集=0，无数据层截断）',
+    measure.total === 49370 && measure.items.length === 49370 && measure.diff === 0,
     `${measure.items.length}/${measure.total} 条 / ${measure.pages} 组`);
   ok('F13 enumeratePages 枚举执行器全集 2506/2506（差集=0，无截断）',
     actuator.total === 2506 && actuator.items.length === 2506 && actuator.diff === 0,
     `${actuator.items.length}/${actuator.total} 条 / ${actuator.pages} 组`);
-  // ★ 裁定 B：每组 ≤ app 现有渲染上限的 X/X 复跑数字（不自造新上限）
+  // P2-02：测量页不在数据层截断；过滤后的完整集合按 30 条稳定分页。
   const mView = catalog.sources['measure.json']?.view;
   const aView = catalog.sources['actuator.json']?.view;
-  ok('F13 任一 module 分组下条目数 ≤ app 现有渲染上限 30（measure X/X）',
-    mView?.groupCap === 30 && mView.groupCapSource.includes('.slice(0, 30)')
-      && mView.pages.every((p) => p.count <= 30)
-      && measure.groupsWithinCap === measure.pages,
-    `${measure.groupsWithinCap}/${measure.pages} 组 ≤ 30；cap 来自 ${mView?.groupCapSource}`);
+  const measureParams = catalog.sources['measure.json'].params;
+  const expectedPages = Math.ceil(measureParams.length / MEASURE_PAGE_SIZE);
+  const pagedIds = new Set();
+  let pagedRows = 0;
+  let buildable = 0;
+  let expectedBuildable = 0;
+  for (const p of measureParams) {
+    if (featureFramesFor('measure', p).length) expectedBuildable += 1;
+  }
+  for (let page = 0; page < expectedPages; page += 1) {
+    const pg = paginateMeasures(measureParams, page, MEASURE_PAGE_SIZE);
+    if (pg.page !== page || pg.rows.length > MEASURE_PAGE_SIZE) {
+      pagedRows = -1;
+      break;
+    }
+    pagedRows += pg.rows.length;
+    for (const row of pg.rows) {
+      pagedIds.add(row.stableId);
+      if (featureFramesFor('measure', row.item).length) buildable += 1;
+    }
+  }
+  ok('F13/P2-02 测量页 30 条稳定分页覆盖 49370 条（无截断/无丢 ID）',
+    mView?.groupCap === 0 && (mView.pages || []).length === 0
+      && MEASURE_PAGE_SIZE === 30 && pagedRows === 49370
+      && pagedIds.size === 49370 && buildable === expectedBuildable,
+    `pages=${expectedPages} rows=${pagedRows} ids=${pagedIds.size} frameable=${buildable}/${expectedBuildable}`);
   ok('F13 任一分组下条目数 ≤ app 现有渲染上限 40（actuator X/X）',
     aView?.groupCap === 40 && aView.groupCapSource.includes('sect(..., 40)')
       && aView.pages.every((p) => p.count <= 40)
       && actuator.groupsWithinCap === actuator.pages,
     `${actuator.groupsWithinCap}/${actuator.pages} 组 ≤ 40；cap 来自 ${aView?.groupCapSource}`);
-  ok('F13 767 仅为 参考诊断仪侧条目计数证据，不是分页规则/渲染上限',
-    mView?.count431?.u16LE === 767 && mView.count431.bytes === 'FF 02'
-      && /不是分页规则/.test(mView.count431.note)
-      && aView?.count431?.u16LE === 767,
-    `MENU.BIN:0x4C bytes=[${mView?.count431?.bytes}] u16LE=767`);
-  ok('F13 enumeratePages 枚举功能序列全集 687/687（差集=0）',
-    sequences?.functions?.length === 687 && coverage?.indexedTotal === 687
-      && coverage?.coverageDiff === 0 && coverage?.danglingRefsAfter === 0,
-    `${sequences?.functions?.length}/687 条，悬空引用 ${coverage?.danglingRefsAfter}`);
+  ok('F13/P1-04 功能序列为 1595 符号隔离清单：0 executable / 0 cmds / 0 菜单绑定',
+    sequences?.functions?.length === 1595 && sequences.executable === 0
+      && sequences.functions.every((f) => f.executable === false && (f.cmds || []).length === 0)
+      && specialMap?.mapped === 0,
+    `${sequences?.functions?.length}/1595 executable=${sequences?.executable} mapped=${specialMap?.mapped}`);
 
   // 调用链（文件:符号序列）逐项落地检查
   // ★ 裁定 B：enumeratePages/featureFramesFor 必须在 app.js **已 import** 的
@@ -948,28 +966,28 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
       + (lackBlocked.length ? `（${lackBlocked.slice(0, 3).map((x) => x.name).join('；')}）` : ''));
   }
 
-  // ★ 裁定 B：逐组抽 1 条静态测量记录 → elm.cmd 实发帧，证明「全量分组」都有
-  //   可达的实发帧（不是只测第一组）。每组都 ≤ 30，逐帧断言覆盖所有组。
-  const mParams = catalog.sources['measure.json'].params;
-  let perGroupFrames = 0;
-  let perGroupSent = 0;
-  for (const p of mView.pages) {
-    // 每组取首条静态记录；由 featureFramesFor 生成 22<DID16>/21<LID8> 并真发帧
-    const rec = mParams[p.itemIdx?.[0]];
+  // P2-02：分页后的首尾页可真实取到记录并生成 ELM 帧；全量页面覆盖已在上方逐条验证。
+  const pageSamples = [0, expectedPages - 1].map((page) => {
+    const pg = paginateMeasures(measureParams, page, MEASURE_PAGE_SIZE);
+    return pg.rows.map((r) => r.item).find((rec) => {
+      const f = (featureFramesFor('measure', rec) || [])[0] || '';
+      return /^22[0-9A-F]{4}$/.test(f) || /^21[0-9A-F]{2}$/.test(f);
+    });
+  }).filter(Boolean);
+  let pageSent = 0;
+  for (const rec of pageSamples) {
     const f = (featureFramesFor('measure', rec) || [])[0] || '';
-    if (!/^22[0-9A-F]{4}$/.test(f) && !/^21[0-9A-F]{2}$/.test(f)) continue;
-    perGroupFrames += 1;
     m13.txLog.length = 0;
     try { await e13.cmd(f, 120, { noDelay: true }); } catch { /* 空回执按门禁判定 */ }
-    if (m13.txLog.filter((c) => !/^(AT|ST)/.test(c)).includes(f)) perGroupSent += 1;
+    if (m13.txLog.filter((c) => !/^(AT|ST)/.test(c)).includes(f)) pageSent += 1;
   }
-  ok('F13 每组抽 1 条 → elm.cmd 实发帧（全量分组逐帧可达 X/X）',
-    perGroupFrames === mView.pages.length && perGroupSent === perGroupFrames && perGroupSent > 0,
-    `${perGroupSent}/${perGroupFrames} 组实发帧命中 txLog，共 ${mView.pages.length} 组`);
+  ok('F13/P2-02 分页首尾页抽样 → elm.cmd 实发帧且回显命中',
+    pageSamples.length === 2 && pageSent === 2,
+    `${pageSent}/${pageSamples.length} 页实发帧命中 txLog（共 ${expectedPages} 页）`);
 
   // ★ 裁定 B 最强证据：把 sync 生成的 www/index.html bootstrap 原样取出来，
   //   注入本地 fetch shim + app 运行时全局，然后**真的执行**这段 UI 入口脚本。
-  //   只有 view.pages 被真实枚举、1719/2506 全量可达，断言才过。
+  //   只有枚举结果 49370/2506 全量可达，断言才过。
   const html = readFileSync('./www/index.html', 'utf8');
   const bm = html.match(/<script type="module">([\s\S]*?__featureCatalogReady[\s\S]*?)<\/script>/);
   let bootOk = false;
@@ -1032,10 +1050,10 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
         await import(pathToFileURL(tmp).href);
         const en = sandbox.__featureCatalogEnumerated;
         bootOk = sandbox.__featureCatalogReady === true
-          && en?.measure?.items === 1719 && en?.measure?.diff === 0
+          && en?.measure?.items === 49370 && en?.measure?.diff === 0
           && en?.actuator?.items === 2506 && en?.actuator?.diff === 0;
         bootDetail += ` | ready=${sandbox.__featureCatalogReady}`
-          + ` measure=${en?.measure?.items}/1719 actuator=${en?.actuator?.items}/2506`;
+          + ` measure=${en?.measure?.items}/49370 actuator=${en?.actuator?.items}/2506`;
       }
     } catch (e) {
       bootDetail = `执行异常 ${String(e?.message || e).slice(0, 90)}`;
@@ -1045,7 +1063,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
       delete globalThis.fetch;
     }
   }
-  ok('F13 实跑 www/index.html 的 UI bootstrap → 全量枚举 1719/2506（差集=0）',
+  ok('F13 实跑 www/index.html 的 UI bootstrap → 全量枚举 49370/2506（差集=0）',
     bootOk, bootDetail);
 }
 

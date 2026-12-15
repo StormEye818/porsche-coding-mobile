@@ -24,7 +24,7 @@
       "consumers": [
         "docs/evidence/431-linkmap-20261120.md#E-01"
       ],
-      "gateAssert": "OEM_DIFF_120_MISMATCH_ZERO",
+      "gateAssert": "OEM_DIFF_185_185",
       "status": "verified"
     },
     {
@@ -808,7 +808,7 @@
       "consumers": [
         "docs/evidence/431-postentry-20261120.md#PE-02"
       ],
-      "gateAssert": "OEM_DIFF_120_MISMATCH_ZERO",
+      "gateAssert": "OEM_DIFF_185_185",
       "status": "verified"
     },
     {
@@ -941,7 +941,7 @@
         "docs/evidence/431-postentry-20261120.md#PE-20",
         "src/oem-enter-frames.js"
       ],
-      "gateAssert": "OEM_DIFF_120_MISMATCH_ZERO",
+      "gateAssert": "OEM_DIFF_185_185",
       "status": "verified"
     },
     {

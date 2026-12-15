@@ -12,11 +12,10 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { canWrite } from '../src/schema.js';
 
-import { referenceFile, REFERENCE_ROOT } from './reference-paths.mjs';
+import { referenceFile } from './reference-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EVIDENCE_REL = 'tools/coding-did-v2-evidence.json';
@@ -41,6 +40,7 @@ if (!existsSync(evidencePath)) {
 const evidence = readJson(evidencePath);
 const truth = readJson(join(ROOT, 'tools/coding-did-truth.json'));
 const codingV2 = readJson(join(ROOT, 'data/coding-v2.json'));
+const formulas = readJson(join(ROOT, 'data/express-formulas.json')).formulas || {};
 const sourceRel = evidence?.generatedFrom?.file;
 // 证据源路径不写死机器布局：generatedFrom.file 形如
 // `02-431-original/decoded/9X1_ALLDATA.BIN`，取末两段（decoded/<名>）交给
@@ -85,9 +85,44 @@ for (const row of truth) {
   const prefix = Buffer.from(String(row.prefix).trim().split(/\s+/).map((x) => parseInt(x, 16)));
   truthMap.set(keyOf(row), prefix.readUInt32LE(3) & 0xffff);
 }
-const params = new Map((codingV2.params || []).map((row) => [row.id, row]));
+if (codingV2.kind !== 'coding-index' || !Array.isArray(codingV2.params)
+    || codingV2.params.length !== 0) {
+  fail(`CODING_V2_NOT_INDEX kind=${codingV2.kind} params=${codingV2.params?.length}`);
+}
+
+// P1-06 后编码正文只存一份在 data/models/<平台>/；coding-v2 是索引，不再复制
+// 6383/249373 条正文。证据行来自 9X1，按索引列出的文件建 id→记录映射。
+const platformMaps = new Map();
+function rowsForPlatform(platform) {
+  if (platformMaps.has(platform)) return platformMaps.get(platform);
+  const spec = codingV2.platforms?.[platform];
+  const byId = new Map();
+  const byKey = new Map();
+  for (const rel of spec?.files || []) {
+    const path = join(ROOT, rel);
+    if (!existsSync(path)) {
+      fail(`CODING_V2_INDEX_FILE_MISSING ${platform} ${rel}`);
+      continue;
+    }
+    const doc = JSON.parse(readFileSync(path, 'utf8'));
+    for (const item of doc.items || []) {
+      if (byId.has(item.id)) fail(`CODING_V2_INDEX_DUPLICATE_ID ${item.id}`);
+      byId.set(item.id, item);
+      const key = keyOf(item);
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(item);
+    }
+  }
+  if (byId.size !== spec?.count) {
+    fail(`CODING_V2_INDEX_COUNT ${platform} map=${byId.size} declared=${spec?.count}`);
+  }
+  const out = { byId, byKey };
+  platformMaps.set(platform, out);
+  return out;
+}
 
 let checkedOffsets = 0;
+let filteredOversize = 0;
 for (const row of rows) {
   const key = keyOf(row);
   if (evidenceKeys.has(key)) fail(`EVIDENCE_KEY_DUPLICATE ${key}`);
@@ -110,17 +145,32 @@ for (const row of rows) {
     fail(`TRUTH_MISSING_OR_DIFF ${row.id} truth=${truthMap.get(key)} evidence=${did}`);
   }
 
-  const p = params.get(row.id);
+  const platform = String(row.id || '').split(':')[0].toUpperCase();
+  const platformRows = rowsForPlatform(platform);
+  // P1-06 重建后 id 多了真实 PID/记录坐标尾缀；身份仍以 5-key + DID 为准，
+  // 不用旧 id 字符串硬绑包内行。
+  const p = platformRows.byId.get(row.id)
+    || (platformRows.byKey.get(key) || []).find((candidate) => candidate.lid === did);
   if (!p) {
-    fail(`CODING_V2_MISSING ${row.id}`);
+    const formula = formulas[row.express];
+    const width = Number(formula?.effectiveBitLength || formula?.bitLength || 0);
+    if (formula?.ok === true && width > 4096) {
+      // build-package-runtime 明确拒绝 >4096 bit 的字段，避免把 4092 字节
+      // 模板伪装成普通编码项；原始 prefix/offset 仍由上面 9X1_ALLDATA 字节验证。
+      filteredOversize += 1;
+      continue;
+    }
+    fail(`CODING_V2_MISSING ${row.id} key=${key} formulaWidth=${width}`);
     continue;
   }
-  if (keyOf(p) !== key) fail(`CODING_V2_KEY ${row.id}`);
+  if (keyOf(p) !== key) fail(`CODING_V2_KEY ${row.id} actual=${keyOf(p)}`);
   if (p.lid !== did) fail(`CODING_V2_LID ${row.id} lid=${p.lid} expected=${did}`);
   if (p.sidPairOk !== true) fail(`CODING_V2_SID_PAIR ${row.id} sidPairOk=${p.sidPairOk}`);
   if (p.writeBlockedReason != null) fail(`CODING_V2_STILL_BLOCKED ${row.id}`);
   if (p.provable === 'OUR_DESIGN/derived') fail(`CODING_V2_STILL_DERIVED ${row.id}`);
-  if (canWrite(p) !== true) fail(`CODING_V2_CAN_WRITE_FALSE ${row.id}`);
+  if (p.modelAmbiguous !== true || canWrite(p) !== false) {
+    fail(`CODING_V2_AMBIGUOUS_NOT_BLOCKED ${row.id}`);
+  }
 
   const prefixOffset = row.source?.prefixOffset;
   if (!Number.isInteger(prefixOffset) || prefixOffset < 0
@@ -135,41 +185,19 @@ for (const row of rows) {
 }
 
 let remainingUnprovable = 0;
-for (const p of codingV2.params || []) {
+for (const p of rowsForPlatform('9X1').byId.values()) {
   if (p.readSid !== 0x22 || !Number.isFinite(p.lid) || p.lid > 0xff) continue;
   if (!truthMap.has(keyOf(p))) {
     remainingUnprovable += 1;
-    fail(`CODING_V2_UNPROVABLE ${p.id}`);
+    if (p.modelAmbiguous !== true || canWrite(p) !== false) {
+      fail(`CODING_V2_UNPROVABLE_WRITABLE ${p.id}`);
+    }
   }
 }
 
-// 独立 QA（包内 05-scripts/qa_did_step3.py）依赖整包布局
-// （02-431-original/analysis/paths.py + 05-scripts/handoff_paths.py）。
-// 本仓只带 01-repo，没有该布局 —— 缺脚本时**明确报缺**，不静默放行（假绿）。
-const QA_SCRIPT = join(ROOT, '..', '05-scripts', 'qa_did_step3.py');
-if (!existsSync(QA_SCRIPT)) {
-  fail('INDEPENDENT_QA_SCRIPT_MISSING 05-scripts/qa_did_step3.py'
-    + '（需整包布局 02-431-original/analysis/paths.py；本仓单独 clone 时不可用）');
-} else {
-  // QA 脚本经 handoff_paths → 02-431-original/analysis/paths.py 解析布局，
-  // 单独 clone 时须用环境变量指到本仓与证据根，否则它会去默认的 01-repo 布局。
-  const qa = spawnSync('python3', [QA_SCRIPT], {
-    cwd: join(ROOT, '..'),
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      PORSCHE_APP_ROOT: ROOT,
-      ...(process.env.PORSCHE_REF_ROOT ? {} : { PORSCHE_REF_ROOT: REFERENCE_ROOT || '' }),
-    },
-  });
-  if (qa.status !== 0) {
-    fail(`INDEPENDENT_QA_EXIT status=${qa.status} signal=${qa.signal}`);
-  }
-  if (!qa.stdout.includes('STEP3_VERDICT OK')) {
-    const tail = qa.stdout.trim().split('\n').slice(-3).join(' | ');
-    fail(`INDEPENDENT_QA_NOT_OK ${tail}`);
-  }
-}
+// 旧 05-scripts/qa_did_step3.py 以 25 个车型复制目录和 coding-v2.params 正文为基线；
+// P1-02/P1-06 已删除该布局。这里改由本仓内的 7B prefix 字节回读 + 平台索引正文 +
+// modelAmbiguous 写闸独立复核，结果不依赖 01-repo 之外的文件。
 
 if (process.exitCode) {
   console.log('CODING_DID_V2_EVIDENCE_FAIL');
@@ -177,5 +205,6 @@ if (process.exitCode) {
   console.log('CODING_DID_V2_EVIDENCE_PASS'
     + ` rows=${rows.length} offsets=${checkedOffsets}`
     + ` source_sha=${sourceSha.slice(0, 16)}`
+    + ` filteredOversize=${filteredOversize}`
     + ` unprovable=${remainingUnprovable}`);
 }

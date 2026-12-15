@@ -12,7 +12,8 @@
      只取 **该平台代际** 的票（sid>>8==gen），得票最多者即系统 sysId。
   C. 981（9X1）沿用 data/981-sysids.json 的 48/48 已验收结果（含 adjacency/
      isomorphic/drivelinks-key 收口），保证推广不回退 981。
-  D. 车型 → 平台：data/model-map.json（多平台车型取 isDefault / variantCount 最大）。
+  D. 车型 → 平台：data/model-map.json（只接受 model-bindings 生成的唯一 verified
+     平台；modelAmbiguous 车型没有平台，不做默认/计数兜底）。
 
 置信度：high（gap≥15%）/ medium（5%≤gap<15%）/ low（gap<5% 或平票）/ unresolved（无交集）。
 9X6/9X7 的规范 type 由 data/vehicle-id-type-map.json 的 canonicalType 静态定案
@@ -159,8 +160,10 @@ def main():
 
     platforms, model_of_platform = {}, defaultdict(list)
     for model, hits in mm['modelMap'].items():
-        best = sorted(hits, key=lambda h: (not h.get('isDefault'), -h.get('variantCount', 0)))[0]
-        model_of_platform[best['platform']].append(model)
+        verified = [h for h in (hits or [])
+                    if h.get('status') == 'verified' and h.get('platform')]
+        if len(verified) == 1:
+            model_of_platform[verified[0]['platform']].append(model)
 
     stats = Counter()
     for f in sorted(D.glob('*_ALLDATA.BIN')):
@@ -334,11 +337,23 @@ def main():
     # D. 车型展开（全平台均已有唯一静态映射；不再回退全局表）
     models = {}
     for model, hits in mm['modelMap'].items():
-        best = sorted(hits, key=lambda h: (not h.get('isDefault'), -h.get('variantCount', 0)))[0]
-        p = best['platform']
+        verified = [h for h in (hits or [])
+                    if h.get('status') == 'verified' and h.get('platform')]
+        if len(verified) != 1:
+            models[model] = {
+                'platform': None,
+                'status': 'modelAmbiguous',
+                'gen': None,
+                'confidence': 'modelAmbiguous',
+                'applyPlatformSysIds': False,
+                'moduleCount': 0,
+            }
+            continue
+        p = verified[0]['platform']
         e = platforms.get(p, {})
         models[model] = {
             'platform': p,
+            'status': 'verified',
             'gen': e.get('gen'),
             'confidence': e.get('confidence'),
             'applyPlatformSysIds': e.get('confidence') in ('high', 'medium'),

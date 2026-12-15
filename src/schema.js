@@ -49,6 +49,8 @@ export const LEVEL_LABEL = {
  * }
  */
 
+import { decodeRawValue, encodePhysicalValue } from './value-codec.js';
+
 /** 校验一条参数是否合法 */
 export function validateParam(p) {
   const errs = [];
@@ -58,11 +60,11 @@ export function validateParam(p) {
   if (typeof p.bit !== 'number' || p.bit < 0 || p.bit > 7) errs.push('bit 必须是 0-7');
   // ★ bitsize 可 >8：曲线值、多字节数据在 EXPRESS 里 BitLength=16/24/32 …
   //   extractField/injectField 已支持跨字节，这里只挡不合理的值。
-  if (typeof p.bitsize !== 'number' || p.bitsize < 1 || p.bitsize > 256) {
-    errs.push(`bitsize 必须 1-256（实际 ${p.bitsize}）`);
+  if (typeof p.bitsize !== 'number' || p.bitsize < 1 || p.bitsize > 4096) {
+    errs.push(`bitsize 必须 1-4096（实际 ${p.bitsize}）`);
   }
   if (typeof p.bit === 'number' && typeof p.bitsize === 'number'
-      && p.bitsize >= 1 && p.bit + p.bitsize > 256) {
+      && p.bitsize >= 1 && p.bit + p.bitsize > 4096) {
     errs.push(`bit(${p.bit}) + bitsize(${p.bitsize}) 过大`);
   }
   if (!LEVELS.includes(p.level)) errs.push(`level 必须是 ${LEVELS.join('/')}`);
@@ -137,6 +139,13 @@ export function isReadOnlyItem(p) {
 export function readOnlyReason(p) {
   const ws = Number(p && p.writeSid);
   if (!Number.isFinite(ws) || ws === 0) return p?.writeBlockedReason || '源数据无写服务，只能读';
+  if (p?.modelAmbiguous === true) {
+    return p.modelAmbiguityReason || '车型→变体归属未由包内记录唯一证明，只能读原始定义';
+  }
+  if (p?.formulaId && p?.codecSupported !== true) {
+    return `公式/数据类型未闭合（${p.formulaKind || p.formulaId}），只能显示原始字节，禁止构写`;
+  }
+  if (p?.formulaUnsupported === true) return '公式未实现，禁止构写';
   return `记录 writeSid=0x${ws.toString(16)} 非写服务（参考诊断仪 写帧仅 0x3B/0x2E），只能读`;
 }
 
@@ -172,12 +181,24 @@ export function extractField(rawBytes, p) {
   const need = p.byte + Math.floor((bit + size - 1) / 8);
   if (p.byte < 0 || need >= rawBytes.length) return null;
 
+  // HighLow=0 is the package's big-endian byte order for whole-byte fields.
+  // Mixed bit-offset big-endian fields have no package definition in the
+  // current parser, so they fail closed instead of being silently swapped.
+  const bigEndian = Number(p.highLow) === 0;
+  if (bigEndian && (bit !== 0 || size % 8 !== 0)) return null;
+
   let v = 0n;
   for (let i = 0; i < size; i++) {
     const abs = bit + i;                 // 从字段起点算的绝对位
     const bi = p.byte + (abs >> 3);      // 所在字节
     const bb = abs & 7;                  // 字节内位
     if ((rawBytes[bi] >> bb) & 1) v |= (1n << BigInt(i));
+  }
+  if (bigEndian) {
+    const n = size / 8;
+    let be = 0n;
+    for (let i = 0; i < n; i++) be |= ((v >> BigInt(i * 8)) & 0xffn) << BigInt((n - 1 - i) * 8);
+    v = be;
   }
   return size <= 53 ? Number(v) : v;
 }
@@ -193,6 +214,8 @@ export function injectField(rawBytes, p, value) {
   if (size < 1) return null;
   const need = p.byte + Math.floor((bit + size - 1) / 8);
   if (p.byte < 0 || need >= rawBytes.length) return null;
+  const bigEndian = Number(p.highLow) === 0;
+  if (bigEndian && (bit !== 0 || size % 8 !== 0)) return null;
 
   const out = rawBytes.slice();
   const mask = (1n << BigInt(size)) - 1n;
@@ -201,7 +224,13 @@ export function injectField(rawBytes, p, value) {
   } else if (!Number.isSafeInteger(value) || value < 0 || BigInt(value) > mask) {
     return null;
   }
-  const v = BigInt(value);
+  let v = BigInt(value);
+  if (bigEndian) {
+    const n = size / 8;
+    let le = 0n;
+    for (let i = 0; i < n; i++) le |= ((v >> BigInt((n - 1 - i) * 8)) & 0xffn) << BigInt(i * 8);
+    v = le;
+  }
   for (let i = 0; i < size; i++) {
     const abs = bit + i;
     const bi = p.byte + (abs >> 3);
@@ -210,11 +239,29 @@ export function injectField(rawBytes, p, value) {
     if ((v >> BigInt(i)) & 1n) out[bi] |= m;
     else out[bi] &= ~m & 0xff;
   }
+  // Representability is a frame invariant: refuse a write if an independent
+  // extraction does not reproduce the requested value exactly.
+  const check = extractField(out, p);
+  if (check == null || (typeof check === 'bigint' || typeof value === 'bigint'
+    ? BigInt(check) !== BigInt(value)
+    : check !== value)) return null;
   return out;
 }
 
 /** 枚举值 → 显示文本 */
 export function decodeValue(p, raw) {
+  if (p?.formulaDef || p?.formula || p?.formulaKind || p?.dataType) {
+    const decoded = decodeRawValue(raw, p);
+    if (decoded.ok) {
+      const shown = decoded.display ?? String(decoded.value);
+      return decoded.unit && String(decoded.unit).length < 5
+        ? `${shown} ${decoded.unit}`
+        : shown;
+    }
+    // Never label the undecoded integer as a physical value. Keep it visibly
+    // raw so an unsupported formula cannot leak into a confirmation dialog.
+    return `原始值 ${String(raw)}（${decoded.reason || '公式未实现'}）`;
+  }
   if (p.enum) {
     // enum key 可能是 "0x00" 或 "0"，raw 是数字（宽字段可能是 BigInt）
     const rawStr = String(raw);
@@ -234,6 +281,10 @@ export function decodeValue(p, raw) {
 
 /** 显示文本 → 枚举值 */
 export function encodeValue(p, text) {
+  if (p?.formulaDef || p?.formula || p?.formulaKind || p?.dataType) {
+    const encoded = encodePhysicalValue(text, p);
+    return encoded.ok ? encoded.rawValue : null;
+  }
   if (p.enum) {
     for (const [k, v] of Object.entries(p.enum)) {
       if (v === text) return Number(k);
@@ -254,6 +305,26 @@ export function encodeValue(p, text) {
 export function parseFieldInput(p, text) {
   const s = String(text ?? '').trim();
   if (!s) return null;
+  if (p?.formulaDef || p?.formula || p?.formulaKind || p?.dataType) {
+    const formula = p.formulaDef || (p.formula && typeof p.formula === 'object' ? p.formula : p);
+    const baseType = String(formula?.baseDataType || formula?.dataType
+      || p.baseDataType || p.dataType || '').toUpperCase();
+    const kind = String(formula?.kind || formula?.formulaKind
+      || p.formulaKind || '').toUpperCase();
+    // A bytefield is normally entered as exact hex bytes.  TEXTTABLE over a
+    // bytefield is the one exception: the user edits the package label, and
+    // the codec maps the label back to the exact wire key.
+    if (baseType === 'A_BYTEFIELD' && kind !== 'TEXTTABLE') {
+      const h = s.replace(/^0x/i, '');
+      const compact = h.replace(/[\s:]/g, '');
+      if (!compact || compact.length % 2 || !/^[0-9A-Fa-f]+$/.test(compact)) return null;
+      const bytes = compact.match(/../g).map((x) => parseInt(x, 16));
+      const encoded = encodePhysicalValue(bytes, p);
+      return encoded.ok ? encoded.rawValue : null;
+    }
+    const encoded = encodePhysicalValue(s, p);
+    return encoded.ok ? encoded.rawValue : null;
+  }
   if ((p.bitsize | 0) > 53) {
     try { return BigInt(s); } catch { return null; }
   }
@@ -315,6 +386,13 @@ export const WRITE_ENABLED = true;
 export function canWrite(p) {
   if (!hasWriteService(p)) return false;            // 原厂写包装只打包 3B/2E —— 对齐，永远生效
   if (p.lid == null && p.did == null) return false; // 无 LID 无法构帧 —— 对齐，永远生效
+  // P1-02：平台数据不能被冒充成已唯一归属某个车型的可写变体。
+  if (p.modelAmbiguous === true) return false;
+  // P1-01：公式/类型未闭合时只能读原始字节，禁止逆向猜写入值。
+  if (p.formulaId && (p.codecSupported !== true
+      || (p.formulaDef && 'codecSupported' in p.formulaDef
+        && p.formulaDef.codecSupported !== true))) return false;
+  if (p.formulaUnsupported === true) return false;
   // v0.8.4 批次2 数据门禁：记录自带「写服务/DID 高字节不可证」标注时一律拒写；
   // 只有补齐 7B prefix 证据并撤掉标注后才放行（coding-v2 545 条 v2-only 项）。
   if (p.writeBlockedReason || p.sidPairOk === false) return false;
