@@ -393,7 +393,7 @@
    "check": {
     "command": "node tools/verify-write-gate.mjs",
     "expectExit": 0,
-    "expectLine": "60 通过 / 0 失败"
+    "expectLine": "63 通过 / 0 失败"
    },
    "evidence": "写闸门门禁真读 variant-sysids.json 做变体 sysId 写路径断言。"
   },

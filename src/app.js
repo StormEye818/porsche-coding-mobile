@@ -17,12 +17,13 @@ import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
 import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
-import { makeProvider, pickVariant } from './seedkey.js';
-import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom } from './variant.js';
+import { makeProvider, pickVariant, seedKeyProviderVerified } from './seedkey.js';
+import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom, selectVariantAfterRead } from './variant.js';
 import { MODULE_TO_ECUID as MODULE_TO_ECUID_MAP, MODULE_TO_ECUID_LEGACY, SYSTEM_TO_ECUID } from './module-ecu-map.js';
 import { sysIdForModule, modulesForSysId, planSysIdFor, platformInfoFor } from './model-sysid-map.js';
 import { OEM_SESSION_BY_SYSID } from './oem-session-table.js';
-import { WRITE_ALIGNMENT, WRITE_GATE, writeProfileFromAlignment, setWriteGateMode } from './write-alignment.js';
+import { WRITE_ALIGNMENT, WRITE_GATE, writeProfileFromAlignment, setWriteGateMode, setRuntimeWriteProof } from './write-alignment.js';
+import { verifyWriteBehaviorRuntime } from './write-runtime-proof.js';
 import { setRoutineGateItems, assertDrivableRoutine } from './routine-gate.js';
 
 // 地址探测指令（已逆，见 ECU-ADDRESSING-20261019.md §8）
@@ -824,6 +825,23 @@ function addrFor(label, model = currentModel, sys = null) {
  *   ② 结果级 —— 写入后回读校验，不一致记录失败、不自动回滚（原厂语义，由 ECU 裁决）。
  * 需要退回保守模式时调用 setWriteGateMode('whitelist-only')（仅 981 DME 可写）。
  */
+let runtimeWriteProofPromise = null;
+
+async function ensureRuntimeWriteProof() {
+  if (!runtimeWriteProofPromise) {
+    runtimeWriteProofPromise = verifyWriteBehaviorRuntime()
+      .then((proof) => {
+        setRuntimeWriteProof(proof);
+        return proof;
+      })
+      .catch((e) => {
+        setRuntimeWriteProof(null);
+        return { verified: false, checks: [], error: String(e?.message || e) };
+      });
+  }
+  return runtimeWriteProofPromise;
+}
+
 function writeProfileFor(sys, model, addr, family) {
   // T03-g：首次真正计算写流证据时才恢复持久化写闸门模式（避开模块顶层 TDZ）。
   ensureWriteGateRestored();
@@ -2603,8 +2621,8 @@ function showRuleBatchEdit(title, items) {
       //   ② min/max 范围 —— 此前批量路径不查，injectField 对越界值
       //      `& mask` 静默截断后照写（2026-10-16 复查 P11）
       if (!canWrite(p)) { rejected.push(`${p.name}: 不可写（只读/无 LID/门禁）`); return; }
-      if (SAFETY.range && !fieldInRange(p, newVal)) {
-        rejected.push(`${p.name}: ${newVal} 超出范围 ${p.min ?? 0}…${p.max ?? '?'}（安全增强已开启）`);
+      if (!fieldInRange(p, newVal)) {
+        rejected.push(`${p.name}: ${newVal} 超出字段可表示范围 ${p.min ?? 0}…${p.max ?? '?'}`);
         return;
       }
       changes.push({ p, newVal });
@@ -2903,6 +2921,7 @@ async function enterSystem(sys) {
   //   **模拟与真车同走 writeProfileFor**（按车型/模块/地址/会话家族 4 项运行时证据 +
   //   13 项写对齐行为实跑判定）。模拟模式不再自带「免验证」特权：写闸门只有一条路径。
   //   coder.js:1087 的 setAddress 兜底（换地址后置 verified:false）保持不变。
+  await ensureRuntimeWriteProof();
   coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
   // ★ 身份应答必须完整。空应答、传输失败或多帧截断都中止进入，不能用半包
   //   继续猜变体；真实错误保留给 UI/Logcat，禁止退化成变量引用错误。
@@ -3442,30 +3461,31 @@ async function enterSystem(sys) {
   //   歧义/不适配 → 保持未确认（写入闸门 = 文档 §5「宁可拒写不猜」）。
   const mod = activeMod, mi = activeMi;
   if (mod && state.multiVariantModules?.has(mod) && !state.selectedVariant[mod]) {
-    if (simMode) {
-      state.selectedVariant[mod] = autoPickVariant(mi, '').name;
-      log(`  🧩 ${mod} 模拟车免检落定：${state.selectedVariant[mod]}`, 'ok');
-    } else if (await variantMapsIdentical(mod)) {
-      state.selectedVariant[mod] = autoPickVariant(mi, '').name;
-      log(`  🧩 ${mod} 各变体映射全同 —— 默认变体落定（读写一致）`, 'ok');
+    const identityBlocked = state.identityUnresolved === true
+      || IDV_BLOCKING.has(state.identityVerdict?.verdict);
+    let sameMap = Boolean(simMode);
+    const fits = [];
+    if (!sameMap) {
+      sameMap = await variantMapsIdentical(mod);
+      if (!sameMap) {
+        for (const v of (mi.variants || [])) {
+          const vit = await loadVariantItems(cat.slug, v.file);
+          if (vit.length && variantFitsBlocks(vit, currentBlocks)) fits.push(v.name);
+        }
+      }
+    }
+    const decision = selectVariantAfterRead({
+      identityBlocked,
+      sameMap,
+      fitNames: fits,
+      defaultValue: autoPickVariant(mi, '').name,
+    });
+    if (decision.select) {
+      state.selectedVariant[mod] = decision.select;
+      log(`  🧩 ${mod} 变体落定：${decision.select}（${decision.source}）`, 'ok');
     } else {
-      // ★ 2026-11-04 风险收口：约束拟合只做提示，**不解锁写入**（解锁仅认
-      //   名字识别/映射全同两种零风险路径，其余一律宁可拒写 = 参考诊断仪 规格）。
-      const fits = [];
-      for (const v of (mi.variants || [])) {
-        const vit = await loadVariantItems(cat.slug, v.file);
-        if (vit.length && variantFitsBlocks(vit, currentBlocks)) fits.push(v.name);
-      }
-      // ★ 2026-11-05 对齐 参考诊断仪 写政策：约束拟合只做提示，**不锁写**。
-      //   唯一拟合 → 直接落定；多/无拟合 → 默认变体落定，写入由回读校验兜底。
-      if (fits.length === 1) {
-        state.selectedVariant[mod] = fits[0];
-        log(`  🧩 ${mod} 约束拟合落定：${fits[0]}`, 'ok');
-      } else {
-        const def = autoPickVariant(mi, '').name;
-        state.selectedVariant[mod] = def;
-        log(`  🧩 ${mod} 约束拟合 ${fits.length} 个 —— 按默认变体 ${def} 落定（写入由回读校验兜底）`, 'warn');
-      }
+      state.identityUnresolved = true;
+      log(`  🧩 ${mod} 身份或变体未确认 —— 保持未识别，不落定默认变体`, 'warn');
     }
   }
   // ★ 2026-11-10：地址证据用**读成功**来升级 —— 参考诊断仪的「绑定成功」是链路层给的，
@@ -3835,8 +3855,8 @@ function renderParamDetail(p) {
       toast('err', '值无效', p.bitsize > 53 ? '请输入十进制或 0x 前缀的整数' : '请输入数字');
       return;
     }
-    if (SAFETY.range && !fieldInRange(p, v)) {
-      toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}（安全增强已开启）`);
+    if (!fieldInRange(p, v)) {
+      toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}`);
       return;
     }
     doWrite(p, v);
@@ -3965,8 +3985,8 @@ function showParam(p) {
       toast('err', '值无效', p.bitsize > 53 ? '请输入十进制或 0x 前缀的整数' : '请输入数字');
       return;
     }
-    if (SAFETY.range && !fieldInRange(p, v)) {
-      toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}（安全增强已开启）`);
+    if (!fieldInRange(p, v)) {
+      toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}`);
       return;
     }
     doWrite(p, v);
@@ -4012,14 +4032,13 @@ function addrSafeForAction() {
 }
 
 /**
- * v0.8.4 批次2：ECU_ALIAS 的 includes 命中带 variantSource:'alias'，
- * 且目标变体全部 verified:false —— 只作只读，写入闸硬拦截（不只日志警告）。
- * 精确命中的变体沿用既有行为，避免误伤正常 seed/key 路径。
- * @returns {boolean} true=当前 provider 是未验证的别名推导结果
+ * seed/key provider 只有在自身明确 verified:true 时才允许进入安全访问。
+ * 精确名称匹配不能绕过未验证算法；该 helper 同时覆盖应用层所有写入入口。
+ * @returns {boolean} true=当前 provider 未验证
  */
 function seedKeyAliasUnverified() {
   const p = coder && coder.seedKeyProvider;
-  return Boolean(p && p.variantSource === 'alias' && p.verified === false);
+  return Boolean(p && !seedKeyProviderVerified(p));
 }
 
 async function doWrite(p, v) {
@@ -4055,7 +4074,7 @@ async function doWrite(p, v) {
     return;
   }
   if (seedKeyAliasUnverified()) {
-    toast('err', '拒绝写入', 'seed/key 未逐位验证（变体来自 ECU_ALIAS 模糊匹配）：先按原厂算法对拍校验后再写');
+    toast('err', '拒绝写入', 'seed/key provider 未验证（verified !== true）：先完成包内算法对拍后再写');
     return;
   }
   // 原厂写入 UX（TEXT_CN 语言库实证，文案原文照抄）：写入**有**二次确认 ——
@@ -4099,9 +4118,9 @@ async function doWrite(p, v) {
           : '严格门禁未放行（SAFETY.level 已开启且未 write-confirmed）');
     return;
   }
-  // 值域闸门：默认关（原厂无）；`setSafety({range:true})` 才拦。
-  if (SAFETY.range && !fieldInRange(p, v)) {  // max=null 不能当 0 比较；BigInt/Number 混用由 helper 处理
-    toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}（安全增强已开启）`);
+  // 位宽与值域可表示性永远生效；不能由安全增强开关关闭。
+  if (!fieldInRange(p, v)) {
+    toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}`);
     return;
   }
   toast('info', `写入 ${p.name} = ${decodeValue(p, v)}`, '进会话 → 安全访问 → 写 → 回读校验 …');
@@ -4262,15 +4281,15 @@ $('vmOk').onclick = async () => {
   $('valueModal').classList.remove('show');
   if (!coder) { log('未连接', 'err'); return; }
   if (!coder.seedKeyProvider) { log('缺口令算法，拒绝写入', 'err'); return; }
-  if (seedKeyAliasUnverified()) { log('seed/key 未逐位验证（ECU_ALIAS 推导），只读拒写', 'err'); return; }
+  if (seedKeyAliasUnverified()) { log('seed/key provider 未验证（verified !== true），只读拒写', 'err'); return; }
   // 2026-10-19：值弹窗此前跳过 canWrite（只查 seedKey），与 doWrite 不同口径。
   // 对齐：同一套闸门（canWrite 总闸 + 值域），与 doWrite 完全一致。
   if (!canWrite(p)) {
     log(`「${p.name}」不可写`, 'err');
     return;
   }
-  if (SAFETY.range && !fieldInRange(p, v)) {
-    log(`值超出范围：可填 ${p.min} … ${p.max}，当前 ${v}（安全增强已开启）`, 'err');
+  if (!fieldInRange(p, v)) {
+    log(`值超出字段可表示范围：可填 ${p.min} … ${p.max}，当前 ${v}`, 'err');
     return;
   }
   log(`—— 写入 ${p.name} = ${decodeValue(p, v)} ——`, 'info');

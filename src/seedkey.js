@@ -256,3 +256,12 @@ export function makeProvider({ variant = '9x7GW', algo = 'A', seedBytes = 2,
     },
   };
 }
+
+/**
+ * A provider is writable only when the provider itself asserts that its
+ * package-backed algorithm has been verified. Exact name matching is not
+ * evidence of verification; it must not bypass the provider contract.
+ */
+export function seedKeyProviderVerified(provider) {
+  return Boolean(provider && provider.verified === true);
+}

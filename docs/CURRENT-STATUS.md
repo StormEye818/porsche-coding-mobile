@@ -1,17 +1,54 @@
 # 当前状态与待办
 
-> 最后核对：2026-12-15，代码基线 `f52b7c34`（已合入 origin/main v0.8.5 全量：
+> 最后核对：2026-12-15，`develop` HEAD `e1b4204f`（已合入 origin/main v0.8.5 全量：
 > DID 高字节真值重建、阶段 2 补齐、写服务真值、fail-closed 收紧；本机全链门禁
 > 通过，退出码 0）。12-15 真车复测：issue #3 整组 NRC31 已消除并关闭（981 三模块），
 > 残留块转入 #6；见 [`docs/realcar/2026-12-15-981-issue3-nrc31-accept.md`](./realcar/2026-12-15-981-issue3-nrc31-accept.md)。
+> 同日零基线全链审计发现新的 4 项 P0、6 项 P1、2 项 P2；本工作树正在按该报告修复，
+> 尚未提交，真实链路写发布保持关闭。
 >
 > 本文件是当前状态的唯一入口。`HANDOFF.md`、`TAKEOVER*.md`、
 > `GAP-INVENTORY-20261112.md` 等保留为历史记录、取证过程和方法说明；
 > 其中出现的历史“待办”不得直接计入当前待办。
 
+## 0. 2026-12-15 零基线审计修复状态
+
+审计依据：[`docs/audits/2026-12-15-fullchain-reset-audit.md`](./audits/2026-12-15-fullchain-reset-audit.md)
+与同目录机读证据。该报告不以真车记录替代包内证明，当前不能宣称“全链路已与 431 对齐”。
+
+本批已落地：
+
+- **真实链路写发布闸**：`Coder.writeRelease` 默认 `false`。真实端口在发帧前拒绝
+  `11/14/17/27/2E/2F/31/3B` 写类 SID；离线 `MockAdapter` 仍可执行演示和回放。
+  P1/P2 未闭合前，产品代码不设置 `writeRelease=true`。
+- **P0-01**：读回后的零/多拟合不再落定默认变体；身份
+  `mismatch/truncated/unknown` 或 `identityUnresolved` 时，即使全变体映射同构也不得
+  自动选择，重进模块不会把默认值变成可写变体。
+- **P0-02（行为闸已收口）**：`securityAccess`、`securityAccessEx` 和应用写入入口统一
+  只接受 `verified === true`；精确名称命中不能绕过未验证 provider。
+- **P0-03**：`injectField` 不再按位掩码截断；负数、非安全整数和超位宽值在构帧前拒绝，
+  且 Coder 不再依赖可关闭的 `SAFETY.range` 才检查可表示性。`SAFETY.range` 仅保留为
+  额外的 min/max 运营策略。
+- **P0-04（运行授权已收口）**：`writeProfileFromAlignment()` 只接受当前进程由
+  `verifyWriteBehaviorRuntime()` 实际运行 `Coder + MockAdapter` 后铸造的不可伪造证明；
+  静态 13 项快照和复制/重建对象不能授权写入。生成器先重组 CAF0 物理分片，再校验
+  逻辑业务帧。
+- 新回归入口 `node tools/verify-p0-reset-fixes.mjs` 已接入 `npm test`。
+
+仍未闭合：
+
+- **P0-02 剩余证据绑定**：provider 目前仍以显式 `verified:true` 为该层契约；函数 VA、
+  签名哈希、seed 宽度和包内输入/输出向量的强制绑定尚未覆盖全部生产 provider，归入
+  P1-06 的统一包内 IR 一起完成。
+- **P0-04 剩余包内期望帧绑定**：运行授权已经不再信任静态布尔，但期望帧仍由当前模板
+  形态常量给出；从原始 SO/GAG 字节生成并校验期望帧的 package-proof 输入尚未重建，
+  同归 P1-06。
+- **P1-01～P1-06、P2-01、P2-02** 均未从审计关闭；在它们完成前保持真实链路只读。
+
 ## 1. 当前产品问题
 
-当前没有未关闭的 P0。以下 2 项（1 项 P2 + 1 项待定级）已登记为 GitHub issue：
+旧产品 issue 表中的 #6/#5 仍有效，但不能替代上述零基线审计结论。以下 2 项
+（1 项 P2 + 1 项待定级）已登记为 GitHub issue：
 
 | ID | 问题 | 当前状态 | 验收边界 |
 |---|---|---|---|

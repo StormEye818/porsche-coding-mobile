@@ -178,7 +178,7 @@ if (!TRUTH) {
       keyVerifier: () => bytesOf(row.key),          // ECU 认的是 真值对拍 真值
     });
     const { coder } = await link(ecu);
-    coder.seedKeyProvider = { name: 'bad', verified: false, calc: () => Uint8Array.of(1, 2, 3, 4) };
+    coder.seedKeyProvider = { name: 'bad', verified: true, calc: () => Uint8Array.of(1, 2, 3, 4) };
     let threw = null;
     try { await coder.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { threw = e; }
     ok('key 错 → ECU 回 NRC 0x35 且工具抛错', threw instanceof CodingError && threw.nrc === 0x35,

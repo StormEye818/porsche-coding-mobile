@@ -26,6 +26,7 @@ import { Elm327 } from '../src/elm327.js';
 import { Coder } from '../src/coder.js';
 import { extractField } from '../src/schema.js';
 import { SAFETY } from '../src/schema.js';
+import { logicalFramesOf } from '../src/write-runtime-proof.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src', 'write-alignment.js');
@@ -53,7 +54,12 @@ async function capture(family, sysId = null, tx = 0x7e0, rx = 0x7e8) {
   const value = extractField(before, p) === 0x5a ? 0x3c : 0x5a;
   m.txLog.length = 0;
   await c.applyChange(p, value, { dryRun: false });
-  const frames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
+  const rawFrames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
+  const normalized = logicalFramesOf(rawFrames);
+  if (!normalized.ok) {
+    throw new Error(`写事务 ISO-TP 分片无法重组：${rawFrames.join(' ')}`);
+  }
+  const frames = normalized.frames;
   const after = await c.readBlock(0x21, p.readSid);
   return { frames, readBackOk: extractField(after, p) === value };
 }
@@ -143,7 +149,7 @@ const checks = [
   { id: 'kwp-frame-shape', grade: 'A', ok: kwpMatch.ok, detail: kwpMatch.reason || '6 帧逐帧形态对齐 原厂主写模板' },
   { id: 'uds-frame-shape', grade: 'A', ok: udsMatch.ok, detail: udsMatch.reason || '8 帧逐帧形态对齐 UDS 族流 + 记录 SID' },
   { id: 'readback-verify', grade: 'A', ok: kwp.readBackOk && uds.readBackOk, detail: '写入后回读一致才判成功' },
-  { id: 'safety-default-off', grade: 'A', ok: safetyOff, detail: '值域/level/地址态/自动回滚/跨度闸默认全关 = 原厂行为（SAFETY 实读 + schema）' },
+  { id: 'safety-default-off', grade: 'A', ok: safetyOff, detail: '自创额外策略（min/max/level/地址态/自动回滚/跨度）默认全关；整数/非负/位宽可表示性始终开启' },
   { id: 'no-ident-chain-in-write', grade: 'A', ok: noIdentInWriteFrames, detail: '写序列实发帧无识别链帧（构建期真跑复算）' },
   { id: 'skip-ident-on-write', grade: 'A', ok: noIdentInWriteFrames, detail: '写路径不重跑整套识别链（构建期真跑复算）' },
   { id: 'no-auto-restore', grade: 'A', ok: noAutoRestore, detail: '回读不一致记录失败，不自动回滚（构建期实发帧：写帧各 1 条 + 回读同形）' },
@@ -187,7 +193,9 @@ if (!behaviorBlock) {
   process.exit(1);
 }
 
-const body = `/**
+const body = `import { isRuntimeWriteProof } from './write-runtime-proof.js';
+
+/**
  * write-alignment.js — 自动生成，勿手改。
  * 生成器：tools/build-write-alignment.mjs（真实 Coder 路径实测 + 原厂主写模板逐帧比对）
  *
@@ -219,10 +227,37 @@ export const WRITE_ALIGNMENT = Object.freeze(${JSON.stringify({
   checks,
   behaviorEvidence,
   rule: '记录驱动的读写帧 + 会话/序列证据 + 地址候选探针 + 回读校验；'
-    + '原厂无的自创增强默认全关；seed/key 按 drivelinks mode 表算 key，'
+    + '自创操作增强默认全关，构帧可表示性始终生效；seed/key 按 drivelinks mode 表算 key，'
     + '安全 level 由脚本命令字节决定（编码写默认 0x09，参考诊断仪导出 的 27 09 01 00 实证；KWP 归一 0x00）；'
     + '取 seed 全零才跳过解锁；原厂无 case 且 ECU 回非零 seed 时明确拒写（不猜 key、不试错、不穷举 level）',
 }, null, 2)});
+
+let runtimeWriteProof = null;
+
+/** Install the proof produced by executing the current Coder in this process. */
+export function setRuntimeWriteProof(proof) {
+  const valid = isRuntimeWriteProof(proof)
+    && proof?.verified === true
+    && Array.isArray(proof.checks)
+    && proof.checks.length === 13
+    && proof.checks.every((c) => c && c.ok === true && c.grade === 'A' && typeof c.id === 'string');
+  runtimeWriteProof = valid
+    ? { verified: true, checks: proof.checks.map((c) => ({ id: c.id, ok: c.ok, grade: c.grade })), generatedAt: generatedAtOf(proof) }
+    : null;
+  return valid;
+}
+
+function generatedAtOf(proof) {
+  return Number.isFinite(proof?.generatedAt) ? proof.generatedAt : Date.now();
+}
+
+export function clearRuntimeWriteProof() {
+  runtimeWriteProof = null;
+}
+
+export function getRuntimeWriteProof() {
+  return runtimeWriteProof;
+}
 
 ${behaviorBlock}
 
@@ -252,32 +287,25 @@ function legacyWhitelist(sys, model, addr, family) {
  *   模块记录（sys.modules）、车型、11 位合法地址、会话家族 —— 缺任一项就不写。
  * 记录级的只读项/非法 SID/越界值由 coder.applyChange 与 schema.canWrite 再拦一次。
  *
- * ★ 2026-11-13 T03-i：不再只读静态 aligned===true + 4 参数，
- *   **每次调用都实跑 evaluateWriteAlignmentChecks() 重算 13 项**（帧序列逐帧复跑）。
- *   反例注入改错任一写帧 → 对应检查翻红 → aligned=false → 立即拒写。
+ * 静态 WRITE_ALIGNMENT / evaluateWriteAlignmentChecks 仅保留为构建期审计材料；
+ * 运行时授权必须来自当前进程实际执行 Coder+MockAdapter 得到的 runtime proof。
  */
 export function writeProfileFromAlignment(sys, model, addr, family) {
-  // ★ QA R1 / G9：删除休眠免检分支。此前 mode==='whitelist-only' 时
-  //   白名单命中即直接 verified:true，**完全不跑 13 项**；而 setWriteGateMode()
-  //   运行时可切回该模式 → 存在「休眠免检」后门。
-  //   现改为：保守模式同样先实跑 evaluateWriteAlignmentChecks()，13 项非全 A 一律拒写，
-  //   只有「13 项全 A ∧ 命中 981 DME 白名单」才放行（比原逻辑更严，且无免检路径）。
-  if (WRITE_GATE.mode === 'whitelist-only') {
-    const conservative = evaluateWriteAlignmentChecks();
-    if (!conservative.aligned) {
-      const cbad = conservative.checks.filter((c) => !c.ok).map((c) => c.id).join(', ');
-      return { verified: false, reason: '保守模式：13 项写对齐未通过（' + (cbad || '矩阵未对齐') + '）',
-        profile: null, behaviorRun: conservative.behaviorRun, alignmentChecks: conservative.checks.length };
-    }
-    return legacyWhitelist(sys, model, addr, family)
-      ? { verified: true, reason: '保守模式：981 Cayman DME 完整实车写序列（13 项行为复跑全 A）', profile: '981-cayman-dme-kwp-21-3b' }
-      : { verified: false, reason: '保守模式：该 ECU 不在白名单（13 项已复跑）', profile: null };
+  if (!runtimeWriteProof?.verified) {
+    return {
+      verified: false,
+      reason: '当前写实现尚未在本进程完成运行验证，保持只读',
+      profile: null,
+      behaviorRun: false,
+      runtimeProof: false,
+    };
   }
-  const live = evaluateWriteAlignmentChecks();
-  if (!WRITE_ALIGNMENT.aligned || !live.aligned) {
-    const bad = live.checks.filter((c) => !c.ok).map((c) => c.id).join(', ');
-    return { verified: false, reason: '写流程与原厂对齐判定未通过（13 项行为复跑：' + (bad || '矩阵未对齐') + '）',
-      profile: null, behaviorRun: live.behaviorRun, alignmentChecks: live.checks.length };
+  if (WRITE_GATE.mode === 'whitelist-only') {
+    return legacyWhitelist(sys, model, addr, family)
+      ? { verified: true, reason: '保守模式：981 Cayman DME 完整实车写序列（当前运行验证通过）',
+        profile: '981-cayman-dme-kwp-21-3b', behaviorRun: true, runtimeProof: true }
+      : { verified: false, reason: '保守模式：该 ECU 不在白名单', profile: null,
+        behaviorRun: true, runtimeProof: true };
   }
   const gaps = [];
   if (!model) gaps.push('车型未定');
@@ -295,10 +323,12 @@ export function writeProfileFromAlignment(sys, model, addr, family) {
     : 'aligned-record-driven';
   return {
     verified: true,
-    reason: '写序列逐帧对齐原厂主写模板（原厂流程已实车验证）；'
+    reason: '当前 Coder 已在本次进程通过运行验证，写序列逐帧匹配原厂模板；'
       + '会话/序列/地址由包内证据驱动，读写帧由编码记录驱动，回读校验，写结果以 ECU 应答为准',
     profile,
     alignment: WRITE_ALIGNMENT.schemaVersion,
+    behaviorRun: true,
+    runtimeProof: true,
   };
 }
 `;

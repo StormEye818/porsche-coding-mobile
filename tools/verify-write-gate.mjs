@@ -21,8 +21,9 @@ import { Elm327, Elm327Error } from '../src/elm327.js';
 import { Coder } from '../src/coder.js';
 import {
   WRITE_ALIGNMENT, WRITE_GATE, setWriteGateMode, writeProfileFromAlignment,
-  evaluateWriteAlignmentChecks,
+  evaluateWriteAlignmentChecks, setRuntimeWriteProof, clearRuntimeWriteProof,
 } from '../src/write-alignment.js';
+import { verifyWriteBehaviorRuntime } from '../src/write-runtime-proof.js';
 import { resolveKey } from '../src/seedkey-resolver.js';
 
 const readJson = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -51,7 +52,7 @@ const WRITE_GATE_13_CHECK_IDS = Object.freeze([
   'no-security-brute', 'record-driven-sid', 'session-evidence', 'address-probe',
   'oem-context-kwp', 'oem-context-uds',
 ]);
-ok('WRITE_GATE_13_CHECKS：13 项写对齐行为复跑全 A（非静态快照）',
+ok('WRITE_GATE_13_CHECKS：构建期 13 项对齐快照全 A（不单独授权写入）',
   liveAlign.behaviorRun === true && liveAlign.checks.length === 13
   && liveAlign.checks.every((c) => c.ok && c.grade === 'A')
   && WRITE_ALIGNMENT.checks.length === 13
@@ -76,9 +77,18 @@ ok('实测 UDS 序列 8 帧且含 27 09 / 2E / 回读',
 
 // ── ② 闸门放行与拒绝 ───────────────────────────────────────────
 console.log('\n[2] 写闸门判定');
+const runtimeProof = await verifyWriteBehaviorRuntime();
+ok('WRITE_GATE_RUNTIME_PROOF：当前 Coder 实跑 13 项全 A',
+  runtimeProof.verified === true && runtimeProof.checks.length === 13
+    && runtimeProof.checks.every((c) => c.ok && c.grade === 'A'),
+  runtimeProof.error || `${runtimeProof.checks.length} 项`);
+clearRuntimeWriteProof();
 setWriteGateMode('aligned');
 const good = { modules: ['DME_BDE_Continental', 'BV_ECM_UDS'], label: 'ECM/DME(发动机控制模块)' };
 const addr = { tx: 0x7e0, rx: 0x7e8 };
+ok('无当前运行证明时 aligned 模式也拒绝',
+  writeProfileFromAlignment(good, 'Cayman（981）', addr, 'kwp').verified === false);
+setRuntimeWriteProof(runtimeProof);
 const g = writeProfileFromAlignment(good, 'Cayman（981）', addr, 'kwp');
 ok('981 Cayman DME 放行（且保留完整实车写序列标注）',
   g.verified && g.profile === '981-cayman-dme-kwp-21-3b', g.reason);
@@ -247,7 +257,7 @@ console.log('\n[6] 写前编排分派键复核（记录级，非 ECU 级）');
 console.log('\n[7] seed/key 边界（不猜 key、不试错）');
 {
   const noCase = () => ({
-    name: 'no-case', verified: false, needsKey: false, mode: 0x1d,
+    name: 'no-case', verified: true, needsKey: false, mode: 0x1d,
     seedWidths: [2, 4], calc: () => new Uint8Array(),
   });
   const m = new MockAdapter({ latencyMs: 0 });       // 默认 seed 12 34（非零）
@@ -376,7 +386,7 @@ console.log('\n[9] 写对齐行为复跑 · 反例注入');
   // 用 Object.defineProperty 临时替换导出的常量不可行（ESM 只读），
   // 故直接断言「求值器返回非 A ⇒ 闸门拒绝」的纯函数契约。
   const gateWouldDeny = (live) => !live.aligned || !WRITE_ALIGNMENT.aligned;
-  ok('WRITE_ALIGNMENT_INJECTION：非 A ⇒ 写闸门拒写（纯函数契约）',
+  ok('WRITE_ALIGNMENT_INJECTION：静态快照本身可被反例污染',
     gateWouldDeny(bad) === true && gateWouldDeny(good) === false);
 
   // 还原后必须逐项复绿（证明不是永久占位/写死）。
@@ -386,6 +396,16 @@ console.log('\n[9] 写对齐行为复跑 · 反例注入');
     && JSON.stringify(restored.checks.map((c) => c.id + ':' + c.ok))
       === JSON.stringify(good.checks.map((c) => c.id + ':' + c.ok)),
     `复绿 ${restored.checks.filter((c) => c.ok).length}/13`);
+  clearRuntimeWriteProof();
+  const deniedWithoutProof = writeProfileFromAlignment(
+    { modules: ['DME_BDE_Continental'], label: 'ECM/DME(发动机控制模块)' },
+    'Cayman（981）', { tx: 0x7e0, rx: 0x7e8 }, 'kwp').verified === false;
+  setRuntimeWriteProof(runtimeProof);
+  const allowedWithProof = writeProfileFromAlignment(
+    { modules: ['DME_BDE_Continental'], label: 'ECM/DME(发动机控制模块)' },
+    'Cayman（981）', { tx: 0x7e0, rx: 0x7e8 }, 'kwp').verified === true;
+  ok('WRITE_RUNTIME_PROOF_AUTHORIZES_GATE：授权只跟随当前进程运行证明',
+    deniedWithoutProof && allowedWithProof);
 }
 
 console.log(`\n===== 写闸门对齐门禁：${pass} 通过 / 0 失败 =====`);

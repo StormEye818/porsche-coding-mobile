@@ -118,11 +118,13 @@ const aliasProvider = makeProvider(pickVariant('XYZ_EPS_XYZ'));
 record('ALIAS_PROVIDER_FLAGS', aliasProvider.variantSource === 'alias'
   && aliasProvider.verified === false);
 
-/** 写闸判据：doWrite 与值弹窗两处都硬拦，且 helper 真查 alias+verified:false。 */
+/** 写闸判据：doWrite 与值弹窗两处都硬拦，且 helper 拒绝一切未验证 provider。 */
 function aliasWriteGuardVerdict(src) {
   const guards = (src.match(/if \(seedKeyAliasUnverified\(\)\)/g) || []).length;
-  return guards >= 2 && /p\.variantSource === 'alias'/.test(src)
-    && /p\.verified === false/.test(src);
+  return guards >= 2
+    && /seedKeyProviderVerified/.test(src)
+    && /return Boolean\(p && !seedKeyProviderVerified\(p\)\)/.test(src)
+    && !/p\.variantSource === 'alias'/.test(src);
 }
 record('ALIAS_WRITE_GUARD_REAL_GREEN', aliasWriteGuardVerdict(appSrc));
 record('ALIAS_WRITE_GUARD_INJECT_RED', !aliasWriteGuardVerdict(

@@ -334,10 +334,13 @@ console.log('\n[5] 老代 KWP 写路径（原厂不建会话）');
 // ─────────────────────────────────────────────────────────────────
 {
   const { writeProfileFromAlignment } = await import('../src/write-alignment.js');
+  const { verifyWriteBehaviorRuntime } = await import('../src/write-runtime-proof.js');
+  const { setRuntimeWriteProof } = await import('../src/write-alignment.js');
   const { identMatch } = await import('../src/probe.js');
   const { frameIdsOf, parseRespAuto } = await import('../src/coder.js');
 
   // ① :196 源码正则 → 实跑 writeProfileFromAlignment（记录驱动写闸门）
+  setRuntimeWriteProof(await verifyWriteBehaviorRuntime());
   const prof = writeProfileFromAlignment(
     { modules: ['DME'], label: 'DME' }, 'Cayman（981）', { tx: 0x7e0, rx: 0x7e8 }, 'kwp');
   ok('写闸门按「逐帧对齐原厂写流程」判定（实跑 writeProfileFromAlignment）',

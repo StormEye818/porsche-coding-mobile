@@ -270,7 +270,11 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
     !/import \{[^}]*platformSysIdByLowByte/.test(app) && !/platformSysIdByLowByte\(/.test(app));
   // ④ 读写：安全增强默认关
   ok('SAFETY 默认全关', /range: false/.test(schema) && /autoRestore: false/.test(schema) && /addrState: false/.test(schema));
-  ok('值域闸默认 opt-in', /SAFETY\.range && !fieldInRange/.test(app) && /SAFETY\.range && !fieldInRange/.test(coder));
+  ok('额外 min/max 策略默认关闭，字段位宽可表示性始终生效',
+    /range: false/.test(schema)
+    && !/SAFETY\.range && !fieldInRange/.test(app)
+    && !/SAFETY\.range && !fieldInRange/.test(coder)
+    && /if \(!fieldInRange\(p, value\)\)/.test(coder));
   ok('回读不一致默认不回滚（记录失败）', /!SAFETY\.autoRestore[\s\S]{0,200}记录失败/.test(coder));
   ok('写路径 skipIdent（不重跑识别链）', /enterSession\(sess, \{ skipIdent: true, strictSession: true \}\)/.test(coder));
   // ★ 2026-11-12 逐 ECU 原厂会话：写路径会话号必须由 resolveSession() 取证据，

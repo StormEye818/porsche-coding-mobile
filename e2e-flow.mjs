@@ -208,6 +208,7 @@ console.log('\n[5b] 1a/2e 记录写入帧断言（出帧=2E 按记录格式，�
   const m = new MockAdapter({ latencyMs: 0, seedBytes: [0x12, 0x34] });
   const e = new Elm327(m, { timeoutMs: 2000 });
   const c = new Coder(e, { tx: 0x7E0, rx: 0x7E8 });
+  c.diagProfile = { verified: true, reason: 'e2e mock 写流验证' };
   c.seedKeyProvider = { name: 'test', verified: true, calc: () => new Uint8Array([0x12, 0x34]) };
   // 981 DME 1a/2e 记录形态：readSid=0x1A 读 `1A <LID8>`，writeSid=0x2E 写 `2E <DID16be> <data>`
   const p = {

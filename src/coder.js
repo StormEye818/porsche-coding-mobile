@@ -30,11 +30,11 @@
  */
 
 import { extractField, injectField, decodeValue, encodeValue, canWrite, fieldInRange, READ_SIDS, WRITE_SIDS, writeLidBytes, SAFETY } from './schema.js';
+import { seedKeyProviderVerified } from './seedkey.js';
 import { oemSessionFor } from './oem-session-table.js';
 import {
   oemEnterSequences, oemIsSessionless, selectOemSequence, OEM_SENDABLE_SID,
 } from './oem-enter-frames.js';
-import { evaluateWriteAlignmentChecks } from './write-alignment.js';
 import { timeoutFor, KEEPALIVE_MS, MAX_PENDING_MS } from './comm-timeouts.js';
 import { needsSegmentation } from './isotp-tx.js';
 import { assertDrivableRoutine } from './routine-gate.js';
@@ -74,6 +74,7 @@ import { assertDrivableRoutine } from './routine-gate.js';
 export { KEEPALIVE_MS, MAX_PENDING_MS };
 /** 保活帧：UDS TesterPresent（suppressPosRspMsgIndicationBit=0，要正响应）。 */
 const KEEPALIVE_FRAME = '3E00';
+const WRITE_CLASS_SIDS = new Set([0x11, 0x14, 0x17, 0x27, 0x2e, 0x2f, 0x31, 0x3b]);
 /** ISO-TP/ELM 单次收帧的最小窗口（与旧实现的下限一致）。 */
 const MIN_RECV_WINDOW_MS = 500;
 
@@ -630,6 +631,9 @@ export class Coder {
     // ★ 78 续等总上限（实例默认，单次调用可用 { maxPendingMs } 覆盖）。
     this.maxPendingMs = MAX_PENDING_MS;
     this.seedKeyProvider = null;   // ← 算法插槽
+    // 全链路审计写发布闸：真实端口默认不发送写类 SID；离线模拟端口仍可演练。
+    // 产品发布只有在审计结论允许后才能显式置 true，不能从 diagProfile 自动推导。
+    this.writeRelease = false;
     this.protocol = 6;             // CAN 11bit/500k（保时捷实证）。link-doctor 锁定后可覆盖
     this.backups = [];
     this.lastIdent = '';          // 1A 9F/1A 94/1A 92 的 ASCII 识别串（自动选变体用）
@@ -675,6 +679,22 @@ export class Coder {
   _say(m) {
     this.log.push(m);
     if (this.onProgress) this.onProgress(m);
+  }
+
+  /**
+   * Reject write-class services before they reach adapter traffic.
+   * Mock ports are offline simulators; real transports stay read-only until a
+   * full-chain audit release decision explicitly opens writeRelease.
+   */
+  assertWriteRelease(operation = 'write', sid = null) {
+    if (this.writeRelease === true) return;
+    if (this.elm?.mock === true || this.elm?.port?.mock === true) return;
+    if (sid != null && !WRITE_CLASS_SIDS.has(sid & 0xff)) return;
+    const shown = sid == null ? 'unknown' : '0x' + (sid & 0xff).toString(16).padStart(2, '0');
+    throw new CodingError(
+      `全链路审计写发布闸：${operation} 属于写类服务（SID ${shown}），`
+      + '真实链路当前保持只读；完成全链审计并显式发布前不得发送。',
+    );
   }
 
   /**
@@ -1459,6 +1479,12 @@ export class Coder {
   async uds(payloadHex, timeoutMs = timeoutFor('REQUEST'), {
     allowEmpty = false, pendingWait = false, anyRx = false, maxPendingMs = null,
   } = {}) {
+    const firstSid = Number.parseInt(
+      String(payloadHex || '').replace(/[^0-9A-Fa-f]/g, '').slice(0, 2), 16,
+    );
+    if (Number.isFinite(firstSid)) {
+      this.assertWriteRelease(`uds ${String(payloadHex || '').slice(0, 8)}`, firstSid);
+    }
     // ★ 2026-11-11 原厂对齐（CODE-AUDIT §4.2 偏离⑨）：回帧 ID 硬校验。
     //   原厂的链路层用 SetAddress/UpdateCanFilterId 做 CAN 过滤，**只可能收到该 ECU 的帧**；
     //   ELM 的 ATCRA 在 EA 通道可能不生效（真车探 0x7F1 回帧头 7E8 即此）。
@@ -1764,6 +1790,10 @@ export class Coder {
    */
   async securityAccess(level = 0x09, kwp = false) {
     if (!this.seedKeyProvider) throw new MissingSeedKeyError(this.ecuName);
+    if (!seedKeyProviderVerified(this.seedKeyProvider)) {
+      throw new CodingError('seed/key provider 未验证（verified !== true），拒绝执行安全访问');
+    }
+    this.assertWriteRelease('securityAccess', kwp ? 0x17 : 0x27);
     await this.address();
     // ⚠️ SID 跟协议族走：UDS 用 27，KWP 用 17（审计 #25 —— 此前写死 27）
     const sidHex = kwp ? '17' : '27';
@@ -1872,26 +1902,11 @@ export class Coder {
     } = opts;
     const sess = this.resolveSession(session);
 
-    // ★ 2026-11-13 T03-f：写闸门不再看适配器是不是 mock。
-    //   - 显式赋值过 diagProfile（app.writeProfileFor / setAddress 兜底 / 各门禁
-    //     的显式只读）→ 完全尊重显式值：verified:false 必拒，verified:true 才放行。
-    //   - 仅当 diagProfile 仍是构造期「未被赋值」的默认哨兵时，实跑 13 项写对齐
-    //     行为复跑；13 项全 A 才允许，任何一项翻红（反例注入）立即拒写。
-    //   这样 e2e-flow 的 mock 链路与真车同走行为闸门，而不是拿「mock 特权」放行。
+    // 写入只认当前进程真正执行过的写流程证明。静态快照不能授权写。
     if (!dryRun && !this.diagProfile?.verified) {
-      const isUntouchedDefault = this.diagProfile === this._defaultDiagProfile;
-      let behaviorOk = false;
-      if (isUntouchedDefault) {
-        try {
-          const live = evaluateWriteAlignmentChecks();
-          behaviorOk = live.behaviorRun === true && live.aligned === true
-            && live.checks.length === 13 && live.checks.every((c) => c.ok && c.grade === 'A');
-        } catch { behaviorOk = false; }
-      }
-      if (!behaviorOk) {
-        throw new CodingError(`当前 ECU 写流未验证，保持只读：${this.diagProfile?.reason || '缺少诊断 profile 证据'}`);
-      }
+      throw new CodingError(`当前 ECU 写流未验证，保持只读：${this.diagProfile?.reason || '缺少当前进程的运行验证'}`);
     }
+    if (!dryRun) this.assertWriteRelease('applyChange');
 
     // ★ LID 来自参数条目，绝不硬编码 —— 猜错 DID 会写坏别的块。
     const lidRaw = p.lid ?? p.did;
@@ -1938,11 +1953,10 @@ export class Coder {
         `${p.name} 无读服务（记录 readSid=0x${Number(readSidRaw).toString(16)}，` +
         `表内无回落读服务）：参考诊断仪 读不到=不写，禁止写入。`);
     }
-    // ★ 2026-11-11 原厂对齐：值域闸门改为 opt-in（SAFETY.range，默认关）。
-    //   原厂写政策无值域门禁（RE-FLOWSPEC §4.0/§4.1），默认路径不拦。
-    if (SAFETY.range && !fieldInRange(p, value)) {
+    // 位宽/值域可表示性是构帧不变量，不能由安全增强开关关闭。
+    if (!fieldInRange(p, value)) {
       throw new CodingError(
-        `${p.name} 的目标值 ${value} 超出范围 ${p.min ?? 0}…${p.max ?? '?'}，拒绝写入（安全增强已开启）。`);
+        `${p.name} 的目标值 ${String(value)} 超出字段可表示范围 ${p.min ?? 0}…${p.max ?? '?'}（${p.bitsize} bit），拒绝写入。`);
     }
 
     this._say(`\n=== ${p.name} → ${decodeValue(p, value)} ===`);
@@ -1988,7 +2002,7 @@ export class Coder {
 
     // 2. 计算新块
     const after = injectField(before, p, value);
-    if (!after) throw new CodingError('参数超出编码块长度');
+    if (!after) throw new CodingError('参数超出字段位宽或编码块长度');
     if (after.length !== before.length) throw new CodingError('长度变化异常');
 
     // 3. 变更摘要：变更字节必须落在该字段占用的字节范围内
@@ -2357,6 +2371,10 @@ async function clearDtc(group = 0xFF00, timeoutMs = 15000) {
  */
 async function securityAccessEx({ level = 0x09, keyBytes = null, kwp = false, key = null } = {}) {
   if (!this.seedKeyProvider && key == null) throw new MissingSeedKeyError(this.ecuName);
+  if (!seedKeyProviderVerified(this.seedKeyProvider)) {
+    throw new CodingError('seed/key provider 未验证（verified !== true），拒绝执行安全访问');
+  }
+  this.assertWriteRelease('securityAccessEx', kwp ? 0x17 : 0x27);
   await this.address();
   // ⚠️ KWP 的 level 和 UDS 不是一套（GAG 实测只有 17 / 17 00 / 17 40 / 17 00 00 / 17 40 00，
   //    **没有 17 09**）。`securityAccess()` 里早做了这个归一，`securityAccessEx()` 之前漏了 ——

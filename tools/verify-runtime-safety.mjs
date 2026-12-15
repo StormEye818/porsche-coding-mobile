@@ -234,13 +234,13 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
 // seed 宽度：provider 声明后是硬闸门；未知宽度拒绝计算（防 0x35 → 0x36）。
 {
   const c = coderFor({ '270901 00': '7E8 06 67 09 01 02 03 04', '27090100': '7E8 06 67 09 01 02 03 04' });
-  c.seedKeyProvider = { calc: () => [0, 0], seedWidths: [2], needsKey: true };
+  c.seedKeyProvider = { verified: true, calc: () => [0, 0], seedWidths: [2], needsKey: true };
   await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /不在该算法已声明支持的宽度/);
   ok('声明的 seed 宽度不符 → 拒发 key', !c.elm.calls.some((x) => /^270A/i.test(x)));
 }
 {
   const c = coderFor({ '27090100': '7E8 07 67 09 01 02 03 04 05' });
-  c.seedKeyProvider = { calc: () => [0, 0], needsKey: true };
+  c.seedKeyProvider = { verified: true, calc: () => [0, 0], needsKey: true };
   await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /原厂 seed 族已知宽度/);
   ok('未知 seed 宽度 → 拒发 key', !c.elm.calls.some((x) => /^270A/i.test(x)));
 }

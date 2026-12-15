@@ -14,7 +14,8 @@
  *   write-confirmed  —— 实车写入+回读验证过
  *
  * ⚠️ 当前政策（2026-11-11 原厂对齐）：默认按原厂行为 —— `level` 只是**验证状态标注**，
- *    不是写入门禁；值域/地址态/自动回滚等保护全部收敛到下方 `SAFETY` 开关（默认全关）。
+ *    不是写入门禁；额外 min/max 策略、地址态、自动回滚等可选项收敛到下方 `SAFETY`
+ *    开关（默认全关）。整数/非负/位宽可表示性属于构帧不变量，不能关闭。
  *    需要严格模式时：`setSafety({ level:true, range:true, addrState:true, autoRestore:true })`
  *    （`level:true` 且 `WRITE_ENABLED=false` 才要求 write-confirmed）。
  */
@@ -195,14 +196,12 @@ export function injectField(rawBytes, p, value) {
 
   const out = rawBytes.slice();
   const mask = (1n << BigInt(size)) - 1n;
-  let v;
-  try {
-    v = BigInt(value ?? 0);
-  } catch {
+  if (typeof value === 'bigint') {
+    if (value < 0n || value > mask) return null;
+  } else if (!Number.isSafeInteger(value) || value < 0 || BigInt(value) > mask) {
     return null;
   }
-  if (v < 0n) v = -v & mask;             // 容错负数（bit32 取负的情况）
-  v &= mask;
+  const v = BigInt(value);
   for (let i = 0; i < size; i++) {
     const abs = bit + i;
     const bi = p.byte + (abs >> 3);
@@ -265,6 +264,16 @@ export function parseFieldInput(p, text) {
 /** 字段值是否在 min/max 内（兼容 BigInt 与 Number 混用） */
 export function fieldInRange(p, v) {
   if (v == null) return false;
+  if (typeof v === 'bigint') {
+    if (v < 0n) return false;
+  } else if (!Number.isSafeInteger(v) || v < 0) {
+    return false;
+  }
+  const size = Number(p?.bitsize | 0);
+  if (size > 0) {
+    const maxRaw = (1n << BigInt(size)) - 1n;
+    if ((typeof v === 'bigint' ? v : BigInt(v)) > maxRaw) return false;
+  }
   const big = typeof v === 'bigint';
   const lo = p.min == null ? null : (big ? BigInt(p.min) : p.min);
   const hi = p.max == null ? null : (big ? BigInt(p.max) : p.max);
@@ -274,19 +283,20 @@ export function fieldInRange(p, v) {
 }
 
 /**
- * ★ 2026-11-11 原厂对齐（CODE-AUDIT §5.2 偏离①）：**安全增强开关，默认全关 = 原厂原行为**。
+ * ★ 2026-11-11 原厂对齐（CODE-AUDIT §5.2 偏离①）：**自创操作增强默认全关**。
  *
  * 原厂侧（RE-FLOWSPEC §4.0/§4.1 逐指令）的写政策是「备份 →（安全访问）→ 单项写 → 回读」，
  * **没有**值域门禁、没有 level/地址态拒写、没有回读不一致自动回滚（不一致 = 记录失败）。
- * 这些能力是本项目为防止写坏车加的自创保护，现全部改为显式 opt-in：
+ * 这些“是否追加操作政策”的增强现全部显式 opt-in：
  *   默认 `false` → 运行时逐帧、逐判定与 原厂一致（验收矩阵「有意偏离 原厂」单列说明）。
  *   打开对应开关才会启用保护（测试/高风险场景可显式 `setSafety({range:true,...})`）。
  *
- * 注意：`hasWriteService`（记录只认 3B/2E）与 LID 位宽校验**不在此列** ——
- *   它们有 原厂证据（写包装只打包 3B/2E；标识符位宽按记录），属于对齐本身，永远生效。
+ * 注意：`hasWriteService`（记录只认 3B/2E）、LID 位宽校验和位宽可表示性**不在此列**。
+ *   前三者属于构帧不变量，永远生效；`range` 只表示是否额外施加记录 min/max 策略，
+ *   不能关闭整数、非负和字段位宽的可表示性检查。
  */
 export const SAFETY = {
-  range: false,        // 值域门禁（fieldInRange）—— 原厂无
+  range: false,        // 额外 min/max 运营策略；位宽可表示性始终生效
   level: false,        // level/WRITE_ENABLED 严格门禁 —— 原厂无
   addrState: false,    // 地址态拒写（addrSafeForAction）—— 原厂无
   autoRestore: false,  // 回读不一致自动回滚 —— 原厂只记失败

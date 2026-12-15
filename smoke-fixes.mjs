@@ -549,11 +549,13 @@ console.log('\n[7] 非 ASAP1A seed/key —— 真值对拍 真值');
        /sigOf[\s\S]{0,400}enum/.test(app));
     ok('三级寻址落地（唯一候选免探测直进）',
        /addrTableUnique/.test(app) && /表唯一候选（免探测）/.test(app));
-    ok('约束拟合不锁写（对齐 参考诊断仪 写政策：唯一落定/默认兜底，回读校验）',
-       /variantFitsBlocks/.test(app) && /约束拟合落定/.test(app)
-       && /写入由回读校验兜底/.test(app));
-    ok('模拟车免检落定（sim 免约束确认）',
-       /模拟车免检落定/.test(app));
+    ok('约束拟合不猜默认变体（零/多拟合保持未识别）',
+       /variantFitsBlocks/.test(app)
+       && /selectVariantAfterRead\(\{/.test(app)
+       && /identityBlocked/.test(app)
+       && !/state\.selectedVariant\[mod\] = def/.test(app));
+    ok('模拟车同样受身份/变体 fail-closed',
+       !/模拟车免检落定/.test(app) && /identityBlocked/.test(app));
   }
 
   // —— 内联 MULADD（32 点 真值对拍 合成 + 独立复核）——
@@ -723,7 +725,8 @@ console.log('\n[9] 原语 mode 收编 / 解析器 / 空 seed');
   // 空 seed 绝不能当「无需解锁」
   const fakeElm = { cmd: async () => '' };
   const c = new Coder(fakeElm, { tx: 0x7e0, rx: 0x7e8, ecuName: 'T' });
-  c.seedKeyProvider = { name: 'stub', calc: () => Uint8Array.of(1, 2) };
+  c.writeRelease = true;
+  c.seedKeyProvider = { name: 'stub', verified: true, calc: () => Uint8Array.of(1, 2) };
   let threw = false;
   try { await c.securityAccessEx({ level: 0x09 }); } catch (e) { threw = /取 seed 返回空/.test(e.message); }
   ok('securityAccessEx 空 seed 报错（不再静默「无需解锁」）', threw);
@@ -896,6 +899,7 @@ console.log('\n[12] mode 无 case → 拒发 key（不得发 00 00 00 00）');
   const mkCoder = (resp) => {
     const c = new Coder(new Elm327(new FakePort(), { timeoutMs: 1 }),
       { tx: 0x6C0, rx: 0x6C8, verbose: false });
+    c.writeRelease = true;
     c.elm.cmd = async () => resp;   // 固定应答
     return c;
   };
@@ -1373,6 +1377,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
   {
     const c = new Coder(new Elm327(new FakePort(), { timeoutMs: 1 }),
       { tx: 0x6C0, rx: 0x6C8, verbose: false });
+    c.writeRelease = true;
     c.address = async () => {};
     const sent = [];
     c.uds = async (h) => {
@@ -1381,7 +1386,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
       if (h.startsWith('1740')) return { kind: 'ok', body: [0x57] };
       throw new Error('unexpected ' + h);
     };
-    c.seedKeyProvider = { name: 't', calc: () => Uint8Array.of(0xab, 0xcd) };
+    c.seedKeyProvider = { name: 't', verified: true, calc: () => Uint8Array.of(0xab, 0xcd) };
     const okKwp = await c.securityAccessEx({ level: 0x09, kwp: true });
     ok('KWP 取 seed 发 17 00 00', okKwp === true && sent[0] === '170000', sent.join(','));
     ok('KWP 发 key 用 17 40（不是 17 01）', sent.some((h) => h === '1740ABCD'), sent.join(','));

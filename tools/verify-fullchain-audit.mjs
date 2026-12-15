@@ -370,7 +370,7 @@ console.log('\n[4] 审计其余修复回归');
     const mSec = new MockAdapter({ latencyMs: 0, seedBytes: [0x12, 0x34] });
     const cSec = new Coder(new Elm327(mSec, { timeoutMs: 2000 }), { tx: 0x7e0, rx: 0x7e8 });
     cSec.seedKeyProvider = {
-      name: 'no-case', verified: false, needsKey: false, mode: 0x1d,
+      name: 'no-case', verified: true, needsKey: false, mode: 0x1d,
       seedWidths: [2, 4], calc: () => new Uint8Array(),
     };
     mSec.txLog.length = 0;

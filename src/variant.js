@@ -54,6 +54,31 @@ export function autoPickVariant(mod, ident) {
 }
 
 /**
+ * Final variant decision after reading blocks. Only two facts can establish a
+ * variant here: every variant has the same byte map, or exactly one variant
+ * fits the observed blocks. Zero or multiple fits stay unresolved; callers
+ * must not substitute a default variant.
+ */
+export function selectVariantAfterRead({
+  identityBlocked = false,
+  sameMap = false,
+  fitNames = [],
+  defaultValue = '',
+} = {}) {
+  if (identityBlocked) {
+    return { select: null, source: 'identityBlocked', unresolved: true, fitCount: 0 };
+  }
+  if (sameMap && defaultValue) {
+    return { select: String(defaultValue), source: 'allVariantsIdentical', unresolved: false };
+  }
+  const fits = [...new Set((fitNames || []).map((x) => String(x || '').trim()).filter(Boolean))];
+  if (fits.length === 1) {
+    return { select: fits[0], source: 'uniqueReadFit', unresolved: false };
+  }
+  return { select: null, source: 'unresolved', unresolved: true, fitCount: fits.length };
+}
+
+/**
  * 零件号选变体 —— 对齐 参考诊断仪 的变体落定路径（2026-11-05）。
  *
  * 参考诊断仪 不弹装备变体菜单：进模块读 ECU 零件号（1A 84 / 硬件件号），
