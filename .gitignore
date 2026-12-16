@@ -22,6 +22,9 @@ ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
 # 中间产物（rebuild-all.py 本地生成，~620M，运行时不引用，绝不入库）
 data/coding-models.json
 data/coding-by-model.json
+# 超大运行期数据：仓库跟踪确定性 gzip 源 data/measure.json.gz（5.1MB），
+# postinstall / sync 按原字节还原 data/measure.json（111MB，超 GitHub 单文件硬限）。
+data/measure.json
 data/menu-tree.json
 data/platforms.json
 data/x[0-9][0-9][0-9]-tree*.json

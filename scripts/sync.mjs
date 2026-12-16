@@ -28,6 +28,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
+import { prepareMeasureData } from './prepare-data.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MOBILE = path.join(__dirname, '..');
@@ -156,6 +157,12 @@ if (!process.argv.includes('--refill')) {
   //   清洗了 data/measure.json 的内部格式描述，www/data/ 里还是旧的，差点打包出去去）。
   const DATA_SRC = path.join(MOBILE, 'data');
   const DATA_DST = path.join(WWW, 'data');
+  // 超大运行期数据 measure.json 由确定性 gzip 源还原（GitHub 单文件 100MiB 硬限）。
+  // --dry 模式禁止任何写盘；正常 clone 的 npm ci postinstall 已提前还原。
+  if (!DRY) {
+    const prepared = await prepareMeasureData();
+    console.log(`[sync] data/measure.json ${prepared.skipped ? '已就绪（校验通过）' : '已从 measure.json.gz 还原'}（${prepared.sha256}）`);
+  }
   // ★ 2026-11-04：先清空再拷 —— copyDir 只增不删，旧中间产物会永远留在
   //   www/data 里（实测排除规则生效后 www/data 仍 1.5G）
   // ⚠️ --dry 下绝不执行 rmSync/copyDir：那是 2.3GB 的破坏性写盘
