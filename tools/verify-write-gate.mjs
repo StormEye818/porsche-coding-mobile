@@ -177,9 +177,11 @@ console.log('\n[4] 平台 canonical 模型 / 模块 / 变体闸门覆盖');
       { tx: 0x7e0, rx: 0x7e8 }, 'uds');
     if (r.verified) profileOpened++;
   }
+  // ★ 2026-12-16 拆分后：items 仅 pools[2] codingItem —— E1 无 codingItem（4012 条全在
+//   pools[0] identityRecords），故有编码平台=13 / 642 模块组合 / 3856 变体。
   ok(`遍历 ${canonicalDirs.length} 平台目录（${models.size} 个有编码） / ${modules.size} 模块组合 / ${variants} 变体`,
-    canonicalDirs.length === 14 && models.size === 14
-      && modules.size === 740 && variants === 4363,
+    canonicalDirs.length === 14 && models.size === 13
+      && modules.size === 642 && variants === 3856,
     `dirs=${canonicalDirs.length} activePlatforms=${models.size} modules=${modules.size} variants=${variants}`);
   ok('P1-02：真实模型记录因 modelAmbiguous 零可写，运行剖面闸门仍按证据可评估',
     writable === 0 && badOwnership === 0 && profileOpened === modules.size,

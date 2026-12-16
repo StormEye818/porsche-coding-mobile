@@ -384,6 +384,9 @@ export function setSafety(overrides = {}) {
 export const WRITE_ENABLED = true;
 
 export function canWrite(p) {
+  // ★ 2026-12-16 pool0 身份/版本记录（identityRecords）恒只读：即使被误传入写路径，
+  //   也不得通过（writeSid 缺省/0 已足够拒绝，这里再钉死显式只读标记）。
+  if (p && (p.writable === false || p.recordType === 'identity')) return false;
   if (!hasWriteService(p)) return false;            // 原厂写包装只打包 3B/2E —— 对齐，永远生效
   if (p.lid == null && p.did == null) return false; // 无 LID 无法构帧 —— 对齐，永远生效
   // P1-02：平台数据不能被冒充成已唯一归属某个车型的可写变体。

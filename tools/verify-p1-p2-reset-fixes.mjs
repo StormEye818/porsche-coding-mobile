@@ -154,7 +154,7 @@ const desc = (formula, layout = {}) => ({
   const modelRoot = join(ROOT, 'data/models');
   const dirs = readdirSync(modelRoot).filter((d) => statSync(join(modelRoot, d)).isDirectory()).sort();
   const platforms = Object.keys(all.platforms || {}).sort();
-  let files = 0, items = 0, badOwnership = 0, writable = 0;
+  let files = 0, items = 0, identity = 0, badOwnership = 0, writable = 0;
   for (const dir of dirs) {
     for (const file of readdirSync(join(modelRoot, dir)).filter((f) => f.endsWith('.json'))) {
       const j = JSON.parse(readFileSync(join(modelRoot, dir, file), 'utf8'));
@@ -165,12 +165,16 @@ const desc = (formula, layout = {}) => ({
         if (it.modelAmbiguous !== true) badOwnership += 1;
         if (canWrite(it)) writable += 1;
       }
+      for (const rec of j.identityRecords || []) {
+        identity += 1;
+        if (rec.writable !== false || canWrite(rec)) writable += 1;
+      }
     }
   }
-  ok('P1-02 平台 canonical 目录集合 = 14；4363 变体 / 884920 条全部 modelAmbiguous / writable=0',
+  ok('P1-02 平台 canonical 目录集合 = 14；4363 变体 / 818723 codingItem + 66197 identityRecord 全不可写',
     JSON.stringify(dirs) === JSON.stringify(platforms) && files === 4363
-      && items === 884920 && badOwnership === 0 && writable === 0,
-    `dirs=${dirs.length} files=${files} items=${items} writable=${writable}`);
+      && items === 818723 && identity === 66197 && badOwnership === 0 && writable === 0,
+    `dirs=${dirs.length} files=${files} items=${items} identity=${identity} writable=${writable}`);
   ok('P1-02 modelAmbiguous 是 canWrite 的独立硬闸',
     canWrite({ writeSid: 0x2e, lid: 1, codecSupported: true, sidPairOk: true, modelAmbiguous: true }) === false
       && canWrite({ writeSid: 0x2e, lid: 1, codecSupported: true, sidPairOk: true, modelAmbiguous: false }) === true);
@@ -280,7 +284,7 @@ print(json.dumps(out, sort_keys=True))
     `9X1=${sample.provenance.decodedSha256.slice(0, 12)}…`);
   ok('P1-02/P1-06 coding-v2 只存平台索引，正文单份在 data/models，条目数闭合',
     codingV2.kind === 'coding-index' && codingV2.params.length === 0
-      && indexed === 884920 && codingV2.count === 413338
+      && indexed === 818723 && codingV2.count === 369057
       && codingV2.count < indexed
       && sample.items.every((it) => Number.isInteger(it.origin.rawOffset)
         && Number.isInteger(it.origin.rawLength) && it.origin.rawLength > 0

@@ -3379,6 +3379,8 @@ async function enterSystem(sys) {
     active = recognized[0] || entries[0] || null;
   }
   let items = [];
+  let identityRecords = [];   // ★ pool0 只读身份/版本记录（writable:false）
+  let readBlocks = [];        // ★ codingItem + identityRecord 的只读读块并集
   let activeMod = '', activeMi = null;   // 变体落定用（2026-11-04 提升作用域）
   state.multiVariantModules.clear();
   if (active) {
@@ -3441,17 +3443,30 @@ async function enterSystem(sys) {
     // ★ E0 缺陷3：未识别时绝不加载默认变体编码块 —— items 保持空，读码自然不读。
     if (!state.identityUnresolved) {
       const got = await loadModuleItems(currentModel, mod);
-      items = got;
+      // ★ 2026-12-16 数据模型拆分：项目只来自 items（pools[2] codingItem）；
+      //   identityRecords = pools[0] 身份/版本记录（writable:false，全只读）；
+      //   readBlocks = 两者只读读块并集（下方读码清单只消费它）。
+      items = got.items || [];
+      identityRecords = got.identityRecords || [];
+      readBlocks = got.readBlocks || [];
     }
   }
+  // identityRecords 不进入 coding（UI 设码/写路径的唯一入口），并再次钉死只读标记。
+  identityRecords = (identityRecords || []).map((r) => ({ ...r, writable: false }));
   items = items.filter((p) => validateParam(p).length === 0 && p.lid != null);
   coding = items;
 
-  // ★ 2026-10-31：只读当前变体的全部编码块（参考诊断仪的做法），不读其他变体/候选模块。
+  // ★ 2026-12-16：读码清单改用 readBlocks（codingItem + identityRecord 只读并集）——
+  //   981 实车 35/56/56 DID 覆盖依赖 pool0 身份块（如 BCM_vorne 02E4–02EC、BCM_hinten F1xx）。
+  //   兼容未拆分的旧数据：无 readBlocks 时从 items 现场派生。
+  const readList = readBlocks.length
+    ? readBlocks
+    : items.map((p) => ({ readSid: p.readSid, did: p.lid }));
   const targetMap = new Map();
-  for (const p of items) {
-    const sid = blockReadSidOf(items, p);
-    if (sid != null) targetMap.set(blockKey(sid, p.lid), { lid: p.lid, sid });
+  for (const rb of readList) {
+    const lid = rb.did ?? rb.lid;
+    const sid = blockReadSidOf(readList, rb);
+    if (sid != null && lid != null) targetMap.set(blockKey(sid, lid), { lid, sid });
   }
   const lids = [...targetMap.values()];
   currentBlocks = {};
@@ -5471,10 +5486,11 @@ async function showSysExtra(f) {
  *    `state.selectedVariant[module]` 仍是写入安全闸门，但由自动选择填充。
  */
 async function loadModuleItems(modelLabel, module) {
+  const empty = { items: [], identityRecords: [], readBlocks: [] };
   const cat = modelsCatalog?.models?.[modelLabel];
-  if (!cat) return [];
+  if (!cat) return empty;
   const mod = (cat.modules || []).find((m) => m.module === module);
-  if (!mod) return [];
+  if (!mod) return empty;
   // state 里存的是**变体名**（如 ACC3_A2），文件名字段才是实际 URL（ACC3_A2.json）。
   const sel = state.selectedVariant?.[module];
   const selRec = sel ? (mod.variants || []).find((v) => (v.name || v.file) === sel) : null;
@@ -5483,27 +5499,34 @@ async function loadModuleItems(modelLabel, module) {
     // 不能拿默认映射冒充用户选的变体。
     log(`⚠️ ${module} 保存的变体「${sel}」不在目录里，已清除选择（写入保持锁定）`, 'warn');
     delete state.selectedVariant[module];
-    return [];
+    return empty;
   }
   // 没有经过身份裁决或用户明确选择的变体，不再落到 mod.default。
   // 包内平台记录本身也标了 modelAmbiguous；默认变体只是展示顺序，不是
   // “该车就是这个变体”的证明。无选择时保持空集，交给上层只读/重识别。
-  if (!selRec) return [];
+  if (!selRec) return empty;
   const want = selRec.url || selRec.file;
-  return await loadVariantItems(cat.slug, want);
+  return await loadVariantBundle(cat.slug, want);
 }
 
-/** 按 (slug, 变体文件) 加载编码条目（缓存）。 */
-async function loadVariantItems(slug, file) {
+/** 按 (slug, 变体文件) 加载拆分后的数据（缓存）：
+ *  items = pools[2] codingItem；identityRecords = pools[0] 只读身份/版本记录；
+ *  readBlocks = 两者只读读块并集。 */
+const loadedVariantBundles = new Map();
+async function loadVariantBundle(slug, file) {
   const isUrl = /^(?:data\/|\.\.?\/)/.test(String(file || ''));
   const key = `file::${slug}::${file}`;
-  if (loadedVariants.has(key)) return loadedVariants.get(key);
+  if (loadedVariantBundles.has(key)) return loadedVariantBundles.get(key);
   const url = isUrl ? file : `data/models/${slug}/${file}`;
   try {
     const r = await fetch(url);
-    if (!r.ok) return [];
+    if (!r.ok) return { items: [], identityRecords: [], readBlocks: [] };
     const j = await r.json();
+    // ★ 2026-12-16：写路径只消费 items（pools[2] codingItem）；
+    //   identityRecords（pools[0]）全部只读，writable 强制 false（见 schema.canWrite）。
     const items = (j.items || []).map((it) => attachFormula(it, j));
+    const identityRecords = (j.identityRecords || []).map((it) => ({ ...it, writable: false }));
+    const readBlocks = Array.isArray(j.readBlocks) ? j.readBlocks.map((b) => ({ ...b })) : [];
     // ★ 回落读服务标注（2026-11-08 覆盖审计②）：记录 readSid=0/非读服务的条目
     //   自身无读帧（参考诊断仪 参考诊断仪 读包装 只打包 21/1A/22），块读/备份走
     //   同表回落读服务（参考诊断仪 备份读 表首 SID 读整 PID map 实证）。
@@ -5517,11 +5540,21 @@ async function loadVariantItems(slug, file) {
     const fallbackByLid = new Map();
     for (const [lid, group] of byLid) fallbackByLid.set(lid, resolveBlockReadSid(group));
     for (const it of items) it.blockReadSid = fallbackByLid.get(it.lid) ?? null;
+    const bundle = { items, identityRecords, readBlocks };
+    loadedVariantBundles.set(key, bundle);
     loadedVariants.set(key, items);
-    return items;
+    return bundle;
   } catch {
-    return [];
+    return { items: [], identityRecords: [], readBlocks: [] };
   }
+}
+
+/** 按 (slug, 变体文件) 加载 codingItem 条目（缓存）——写路径/variant 比较用。 */
+async function loadVariantItems(slug, file) {
+  const key = `file::${slug}::${file}`;
+  if (loadedVariants.has(key)) return loadedVariants.get(key);
+  const b = await loadVariantBundle(slug, file);
+  return b.items;
 }
 
 /** 块读服务：记录自带可发读帧用之；否则回落同表读服务（无则 null=不发帧）。 */

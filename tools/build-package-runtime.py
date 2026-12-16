@@ -557,6 +557,81 @@ def build_coding_item(platform: str, module: dict, variant: dict, row: dict,
     return item
 
 
+def build_identity_record(platform: str, module: dict, variant: dict, row: dict,
+                          layout: str, origin_base: dict) -> dict:
+    """pools[0] 只读身份/版本记录（2026-12-16 拆分）。
+
+    431 编码页/写页只消费 pools[2]（codingItem）。pools[0] 是身份/版本/只读属性页
+    （9X6/E1 是分组/控制单元标识），不得伪装为 codingItem：不继承
+    bitsize / min / max / kind / enum / risk / level / formula 等编码域字段，
+    也没有写服务（writeSid/sidPairOk 不出现，writable=false）。
+    """
+    _, path = chain_material(row["chain"])
+    name = next((x for x in reversed(path) if not x.startswith("0x")),
+                path[-1] if path else row["chain"])
+    rec_off = row["recordOffset"]
+    return {
+        "id": (
+            f"{platform.lower()}:{module['name']}:{variant['name']}:"
+            f"{row['chain']}:{row['byte']}.{row['bit']}:0x{rec_off:X}"
+        ),
+        "platform": platform,
+        "module": module["name"],
+        "variant": variant["name"],
+        "recordType": "identity",
+        "writable": False,
+        "chain": row["chain"],
+        "path": path,
+        "name": name,
+        "lid": row["lid"],
+        "did": row["lid"],
+        "readSid": row["readSid"],
+        "sourcePool": 0,
+        "origin": {
+            "artifactSha256": origin_base["artifactSha256"],
+            "member": f"{platform}_ALLDATA.BIN",
+            "rawOffset": rec_off + 30,
+            "rawLength": row["recordLength"],
+            "decodedOffset": rec_off,
+            "recordIndex": row["recordIndex"],
+            "layout": layout,
+            "poolIndex": 0,
+        },
+    }
+
+
+def build_read_blocks(items: list[dict], identity_records: list[dict]) -> list[dict]:
+    """readBlocks = codingItem + identityRecord 的只读读块并集（按 readSid+lid 去重）。
+
+    读码清单只关心「要发哪条读帧」（readSid + lid/DID），不关心记录是编码项还是
+    身份项；写入仍只走 items（codingItem）。
+    """
+    blocks: list[dict] = []
+    index: dict[tuple[int, int], dict] = {}
+    for source, records in (("codingItem", items), ("identityRecord", identity_records)):
+        for rec in records:
+            lid = rec.get("lid")
+            if lid is None:
+                continue
+            rs = int(rec.get("readSid") or 0)
+            lid = int(lid)
+            key = (rs, lid)
+            blk = index.get(key)
+            if blk is None:
+                blk = {
+                    "readSid": rs,
+                    "did": int(rec.get("did", lid)),
+                    "sources": [],
+                    "recordCount": 0,
+                }
+                index[key] = blk
+                blocks.append(blk)
+            if source not in blk["sources"]:
+                blk["sources"].append(source)
+            blk["recordCount"] += 1
+    return blocks
+
+
 def record_pool_start(pools: tuple[int, ...], row: dict, pool: str) -> int:
     # The exact pool start is attached by the caller below; keeping this helper
     # explicit makes accidentally substituting a page offset impossible.
@@ -639,31 +714,40 @@ def write_platform_models(platform: str):
                 })
         if not chosen:
             continue
-        rows = []
-        for pool_chunk in chosen:
-            for row in pool_chunk["rows"]:
-                rows.append({
-                    **row,
-                    "_layout": pool_chunk["layout"],
-                    "_poolIndex": pool_chunk["poolIndex"],
-                    "_poolStart": pool_chunk["poolOffset"],
-                })
+
+        def dedupe_pool_rows(chunks):
+            out = []
+            seen_rows = set()
+            for pool_chunk in chunks:
+                for row in pool_chunk["rows"]:
+                    key = (row["chain"], row["byte"], row["bit"], row["formulaId"],
+                           row["readSid"], row["writeSid"], row["lid"])
+                    if key in seen_rows:
+                        continue
+                    seen_rows.add(key)
+                    out.append({
+                        **row,
+                        "_layout": pool_chunk["layout"],
+                        "_poolIndex": pool_chunk["poolIndex"],
+                        "_poolStart": pool_chunk["poolOffset"],
+                    })
+            return out
+
+        # ★ 2026-12-16 语义拆分：pools[2] = codingItem（431 编码/写页真实消费的池）；
+        #   pools[0] = identityRecords（身份/版本/只读属性页，writable:false，
+        #   不继承 bitsize/min/max/kind 等编码域字段）。两池各自独立去重。
+        coding_chunks = [c for c in chosen if c["poolIndex"] == 2]
+        identity_chunks = [c for c in chosen if c["poolIndex"] == 0]
+        origin_base = {
+            "artifactSha256": original_sha,
+            "decodedSha256": decoded_sha,
+            "rawContainerHeaderBytes": 30,
+        }
         items = []
-        seen = set()
-        for row in rows:
-            key = (row["chain"], row["byte"], row["bit"], row["formulaId"],
-                   row["readSid"], row["writeSid"], row["lid"])
-            if key in seen:
-                continue
-            seen.add(key)
-            origin = {
-                "artifactSha256": original_sha,
-                "decodedSha256": decoded_sha,
-                "rawContainerHeaderBytes": 30,
-            }
+        for row in dedupe_pool_rows(coding_chunks):
             item = build_coding_item(
                 platform, m, v, row, pools,
-                f"{row['_layout']}:pool{row['_poolIndex']}", origin,
+                f"{row['_layout']}:pool{row['_poolIndex']}", origin_base,
             )
             items.append(item)
             USED_FORMULAS[row["formulaId"]] = formula_definition(row["formulaId"])
@@ -674,10 +758,19 @@ def write_platform_models(platform: str):
             )
             if ck not in CODING_SEEN:
                 CODING_SEEN.add(ck)
-        if items:
+        identity_records = []
+        for row in dedupe_pool_rows(identity_chunks):
+            identity_records.append(build_identity_record(
+                platform, m, v, row,
+                f"{row['_layout']}:pool{row['_poolIndex']}", origin_base,
+            ))
+        read_blocks = build_read_blocks(items, identity_records)
+        if items or identity_records:
             primary = max(chosen, key=lambda c: len(c["rows"]))
             by_module[m["name"]][v["name"]] = {
                 "items": items,
+                "identityRecords": identity_records,
+                "readBlocks": read_blocks,
                 "module": m,
                 "variant": v,
                 "poolLayout": "+".join(
@@ -708,13 +801,14 @@ def write_platform_models(platform: str):
         mod_out = {
             "module": mod_name,
             "count": sum(len(v["items"]) for v in variants.values()),
+            "identityCount": sum(len(v["identityRecords"]) for v in variants.values()),
             "variants": [],
         }
         for var_name, entry in sorted(variants.items()):
             fname = f"{mod_slug}__{safe_name(var_name)}.json"
             url = f"data/models/{platform}/{fname}"
             payload = {
-                "schemaVersion": 3,
+                "schemaVersion": 4,
                 "platform": platform,
                 "module": mod_name,
                 "variant": var_name,
@@ -744,6 +838,8 @@ def write_platform_models(platform: str):
                     "pools": entry["pools"],
                 },
                 "items": entry["items"],
+                "identityRecords": entry["identityRecords"],
+                "readBlocks": entry["readBlocks"],
             }
             (out_dir / fname).write_text(
                 json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
@@ -754,6 +850,8 @@ def write_platform_models(platform: str):
                 "file": fname,
                 "url": url,
                 "count": len(entry["items"]),
+                "identityCount": len(entry["identityRecords"]),
+                "readBlockCount": len(entry["readBlocks"]),
                 "modelAmbiguous": True,
                 "recordOrigin": payload["provenance"],
             })

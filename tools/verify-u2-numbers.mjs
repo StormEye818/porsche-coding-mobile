@@ -267,6 +267,7 @@ const ARCHIVED_REPORTS = Object.freeze([
   'AUDIT-20261110-IC-CHAIN.md',         // 11-10 IC 链专项审计
   'CODE-AUDIT-FULLCHAIN-20261111.md',   // 11-11 全链代码审计
   'HANDOFF.md',                         // 交接稿，已被 TAKEOVER.md 取代（无日期，见上⚠️）
+  'HANDOFF-UNFINISHED-20261216.md',     // 12-16 未收口工作交接稿（门禁计数为写就日快照）
   'PLAN-43\u0031-ALIGN-20261110.md',         // 11-10 计划稿
   'RE-AUDIT-FULLCHAIN-20261105.md',     // 全链审计复跑留痕
   'RE-CLOSURE-20261111.md',             // 收口复跑留痕
@@ -737,9 +738,9 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
     }
   };
   walkModels('data/models');
-  L.push(`U2_D5_13873 实跑：平台 canonical data/models 的 maxText 现值条目=${maxTextCount}/48477`
-    + `（18407 为旧多车型副本口径；display 按位宽表达）`);
-  const d5Ok = maxTextCount === 48477;
+  L.push(`U2_D5_13873 实跑：平台 canonical data/models 的 maxText 现值条目=${maxTextCount}/19294`
+    + `（2026-12-16 pool0 拆分后 maxText 只在 items(codingItem) 中计；pool0 身份记录不带 maxText）`);
+  const d5Ok = maxTextCount === 19294;
 
   // U2_NAMESPACE_SEPARATED：三命名空间独立，实读 routines-verified.json
   const rv = readJson('data/routines-verified.json');
@@ -764,7 +765,7 @@ L.push(`③ 文档数字 diff=${conflicts.length}`);
   //   推论：新增 flag 一律先写进变量、再同时喂给本行与合计行，不许只喂一处。
   globalThis.__u2BehaviorOk = d5Ok && nsOk && diffOk && liveDocOk && partitionOk
     && claimRegisteredOk && subdirOk && GIT_AVAILABLE && scopeTrackedOk;
-  if (!d5Ok) L.push('  FAIL U2_D5_13873 maxText 实跑值与平台 canonical 13188 不符');
+  if (!d5Ok) L.push('  FAIL U2_D5_13873 maxText 实跑值与平台 canonical 19294 不符');
   if (!nsOk) L.push('  FAIL U2_NAMESPACE_SEPARATED 三命名空间计数与 67/79/1595 隔离口径不符');
   if (!diffOk) L.push('  FAIL U2_NUMBER_DIFF_ZERO 存在数字冲突');
   // liveDocOk / partitionOk / claimRegisteredOk 的详细 FAIL 已在 ②c / ②d 就地打一次，

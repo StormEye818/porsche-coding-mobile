@@ -55,7 +55,7 @@ console.log('\n[1] 平台 canonical 模型 / 变体 / 编码记录静态覆盖')
 const MODEL_DIR = new URL('../data/models/', import.meta.url).pathname;
 const modelDirs = readdirSync(MODEL_DIR).filter((d) => statSync(join(MODEL_DIR, d)).isDirectory());
 const stat = {
-  platforms: modelDirs.length, variants: 0, items: 0, writable: 0,
+  platforms: modelDirs.length, variants: 0, items: 0, identity: 0, readBlocks: 0, writable: 0,
   badBuild: [], badFrame: [], badOwnership: [], badProvenance: [],
   noSysId: [], withSysId: 0, noSequence: [], noAddress: [],
   readSidDist: {},
@@ -79,9 +79,14 @@ for (const dir of modelDirs) {
       stat.badProvenance.push(`${dir}/${file}: container/provenance 不完整`);
     }
     const items = (j.items || []).filter((it) => it && it.lid != null && it.readSid != null);
-    if (!items.length) { stat.badBuild.push(`${dir}/${file}: 无有效记录`); continue; }
-    const modName = j.module || items[0].module;
-    if (j.module !== items[0].module || j.variant !== items[0].variant) {
+    const identity = Array.isArray(j.identityRecords) ? j.identityRecords : [];
+    const readBlocks = Array.isArray(j.readBlocks) ? j.readBlocks : [];
+    stat.identity += identity.length;
+    stat.readBlocks += readBlocks.length;
+    if (!items.length && !identity.length) { stat.badBuild.push(`${dir}/${file}: 无有效记录`); continue; }
+    const firstRec = items[0] || identity[0];
+    const modName = j.module || firstRec.module;
+    if (j.module !== firstRec.module || j.variant !== firstRec.variant) {
       stat.badBuild.push(`${dir}/${file}: 文件头 module/variant 与 items 不一致`);
     }
     const sysId = allModels.platforms?.[dir]?.modules?.[modName]?.sysId || null;
@@ -113,9 +118,14 @@ for (const dir of modelDirs) {
     }
   }
 }
-ok(`遍历 ${stat.platforms} 个平台 / ${stat.variants} 个变体 / ${stat.items} 条编码记录`,
-  stat.platforms === 14 && stat.variants === 4363 && stat.items === 884920,
-  `platforms=${stat.platforms} variants=${stat.variants} items=${stat.items}`);
+// ★ 2026-12-16 pool0/codingItem 拆分：items 仅 pools[2] codingItem（818723）；
+//   pools[0] 身份/版本记录单列 identityRecords（66197）；readBlocks 去重并集 150361。
+ok(`遍历 ${stat.platforms} 个平台 / ${stat.variants} 个变体 / ${stat.items} 条编码记录`
+  + ` + ${stat.identity} 条身份记录 / ${stat.readBlocks} 个只读读块`,
+  stat.platforms === 14 && stat.variants === 4363 && stat.items === 818723
+    && stat.identity === 66197 && stat.readBlocks === 150361,
+  `platforms=${stat.platforms} variants=${stat.variants} items=${stat.items}`
+    + ` identity=${stat.identity} readBlocks=${stat.readBlocks}`);
 ok('平台/变体文件与目录一致，且 YZJM 容器与逐条原始坐标完整',
   stat.badBuild.length === 0 && stat.badProvenance.length === 0,
   `badBuild=${stat.badBuild.length} badProvenance=${stat.badProvenance.length}`
