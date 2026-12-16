@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readJson, readText, scanForbiddenWords, FORBIDDEN_CLASSES, sortedKeys } from './align431-eval.mjs';
+import { nativeFile } from './reference-paths.mjs';
 
 let pass = 0, fail = 0;
 const L = [];
@@ -181,28 +182,18 @@ L.push('=== HB-1 十条硬断言（PRD §3.1 HB-1 / §7 T5） ===');
 
 // ── 09 三处阳性 VA 坐标复跑退出码 0 ─────────────────────────────────
 {
-  const SO_CANDIDATES = [
-    'ref/x431-porsche-v24.58/V24.58',
-    '../02-431-original/porche-v24.58/V24.58',
+  // 可移植解析：按 reference-paths.mjs 的候选顺序定位参考包（E0_ROOT → ref/ → 02-431-original → sibling porsche-mapper/ref）
+  const probes = [
+    { name: 'PORSCHE_SYSP.so:0x2634E (22 槽 TBB)', so: nativeFile('PORSCHE_SYSP.so'), va: 0x2634E, expect: '0e0e140b0b0b171717171a1d1111202326292c2f3235' },
+    { name: 'PORSCHE_READWRITE.so:0x147CD6 (17 槽 TBB)', so: nativeFile('PORSCHE_READWRITE.so'), va: 0x147CD6, expect: '8e09acac1eac263543acacacacacacac51' },
+    { name: 'PORSCHE_SYSP.so:0x56CBD (串池)', so: nativeFile('PORSCHE_SYSP.so'), va: 0x56CBD, expect: '39583600453100' },
   ];
-  const SO = SO_CANDIDATES.find((d) => existsSync(d));
-  if (!SO) {
+  if (probes.some((p) => !p.so)) {
     ok('HB1-T5-09 三处阳性 VA 坐标独立复跑（字节命中 / 退出码 0）',
       false, 'source-directory-missing');
   }
-  // 包内文件名可能带厂商前缀：按短名解析实际文件，源码不写死前缀
-  const resolveSo = (name) => {
-    if (!SO) return name;
-    const direct = `${SO}/${name}`;
-    return existsSync(direct) ? direct : `${SO}/lib${name}`;
-  };
-  const probes = [
-    { name: 'PORSCHE_SYSP.so:0x2634E (22 槽 TBB)', so: resolveSo('PORSCHE_SYSP.so'), va: 0x2634E, expect: '0e0e140b0b0b171717171a1d1111202326292c2f3235' },
-    { name: 'PORSCHE_READWRITE.so:0x147CD6 (17 槽 TBB)', so: resolveSo('PORSCHE_READWRITE.so'), va: 0x147CD6, expect: '8e09acac1eac263543acacacacacacac51' },
-    { name: 'PORSCHE_SYSP.so:0x56CBD (串池)', so: resolveSo('PORSCHE_SYSP.so'), va: 0x56CBD, expect: '39583600453100' },
-  ];
   const results = [];
-  for (const p of SO ? probes : []) {
+  for (const p of probes.every((x) => x.so) ? probes : []) {
     try {
       // 独立 Node 字节复跑（等价于 disasm-elf.py 的 VA→文件偏移），退出码 0 即命中
       const out = execFileSync(process.execPath, ['-e',
