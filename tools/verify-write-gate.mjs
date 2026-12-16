@@ -28,7 +28,7 @@ import { resolveKey } from '../src/seedkey-resolver.js';
 import { mintBoundProvider } from '../src/seedkey.js';
 import {
   buildManifest, verifyManifestByteSources, verifyEmbedded,
-  expectedFramesOf, framesBindingsReport,
+  expectedFramesOf, framesBindingsReport, GAG_PATH, SO_PATH,
 } from './verify-write-proof-binding.mjs';
 import { canWrite } from '../src/schema.js';
 
@@ -472,7 +472,7 @@ console.log('\n[11] 写流字节绑定 · 可证伪反例');
   const proof = runtimeProof;
 
   // ① 原始包字节被篡改 → SHA 与字节区间校验转红（临时副本，不动真实包）。
-  const gagPath = manifest.artifacts.GAG_COMMAND.path;
+  const gagPath = GAG_PATH;
   const gagBytes = Buffer.from(readFileSync(gagPath));
   const flipped = Buffer.from(gagBytes);
   const witness = manifest.scenarios.kwp[0];
@@ -510,7 +510,7 @@ console.log('\n[11] 写流字节绑定 · 可证伪反例');
   }
 
   // ④ 原始 .so 写 SID 立即数机器码与 manifest 的绑定也要可证伪。
-  const soPath = manifest.artifacts.READWRITE_SO.path;
+  const soPath = SO_PATH;
   const soBytes = Buffer.from(readFileSync(soPath));
   const imm = manifest.scenarios.uds.find((e) => e.label === 'write').extraBindings
     .find((b) => b.kind === 'so-function-immediate');

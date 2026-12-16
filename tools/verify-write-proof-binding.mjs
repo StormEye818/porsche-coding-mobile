@@ -386,12 +386,14 @@ function buildManifest({ gagPath = GAG_PATH, soPath = SO_PATH, sysdataPath = SYS
     purpose: 'Issue #9 / P0-04：写流 runtime proof 的期望帧逐字节绑定到 431 原始包',
     fixedTestInput: TEST_INPUT,
     derivedFromTestInput: vars,
+    // path 字段是跨机器可移植的逻辑来源标签，不是本机绝对路径；
+    // 真实读取路径由 GAG_PATH/SO_PATH/SYSDATA_PATH/SEEDKEY_MANIFEST_PATH 运行时解析。
     artifacts: {
-      GAG_COMMAND: { path: gagPath, sha256: gagSha, records: gagSt.count, keylen: gagSt.keylen },
-      READWRITE_SO: { path: soPath, sha256: soSha, symbol: 'SendUdsWriteSidPidCmd', symbolVa: '0xFDED4' },
-      PORSCHE_SYS_DATA: { path: sysdataPath, sha256: sysSha, decodedVia: 'tools/export-sysdata-comm.py' },
+      GAG_COMMAND: { path: 'ref/decoded/GAG_COMMAND.GAG.bin', sha256: gagSha, records: gagSt.count, keylen: gagSt.keylen },
+      READWRITE_SO: { path: 'ref/porche-v24.58/V24.58/libPORSCHE_READWRITE.so', sha256: soSha, symbol: 'SendUdsWriteSidPidCmd', symbolVa: '0xFDED4' },
+      PORSCHE_SYS_DATA: { path: 'data/sysdata-comm.json', sha256: sysSha, decodedVia: 'tools/export-sysdata-comm.py' },
       SEEDKEY_PROVIDER_BINDING: {
-        path: SEEDKEY_MANIFEST_PATH,
+        path: 'tools/seedkey-provider-manifest.json',
         sha256: seedkeySha,
         bindingId: TEST_INPUT.seedKeyBindingId,
         vectorSeed: vars.seedHex,
@@ -642,4 +644,4 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   });
 }
 
-export { buildManifest, verifyManifestByteSources, verifyEmbedded, expectedFramesOf, emit, decodeGagRecord, parseTextGag, deriveVariables };
+export { buildManifest, verifyManifestByteSources, verifyEmbedded, expectedFramesOf, emit, decodeGagRecord, parseTextGag, deriveVariables, GAG_PATH, SO_PATH, SYSDATA_PATH, SEEDKEY_MANIFEST_PATH };

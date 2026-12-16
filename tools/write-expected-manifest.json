@@ -101,24 +101,24 @@
   },
   "artifacts": {
     "GAG_COMMAND": {
-      "path": "/Users/se818/porsche-mapper/ref/decoded/GAG_COMMAND.GAG.bin",
+      "path": "ref/decoded/GAG_COMMAND.GAG.bin",
       "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
       "records": 3139,
       "keylen": 4
     },
     "READWRITE_SO": {
-      "path": "/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
+      "path": "ref/porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
       "sha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
       "symbol": "SendUdsWriteSidPidCmd",
       "symbolVa": "0xFDED4"
     },
     "PORSCHE_SYS_DATA": {
-      "path": "/Users/se818/porsche-coder/data/sysdata-comm.json",
+      "path": "data/sysdata-comm.json",
       "sha256": "2311584bbb550872d32747013706618aba5406d91253d47eb19967fd74d9d59f",
       "decodedVia": "tools/export-sysdata-comm.py"
     },
     "SEEDKEY_PROVIDER_BINDING": {
-      "path": "/Users/se818/porsche-coder/tools/seedkey-provider-manifest.json",
+      "path": "tools/seedkey-provider-manifest.json",
       "sha256": "8c9cbcf3e634bf4fa1ece384a2a9a680de7a4215922402708a26a5b7d9256a44",
       "bindingId": "mode:0x5",
       "vectorSeed": "12345678",
