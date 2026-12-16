@@ -13,7 +13,7 @@ import { Coder, parseResp } from './src/coder.js';
 import { extractField, injectField, validateParam, canWrite, describeActuatorCard } from './src/schema.js';
 import { pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom } from './src/variant.js';
 import { familyOfItems, familyOfReadSid } from './src/coder.js';
-import { resolveKey } from './src/seedkey-resolver.js';
+import { resolveKey, makeResolverProvider } from './src/seedkey-resolver.js';
 import {
   FEATURE_DATA_SOURCES, FEATURE_CALL_CHAIN, loadFeatureCatalog,
   enumeratePages, featureFramesFor,
@@ -182,7 +182,9 @@ console.log('\n[4] 进模块读编码');
   const m = new MockAdapter({ latencyMs: 0 });
   const e = new Elm327(m, { timeoutMs: 2000 });
   const c = new Coder(e, { tx: 0x7E0, rx: 0x7E8 });
-  c.seedKeyProvider = { name: 'test', verified: true, calc: () => new Uint8Array([0x12, 0x34]) };
+  // ★ P0-02：provider 必须是 manifest 绑定工厂产物（裸 {verified:true} 在 provider 闸被拒）。
+  //   mode 0x05 有包内 SO 字节签名 + 可复算向量，seedWidths=[2,4]（mock seed 12 34 = 2 字节）。
+  c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'test' });
   const blk = await c.readBlock(0x9A, 0x21).catch(() => null);
   ok('readBlock(0x9A, 0x21) 有返回', !!blk && blk.length > 0, `len=${blk?.length}`);
   // 位域提取
@@ -227,7 +229,9 @@ console.log('\n[5b] 1a/2e 记录写入帧断言（出帧=2E 按记录格式，�
   const e = new Elm327(m, { timeoutMs: 2000 });
   const c = new Coder(e, { tx: 0x7E0, rx: 0x7E8 });
   c.diagProfile = { verified: true, reason: 'e2e mock 写流验证' };
-  c.seedKeyProvider = { name: 'test', verified: true, calc: () => new Uint8Array([0x12, 0x34]) };
+  // ★ P0-02：provider 必须是 manifest 绑定工厂产物（裸 {verified:true} 在 provider 闸被拒）。
+  //   mode 0x05 有包内 SO 字节签名 + 可复算向量，seedWidths=[2,4]（mock seed 12 34 = 2 字节）。
+  c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'test' });
   // 981 DME 1a/2e 记录形态：readSid=0x1A 读 `1A <LID8>`，writeSid=0x2E 写 `2E <DID16be> <data>`
   const p = {
     id: 't1a2e', module: 'DME_BDE_Continental', name: '日', byte: 0, bit: 0, bitsize: 8,

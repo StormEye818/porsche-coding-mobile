@@ -19,6 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { MockAdapter } from '../src/mock-adapter.js';
 import { Elm327 } from '../src/elm327.js';
 import { Coder, CodingError } from '../src/coder.js';
+import { mintBoundProvider } from '../src/seedkey.js';
 import { computeVariantKey } from '../src/seedkey-registry.js';
 import { extractField, injectField } from '../src/schema.js';
 
@@ -95,12 +96,13 @@ function strictEcu(opts = {}) {
     writeVerify: opts.writeVerify,
   });
 }
-/** 工具侧的 seed/key provider（走 registry 正常分发路径） */
+/** 工具侧的 seed/key provider（走 registry 正常分发路径）
+ *  ★ P0-02：必须是 manifest 绑定工厂产物（裸 {verified:true} 在 provider 闸被拒）。
+ *  VID 在 tools/seedkey-provider-manifest.json 有 SO 字节签名 + 可复算向量（seedWidths=[4]）。 */
 function variantProvider(id = VID) {
-  return {
-    name: `test:${id.slice(0, 8)}`, verified: true,
-    calc(seedBytes) { return computeVariantKey(id, seedBytes).key; },
-  };
+  return mintBoundProvider(`asap:${id}`,
+    (seedBytes) => computeVariantKey(id, seedBytes).key,
+    { name: `test:${id.slice(0, 8)}` });
 }
 
 async function link(ecu) {
@@ -173,12 +175,15 @@ if (!TRUTH) {
   // 反向：故意给错 key，ECU 必须拒绝且工具要报错（不能静默当成功）
   {
     const row = rows[0];
+    // ★ P0-02：工具侧必须是受控工厂 provider（裸 {verified:true} 会在 provider 闸被拒）。
+    //   负例语义保留 —— 让 ECU 的 keyVerifier 期望「另一个值」（真值按位取反），
+    //   工具按正确算法发 key 仍被 ECU 以真实 NRC 0x35 拒绝。
     const ecu = strictEcu({
       seedBytes: Array.from(bytesOf(row.seed)),
-      keyVerifier: () => bytesOf(row.key),          // ECU 认的是 真值对拍 真值
+      keyVerifier: () => Uint8Array.from(bytesOf(row.key), (b) => b ^ 0xff),
     });
     const { coder } = await link(ecu);
-    coder.seedKeyProvider = { name: 'bad', verified: true, calc: () => Uint8Array.of(1, 2, 3, 4) };
+    coder.seedKeyProvider = variantProvider();
     let threw = null;
     try { await coder.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { threw = e; }
     ok('key 错 → ECU 回 NRC 0x35 且工具抛错', threw instanceof CodingError && threw.nrc === 0x35,

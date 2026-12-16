@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { Elm327 } from './src/elm327.js';
 import { Coder, parseResp, parseRespCaf1, CodingError } from './src/coder.js';
 import { resolveKey, resolveKeyByName, makeResolverProvider } from './src/seedkey-resolver.js';
+import { mintBoundProvider } from './src/seedkey.js';
 import { computeVariantKey, INLINE_OTHER_PENDING } from './src/seedkey-registry.js';
 import { pswCalc } from './src/seedkey-pswcalc.js';
 import { parseDtcPayload } from './src/dtc.js';
@@ -710,7 +711,7 @@ console.log('\n[9] 原语 mode 收编 / 解析器 / 空 seed');
   const fakeElm = { cmd: async () => '' };
   const c = new Coder(fakeElm, { tx: 0x7e0, rx: 0x7e8, ecuName: 'T' });
   c.writeRelease = true;
-  c.seedKeyProvider = { name: 'stub', verified: true, calc: () => Uint8Array.of(1, 2) };
+  c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'stub' });
   let threw = false;
   try { await c.securityAccessEx({ level: 0x09 }); } catch (e) { threw = /取 seed 返回空/.test(e.message); }
   ok('securityAccessEx 空 seed 报错（不再静默「无需解锁」）', threw);
@@ -892,13 +893,24 @@ console.log('\n[12] mode 无 case → 拒发 key（不得发 00 00 00 00）');
   //    与真车不符 —— 换 CAF1 后 body[0] 会变成 0x04，直接误报「响应异常」。
   const SEED_SF = '67 09 12 34';
 
+  // ★ P0-02：provider 品牌化后裸 {verified:true} 在 provider 闸即被拒。
+  //   「无 case（needsKey:false）」语义改由受控工厂 mintBoundProvider 的 meta 表达：
+  //   calc 对 manifest 向量照常复算（否则铸造直接抛错），仅对测试 seed 12 34 返回空 key
+  //   —— 模拟原厂无 case 的 outLen=0 形态。
+  const noCaseBound = () => {
+    const base = makeResolverProvider(0x05, { ecuId: null, name: 'no-case' });
+    return mintBoundProvider('mode:0x5', (seed, level) => (
+      Array.from(seed).join(',') === '18,52' ? new Uint8Array(0) : base.calc(seed, level)
+    ), { name: 'no-case-bound', needsKey: false });
+  };
+
   // ① 无 case mode（0x83，DRIVELINKS 里 29 条）：必须拒写，且**一条 key 都不许发**
   {
     const c = mkCoder(SEED_SF);
     const sent = [];
     const realCmd = c.elm.cmd;
     c.elm.cmd = async (h, t) => { sent.push(h); return realCmd(h, t); };
-    c.seedKeyProvider = makeResolverProvider(0x83, {});
+    c.seedKeyProvider = noCaseBound();
     let threw = null;
     try { await c.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { threw = e; }
     ok('无 case mode 拒写（不静默通过）', threw instanceof CodingError, threw && threw.message.slice(0, 40));
@@ -910,13 +922,15 @@ console.log('\n[12] mode 无 case → 拒发 key（不得发 00 00 00 00）');
        udsReq.length === 1 && udsReq[0] === '27090100', udsReq.join(','));
   }
 
-  // ② 有算法 mode（0x59）仍要正常发 key
+  // ② 有算法 mode（0x05，manifest 有字节签名 + 可复算向量）仍要正常发 key
+  //   ★ P0-02：0x59 无包内可复算向量 → makeResolverProvider 返回未绑定（verified:false），
+  //     不能用于「可写」fixture；改用同一条受控工厂的有绑定 mode 0x05。
   {
     const c = mkCoder(SEED_SF);
     const sent = [];
     const realCmd = c.elm.cmd;
     c.elm.cmd = async (h, t) => { sent.push(h); return realCmd(h, t); };
-    c.seedKeyProvider = makeResolverProvider(0x59, {});
+    c.seedKeyProvider = makeResolverProvider(0x05, {});
     const okRun = await c.securityAccessEx({ level: 0x09, kwp: false });
     ok('有算法 mode 正常解锁', okRun === true);
     const udsReq = sent.filter((h) => /^27/i.test(h));
@@ -1388,10 +1402,16 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
       if (h.startsWith('1740')) return { kind: 'ok', body: [0x57] };
       throw new Error('unexpected ' + h);
     };
-    c.seedKeyProvider = { name: 't', verified: true, calc: () => Uint8Array.of(0xab, 0xcd) };
+    // ★ P0-02：裸 {verified:true} 在 provider 闸被拒。改用受控工厂 mode 0x05
+    //   （manifest 字节签名 + 可复算向量）。断言不硬编码 key 字节，按该 provider
+    //   对 seed 12 34 的实际输出精确比对（仍是全字节等值，未放宽容错）。
+    const kwpProv = makeResolverProvider(0x05, { ecuId: null, name: 't' });
+    c.seedKeyProvider = kwpProv;
+    const wantKey = Array.from(kwpProv.calc(Uint8Array.of(0x12, 0x34), 0x09))
+      .map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
     const okKwp = await c.securityAccessEx({ level: 0x09, kwp: true });
     ok('KWP 取 seed 发 17 00 00', okKwp === true && sent[0] === '170000', sent.join(','));
-    ok('KWP 发 key 用 17 40（不是 17 01）', sent.some((h) => h === '1740ABCD'), sent.join(','));
+    ok('KWP 发 key 用 17 40（不是 17 01）', sent.some((h) => h === '1740' + wantKey), sent.join(','));
     ok('KWP 没有发 17 01', !sent.some((h) => h.startsWith('1701')), sent.join(','));
   }
 

@@ -26,6 +26,8 @@ import { extractField, enumeratePages, featureFramesFor } from '../src/schema.js
 import { WRITE_ALIGNMENT } from '../src/write-alignment.js';
 import { pswCalc } from '../src/seedkey-pswcalc.js';
 import { selectOemSequence, oemIsSessionless } from '../src/oem-enter-frames.js';
+import { makeResolverProvider } from '../src/seedkey-resolver.js';
+import { mintBoundProvider } from '../src/seedkey.js';
 
 const R = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const app = R('../src/app.js');
@@ -39,10 +41,9 @@ const ok = (name, cond, detail = '') => {
 const mkCoder = (m, family, tx = 0x7e0, rx = 0x7e8) => {
   const c = new Coder(new Elm327(m, { timeoutMs: 2000 }), { tx, rx, family });
   c.diagProfile = { verified: true, reason: '审计' };
-  c.seedKeyProvider = {
-    name: 'audit', verified: true, seedWidths: [2, 4],
-    calc: () => new Uint8Array([0x12, 0x34]),
-  };
+  // ★ P0-02：必须是 manifest 绑定工厂产物（裸 {verified:true} 在 provider 闸被拒）。
+  //   mode 0x05 有包内 SO 字节签名 + 可复算向量，seedWidths=[2,4]。
+  c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'audit' });
   return c;
 };
 const frames = (m) => m.txLog.filter((x) => !/^(AT|ST)/.test(x));
@@ -143,9 +144,13 @@ console.log('\n[1] BUG-1：原厂 flag=0 会话（尽力而为）不得被 stric
   const expWrite = '2E0021'
     + before.map((b, i) => (i === 0 ? v : b))
       .map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join('');
+  // ★ P0-02：key 帧期望值由当前绑定 provider 对 Mock 默认 seed（12 34）动态复算，
+  //   不再硬编码旧裸 fixture 的常量 1234。
+  const kExp = Buffer.from(c.seedKeyProvider.calc(Uint8Array.of(0x12, 0x34), 0x09))
+    .toString('hex').toUpperCase();
   ok('写帧序列仍为 会话→备份→安全→写→回读（业务载荷层，不以帧数常量判定）',
     f.length === 7 && f[0] === '3E00' && f[1] === '1003' && f[2] === '220021'
-    && f[3] === '27090100' && f[4] === '270A1234'
+    && f[3] === '27090100' && f[4] === `270A${kExp}` && f[4].length === 12
     && f[6] === '220021', fmtSeq(f));
   // 写载荷逐字节：`2E 0021` + 回读块（仅 byte0 改成新值），不是「开头像 2E」就算过
   ok('写载荷逐字节 == 2E0021 + 回读块（仅目标字节改为新值）',
@@ -368,10 +373,13 @@ console.log('\n[4] 审计其余修复回归');
   {
     const mSec = new MockAdapter({ latencyMs: 0, seedBytes: [0x12, 0x34] });
     const cSec = new Coder(new Elm327(mSec, { timeoutMs: 2000 }), { tx: 0x7e0, rx: 0x7e8 });
-    cSec.seedKeyProvider = {
-      name: 'no-case', verified: true, needsKey: false, mode: 0x1d,
-      seedWidths: [2, 4], calc: () => new Uint8Array(),
-    };
+    // ★ P0-02：裸 {verified:true} 在 provider 闸被拒。needsKey:false 语义改由受控工厂
+    //   mintBoundProvider 的 meta 表达（brand 仍成立、向量照常复算）；
+    //   calc 仅对测试 seed 12 34 返回空 key（= 原厂无 case 的 outLen=0 形态）。
+    const baseNoCase = makeResolverProvider(0x05, { ecuId: null, name: 'no-case' });
+    cSec.seedKeyProvider = mintBoundProvider('mode:0x5', (seed, level) => (
+      Array.from(seed).join(',') === '18,52' ? new Uint8Array(0) : baseNoCase.calc(seed, level)
+    ), { name: 'no-case', needsKey: false });
     mSec.txLog.length = 0;
     let msgA = '';
     try { await cSec.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { msgA = String(e.message); }
@@ -772,8 +780,10 @@ console.log('\n[7] 修复②：绑定后身份裁决（22F19E/1A9B + identMatch�
       && Object.values(smap.maps || {}).every((m) =>
         (m.impls || []).every((impl) => impl.cmdCount === 0 && (impl.rids || []).length === 0)),
     `functions=${fq.functions.length}/${fq.count} executable=${fq.executable} mapped=${smap.mapped}`);
-  ok('FEATURE_SET_MEASURE measure 49370 条全量可枚举且不再由数据层截断',
-    mEnum.total === measure.params.length && mEnum.total === 49370
+  // ★ v0.8.5 ALLDATA 重建（a6535002）：measure 49370 → 73344，与 e2e-flow / smoke-fixes /
+  //   verify-p1-p2-reset-fixes 同步新口径；本条上次漏同步导致旧数假红。
+  ok('FEATURE_SET_MEASURE measure 73344 条全量可枚举且不再由数据层截断',
+    mEnum.total === measure.params.length && mEnum.total === 73344
       && mEnum.items.length === mEnum.total && mEnum.diff === 0
       && measure.view.groupCap === 0 && (measure.view.pages || []).length === 0,
     `${mEnum.items.length}/${mEnum.total} 条 / ${mEnum.pages} 页`);

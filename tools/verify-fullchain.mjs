@@ -29,6 +29,7 @@ import {
   oemEnterSequences, oemIsSessionless, selectOemSequence, OEM_SENDABLE_SID,
 } from '../src/oem-enter-frames.js';
 import { oemSessionFor } from '../src/oem-session-table.js';
+import { makeResolverProvider } from '../src/seedkey-resolver.js';
 
 const readJson = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const bindPlan = readJson('../data/bind-plan.json');
@@ -184,10 +185,9 @@ for (const rep of REPS) {
     const frames = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
     assert.deepEqual(frames, expected, `${rep.label} 进模块帧序不一致`);
     // 写路径：seed/key provider + mock 已验证 profile（真车由对齐矩阵闸门判定）。
-    c.seedKeyProvider = {
-      name: 'fullchain-mock', verified: true, seedWidths: [2, 4],
-      calc: () => new Uint8Array([0x12, 0x34]),
-    };
+    // ★ P0-02：必须是 manifest 绑定工厂产物（裸 {verified:true} 在 provider 闸被拒）。
+    //   mode 0x05 有包内 SO 字节签名 + 可复算向量，seedWidths=[2,4]。
+    c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'fullchain-mock' });
     const p = { id: 'fc', module: 'FullchainMock', name: '全链路测试字段',
       lid: 0x21, readSid: 0x21, writeSid: 0x3b,
       byte: 0, bit: 0, bitsize: 8, level: 'source-defined', risk: 'low' };
@@ -301,8 +301,8 @@ console.log('\n[5] 老代 KWP 写路径（原厂不建会话）');
   const c = new Coder(e, { tx: 0x7e0, rx: 0x7e8 });
   await c.setAddress(0x7e0, 0x7e8, '老代 KWP');
   c.diagProfile = { verified: true, reason: 'fullchain mock profile' };
-  c.seedKeyProvider = { name: 'mock', verified: true, seedWidths: [2, 4],
-    calc: () => new Uint8Array([0x12, 0x34]) };
+  // ★ P0-02：受控工厂产物（mode 0x05 有包内 SO 字节签名 + 可复算向量）。
+  c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'mock' });
   c.setOemContext('0x0101', 0x7e0);
   const p = { id: 'legacy', module: 'LegacyKwp', name: '老代测试', lid: 0x21,
     readSid: 0x21, writeSid: 0x3b, byte: 0, bit: 0, bitsize: 8,
