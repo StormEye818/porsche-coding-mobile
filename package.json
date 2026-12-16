@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Porsche 981 编码工具（vLinker MS 专用）",
   "scripts": {
-    "postinstall": "patch-package && node scripts/prepare-data.mjs",
+    "postinstall": "patch-package",
+    "prepare": "node scripts/prepare-data.mjs",
     "pretest": "node scripts/verify-03-decompiled.mjs",
     "sync": "node scripts/sync.mjs",
     "prepare:data": "node scripts/prepare-data.mjs",
