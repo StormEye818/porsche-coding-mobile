@@ -31,12 +31,13 @@ import {
 } from '../src/seedkey.js';
 import { computeVariantKey } from '../src/seedkey-registry.js';
 import { makeResolverProvider, resolveKey } from '../src/seedkey-resolver.js';
+import { nativeFile } from './reference-paths.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 const MANIFEST_PATH = join(HERE, 'seedkey-provider-manifest.json');
 const SO_PATH = process.env.PORSCHE_SEEDKEY_SO
-  || '/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so';
+  || nativeFile('PORSCHE_ENTERSYSPASSWORD.so', { required: true });
 
 let passed = 0;
 const failures = [];

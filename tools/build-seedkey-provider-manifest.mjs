@@ -29,15 +29,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { nativeFile, referencePath } from './reference-paths.mjs';
 import { computeVariantKey } from '../src/seedkey-registry.js';
 import { resolveKey } from '../src/seedkey-resolver.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
-const DEFAULT_SO = '/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so';
-const DEFAULT_EVIDENCE = '/Users/se818/porsche-mapper/ref/analysis';
-const SO_PATH = process.env.PORSCHE_SEEDKEY_SO || DEFAULT_SO;
-const EVIDENCE_DIR = process.env.PORSCHE_SEEDKEY_EVIDENCE || DEFAULT_EVIDENCE;
+const SO_PATH = process.env.PORSCHE_SEEDKEY_SO
+  || nativeFile('PORSCHE_ENTERSYSPASSWORD.so', { required: true });
+const EVIDENCE_DIR = process.env.PORSCHE_SEEDKEY_EVIDENCE || referencePath('analysis');
 const MANIFEST_PATH = join(HERE, 'seedkey-provider-manifest.json');
 const SEEDKEY_SRC = join(ROOT, 'src', 'seedkey.js');
 const SCHEMA = 'seedkey-provider-binding/v1';

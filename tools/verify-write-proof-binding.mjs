@@ -30,6 +30,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import { verifyWriteBehaviorRuntime, EXPECTED_FRAMES, compareWriteFrames } from '../src/write-runtime-proof.js';
+import { nativeFile, referenceFile } from './reference-paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST_PATH = path.join(ROOT, 'tools', 'write-expected-manifest.json');
@@ -37,10 +38,10 @@ const PROOF_PATH = path.join(ROOT, 'src', 'write-runtime-proof.js');
 const EMBED_BEGIN = '/* === WRITE_EXPECTED_FRAMES_BEGIN（由 tools/verify-write-proof-binding.mjs --emit 从原始包重生，勿手改）=== */';
 const EMBED_END = '/* === WRITE_EXPECTED_FRAMES_END === */';
 
-const DEFAULT_GAG = '/Users/se818/porsche-mapper/ref/decoded/GAG_COMMAND.GAG.bin';
-const DEFAULT_SO = '/Users/se818/porsche-mapper/ref/porche-v24.58/V24.58/libPORSCHE_READWRITE.so';
-const GAG_PATH = process.env.WRITE_PROOF_GAG || DEFAULT_GAG;
-const SO_PATH = process.env.WRITE_PROOF_SO || DEFAULT_SO;
+const GAG_PATH = process.env.WRITE_PROOF_GAG
+  || referenceFile('decoded', 'GAG_COMMAND.GAG.bin');
+const SO_PATH = process.env.WRITE_PROOF_SO
+  || nativeFile('PORSCHE_READWRITE.so', { required: true });
 const SYSDATA_PATH = path.join(ROOT, 'data', 'sysdata-comm.json');
 const SEEDKEY_MANIFEST_PATH = path.join(ROOT, 'tools', 'seedkey-provider-manifest.json');
 
