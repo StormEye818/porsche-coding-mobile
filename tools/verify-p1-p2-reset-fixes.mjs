@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import {
   decodePhysical, decodeRawValue, encodePhysicalValue, mergeMaskedRaw, rawFieldBytes,
 } from '../src/value-codec.js';
-import { canWrite } from '../src/schema.js';
+import { canWrite, extractField, injectField } from '../src/schema.js';
 import { auditCommandSequence } from '../src/function-sequence.js';
 import { parseDtcPayload } from '../src/dtc.js';
 import { descriptorFromTable, selectDtcDescriptor } from '../src/dtc-descriptor.js';
@@ -41,24 +41,49 @@ const desc = (formula, layout = {}) => ({
   ...layout,
 });
 {
-  const idLe = desc({
+  const idLittle = desc({
     kind: 'IDENTICAL', baseDataType: 'A_UINT16', dataType: 'A_UINT16',
+    highLow: 0, bitLength: 16, bitMask: 0, codecSupported: true,
+  });
+  const idBig = desc({ ...idLittle.formulaDef, highLow: 1 });
+  const dLittle = decodePhysical([0x34, 0x12], idLittle);
+  const dBig = decodePhysical([0x12, 0x34], idBig);
+  const littleField = { byte: 0, bit: 0, bitsize: 16, highLow: 0 };
+  const bigField = { byte: 0, bit: 0, bitsize: 16, highLow: 1 };
+  ok('P1-01 HighLow 字节序：#16 口径为 1=大端、0=小端，可逆写回同一线上字节',
+    dLittle.ok && dLittle.value === 0x1234 && dBig.ok && dBig.value === 0x1234
+      && JSON.stringify(rawFieldBytes(0x1234, idLittle)) === '[52,18]'
+      && JSON.stringify(rawFieldBytes(0x1234, idBig)) === '[18,52]'
+      && extractField([0x34, 0x12], littleField) === 0x1234
+      && extractField([0x12, 0x34], bigField) === 0x1234
+      && JSON.stringify(injectField([0, 0], bigField, 0x1234)) === '[18,52]');
+
+  const spoiler = desc({
+    kind: 'IDENTICAL', baseDataType: 'A_INT32', dataType: 'A_INT32',
     highLow: 1, bitLength: 16, bitMask: 0, codecSupported: true,
   });
-  const idBe = desc({ ...idLe.formulaDef, highLow: 0 });
-  const dLe = decodePhysical([0x34, 0x12], idLe);
-  const dBe = decodePhysical([0x12, 0x34], idBe);
-  ok('P1-01 HighLow 字节序：LE/BE 都把同一 16-bit 原值解成 0x1234',
-    dLe.ok && dLe.value === 0x1234 && dBe.ok && dBe.value === 0x1234
-      && JSON.stringify(rawFieldBytes(0x1234, idLe)) === '[52,18]'
-      && JSON.stringify(rawFieldBytes(0x1234, idBe)) === '[18,52]');
+  const speed = desc({
+    kind: 'LINEAR', baseDataType: 'A_UINT32', dataType: 'A_UINT32',
+    highLow: 1, bitLength: 16, bitMask: 0, codecSupported: true,
+    xa: 0, xb: 1, xc: 1, unit: 'km/h',
+  });
+  const spoilerField = { byte: 0, bit: 0, bitsize: 16, highLow: 1 };
+  const spoilerRaw = extractField([0xFF, 0xFC], spoilerField);
+  ok('P1-01 #16 0x4A1 实车字节：HighLow=1 大端得到 360/-4、120/80 km/h，位域不回归',
+    decodePhysical([0x01, 0x68], idBig).value === 360
+      && decodePhysical([0xFF, 0xFC], spoiler).value === -4
+      && decodeRawValue(spoilerRaw, spoiler).value === -4
+      && JSON.stringify(injectField([0, 0], spoilerField, spoilerRaw)) === '[255,252]'
+      && decodePhysical([0x00, 0x78], speed).value === 120
+      && decodePhysical([0x00, 0x50], speed).value === 80
+      && extractField([0x02], { byte: 0, bit: 1, bitsize: 1, highLow: 1 }) === 1);
 
   const linear = desc({
     kind: 'LINEAR', baseDataType: 'A_UINT32', dataType: 'A_FLOAT64',
     highLow: 1, bitLength: 16, bitMask: 0, codecSupported: true,
     xa: 10, xb: 2, xc: 1, precision: 1, unit: '°C',
   });
-  const ld = decodePhysical([0x10, 0x00], linear);
+  const ld = decodePhysical([0x00, 0x10], linear);
   const le = encodePhysicalValue(3, linear);
   ok('P1-01 LINEAR：BaseDataType 原始值与 DataType 物理值分离并可逆',
     ld.ok && ld.value === 3 && ld.baseDataType === 'A_UINT32'
@@ -72,9 +97,9 @@ const desc = (formula, layout = {}) => ({
       { lower: 11, upper: 20, xa: 0, xb: 1, xc: 4 },
     ],
   });
-  const sd = decodePhysical([0x04, 0x00], piece('SCALE-LINEAR'));
+  const sd = decodePhysical([0x00, 0x04], piece('SCALE-LINEAR'));
   const se = encodePhysicalValue(8, piece('SCALE-LINEAR'));
-  const td = decodePhysical([0x04, 0x00], piece('TAB-INTP'));
+  const td = decodePhysical([0x00, 0x04], piece('TAB-INTP'));
   const te = encodePhysicalValue(8, piece('TAB-INTP'));
   ok('P1-01 SCALE-LINEAR / TAB-INTP 分段公式按原始范围求逆',
     sd.ok && sd.value === 8 && se.ok && se.rawValue === 4
@@ -131,7 +156,8 @@ const desc = (formula, layout = {}) => ({
   const bd = decodePhysical([0x12, 0x34], bytes);
   const be = encodePhysicalValue([0x12, 0x34], bytes);
   ok('P1-01 ASCII→UNICODE2 与 bytefield 按线上字节类型解码并无损逆写',
-    as.ok && as.value === 'AB' && ae.ok && ae.rawValue === 0x4241
+    as.ok && as.value === 'AB' && ae.ok
+      && JSON.stringify(rawFieldBytes(ae.rawValue, ascii)) === '[65,66,0]'
       && bd.ok && JSON.stringify(bd.value) === '[18,52]'
       && be.ok && JSON.stringify(rawFieldBytes(be.rawValue, bytes)) === '[18,52]');
 

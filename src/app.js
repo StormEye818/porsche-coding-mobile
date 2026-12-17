@@ -19,6 +19,7 @@ import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, pars
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
 import { decodePhysical, decodeRawValue, rawFieldBytes } from './value-codec.js';
+import { buildRuleBatchControl, collectRuleBatchChanges } from './rule-batch-edit.js';
 import {
   READ_OUTCOMES,
   READ_SOURCE_CODING,
@@ -2772,25 +2773,24 @@ function showRuleSubgroup(sg) {
   showRuleBatchEdit(`${sg.parentGroup} > ${sg.name}`, sg.items);
 }
 
-function enumValueEquals(key, value) {
-  if (value == null) return false;
-  try { return BigInt(key) === BigInt(value); } catch { return Number(key) === Number(value); }
-}
-
 function showRuleBatchEdit(title, items) {
+  const esc = (x) => String(x ?? '').replace(/[<>&"]/g, (c) => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;',
+  }[c]));
   const rows = items.map((p, rowIdx) => {
     const curVal = p.currentValue !== undefined ? decodeValue(p, p.currentValue) : '?';
-    const en = p.enum ? Object.entries(p.enum)
-      : (p.kind === 'switch' ? [[0, '关'], [1, '开']] : []);
+    const control = buildRuleBatchControl(p);
     let inputHtml;
-    if (p.kind === 'switch' || p.kind === 'enum') {
-      // ⚠️ enum key 是**十进制**字符串（"0".."255"/"16777215"），不是十六进制！
-      // 曾用 parseInt(k,16)：`"255"→597`、`"10"→16`，3802 条枚举里 4194 个 key≥10 全写错值。
-      inputHtml = `<select class="ruleVal" data-idx="${rowIdx}" data-touched="0" onchange="this.dataset.touched='1'">${en.map(([k, v]) =>
-        `<option value="${k}" ${enumValueEquals(k, p.currentValue) ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+    if (control.kind === 'select') {
+      inputHtml = `<select class="ruleVal" data-idx="${rowIdx}" data-touched="0" onchange="this.dataset.touched='1'">${control.options.map((o) =>
+        `<option value="${esc(o.value)}" ${o.selected ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
     } else {
-      const wide = (p.bitsize | 0) > 53;
-      inputHtml = `<input class="ruleVal" data-idx="${rowIdx}" data-touched="0" oninput="this.dataset.touched='1'" type="${wide ? 'text' : 'number'}" inputmode="numeric" value="${p.currentValue ?? 0}" min="${p.min ?? 0}" max="${p.max ?? ''}" style="width:${wide ? 150 : 70}px">`;
+      const wide = control.textInput || String(control.value).length > 16;
+      inputHtml = `<input class="ruleVal" data-idx="${rowIdx}" data-touched="0" oninput="this.dataset.touched='1'"
+        type="${control.textInput ? 'text' : 'number'}" inputmode="${control.textInput ? 'text' : 'decimal'}"
+        ${control.textInput ? '' : 'step="any"'} value="${esc(control.value)}"
+        min="${esc(control.min)}" max="${esc(control.max)}"
+        style="width:${wide ? 150 : 70}px">${control.unit ? ` <span class="ruleUnit">${esc(control.unit)}</span>` : ''}`;
     }
     // 显示完整路径（含 L3 上下文）
     const pathStr = (p.path || []).slice(1).join(' › ');
@@ -2812,29 +2812,12 @@ function showRuleBatchEdit(title, items) {
     </div>`;
 
   $('ruleBatchWrite').onclick = async () => {
-    const changes = [];
-    const rejected = [];
-    $('navList').querySelectorAll('.ruleVal').forEach((el) => {
-      const p = items[Number(el.dataset.idx)];
-      if (!p) return;
-      const newVal = parseFieldInput(p, el.value);
-      if (newVal == null) { rejected.push(`${p.name}: 值无效（${el.value}）`); return; }
-      // ⚠️ 当前值未读到时不能一律跳过（2026-10-18 审计）：此前 `currentValue===undefined`
-      //    直接 return，用户明明改了值也不会进 changes，批量写入静默少项。
-      //    现在只有「用户真的动过」才纳入；未动过仍跳过，避免把第一项当目标值写进去。
-      if (el.dataset.touched !== '1') return;  // 未触碰行绝不写，不能由控件默认值反推用户意图
-      if (p.currentValue !== undefined && newVal === p.currentValue) return;
-      // ⚠️ 批量写入必须与单项写入**同一套闸门**：
-      //   ① canWrite（只读项 / 无 LID / 严格门禁开关）
-      //   ② min/max 范围 —— 此前批量路径不查，injectField 对越界值
-      //      `& mask` 静默截断后照写（2026-10-16 复查 P11）
-      if (!canWrite(p)) { rejected.push(`${p.name}: 不可写（只读/无 LID/门禁）`); return; }
-      if (!fieldInRange(p, newVal)) {
-        rejected.push(`${p.name}: ${newVal} 超出字段可表示范围 ${p.min ?? 0}…${p.max ?? '?'}`);
-        return;
-      }
-      changes.push({ p, newVal });
-    });
+    const entries = Array.from($('navList').querySelectorAll('.ruleVal')).map((el) => ({
+      p: items[Number(el.dataset.idx)],
+      value: el.value,
+      touched: el.dataset.touched === '1',
+    }));
+    const { changes, rejected } = collectRuleBatchChanges(entries);
     if (rejected.length) {
       alert(`有 ${rejected.length} 项未通过校验，已跳过：\n\n${rejected.slice(0, 10).join('\n')}`);
     }

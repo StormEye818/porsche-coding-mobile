@@ -181,11 +181,10 @@ export function extractField(rawBytes, p) {
   const need = p.byte + Math.floor((bit + size - 1) / 8);
   if (p.byte < 0 || need >= rawBytes.length) return null;
 
-  // HighLow=0 is the package's big-endian byte order for whole-byte fields.
-  // Mixed bit-offset big-endian fields have no package definition in the
-  // current parser, so they fail closed instead of being silently swapped.
-  const bigEndian = Number(p.highLow) === 0;
-  if (bigEndian && (bit !== 0 || size % 8 !== 0)) return null;
+  // HighLow=1 selects big-endian byte order for multi-byte, byte-aligned
+  // fields. Single-byte and bit fields keep the original bit order.
+  const reverseBytes = Number(p.highLow) === 1
+    && bit === 0 && size > 8 && size % 8 === 0;
 
   let v = 0n;
   for (let i = 0; i < size; i++) {
@@ -194,7 +193,7 @@ export function extractField(rawBytes, p) {
     const bb = abs & 7;                  // 字节内位
     if ((rawBytes[bi] >> bb) & 1) v |= (1n << BigInt(i));
   }
-  if (bigEndian) {
+  if (reverseBytes) {
     const n = size / 8;
     let be = 0n;
     for (let i = 0; i < n; i++) be |= ((v >> BigInt(i * 8)) & 0xffn) << BigInt((n - 1 - i) * 8);
@@ -214,8 +213,8 @@ export function injectField(rawBytes, p, value) {
   if (size < 1) return null;
   const need = p.byte + Math.floor((bit + size - 1) / 8);
   if (p.byte < 0 || need >= rawBytes.length) return null;
-  const bigEndian = Number(p.highLow) === 0;
-  if (bigEndian && (bit !== 0 || size % 8 !== 0)) return null;
+  const reverseBytes = Number(p.highLow) === 1
+    && bit === 0 && size > 8 && size % 8 === 0;
 
   const out = rawBytes.slice();
   const mask = (1n << BigInt(size)) - 1n;
@@ -225,7 +224,7 @@ export function injectField(rawBytes, p, value) {
     return null;
   }
   let v = BigInt(value);
-  if (bigEndian) {
+  if (reverseBytes) {
     const n = size / 8;
     let le = 0n;
     for (let i = 0; i < n; i++) le |= ((v >> BigInt((n - 1 - i) * 8)) & 0xffn) << BigInt(i * 8);

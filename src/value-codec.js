@@ -123,6 +123,10 @@ function maskOf(formula, width) {
   }
 }
 
+function usesBigEndianBytes(highLow, width, bit = 0) {
+  return highLow === 1 && bit === 0 && width > 8 && width % 8 === 0;
+}
+
 function fieldLayout(rawBytes, desc, width, highLow, { text = false } = {}) {
   const byte = Number(desc?.byte);
   const bit = Number(desc?.bit ?? 0);
@@ -135,9 +139,6 @@ function fieldLayout(rawBytes, desc, width, highLow, { text = false } = {}) {
   }
   const n = Math.ceil((bit + width) / 8);
   if (byte + n > rawBytes.length) return { ok: false, reason: 'field-out-of-response' };
-  if (highLow === 0 && n > 1 && (bit !== 0 || width % 8 !== 0)) {
-    return { ok: false, reason: 'mixed-bit-big-endian-not-proven' };
-  }
   return {
     ok: true,
     byte,
@@ -160,11 +161,11 @@ function bitsToBigInt(bytes, bit, width) {
 
 function rawFieldFromLayout(layout, width, highLow) {
   const logical = layout.storageBytes.slice();
-  if (highLow === 0 && layout.n > 1) logical.reverse();
+  if (usesBigEndianBytes(highLow, width, layout.bit)) logical.reverse();
   return bitsToBigInt(logical, layout.bit, width);
 }
 
-function wireBytesFromRaw(raw, width, highLow) {
+function wireBytesFromRaw(raw, width, highLow, bit = 0) {
   const n = width / 8;
   let v = raw;
   const logical = new Array(n);
@@ -172,7 +173,7 @@ function wireBytesFromRaw(raw, width, highLow) {
     logical[i] = Number(v & 0xffn);
     v = v >> 8n;
   }
-  return highLow === 0 ? logical.reverse() : logical;
+  return usesBigEndianBytes(highLow, width, bit) ? logical.reverse() : logical;
 }
 
 export function rawFieldBytes(rawValue, desc) {
@@ -181,13 +182,14 @@ export function rawFieldBytes(rawValue, desc) {
   const raw = bigOf(rawValue);
   if (!width || width % 8 || raw == null) return null;
   const highLow = highLowOf(desc, formula);
-  return wireBytesFromRaw(raw, width, highLow === 0 ? 0 : 1);
+  return wireBytesFromRaw(raw, width, highLow, Number(desc?.bit ?? 0));
 }
 
-function rawFromWireBytes(bytes, width, highLow) {
+function rawFromWireBytes(bytes, width, highLow, bit = 0) {
   const n = width / 8;
   if (bytes.length !== n) return null;
-  const logical = highLow === 0 ? Array.from(bytes).reverse() : Array.from(bytes);
+  const logical = usesBigEndianBytes(highLow, width, bit)
+    ? Array.from(bytes).reverse() : Array.from(bytes);
   let v = 0n;
   for (let i = n - 1; i >= 0; i--) v = (v << 8n) | BigInt(logical[i]);
   return numberIfSafe(v);
@@ -379,8 +381,8 @@ function encodingLabel(formula, storageType, highLow) {
   const raw = String(formula.encoding || '').trim().toUpperCase();
   if (storageType === 'A_UNICODE2STRING') {
     if (/BE$/.test(raw) || raw === 'UCS-2BE') return 'utf-16be';
-    if (/LE$/.test(raw) || raw === 'UCS-2LE' || raw === 'UCS-2' && highLow !== 0) return 'utf-16le';
-    return highLow === 0 ? 'utf-16be' : 'utf-16le';
+    if (/LE$/.test(raw) || raw === 'UCS-2LE') return 'utf-16le';
+    return highLow === 1 ? 'utf-16be' : 'utf-16le';
   }
   if (storageType === 'A_UTF8STRING' || raw === 'UTF-8' || raw === 'UTF8') return 'utf-8';
   if (raw === 'ISO-8859-2' || raw === 'ISO8859-2') return 'iso-8859-2';
@@ -573,7 +575,7 @@ export function decodeRawValue(rawValue, desc) {
   const blocked = packageDisallows(desc, formula);
   if (blocked) {
     const fieldBytes = width % 8 === 0
-      ? wireBytesFromRaw(raw, width, highLow === 0 ? 0 : 1) : null;
+      ? wireBytesFromRaw(raw, width, highLow, Number(desc?.bit ?? 0)) : null;
     return {
       ok: false, rawOnly: true, reason: blocked,
       rawHex: fieldBytes ? hexBytes(fieldBytes) : null,
@@ -586,7 +588,7 @@ export function decodeRawValue(rawValue, desc) {
     if (!Number.isInteger(width) || width % 8) {
       return { ok: false, rawOnly: true, reason: 'text-field-not-byte-aligned' };
     }
-    const wire = wireBytesFromRaw(raw, width, highLow === 0 ? 0 : 1);
+    const wire = wireBytesFromRaw(raw, width, highLow, Number(desc?.bit ?? 0));
     const layout = { storageBytes: wire, n: wire.length };
     const decoded = decodeTextValue(layout, desc, formula, width, storageType, highLow);
     return {
@@ -600,7 +602,7 @@ export function decodeRawValue(rawValue, desc) {
   if (highLow == null) return { ok: false, rawOnly: true, reason: 'missing-or-invalid-high-low' };
   const decoded = decodeNumericRaw(raw, desc, formula, width, storageType, resultType);
   const fieldBytes = width % 8 === 0
-    ? wireBytesFromRaw(raw, width, highLow === 0 ? 0 : 1) : null;
+    ? wireBytesFromRaw(raw, width, highLow, Number(desc?.bit ?? 0)) : null;
   return {
     ...decoded,
     rawHex: fieldBytes ? hexBytes(fieldBytes) : null,
@@ -675,7 +677,7 @@ function encodeTextField(physical, desc, formula, width, storageType, highLow) {
       }
       const wire = integerFromBigEndian(BigInt(String(hit.lower)), n);
       if (!wire) return { ok: false, reason: 'texttable-key-outside-width' };
-      const raw = rawFromWireBytes(wire, width, highLow);
+      const raw = rawFromWireBytes(wire, width, highLow, Number(desc?.bit ?? 0));
       return raw == null ? { ok: false, reason: 'bytefield-pack-failed' } : { ok: true, rawValue: raw };
     }
     if (kind !== 'IDENTICAL') return { ok: false, reason: `text-formula-${kind || 'missing'}` };
@@ -690,7 +692,7 @@ function encodeTextField(physical, desc, formula, width, storageType, highLow) {
       wire = h.match(/../g).map((x) => parseInt(x, 16));
     }
     if (wire.length !== n) return { ok: false, reason: 'bytefield-width-mismatch' };
-    const raw = rawFromWireBytes(wire, width, highLow);
+    const raw = rawFromWireBytes(wire, width, highLow, Number(desc?.bit ?? 0));
     return raw == null ? { ok: false, reason: 'bytefield-pack-failed' } : { ok: true, rawValue: raw };
   }
   if (kindOf(desc, formula) !== 'IDENTICAL') {
@@ -700,7 +702,7 @@ function encodeTextField(physical, desc, formula, width, storageType, highLow) {
   if (!encoded.ok) return encoded;
   if (encoded.bytes.length > n) return { ok: false, reason: 'text-exceeds-field-width' };
   const wire = [...encoded.bytes, ...new Array(n - encoded.bytes.length).fill(0)];
-  const raw = rawFromWireBytes(wire, width, highLow);
+  const raw = rawFromWireBytes(wire, width, highLow, Number(desc?.bit ?? 0));
   return raw == null ? { ok: false, reason: 'string-pack-failed' } : { ok: true, rawValue: raw };
 }
 
