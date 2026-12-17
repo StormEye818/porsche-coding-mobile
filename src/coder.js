@@ -151,7 +151,7 @@ export const NRC = {
   0x12: '子功能不支持',
   0x13: '请求长度/格式错误',
   0x21: '请求太频繁',
-  0x22: '条件不满足（点火/车速/电压）',
+  0x22: '条件不满足，具体条件未由 ECU 说明',
   0x24: '请求顺序错误',
   0x31: '请求超出范围',
   0x33: '安全访问被拒',
@@ -163,6 +163,30 @@ export const NRC = {
   0x7E: '当前会话不支持该子功能',
   0x7F: '当前会话不支持该服务',
 };
+
+/** NRC 的稳定机器分类；数值本身始终保留。 */
+export const NRC_REASON = Object.freeze({
+  0x10: 'general_reject',
+  0x11: 'service_not_supported',
+  0x12: 'subfunction_not_supported',
+  0x13: 'message_length_or_format_error',
+  0x21: 'busy_repeat_request',
+  0x22: 'condition_not_met',
+  0x24: 'request_sequence_error',
+  0x31: 'identifier_out_of_range',
+  0x33: 'security_access_rejected',
+  0x35: 'invalid_key',
+  0x36: 'exceeded_attempts',
+  0x37: 'required_time_delay',
+  0x72: 'general_programming_failure',
+  0x78: 'response_pending',
+  0x7E: 'subfunction_not_supported_in_session',
+  0x7F: 'service_not_supported_in_session',
+});
+
+export function nrcReason(code) {
+  return NRC_REASON[Number(code)] || 'unknown_nrc';
+}
 
 /**
  * PE-11（SYSP.so `PorscheEnterSys` @0x19920）：会话回 `7F 10 12`
@@ -229,10 +253,21 @@ export class MissingSeedKeyError extends Error {
 }
 
 export class CodingError extends Error {
-  constructor(msg, nrc) {
-    super(nrc != null ? `${msg}（NRC 0x${nrc.toString(16)} ${NRC[nrc] || '未知'}）` : msg);
+  constructor(msg, nrc, options = {}) {
+    const requestedFailureKind = options.failureKind || (
+      nrc === 0x78 ? 'timeout' : nrc != null ? 'ecu_nrc' : 'unknown_error'
+    );
+    const alreadyFormatted = nrc != null
+      && String(msg).includes(`NRC 0x${nrc.toString(16)}`);
+    super(nrc != null && !alreadyFormatted
+      ? `${msg}（NRC 0x${nrc.toString(16)} ${NRC[nrc] || '未知'}）`
+      : msg);
     this.name = 'CodingError';
+    this.baseMessage = String(msg ?? '');
     this.nrc = nrc;
+    this.failureKind = nrc == null && requestedFailureKind === 'ecu_nrc'
+      ? 'unknown_error' : requestedFailureKind;
+    this.reason = this.failureKind === 'ecu_nrc' && nrc != null ? nrcReason(nrc) : null;
     // ★ 2026-10-29 审计：CodingError 一直只有 .nrc，但 readBlock 的 SID 回退
     //   写的是 `e.code === 0x12` —— 条件永远不成立，回退从未生效。
     //   两个名字都留着，避免再踩。
@@ -1517,7 +1552,10 @@ export class Coder {
       if (wrong.length) {
         throw new CodingError(
           `回帧包含非期望 CAN ID ${wrong.map((x) => '0x' + x.toString(16).toUpperCase()).join('/')}`
-          + `（期望仅 0x${this.rx.toString(16).toUpperCase()}；按 FilterId 语义拒绝解析，防止跨 ECU 读写）`);
+          + `（期望仅 0x${this.rx.toString(16).toUpperCase()}；按 FilterId 语义拒绝解析，防止跨 ECU 读写）`,
+          undefined,
+          { failureKind: 'protocol_error' },
+        );
       }
     };
     // ══════════════════════════════════════════════════════════
@@ -1541,8 +1579,15 @@ export class Coder {
     //  `runRoutine` → `pollRoutineResults` 的 `31 03` 跟随轮询（原厂执行流语义）。
     // ══════════════════════════════════════════════════════════
     const reqNorm = String(payloadHex || '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
-    const reqSid = parseInt(reqNorm.slice(0, 2), 16) & 0xff;
-    if (!Number.isFinite(reqSid)) throw new CodingError(`空请求：${payloadHex}`);
+    const reqSidHex = reqNorm.slice(0, 2);
+    const reqSid = /^[0-9A-F]{2}$/.test(reqSidHex) ? parseInt(reqSidHex, 16) : NaN;
+    if (!Number.isFinite(reqSid)) {
+      throw new CodingError(
+        `空请求：${payloadHex}`,
+        undefined,
+        { failureKind: 'local_validation' },
+      );
+    }
     const wantResp = (reqSid + 0x40) & 0xff;
 
     // 78 续等节拍与总上限：单次调用 > 实例 > 模块默认（三者都非法才回默认）。
@@ -1629,6 +1674,7 @@ export class Coder {
           `服务 ${payloadHex} 多帧应答被截断：声明 ${p.expected} 字节，实收 ${p.received} 字节。` +
           `可能是超时 / 假提示符 / 流控异常 —— 不能拿短块继续，更不能写回。`);
         terr.kind = 'truncated';
+        terr.failureKind = 'protocol_error';
         terr.expected = p.expected;
         terr.received = p.received;
         terr.raw = raw;
@@ -1662,7 +1708,11 @@ export class Coder {
           pendingRounds += 1;
           deadline = Math.max(deadline, Date.now() + kaMs * 2);
           if (Date.now() >= pendingCapAt) {
-            throw new CodingError(`${this.pendingTimeoutMessage(payloadHex, pendingRounds, kaMs)}`, 0x78);
+            throw new CodingError(
+              `${this.pendingTimeoutMessage(payloadHex, pendingRounds, kaMs)}`,
+              0x78,
+              { failureKind: 'timeout' },
+            );
           }
           this._trace(
             `  ([OUR_DESIGN] 7F ${hex2(reqSid)} 78 —— 第 ${pendingRounds} 轮补 `
@@ -1670,20 +1720,26 @@ export class Coder {
           continue;
         }
         throw new CodingError(
-          `服务 0x${(p.service ?? reqSid).toString(16)} 被拒（NRC 0x${nrc.toString(16)}）`, nrc);
+          `服务 0x${(p.service ?? reqSid).toString(16)} 被拒`, nrc);
       }
       // ④ 续等轮：本轮只有保活自己的应答（7E xx / 7F 3E xx）或空 → 忽略，继续续等。
       if (pendingRounds > 0) {
         if (Date.now() >= pendingCapAt) {
-          throw new CodingError(`${this.pendingTimeoutMessage(payloadHex, pendingRounds, kaMs)}`, 0x78);
+          throw new CodingError(
+            `${this.pendingTimeoutMessage(payloadHex, pendingRounds, kaMs)}`,
+            0x78,
+            { failureKind: 'timeout' },
+          );
         }
         continue;
       }
       // ⑤ 首轮：保持原有判定顺序（空响应必须报错，除非 allowEmpty）
       if (p.kind === 'empty' && !allowEmpty) {
         throw new CodingError(
-          `服务 ${payloadHex} 无应答 —— ECU 未响应。` +
-          `可能：地址不对 / ECU 不在该 CAN 上 / 未点火 / 需先换会话`);
+          `服务 ${payloadHex} 无应答 —— ECU 未返回响应，原因未确定。`,
+          undefined,
+          { failureKind: 'no_response' },
+        );
       }
       return { raw, ...p, pendingRounds };
     }
@@ -1738,13 +1794,22 @@ export class Coder {
   async _readBlockImpl(id, readSid = 0x21) {
     // ⚠️ 标识符位宽必须校验（2026-10-18 审计）：0x21/0x1A 是 1 字节 LID，
     //    0x22 是 2 字节 DID。传超宽会 padStart 出畸形请求（如 0x1234 发给 0x21）。
-    if (!Number.isInteger(id) || id < 0) throw new CodingError(`非法标识符 ${id}（必须为整数）`);
+    if (!Number.isInteger(id) || id < 0) {
+      throw new CodingError(
+        `非法标识符 ${id}（必须为整数）`,
+        undefined,
+        { failureKind: 'local_validation' },
+      );
+    }
     // ★ 读帧服务集闸（2026-11-08 覆盖审计②）：参考诊断仪 读包装
     //   （参考诊断仪 读包装）只打包 21/1A/22 三种读帧，其余 SID（含 0x00）不发。
     //   记录 readSid=0 的块读走回落读服务（schema.resolveBlockReadSid），不发 00 帧。
     if (!READ_SIDS.includes(readSid)) {
       throw new CodingError(
-        `读服务 0x${Number(readSid).toString(16)} 非读帧服务（参考诊断仪 读帧仅 0x21/0x22/0x1A），不发帧`);
+        `读服务 0x${Number(readSid).toString(16)} 非读帧服务（读帧仅 0x21/0x22/0x1A），不发帧`,
+        undefined,
+        { failureKind: 'local_validation' },
+      );
     }
     // ★ 位宽规则按参考诊断仪 OdxSendUdsReadSidPidCmdStand@0x138c0（原厂通信模块）
     //   机器码钉死（2026-12-10 逐指令复核）：
@@ -1753,7 +1818,11 @@ export class Coder {
     //   旧实现一律「KWP = 1 字节」，把 pid ≥ 0x100 的 KWP 条目高字节丢了 ——
     //   与 UDS 0x22 丢高字节（NRC31）同类，只是 SID 不同，真值表里实测 77 条。
     if (id > 0xffff) {
-      throw new CodingError(`标识符 0x${id.toString(16)} 超出 2 字节（readSid=0x${readSid.toString(16)}）`);
+      throw new CodingError(
+        `标识符 0x${id.toString(16)} 超出 2 字节（readSid=0x${readSid.toString(16)}）`,
+        undefined,
+        { failureKind: 'local_validation' },
+      );
     }
     const wide = readSid === 0x22 || id >= 0x100;
     await this.address();
@@ -1766,7 +1835,10 @@ export class Coder {
     if (!r.body.length || r.body[0] !== wantResp) {
       throw new CodingError(
         `读 ${sid} ${idHex} 响应异常：期望 SID 0x${wantResp.toString(16)}，` +
-        `实得 ${r.body.map((b) => b.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
+        `实得 ${r.body.map((b) => b.toString(16).padStart(2, '0')).join(' ') || '(空)'}`,
+        undefined,
+        { failureKind: 'protocol_error' },
+      );
     }
     // 头长按**实际标识符位宽**（与请求帧同宽，参考诊断仪 0x139e4/0x139ea/0x139f0
     // 三分支：0x1a/0x21 按 pid 值跳 1 或 2，0x22 恒 2）：
@@ -1774,7 +1846,11 @@ export class Coder {
     //   1 字节 → 61/5A <lo>   <data>   slice(2)
     const hdrLen = wide ? 3 : 2;
     if (r.body.length < hdrLen) {
-      throw new CodingError(`读 ${sid} ${idHex} 响应头不完整`);
+      throw new CodingError(
+        `读 ${sid} ${idHex} 响应头不完整`,
+        undefined,
+        { failureKind: 'protocol_error' },
+      );
     }
     const idEchoOk = wide
       ? (r.body[1] === ((id >> 8) & 0xff) && r.body[2] === (id & 0xff))
@@ -1782,11 +1858,18 @@ export class Coder {
     if (!idEchoOk) {
       throw new CodingError(
         `读 ${sid} ${idHex} 回显标识符不符：实得 `
-        + `${r.body.slice(0, hdrLen).map((b) => b.toString(16).padStart(2, '0')).join(' ')}`);
+        + `${r.body.slice(0, hdrLen).map((b) => b.toString(16).padStart(2, '0')).join(' ')}`,
+        undefined,
+        { failureKind: 'protocol_error' },
+      );
     }
     const data = r.body.slice(hdrLen);
     if (!data.length) {
-      throw new CodingError(`读 0x${idHex} 返回 0 字节数据（响应 ${r.body.length}B）`);
+      throw new CodingError(
+        `读 0x${idHex} 返回 0 字节数据（响应 ${r.body.length}B）`,
+        undefined,
+        { failureKind: 'protocol_error' },
+      );
     }
     // 记住最近一次读服务，供例程/特殊功能判断 KWP(21/1A) 还是 UDS(22)。
     this.lastReadSid = readSid;

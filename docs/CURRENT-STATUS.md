@@ -88,11 +88,12 @@
 
 ## 1. 当前产品问题
 
-旧产品 issue 表中的 #6/#5 仍有效，但不能替代上述零基线审计结论。以下 2 项
-（1 项 P2 + 1 项待定级）已登记为 GitHub issue：
+旧产品 issue 表中的 #6/#5 仍有效，但不能替代上述零基线审计结论。以下 3 项
+（1 项 P2 + 1 项待定级 + 1 项 P3）已登记为 GitHub issue：
 
 | ID | 问题 | 当前状态 | 验收边界 |
 |---|---|---|---|
+| #12 | 读码失败提示把 codingItem 与 identityRecord 合并计数，NRC 0x22 文案固定写“点火/车速/电压”且 NRC 文本重复 | P3；2026-12-17 代码与纯模型/回归已修，待真车复核 | 汇总/日志按 codingItem 与 identityRecord 分组；NRC 0x22 文案中性化并去重；所有异常及记录解码失败持续可见，日志保留可机器识别的 kind/DID/NRC 分类；不改协议帧、账本、回放向量、registry、重试或写闸门 |
 | #6 | 981 三模块残留块 NRC22/NRC33：BCM_hinten 6 块（装备未安装：天窗/敞篷车顶液压/玻璃车顶）、BCM_vorne 3 块 NRC22 + 12 块 NRC33（安全访问拒绝，0x02E4–0x02EC 等） | 证据已记录（[2026-12-15 验收记录](./realcar/2026-12-15-981-issue3-nrc31-accept.md)）；待评估是否按装备裁剪提示或补会话/安全访问前置 | 残留块不得静默当作失败；装备未安装类给出明确提示，安全访问类确认原厂前置条件 |
 | #5 / R-07 | PASM（`0x755/0x7BF`）变体未识别，0 编码块却显示“就绪” | P2；变体证据与映射待补，当前按 fail-closed 不加载编码块 | 变体命中且编码块可读，或明确提示“变体未识别”；0 块时不得显示就绪 |
 
@@ -106,6 +107,7 @@
 
 关联文档：
 
+- [`docs/adr/0006-separate-read-completeness-from-write-eligibility.md`](./adr/0006-separate-read-completeness-from-write-eligibility.md)
 - [`docs/TODO-ELM327-FLOW-CONTROL-COMPAT-20261130.md`](./TODO-ELM327-FLOW-CONTROL-COMPAT-20261130.md)
 - [`docs/adr/0004-flow-control-mode1-with-fallback.md`](./adr/0004-flow-control-mode1-with-fallback.md)
 - [`docs/realcar/2026-12-01-981-BCM-hinten-fc-accept.md`](./realcar/2026-12-01-981-BCM-hinten-fc-accept.md)

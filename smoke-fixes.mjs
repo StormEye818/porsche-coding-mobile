@@ -1757,8 +1757,11 @@ console.log('\n[20] 真车链路：CAF1 多帧 / 寻址 / 协议分派');
   ok('只加载当前变体模块（不遍历全部候选模块）',
      app.includes('let active = entries.find') && app.includes('const got = await loadModuleItems(currentModel, mod)')
      && !app.includes('items = items.concat(got)'));
-  ok('进模块读当前变体的全部编码块（不是零读，也不是所有变体）',
-     app.includes('for (const lid of lids)') && app.includes('个编码块已读'));
+  ok('进模块按当前变体计划读取全部唯一读块（含共享来源，不读所有变体）',
+     app.includes('const plan = buildReadPlan({')
+     && app.includes('const readTargets = plan.targets')
+     && app.includes('for (let index = 0; index < readTargets.length; index++)')
+     && app.includes('个唯一读块'));
   ok('参数详情打开时按需补读该 LID',
      /function renderParamDetail[\s\S]{0,500}doRead\(p\)/.test(app));
   ok('规则编码入口/批量编辑存在（此前被删导致点击无反应）',

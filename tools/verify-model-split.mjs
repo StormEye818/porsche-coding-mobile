@@ -306,7 +306,8 @@ ok('无重复文件内容（4363 文件 sha256 全唯一）且无混变体/重�
     ["loadVariantBundle 读 items/identityRecords/readBlocks", /async function loadVariantBundle\(/.test(app)
       && /j\.identityRecords/.test(app) && /j\.readBlocks/.test(app)],
     ['entersSystem 读码清单消费 readBlocks', /let readBlocks = \[\]/.test(app)
-      && /const readList = readBlocks\.length/.test(app) && /for \(const rb of readList\)/.test(app)],
+      && /buildReadPlan\(\{[\s\S]*?blocks: readBlocks/.test(app)
+      && /for \(let index = 0; index < readTargets\.length/.test(app)],
     ['写路径只走 items（coding = items；identityRecords 不进 coding）', /coding = items;/.test(app)
       && /identityRecords = \(identityRecords \|\| \[\]\)\.map/.test(app)],
     ['schema.canWrite 对 writable:false / recordType=identity 硬拒', /p\.writable === false \|\| p\.recordType === 'identity'/.test(schema)],

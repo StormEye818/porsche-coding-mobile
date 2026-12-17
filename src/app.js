@@ -19,6 +19,23 @@ import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, pars
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
 import { decodePhysical, decodeRawValue, rawFieldBytes } from './value-codec.js';
+import {
+  READ_OUTCOMES,
+  READ_SOURCE_CODING,
+  READ_SOURCE_IDENTITY,
+  READ_SOURCE_LABELS,
+  buildReadPlan,
+  cancelledReadOutcome,
+  createReadBlockFailureEvent,
+  createRecordDecodeFailureEvent,
+  formatReadBlockFailureEvent,
+  formatRecordDecodeFailureEvent,
+  okReadOutcome,
+  readFailureOutcome,
+  sourceStatusText,
+  outcomeText,
+  summarizeReadAttempt,
+} from './read-diagnostics.js';
 import { MEASURE_PAGE_SIZE, paginateMeasures } from './measure-page.js';
 import { makeProvider, pickVariant, seedKeyProviderVerified } from './seedkey.js';
 import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom, selectVariantAfterRead } from './variant.js';
@@ -964,6 +981,161 @@ const log = (m, cls = 'info') => {
   logEl.scrollTop = logEl.scrollHeight;
   if (logcatSink) logcatSink.emit(cls, m);
 };
+const logEvent = (cls, event) => {
+  if (logcatSink && typeof logcatSink.emitEvent === 'function') {
+    logcatSink.emitEvent(cls, event);
+  }
+};
+
+function clearReadSummary() {
+  const host = $('readSummary');
+  if (!host) return;
+  host.replaceChildren();
+  host.hidden = true;
+}
+
+function summaryFailureDetail(stats) {
+  const parts = [];
+  const nrcCounts = stats.nrcCounts || {};
+  for (const [code, count] of Object.entries(nrcCounts)) {
+    parts.push(`NRC ${code} × ${count}`);
+  }
+  const rejected = Number(stats.outcomes?.rejected || 0);
+  const nrcTotal = Object.values(nrcCounts).reduce((sum, count) => sum + Number(count || 0), 0);
+  if (rejected > nrcTotal) parts.push(`ECU 拒绝 × ${rejected - nrcTotal}`);
+  for (const outcome of READ_OUTCOMES) {
+    if (['ok', 'rejected', 'cancelled', 'not_run'].includes(outcome)) continue;
+    const count = Number(stats.outcomes?.[outcome] || 0);
+    if (count) parts.push(`${outcomeText(outcome)} × ${count}`);
+  }
+  return parts;
+}
+
+function renderReadSummary(summary) {
+  const host = $('readSummary');
+  if (!host || !summary) return;
+  host.replaceChildren();
+  const make = (tag, className, text = '') => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  host.appendChild(make('div', 'rs-head', '本次读取结果'));
+  const counts = summary.counts || {};
+  const countParts = [
+    `唯一读块 ${summary.uniqueBlocks}`,
+    `成功 ${counts.succeeded || 0}`,
+    `失败 ${counts.failed || 0}`,
+  ];
+  if (counts.cancelled) countParts.push(`已取消 ${counts.cancelled}`);
+  if (counts.notRun) countParts.push(`未执行 ${counts.notRun}`);
+  if (summary.sharedBlocks) countParts.push(`共享来源块 ${summary.sharedBlocks}`);
+  host.appendChild(make('div', 'rs-counts', countParts.join(' · ')));
+
+  for (const source of [READ_SOURCE_CODING, READ_SOURCE_IDENTITY]) {
+    const stats = summary.sources?.[source];
+    if (!stats || (!stats.totalBlocks && !stats.notPlannedRecords)) continue;
+    const row = make('div', 'rs-source');
+    const head = make('div', 'rs-source-head');
+    head.appendChild(make('span', '', READ_SOURCE_LABELS[source]));
+    head.appendChild(make('span', `rs-status ${stats.status}`, sourceStatusText(stats.status)));
+    row.appendChild(head);
+    const details = [];
+    if (stats.totalBlocks) {
+      details.push(`${stats.succeededBlocks}/${stats.totalBlocks} 个读块可用`);
+      const failures = summaryFailureDetail(stats);
+      if (failures.length) details.push(failures.join('，'));
+      if (stats.decodeFailedRecords) details.push(`字段解码失败 ${stats.decodeFailedRecords} 条`);
+      if (stats.unavailableRecords) details.push(`不可用记录 ${stats.unavailableRecords}`);
+    } else {
+      details.push(`${stats.notPlannedRecords} 条记录未纳入旧读取清单`);
+    }
+    row.appendChild(make('div', 'rs-detail', details.join('；')));
+    host.appendChild(row);
+  }
+
+  if (summary.legacy && summary.unplannedBySource?.[READ_SOURCE_IDENTITY]) {
+    host.appendChild(make(
+      'div',
+      'rs-note',
+      '旧数据没有读块清单：保持原读取集合，未为补充来源额外请求身份记录。',
+    ));
+  }
+  if (summary.issues?.length) {
+    host.appendChild(make(
+      'div',
+      'rs-note',
+      `来源数据检查发现 ${summary.issues.length} 个问题；没有因此增加或删除 ECU 请求。`,
+    ));
+  }
+  if (summary.moduleTransportFailed) {
+    host.appendChild(make(
+      'div',
+      'rs-advice',
+      '多个唯一读块均未取得可用响应。原因尚不能确定；请检查连接、当前 ECU 地址、'
+      + '模块是否存在以及必要会话前提后重新读取。',
+    ));
+  }
+  host.hidden = false;
+}
+
+function readSummaryLogText(sysLabel, summary) {
+  const coding = summary.sources?.[READ_SOURCE_CODING] || {};
+  const identity = summary.sources?.[READ_SOURCE_IDENTITY] || {};
+  return `${sysLabel} 读取摘要：唯一读块 ${summary.uniqueBlocks}，成功 ${summary.counts.succeeded}，`
+    + `失败 ${summary.counts.failed}，取消 ${summary.counts.cancelled}，未执行 ${summary.counts.notRun}；`
+    + `编码块 ${coding.succeededBlocks || 0}/${coding.totalBlocks || 0}；`
+    + `身份记录 ${identity.succeededBlocks || 0}/${identity.totalBlocks || 0}`;
+}
+
+function notifyReadSummary(sysLabel, summary) {
+  if (summary.counts?.cancelled || summary.counts?.notRun) {
+    toast(
+      'warn',
+      '读取已取消',
+      `${summary.counts.succeeded || 0}/${summary.uniqueBlocks} 个唯一读块已完成；`
+      + '当前读取不完整，未进入模块',
+    );
+    return;
+  }
+  if (summary.moduleTransportFailed) {
+    toast(
+      'err',
+      `${sysLabel} 模块读取失败`,
+      `${summary.uniqueBlocks} 个唯一读块均未取得可用响应；原因尚不能确定，请检查连接、`
+      + '当前 ECU 地址、模块是否存在及必要会话前提后重试',
+    );
+    return;
+  }
+  const coding = summary.sources?.[READ_SOURCE_CODING];
+  if (coding?.failedBlocks) {
+    const nrc = Object.entries(coding.nrcCounts || {}).map(([code, count]) => `NRC ${code} × ${count}`).join('，');
+    toast(
+      coding.succeededBlocks ? 'warn' : 'err',
+      coding.succeededBlocks ? '编码块部分可用' : '编码块不可用',
+      `${coding.succeededBlocks}/${coding.totalBlocks} 个读块可用${nrc ? `；${nrc}` : ''}`,
+    );
+  }
+  const identity = summary.sources?.[READ_SOURCE_IDENTITY];
+  if (identity?.failedBlocks) {
+    const nrc = Object.entries(identity.nrcCounts || {}).map(([code, count]) => `NRC ${code} × ${count}`).join('，');
+    toast(
+      identity.succeededBlocks ? 'warn' : 'err',
+      identity.succeededBlocks ? '身份记录不完整' : '身份记录读取失败',
+      `${identity.succeededBlocks}/${identity.totalBlocks} 个读块可用${nrc ? `；${nrc}` : ''}`,
+    );
+  }
+  if (coding?.decodeFailedRecords) {
+    toast('warn', '部分记录无法解码', `${coding.decodeFailedRecords} 条记录读取了所属块，但未能取得字段值`);
+  }
+  if (summary.issues?.length) {
+    toast('warn', '读取来源数据不一致', `发现 ${summary.issues.length} 个问题，详情见本次读取结果`);
+  }
+  if (summary.complete && !coding?.failedBlocks && !identity?.failedBlocks) {
+    toast('ok', `${sysLabel} 读取完成`, `${summary.uniqueBlocks} 个唯一读块均已读取`);
+  }
+}
 
 /**
  * 浮层反馈 —— 每个操作都要让用户看到结果（成功/失败/为什么）。
@@ -2846,6 +3018,7 @@ function simAddrEvidence(row, detail) {
 async function enterSystem(sys) {
   if (!needLink()) return false;
   logModuleId = 'unknown';
+  clearReadSummary();
   // ★ 模拟模式：mock 回出候选模块的默认变体识别串 —— 对齐真车 ODX 识别链，
   //   自动识别变体、进模块不弹选择（对齐 参考诊断仪 体感，2026-11-04）。
   // 本模块的目录变体名（模拟识别串 + 变体匹配选行共用，2026-11-05）
@@ -3456,56 +3629,114 @@ async function enterSystem(sys) {
   items = items.filter((p) => validateParam(p).length === 0 && p.lid != null);
   coding = items;
 
-  // ★ 2026-12-16：读码清单改用 readBlocks（codingItem + identityRecord 只读并集）——
-  //   981 实车 35/56/56 DID 覆盖依赖 pool0 身份块（如 BCM_vorne 02E4–02EC、BCM_hinten F1xx）。
-  //   兼容未拆分的旧数据：无 readBlocks 时从 items 现场派生。
-  const readList = readBlocks.length
-    ? readBlocks
-    : items.map((p) => ({ readSid: p.readSid, did: p.lid }));
-  const targetMap = new Map();
-  for (const rb of readList) {
-    const lid = rb.did ?? rb.lid;
-    const sid = blockReadSidOf(readList, rb);
-    if (sid != null && lid != null) targetMap.set(blockKey(sid, lid), { lid, sid });
-  }
-  const lids = [...targetMap.values()];
+  // readBlocks 是当前唯一读块清单；旧数据没有清单时，plan 保持原 codingItem
+  // 读取集合，不从身份记录临时增加 ECU 请求。
+  const plan = buildReadPlan({
+    blocks: readBlocks,
+    codingRecords: items.map((p) => ({
+      sid: blockReadSidOf(items, p),
+      did: p.lid,
+      name: p.name,
+    })).filter((row) => row.sid != null && row.did != null),
+    identityRecords: identityRecords.map((r) => ({
+      sid: blockReadSidOf(identityRecords, r),
+      did: r.did ?? r.lid,
+      name: r.name,
+    })).filter((row) => row.sid != null && row.did != null),
+  });
+  const readTargets = plan.targets;
+  const targetByKey = new Map(readTargets.map((target) => [target.key, target]));
   currentBlocks = {};
   let enterAbort = false;
-  let readFail = 0;
   let readDone = 0;
-  if (lids.length) {
-    showLoading(`正在读取 ${sys.label}`, `0/${lids.length} 个编码块…`, () => { enterAbort = true; });
-    for (const { lid, sid } of lids) {
+  const readResults = new Array(readTargets.length);
+  const readModule = activeMod || sys.label;
+  if (readTargets.length) {
+    showLoading(`正在读取 ${sys.label}`, `0/${readTargets.length} 个唯一读块…`, () => { enterAbort = true; });
+    for (let index = 0; index < readTargets.length; index++) {
       if (enterAbort) {
-        log(`  · 已取消，剩余 ${lids.length - readDone} 个块未读`, 'warn');
+        for (let pending = index; pending < readTargets.length; pending++) {
+          readResults[pending] = cancelledReadOutcome();
+        }
+        log(`  · 已取消，剩余 ${readTargets.length - index} 个唯一读块未执行`, 'warn');
         break;
       }
+      const target = readTargets[index];
       readDone++;
-      updateLoading(`正在读取 ${sys.label}`, `${readDone}/${lids.length} 个编码块…`,
+      updateLoading(`正在读取 ${sys.label}`, `${readDone}/${readTargets.length} 个唯一读块…`,
         () => { enterAbort = true; });
       try {
-        cacheBlock(sid, lid, await coder.readBlock(lid, sid));
-      } catch (e) {
-        readFail++;
-        log(`  ❌ SID 0x${sid.toString(16)} LID 0x${lid.toString(16)} 读取失败：${e.message}`, 'err');
+        cacheBlock(target.sid, target.did, await coder.readBlock(target.did, target.sid));
+        readResults[index] = okReadOutcome();
+      } catch (error) {
+        const outcome = readFailureOutcome(error);
+        readResults[index] = outcome;
+        const event = createReadBlockFailureEvent(readModule, target, outcome);
+        log(formatReadBlockFailureEvent(event), 'err');
+        logEvent('err', event);
       }
     }
   }
-  if (readFail === lids.length && lids.length > 0) {
-    // ★ 2026-11-04：全挂还报「✅ 就绪」是假成功（实车日志 5/5 失败仍报就绪）
-    toast('err', `${sys.label} 读码失败`,
-      `${readFail}/${lids.length} 个编码块没读到 —— 当前值不可用，请核对地址/协议后再读`);
-    log(`  ❌ ${sys.label}：${readFail}/${lids.length} 个编码块读取失败 —— 不视为就绪`, 'err');
-  } else if (readFail) {
-    toast('warn', `${readFail}/${lids.length} 个编码块读取失败`,
-      '对应项当前值为空 —— 请检查连接/地址，或跑地址扫描确认 ECU 可达');
+
+  const cancelledSummary = summarizeReadAttempt({
+    module: readModule,
+    plan,
+    results: readResults,
+  });
+  if (!cancelledSummary.canEnterModule) {
+    renderReadSummary(cancelledSummary);
+    log(`  ⚠ ${readSummaryLogText(sys.label, cancelledSummary)}`, 'warn');
+    logEvent('warn', cancelledSummary);
+    notifyReadSummary(sys.label, cancelledSummary);
+    currentBlocks = {};
+    hideLoading();
+    return false;
   }
+
+  const decodeFailures = [];
   for (const p of items) {
     const block = cachedBlock(items, p);
-    if (block) {
-      try { p.currentValue = extractField(block, p); } catch { p.currentValue = undefined; }
+    p.currentValue = undefined;
+    if (!block) continue;
+    let message = '';
+    try {
+      p.currentValue = extractField(block, p);
+      if (p.currentValue == null) message = '字段值无法从已读取块中解码';
+    } catch (error) {
+      message = String(error?.message || '字段解码异常');
     }
+    if (!message) continue;
+    const sid = blockReadSidOf(items, p);
+    const target = targetByKey.get(blockKey(sid, p.lid));
+    if (!target) continue;
+    const event = createRecordDecodeFailureEvent(
+      readModule,
+      target,
+      READ_SOURCE_CODING,
+      p.name,
+      message,
+    );
+    decodeFailures.push({
+      key: target.key,
+      source: READ_SOURCE_CODING,
+      name: p.name || '',
+      reason: 'field_decode_failed',
+      message,
+    });
+    log(formatRecordDecodeFailureEvent(event), 'warn');
+    logEvent('warn', event);
   }
+  const readSummary = summarizeReadAttempt({
+    module: readModule,
+    plan,
+    results: readResults,
+    decodeFailures,
+  });
+  renderReadSummary(readSummary);
+  log(`  ${readSummary.complete ? '' : '⚠ '}${readSummaryLogText(sys.label, readSummary)}`,
+    readSummary.complete ? 'ok' : 'warn');
+  logEvent(readSummary.complete ? 'ok' : 'warn', readSummary);
+  notifyReadSummary(sys.label, readSummary);
   // ★ 变体落定（2026-11-04）：名字匹配之后，用实测块做确定性确认。
   //   同构 → 默认变体即可（映射全同）；异构 → 唯一满足全部值域/枚举者才认；
   //   歧义/不适配 → 保持未确认（写入闸门 = 文档 §5「宁可拒写不猜」）。
@@ -3541,7 +3772,11 @@ async function enterSystem(sys) {
   // ★ 2026-11-10：地址证据用**读成功**来升级 —— 参考诊断仪的「绑定成功」是链路层给的，
   //   我们等价的可观测事实是「进模块后整块都读出来了」。表唯一/候选态据此升为 verified，
   //   写入闸门才有真实依据（此前 'table' 直接可写，但 0x7F1 是 IC/BKE/EPB/PSM 共享的组地址）。
-  if (readFail === 0 && lids.length && state.currentAddr) {
+  const readEvidenceComplete = readSummary.uniqueBlocks > 0
+    && readSummary.counts.failed === 0
+    && readSummary.counts.cancelled === 0
+    && readSummary.counts.notRun === 0;
+  if (readEvidenceComplete && state.currentAddr) {
     state.currentAddr = simActive
       ? { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车整块读取成功（演示）' }
       : { ...state.currentAddr, state: 'verified', note: '进模块后整块读取成功' };
@@ -3551,9 +3786,6 @@ async function enterSystem(sys) {
     state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim' };
   }
   hideLoading();
-  if (readFail === 0) {
-    toast('ok', `${sys.label} 就绪`, `${items.length} 个参数 / ${lids.length} 个编码块已读`);
-  }
   return true;
   } catch (e) {
     // ⚠️ enterSystem **永不抛异常**，只返回 true/false。

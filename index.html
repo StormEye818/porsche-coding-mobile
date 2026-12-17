@@ -83,6 +83,21 @@ button:disabled{opacity:.42;cursor:not-allowed}
   word-break:break-all;max-height:220px;overflow:auto;background:#0b0e13;
   border-radius:9px;padding:9px 10px;color:#9fb0c3;min-height:64px}
 .log .ok{color:var(--ok)} .log .err{color:var(--bad)} .log .info{color:#7f9ec4}
+/* 本次模块读取结果 */
+.read-summary{margin-top:10px;padding:11px 12px;border:1px solid var(--line);
+  border-radius:11px;background:var(--card)}
+.read-summary[hidden]{display:none}
+.read-summary .rs-head{font-size:13px;font-weight:600;margin-bottom:5px}
+.read-summary .rs-counts{font-size:11.5px;color:var(--sub);line-height:1.6}
+.read-summary .rs-source{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.read-summary .rs-source-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600}
+.read-summary .rs-status{font-size:10.5px;padding:1px 7px;border-radius:20px;background:var(--btn);color:var(--sub)}
+.read-summary .rs-status.complete{color:var(--ok)}
+.read-summary .rs-status.incomplete{color:var(--warn)}
+.read-summary .rs-detail,.read-summary .rs-note{margin-top:3px;font-size:11.5px;
+  color:var(--sub);line-height:1.55;word-break:break-word}
+.read-summary .rs-advice{margin-top:9px;padding:7px 9px;border-radius:8px;
+  background:rgba(217,161,59,.12);color:var(--warn);font-size:11.5px;line-height:1.55}
 /* 输入 */
 input,select{font:inherit;width:100%;padding:11px 12px;border-radius:10px;
   border:1px solid var(--line);background:var(--btn);color:var(--tx);min-height:44px}
@@ -321,6 +336,7 @@ body.native-rail header { margin-right: 0; }
     </div>
     <div id="navList" class="list" style="margin-top:10px"></div>
     <div id="navEmpty" class="empty" style="display:none">没有匹配项</div>
+    <div id="readSummary" class="read-summary" hidden></div>
     <div class="hint" id="navHint"></div>
   </section>
 

@@ -1,0 +1,552 @@
+/**
+ * 读块诊断模型：把一次模块读取整理成唯一读块、来源归属、结果分类和汇总事件。
+ * 本模块不发送请求，也不决定地址、写入资格或协议重试。
+ */
+
+export const READ_SOURCE_CODING = 'codingItem';
+export const READ_SOURCE_IDENTITY = 'identityRecord';
+export const READ_SOURCE_UNKNOWN = 'unknown';
+
+export const READ_SOURCE_LABELS = Object.freeze({
+  [READ_SOURCE_CODING]: '编码块',
+  [READ_SOURCE_IDENTITY]: '身份记录',
+  [READ_SOURCE_UNKNOWN]: '来源未知读块',
+});
+
+export const READ_OUTCOMES = Object.freeze([
+  'ok',
+  'rejected',
+  'no_response',
+  'timeout',
+  'protocol_error',
+  'local_validation',
+  'unknown_error',
+  'cancelled',
+  'not_run',
+]);
+
+const FAILED_OUTCOMES = new Set([
+  'rejected',
+  'no_response',
+  'timeout',
+  'protocol_error',
+  'local_validation',
+  'unknown_error',
+]);
+
+const TRANSPORT_OUTCOMES = new Set(['no_response', 'timeout', 'protocol_error']);
+const KNOWN_SOURCES = new Set([READ_SOURCE_CODING, READ_SOURCE_IDENTITY]);
+
+function integer(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+function blockKey(sid, did) {
+  return `${sid}:${did}`;
+}
+
+function result(outcome, details = {}) {
+  return {
+    outcome,
+    nrc: null,
+    reason: outcome,
+    message: outcome,
+    ...details,
+  };
+}
+
+export function okReadOutcome() {
+  return result('ok', { message: '读取成功' });
+}
+
+export function cancelledReadOutcome() {
+  return result('cancelled', { message: '用户已取消，未执行' });
+}
+
+export function notRunReadOutcome() {
+  return result('not_run', { message: '未执行' });
+}
+
+function serializedError(error) {
+  if (!error || typeof error !== 'object') {
+    return { name: 'Error', code: null, message: String(error ?? '') };
+  }
+  return {
+    name: String(error.name || 'Error'),
+    code: error.code ?? null,
+    message: String(error.message || error),
+  };
+}
+
+export function readFailureOutcome(error) {
+  const failureKind = String(error?.failureKind || '');
+  const nrc = integer(error?.nrc);
+  const message = String(error?.message || error || '未知错误');
+  const common = { message, error: serializedError(error) };
+
+  if (failureKind === 'ecu_nrc' || (nrc != null && failureKind === '')) {
+    return result('rejected', {
+      ...common,
+      nrc,
+      reason: String(error?.reason || 'unknown_nrc'),
+    });
+  }
+  if (failureKind === 'no_response') {
+    return result('no_response', common);
+  }
+  if (failureKind === 'timeout' || failureKind === 'pending_timeout') {
+    return result('timeout', common);
+  }
+  if (failureKind === 'protocol_error' || failureKind === 'truncated') {
+    return result('protocol_error', common);
+  }
+  if (failureKind === 'local_validation') {
+    return result('local_validation', common);
+  }
+  return result('unknown_error', common);
+}
+
+function groupReferences(records, source) {
+  const grouped = new Map();
+  for (const record of records || []) {
+    const sid = integer(record?.sid);
+    const did = integer(record?.did);
+    if (sid == null || did == null) continue;
+    const key = blockKey(sid, did);
+    if (!grouped.has(key)) grouped.set(key, { sid, did, count: 0, names: new Set() });
+    const row = grouped.get(key);
+    row.count += 1;
+    const name = String(record?.name || '').trim();
+    if (name) row.names.add(name);
+    void source;
+  }
+  return grouped;
+}
+
+function declaredSources(rawSources, issues, key) {
+  if (!Array.isArray(rawSources)) return [];
+  const out = [];
+  for (const value of rawSources) {
+    if (!KNOWN_SOURCES.has(value)) {
+      issues.push({ code: 'unknown_source_value', key, value: String(value) });
+      continue;
+    }
+    if (!out.includes(value)) out.push(value);
+  }
+  return out;
+}
+
+function addUnique(list, value) {
+  if (!list.includes(value)) list.push(value);
+}
+
+function targetFromGroups(sid, did, sources, codingGroup, identityGroup, manifestRecordCount = null) {
+  const key = blockKey(sid, did);
+  const sourceRecordCounts = {
+    [READ_SOURCE_CODING]: Number(codingGroup?.[key]?.count || 0),
+    [READ_SOURCE_IDENTITY]: Number(identityGroup?.[key]?.count || 0),
+  };
+  if (sources.length === 1 && sources[0] !== READ_SOURCE_UNKNOWN
+      && sourceRecordCounts[sources[0]] === 0
+      && Number.isInteger(manifestRecordCount) && manifestRecordCount >= 0) {
+    sourceRecordCounts[sources[0]] = manifestRecordCount;
+  }
+  const names = [];
+  const seenNames = new Set();
+  for (const source of sources) {
+    const group = source === READ_SOURCE_CODING ? codingGroup?.[key]
+      : source === READ_SOURCE_IDENTITY ? identityGroup?.[key] : null;
+    for (const name of group?.names || []) {
+      const marker = `${source}\u0000${name}`;
+      if (seenNames.has(marker)) continue;
+      seenNames.add(marker);
+      names.push({ source, name });
+    }
+  }
+  const computedRecords = Object.values(sourceRecordCounts).reduce((sum, n) => sum + n, 0);
+  const recordCount = Number.isInteger(manifestRecordCount) && manifestRecordCount >= 0
+    ? manifestRecordCount : computedRecords;
+  return {
+    key,
+    sid,
+    did,
+    sources: [...sources],
+    sourceRecordCounts,
+    recordCount,
+    names,
+  };
+}
+
+/**
+ * 建立读块计划。有 readBlocks 时按清单读取；缺少清单的旧数据继续只读取
+ * codingItem 的目标集合，不从身份记录临时增加请求。
+ */
+export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords = [] } = {}) {
+  const coding = groupReferences(codingRecords, READ_SOURCE_CODING);
+  const identity = groupReferences(identityRecords, READ_SOURCE_IDENTITY);
+  const issues = [];
+  const targets = [];
+  const targetByKey = new Map();
+  const manifest = Array.isArray(blocks) ? blocks : [];
+  const legacy = manifest.length === 0;
+  const codingByKey = Object.fromEntries(coding);
+  const identityByKey = Object.fromEntries(identity);
+
+  if (!legacy) {
+    for (const raw of manifest) {
+      const sid = integer(raw?.readSid ?? raw?.sid);
+      const did = integer(raw?.did ?? raw?.lid);
+      if (sid == null || did == null) {
+        issues.push({ code: 'invalid_manifest_block', sid: raw?.readSid ?? raw?.sid, did: raw?.did ?? raw?.lid });
+        continue;
+      }
+      const key = blockKey(sid, did);
+      const declared = declaredSources(raw?.sources, issues, key);
+      const actual = [];
+      if (coding.get(key)?.count) actual.push(READ_SOURCE_CODING);
+      if (identity.get(key)?.count) actual.push(READ_SOURCE_IDENTITY);
+
+      for (const source of actual) {
+        if (declared.length && !declared.includes(source)) {
+          issues.push({ code: 'source_mismatch', key, declared: [...declared], actual: [...actual] });
+          break;
+        }
+      }
+      if (declared.length && actual.length) {
+        for (const source of declared) {
+          if (!actual.includes(source)) {
+            issues.push({ code: 'source_mismatch', key, declared: [...declared], actual: [...actual] });
+            break;
+          }
+        }
+      }
+
+      const sources = [];
+      for (const source of declared) addUnique(sources, source);
+      for (const source of actual) addUnique(sources, source);
+      if (!sources.length) {
+        sources.push(READ_SOURCE_UNKNOWN);
+        issues.push({ code: 'unknown_source', key });
+      }
+      const target = targetFromGroups(
+        sid,
+        did,
+        sources,
+        codingByKey,
+        identityByKey,
+        integer(raw?.recordCount),
+      );
+      if (targetByKey.has(key)) {
+        issues.push({ code: 'duplicate_manifest_block', key });
+        const existing = targetByKey.get(key);
+        for (const source of target.sources) addUnique(existing.sources, source);
+        for (const row of target.names) {
+          if (!existing.names.some((item) => item.source === row.source && item.name === row.name)) {
+            existing.names.push(row);
+          }
+        }
+        existing.recordCount = Math.max(existing.recordCount, target.recordCount);
+        continue;
+      }
+      targetByKey.set(key, target);
+      targets.push(target);
+    }
+
+    for (const [source, grouped] of [
+      [READ_SOURCE_CODING, coding],
+      [READ_SOURCE_IDENTITY, identity],
+    ]) {
+      for (const key of grouped.keys()) {
+        if (!targetByKey.has(key)) {
+          issues.push({ code: 'reference_not_in_manifest', key, source });
+        }
+      }
+    }
+  } else {
+    for (const [key, row] of coding) {
+      const sources = [READ_SOURCE_CODING];
+      if (identity.get(key)?.count) sources.push(READ_SOURCE_IDENTITY);
+      const target = targetFromGroups(
+        row.sid,
+        row.did,
+        sources,
+        codingByKey,
+        identityByKey,
+      );
+      targetByKey.set(key, target);
+      targets.push(target);
+    }
+  }
+
+  const unplannedBySource = {
+    [READ_SOURCE_CODING]: 0,
+    [READ_SOURCE_IDENTITY]: 0,
+  };
+  for (const [source, grouped] of [
+    [READ_SOURCE_CODING, coding],
+    [READ_SOURCE_IDENTITY, identity],
+  ]) {
+    for (const [key, row] of grouped) {
+      if (!targetByKey.has(key)) unplannedBySource[source] += row.count;
+    }
+  }
+
+  return {
+    targets,
+    uniqueBlocks: targets.length,
+    sharedBlocks: targets.filter((target) => (
+      target.sources.includes(READ_SOURCE_CODING)
+      && target.sources.includes(READ_SOURCE_IDENTITY)
+    )).length,
+    issues,
+    unplannedBySource,
+    legacy,
+  };
+}
+
+function targetDetails(target) {
+  return {
+    sid: target.sid,
+    did: target.did,
+    sources: [...target.sources],
+    sourceRecordCounts: { ...target.sourceRecordCounts },
+    recordCount: target.recordCount,
+    names: target.names.map((row) => ({ ...row })),
+  };
+}
+
+export function createReadBlockFailureEvent(module, target, outcome) {
+  return {
+    schemaVersion: 1,
+    event: 'read_block.failed',
+    module: String(module || 'none'),
+    ...targetDetails(target),
+    outcome: outcome.outcome,
+    nrc: outcome.nrc == null ? null : Number(outcome.nrc),
+    reason: outcome.reason,
+    message: outcome.message,
+    error: outcome.error || null,
+  };
+}
+
+export function createRecordDecodeFailureEvent(module, target, source, name, message) {
+  return {
+    schemaVersion: 1,
+    event: 'record.decode_failed',
+    module: String(module || 'none'),
+    sid: target.sid,
+    did: target.did,
+    source,
+    name: String(name || ''),
+    outcome: 'decode_failed',
+    reason: 'field_decode_failed',
+    message: String(message || '字段解码失败'),
+  };
+}
+
+function sourceDisplay(source) {
+  return READ_SOURCE_LABELS[source] || source;
+}
+
+function idText(sid, did) {
+  const wide = sid === 0x22 || did > 0xff;
+  return `0x${Number(did).toString(16).toUpperCase().padStart(wide ? 4 : 2, '0')}`;
+}
+
+function nameText(event) {
+  const rows = Array.isArray(event.names) ? event.names : [];
+  const names = [];
+  for (const row of rows) {
+    if (row?.name && !names.includes(row.name)) names.push(row.name);
+  }
+  if (!names.length) return '';
+  return `（${names.slice(0, 2).join('、')}${names.length > 2 ? ' 等' : ''}）`;
+}
+
+export function formatReadBlockFailureEvent(event) {
+  const sources = Array.isArray(event.sources) ? event.sources : [];
+  const kind = sources.includes(READ_SOURCE_CODING) && sources.includes(READ_SOURCE_IDENTITY)
+    ? '共享读块'
+    : sources.length === 1 ? sourceDisplay(sources[0]) : '来源未知';
+  const action = event.outcome === 'rejected' ? '读取被拒'
+    : event.outcome === 'no_response' ? '无应答'
+      : event.outcome === 'timeout' ? '读取超时'
+        : event.outcome === 'protocol_error' ? '响应协议错误'
+          : event.outcome === 'local_validation' ? '请求校验失败'
+            : '读取失败';
+  return `  ❌ ${kind} ${idText(event.sid, event.did)}${nameText(event)}${action}：${event.message}`;
+}
+
+export function formatRecordDecodeFailureEvent(event) {
+  const source = sourceDisplay(event.source);
+  return `  ⚠ ${source} ${idText(event.sid, event.did)}${event.name ? `（${event.name}）` : ''}`
+    + `读取成功，但记录不可用：${event.message}`;
+}
+
+function emptyOutcomeCounts() {
+  return Object.fromEntries(READ_OUTCOMES.map((outcome) => [outcome, 0]));
+}
+
+function sortedNrcCounts(map) {
+  const out = {};
+  for (const nrc of [...map.keys()].sort((a, b) => a - b)) {
+    out[`0x${nrc.toString(16).padStart(2, '0').toUpperCase()}`] = map.get(nrc);
+  }
+  return out;
+}
+
+function emptySourceSummary() {
+  return {
+    totalBlocks: 0,
+    succeededBlocks: 0,
+    failedBlocks: 0,
+    cancelledBlocks: 0,
+    notRunBlocks: 0,
+    unavailableRecords: 0,
+    decodeFailedRecords: 0,
+    notPlannedRecords: 0,
+    outcomes: emptyOutcomeCounts(),
+    nrcCounts: {},
+    status: 'not_read',
+  };
+}
+
+export function summarizeReadAttempt({
+  module = 'none',
+  plan,
+  results = [],
+  decodeFailures = [],
+} = {}) {
+  const targets = plan?.targets || [];
+  const normalizedResults = targets.map((_, index) => results[index] || notRunReadOutcome());
+  const outcomes = emptyOutcomeCounts();
+  const nrcCounts = new Map();
+  const sourceStats = Object.fromEntries(
+    [READ_SOURCE_CODING, READ_SOURCE_IDENTITY, READ_SOURCE_UNKNOWN]
+      .map((source) => [source, emptySourceSummary()]),
+  );
+  const sourceNrcCounts = Object.fromEntries(
+    [READ_SOURCE_CODING, READ_SOURCE_IDENTITY, READ_SOURCE_UNKNOWN]
+      .map((source) => [source, new Map()]),
+  );
+
+  targets.forEach((target, index) => {
+    const outcome = normalizedResults[index];
+    outcomes[outcome.outcome] += 1;
+    if (outcome.outcome === 'rejected' && outcome.nrc != null) {
+      nrcCounts.set(outcome.nrc, (nrcCounts.get(outcome.nrc) || 0) + 1);
+    }
+    for (const source of target.sources) {
+      if (!sourceStats[source]) sourceStats[source] = emptySourceSummary();
+      const stats = sourceStats[source];
+      stats.totalBlocks += 1;
+      stats.outcomes[outcome.outcome] += 1;
+      if (outcome.outcome === 'ok') stats.succeededBlocks += 1;
+      else if (outcome.outcome === 'cancelled') stats.cancelledBlocks += 1;
+      else if (outcome.outcome === 'not_run') stats.notRunBlocks += 1;
+      else {
+        stats.failedBlocks += 1;
+        stats.unavailableRecords += Number(target.sourceRecordCounts?.[source] || 0);
+      }
+      if (outcome.outcome === 'rejected' && outcome.nrc != null && sourceNrcCounts[source]) {
+        const sourceNrc = sourceNrcCounts[source];
+        sourceNrc.set(outcome.nrc, (sourceNrc.get(outcome.nrc) || 0) + 1);
+      }
+    }
+  });
+  for (const row of decodeFailures || []) {
+    const source = row.source;
+    if (!sourceStats[source]) sourceStats[source] = emptySourceSummary();
+    sourceStats[source].decodeFailedRecords += 1;
+    sourceStats[source].unavailableRecords += 1;
+  }
+
+  const unplannedBySource = {
+    [READ_SOURCE_CODING]: Number(plan?.unplannedBySource?.[READ_SOURCE_CODING] || 0),
+    [READ_SOURCE_IDENTITY]: Number(plan?.unplannedBySource?.[READ_SOURCE_IDENTITY] || 0),
+  };
+  for (const source of [READ_SOURCE_CODING, READ_SOURCE_IDENTITY]) {
+    const stats = sourceStats[source];
+    stats.notPlannedRecords = unplannedBySource[source];
+    if (stats.totalBlocks === 0) {
+      stats.status = stats.notPlannedRecords > 0 ? 'not_planned' : 'not_read';
+    } else if (stats.cancelledBlocks + stats.notRunBlocks === stats.totalBlocks) {
+      stats.status = 'not_read';
+    } else if (
+      stats.succeededBlocks === stats.totalBlocks
+      && stats.decodeFailedRecords === 0
+      && stats.notPlannedRecords === 0
+    ) {
+      stats.status = 'complete';
+    } else {
+      stats.status = 'incomplete';
+    }
+    stats.nrcCounts = sortedNrcCounts(sourceNrcCounts[source]);
+  }
+
+  const succeeded = outcomes.ok;
+  const failed = [...FAILED_OUTCOMES].reduce((sum, key) => sum + outcomes[key], 0);
+  const cancelled = outcomes.cancelled;
+  const notRun = outcomes.not_run;
+  const completeAttempt = cancelled === 0 && notRun === 0;
+  const moduleTransportFailed = Boolean(
+    completeAttempt
+    && targets.length >= 2
+    && succeeded === 0
+    && targets.every((_, index) => TRANSPORT_OUTCOMES.has(normalizedResults[index].outcome))
+  );
+  const totalUnplanned = unplannedBySource[READ_SOURCE_CODING]
+    + unplannedBySource[READ_SOURCE_IDENTITY];
+
+  return {
+    schemaVersion: 1,
+    event: 'read_summary',
+    module: String(module || 'none'),
+    legacy: Boolean(plan?.legacy),
+    uniqueBlocks: targets.length,
+    sharedBlocks: Number(plan?.sharedBlocks || 0),
+    counts: {
+      succeeded,
+      failed,
+      cancelled,
+      notRun,
+    },
+    outcomes,
+    nrcCounts: sortedNrcCounts(nrcCounts),
+    sources: sourceStats,
+    unplannedBySource,
+    issues: (plan?.issues || []).map((issue) => ({ ...issue })),
+    moduleTransportFailed,
+    advice: moduleTransportFailed ? 'check_connection_address_module_session' : null,
+    complete: targets.length > 0 && succeeded === targets.length
+      && (decodeFailures || []).length === 0
+      && (plan?.issues || []).length === 0
+      && totalUnplanned === 0,
+    canEnterModule: completeAttempt,
+  };
+}
+
+export function sourceStatusText(status) {
+  switch (status) {
+    case 'complete': return '完整';
+    case 'incomplete': return '不完整';
+    case 'not_planned': return '未纳入旧读取清单';
+    case 'not_read': return '未读取';
+    default: return '未知';
+  }
+}
+
+export function outcomeText(outcome) {
+  switch (outcome) {
+    case 'rejected': return 'ECU 拒绝';
+    case 'no_response': return '无应答';
+    case 'timeout': return '超时';
+    case 'protocol_error': return '协议错误';
+    case 'local_validation': return '请求校验失败';
+    case 'unknown_error': return '未知错误';
+    case 'cancelled': return '已取消';
+    case 'not_run': return '未执行';
+    default: return outcome;
+  }
+}

@@ -37,9 +37,14 @@ function stripPrompts(text) {
 }
 
 export class Elm327Error extends Error {
-  constructor(msg, code) {
+  constructor(msg, code, { failureKind = '' } = {}) {
     super(msg);
     this.code = code;
+    // 适配器等不到提示符是传输超时，不等同于 UDS 明确无应答或未知异常。
+    // 只给诊断层提供稳定分类，不改变发送、等待或重试行为。
+    this.failureKind = failureKind || (
+      code === 'NO_DATA' || code === 'TIMEOUT_PARTIAL' ? 'timeout' : ''
+    );
   }
 }
 
