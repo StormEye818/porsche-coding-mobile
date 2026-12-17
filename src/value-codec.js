@@ -280,7 +280,7 @@ function applyLinear(desc, x) {
   const xb = Number(desc.xb ?? 1);
   const xc = Number(desc.xc ?? 1);
   if (![xa, xb, xc].every(Number.isFinite) || xb === 0 || xc === 0) return null;
-  // GetLINEARAns(libPORSCHE_CALC.so): (x * Xc - Xa) / Xb
+  // 线性换算公式：(x * Xc - Xa) / Xb
   const out = (Number(x) * xc - xa) / xb;
   return Number.isFinite(out) ? out : null;
 }

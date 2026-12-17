@@ -390,7 +390,7 @@ export function canWrite(p) {
   if (p.lid == null && p.did == null) return false; // 无 LID 无法构帧 —— 对齐，永远生效
   // P1-02：平台数据不能被冒充成已唯一归属某个车型的可写变体。
   if (p.modelAmbiguous === true) return false;
-  // P1-01：公式/类型未闭合时只能读原始字节，禁止逆向猜写入值。
+  // P1-01：公式/类型未闭合时只能读原始字节，禁止按未知映射猜写入值。
   if (p.formulaId && (p.codecSupported !== true
       || (p.formulaDef && 'codecSupported' in p.formulaDef
         && p.formulaDef.codecSupported !== true))) return false;
