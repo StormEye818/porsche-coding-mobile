@@ -53,6 +53,12 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 (cd android && ./gradlew assembleDebug)
 ```
 
+`android/app/build` 位于同步盘时，旧机器或旧构建残留的
+`intermediates/project_dex_archive` 分片可能与新构建并存，增量 D8 合并会报
+`duplicate classes`（例如 `androidx.appcompat.resources.R$drawable`）。
+`scripts/build-android.sh` 在 Gradle 前会定向清理该目录；直接运行 Gradle 遇到时
+执行 `(cd android && ./gradlew clean assembleDebug)`。
+
 ## `npm run sync` 做什么
 
 `scripts/sync.mjs` 的普通执行路径会：

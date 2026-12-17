@@ -59,6 +59,9 @@ echo "   ✅ 干净"
 
 echo "── 3/4 构建 APK ──"
 cd android
+# 共享盘/跨机构建会残留旧 project_dex_archive 分片；增量 D8 合并可能报
+# duplicate classes（如 androidx.appcompat.resources.R$drawable），先定向清理。
+rm -rf app/build/intermediates/project_dex_archive
 ./gradlew assembleDebug 2>&1 | tail -10
 
 # ⚠️ 2026-11-04：已在 android/ 目录里，路径不能再带 android/ 前缀
