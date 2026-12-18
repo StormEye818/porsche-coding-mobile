@@ -320,6 +320,7 @@ if (!process.argv.includes('--refill')) {
     ['express-formulas.json', '公式定义与原始字节坐标（app 运行时 fetch）'],
     ['function-sequences.json', '功能序列（建链/会话帧序）'],
     ['gag-actuators.json', 'GAG 实测 2F 帧'],
+    ['ident-rules.json', '模块作用域身份规则'],
     ['ident-registry.json', '识别串→家族注册表'],
     ['identity.json', '身份裁决表'],
     ['measure.json', '测量值目录'],

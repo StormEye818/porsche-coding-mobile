@@ -710,15 +710,22 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
     const menuMods = menuModules(/前端电子/);
     ok('BCM 菜单候选=Cayman 981 前端电子条目', JSON.stringify(menuMods) === '["BCM_vorne"]', JSON.stringify(menuMods));
     const entries = (menuMods || []).map((mod) => ({ mod, mi: m9x1.get(mod) })).filter((e) => e.mi);
-    // 跨模块判别集：050018 同时存在于 BCM_hinten/BCM_vorne 变体表 —— 菜单上下文 + 注册表落 BCM_vorne 变体
-    const mixed = [...entries,
-      { mod: 'BCM_hinten', mi: m9x1.get('BCM_hinten') }];
-    const pickBcm = pickFamilyByEvidence(mixed, {
+    // 菜单只给 BCM_vorne 时，唯一候选范围内可按 050018 精确落位。
+    const pickBcm = pickFamilyByEvidence(entries, {
       identTokens: [c8b.identByCmd['22F1A2']],
       registry: reg, byPart: pm.byPart, moduleFamily: mf, observedFamily: 'uds',
     });
-    ok('BCM 家族选择=BCM_vorne（识别串 050018 + 菜单上下文）', pickBcm.mod === 'BCM_vorne', pickBcm.how);
+    ok('BCM 家族选择=BCM_vorne（唯一菜单候选 + 识别串 050018）', pickBcm.mod === 'BCM_vorne', pickBcm.how);
     ok('BCM 变体=BCM_vorne_9x1_Basis_GT4（识别串注册表）', pickBcm.variant === 'BCM_vorne_9x1_Basis_GT4', String(pickBcm.variant));
+    // 跨模块判别集：050018 同时存在于 BCM_hinten/BCM_vorne 变体表，不能按数组顺序取首项。
+    const mixed = [...entries,
+      { mod: 'BCM_hinten', mi: m9x1.get('BCM_hinten') }];
+    const pickBcmMixed = pickFamilyByEvidence(mixed, {
+      identTokens: [c8b.identByCmd['22F1A2']],
+      registry: reg, byPart: pm.byPart, moduleFamily: mf, observedFamily: 'uds',
+    });
+    ok('BCM 双候选只凭 050018 保持未决（不取首项）',
+      pickBcmMixed.mod === '' && pickBcmMixed.variant === null, pickBcmMixed.how);
   }
   {
     const rec = JSON.parse(readFileSync(

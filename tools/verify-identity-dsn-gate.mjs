@@ -11,7 +11,8 @@
  *
  * 真执行口径（不是字符串命中）：
  *   - 从 src/probe.js **抽取真实 identityAdjudicate 源码**，注入真实依赖后 new Function 执行；
- *     ① 050018 精确命中 GT4；② 050 不命中不误配；③ 1003 不产生文本；④ P200 走旧名字串路径。
+ *     ① 050018 在唯一目标模块内精确命中 GT4；② 双目标模块时不取首候选；
+ *     ③ 050 不命中不误配；④ 1003 不产生文本；⑤ P200 走旧名字串路径。
  *   - 反例注入：把抽取源码的「精确查表」改成前缀匹配 → ②必须转红；
  *     把「SID 白名单」改成 if(false) → ③必须转红；干净版与导入版逐项对照，证明不是恒真。
  *   - 从 src/app.js 抽取调用处 opts / fail-closed 分支 / 写闸门分支源码并真执行，
@@ -130,11 +131,12 @@ const RAW_SESSION = frame([0x50, 0x03, 0x00, 0x32, 0x01, 0xF4]);        // 1003 
 const RAW_NAME = frame([0x5A, 0x9F, ...ascii('P200')]);                  // KWP 名字串
 
 const P = { tx: 0x7E0, rx: RX };
-const EXPECT_DSN = { keys: ['BCM_hinten', 'BCM_vorne'] };
+const EXPECT_DSN = { keys: ['BCM_hinten'] };
+const EXPECT_DSN_AMBIGUOUS = { keys: ['BCM_hinten', 'BCM_vorne'] };
 const EXPECT_NAME = { keys: ['P200'] };
 const BASE_OPTS = { moduleIdent: REG.moduleIdent, identToVariant: REG.identToVariant };
 
-/** 对一版裁决器跑 4 个用例；返回按用例名索引的结果。 */
+/** 对一版裁决器跑 5 个用例；返回按用例名索引的结果。 */
 async function runCases(adjudicate) {
   const run = async (cmd, raw, expect) => adjudicate(
     async (hex) => (hex === cmd ? raw : ''), P, 'uds', expect,
@@ -142,13 +144,14 @@ async function runCases(adjudicate) {
   );
   return {
     gt4: await run('22F1A2', RAW_DSN_GT4, EXPECT_DSN),
+    ambiguous: await run('22F1A2', RAW_DSN_GT4, EXPECT_DSN_AMBIGUOUS),
     trunc: await run('22F1A2', RAW_DSN_TRUNC, EXPECT_DSN),
     session: await run('1003', RAW_SESSION, EXPECT_DSN),
     name: await run('1A9F', RAW_NAME, EXPECT_NAME),
   };
 }
 
-/* ───────────── 干净源码：四用例必须全绿 ───────────── */
+/* ───────────── 干净源码：五用例必须全绿 ───────────── */
 const clean = makeAdjudicate(ADJ_SRC);
 const got = await runCases(clean);
 
@@ -161,6 +164,10 @@ ck('DSN_050018_HITS_GT4',
   got.gt4.verdict === 'match' && got.gt4.variant === 'BCM_hinten_9x1_GT4'
     && got.gt4.matchedModule === 'BCM_hinten' && got.gt4.dsn?.disambiguated === true,
   `verdict=${got.gt4.verdict} variant=${got.gt4.variant || '-'} module=${got.gt4.matchedModule || '-'}`);
+ck('DSN_050018_AMBIGUOUS_DOES_NOT_PICK_FIRST',
+  got.ambiguous.verdict === 'mismatch' && !got.ambiguous.dsn
+    && !got.ambiguous.variant && got.ambiguous.matchedModule === '',
+  `verdict=${got.ambiguous.verdict} dsn=${JSON.stringify(got.ambiguous.dsn)}`);
 
 const truncJson = JSON.stringify(got.trunc);
 ck('DSN_050_NO_PREFIX_FALLBACK',
@@ -179,11 +186,11 @@ ck('NAME_P200_OLD_PATH_NOT_REGRESSED',
 /** 导入版与抽取版逐字节同判，证明抽取保真（不是另写一份实现）。 */
 const imported = await runCases(identityAdjudicate);
 ck('IMPORTED_MATCHES_EXTRACTED',
-  ['gt4', 'trunc', 'session', 'name'].every((k) =>
+  ['gt4', 'ambiguous', 'trunc', 'session', 'name'].every((k) =>
     imported[k].verdict === got[k].verdict
     && imported[k].variant === got[k].variant
     && JSON.stringify(imported[k].texts) === JSON.stringify(got[k].texts)),
-  `verdicts=${['gt4', 'trunc', 'session', 'name'].map((k) => imported[k].verdict).join('/')}`);
+  `verdicts=${['gt4', 'ambiguous', 'trunc', 'session', 'name'].map((k) => imported[k].verdict).join('/')}`);
 
 /* ───────────── 反例注入 1：DSN 精确查表 → 前缀匹配，②必须转红 ───────────── */
 const EXACT_ANCHOR = 'const hit = table ? table[key] : null;';

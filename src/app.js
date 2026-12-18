@@ -41,6 +41,7 @@ import {
 import { MEASURE_PAGE_SIZE, paginateMeasures } from './measure-page.js';
 import { makeProvider, pickVariant, seedKeyProviderVerified } from './seedkey.js';
 import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom, selectVariantAfterRead } from './variant.js';
+import { evaluateIdentityRules } from './identity-rules.js';
 import { MODULE_TO_ECUID as MODULE_TO_ECUID_MAP, MODULE_TO_ECUID_LEGACY, SYSTEM_TO_ECUID } from './module-ecu-map.js';
 import { sysIdForModule, modulesForSysId, planSysIdFor, platformInfoFor } from './model-sysid-map.js';
 import { OEM_SESSION_BY_SYSID } from './oem-session-table.js';
@@ -285,6 +286,18 @@ async function ensureIdentRegistry() {
     identRegistry = r.ok ? await r.json() : null;
   } catch { identRegistry = null; }
   return identRegistry;
+}
+
+// 模块作用域身份规则（data/ident-rules.json）：只消费本次已取得的正响应，
+// 有 `#` 规则时在候选模块范围内唯一裁决；元数据缺失/歧义一律 fail-closed。
+let identRules = undefined;
+async function ensureIdentRules() {
+  if (identRules !== undefined) return identRules;
+  try {
+    const r = await fetch('data/ident-rules.json');
+    identRules = r.ok ? await r.json() : null;
+  } catch { identRules = null; }
+  return identRules;
 }
 
 /**
@@ -3493,6 +3506,7 @@ async function enterSystem(sys) {
   //   复用进模块时逐帧留证的原始应答，不二次发帧（帧数与原厂序列严格一致）。
   let dsnModule = '';
   let dsnVariant = '';
+  let positiveBodiesByCmd = {};
   state.identityUnresolved = false;   // 每次进模块重算，不继承上一次的 fail-closed 标记
   state.identityVerdict = null;       // ★ 同上：裁决结果同样不继承——否则上一模块的 mismatch 会误拒本模块
   {
@@ -3515,6 +3529,7 @@ async function enterSystem(sys) {
       // ★ E0 缺陷1：DSN 数字串必须按 identToVariant 精确查表裁决，不能拿 moduleIdent 名字键比。
       const idv = await identityAdjudicate(cmdFn, { tx: addr.tx, rx: addr.rx },
         enterFamily, expect, { frames, moduleIdent, partNumber, identToVariant: reg && reg.identToVariant });
+      positiveBodiesByCmd = idv.positiveBodiesByCmd || {};
       if (idv.variant) { dsnModule = idv.matchedModule || ''; dsnVariant = idv.variant; }
       const fourTuple = identityFromNameAndPart(idv.text, partNumber, {
         identToVariant: reg && reg.identToVariant,
@@ -3567,9 +3582,54 @@ async function enterSystem(sys) {
   // RE-TRACEABILITY-20261109.md）：①识别串（DSN.BIN 注册表）②件号（JOB.BIN 会话库）
   // ③协议族 KWP/UDS 兜底 —— 家族选错则记录 SID 族错（22 00xx 全灭事故根因），此层优先。
   let active = entries.find((e) => state.selectedVariant[e.mod]) || null;
+  let identityRuleScoped = false;
+  if (!active && entries.length) {
+    const rules = await ensureIdentRules().catch(() => null);
+    const outcome = rules
+      ? evaluateIdentityRules({
+        rules,
+        platform: platformForModel(currentModel),
+        modules: entries.map((entry) => entry.mod),
+        responses: positiveBodiesByCmd,
+      })
+      : { status: 'metadata-error', reason: 'rules-unavailable', hasHashRules: true, matches: [] };
+    if (outcome.hasHashRules) {
+      identityRuleScoped = true;
+      if (outcome.status === 'matched') {
+        const chosen = entries.find((entry) => entry.mod === outcome.module) || null;
+        if (chosen) {
+          active = chosen;
+          if (outcome.variant) state.selectedVariant[chosen.mod] = outcome.variant;
+          state.identityUnresolved = false;
+          state.identityVerdict = {
+            ...(state.identityVerdict || {}),
+            verdict: 'match',
+            identityRule: `身份规则唯一命中 ${outcome.module}/${outcome.variant}`,
+          };
+          log(`  · 模块身份规则唯一命中 → ${outcome.module} · ${outcome.variant}`, 'ok');
+        } else {
+          state.identityUnresolved = true;
+          state.identityVerdict = {
+            ...(state.identityVerdict || {}),
+            verdict: 'unknown',
+            identityRule: `身份规则命中模块不在候选内：${outcome.module}`,
+          };
+          log(`  · 身份规则命中模块 ${outcome.module} 不在当前候选内 —— fail-closed，不加载编码块`, 'warn');
+        }
+      } else {
+        state.identityUnresolved = true;
+        state.identityVerdict = {
+          ...(state.identityVerdict || {}),
+          verdict: 'unknown',
+          identityRule: `身份规则 ${outcome.status}/${outcome.reason || '未定'}`,
+        };
+        log(`  · 身份规则 ${outcome.status}/${outcome.reason || '未定'} —— fail-closed，不回退旧识别串`, 'warn');
+      }
+    }
+  }
   // ★ E0 缺陷1：DSN 精确命中带 module + variant，按 module 消歧（050018 同时指向
   //   BCM_hinten / BCM_vorne）。用户已显式选中的模块优先，不被身份裁决覆盖。
-  if (!active && dsnModule) {
+  if (!active && !identityRuleScoped && dsnModule) {
     active = entries.find((e) => e.mod === dsnModule) || null;
     if (active && dsnVariant && !state.selectedVariant[dsnModule]) {
       state.selectedVariant[dsnModule] = dsnVariant;
@@ -3577,7 +3637,7 @@ async function enterSystem(sys) {
     }
   }
   let familyPick = null;
-  if (!active && entries.length) {
+  if (!active && entries.length && !identityRuleScoped) {
     const reg = await ensureIdentRegistry();
     const pm = await ensureEcuPartMap();
     await ensureModuleFamily();
@@ -3604,16 +3664,23 @@ async function enterSystem(sys) {
     log(`  📦 数据家族分派 → ${familyPick.mod}${familyPick.variant ? ` · 变体 ${familyPick.variant}` : ''}（${familyPick.how}）`, active ? 'ok' : 'warn');
     if (familyPick.variant) state.selectedVariant[familyPick.mod] = familyPick.variant;
   }
-  if (!active) {
+  if (!active && !identityRuleScoped) {
     const recognized = [];
     for (const e of entries) {
       const a = autoPickVariant(e.mi, coder.lastIdent);
       if (!/未识别|无识别文本/.test(a.how)) recognized.push({ ...e, auto: a });
     }
     if (recognized.length > 1) {
-      log(`  ${sys.label} 有 ${recognized.length} 个候选模块命中识别串，按第一个加载：${recognized[0].mod}`, 'warn');
+      state.identityUnresolved = true;
+      log(`  ${sys.label} 有 ${recognized.length} 个候选模块命中识别串 —— 保持未决，不取首候选`, 'warn');
+    } else if (recognized.length === 1) {
+      active = recognized[0];
+    } else if (entries.length === 1) {
+      active = entries[0];
+    } else if (entries.length > 1) {
+      state.identityUnresolved = true;
+      log(`  ${sys.label} 有 ${entries.length} 个候选模块且无唯一证据 —— 保持未决`, 'warn');
     }
-    active = recognized[0] || entries[0] || null;
   }
   let items = [];
   let identityRecords = [];   // ★ pool0 只读身份/版本记录（writable:false）

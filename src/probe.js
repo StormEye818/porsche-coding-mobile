@@ -382,6 +382,7 @@ export async function identityAdjudicate(cmdFn, p, fam, expect, opts = {}) {
   const moduleIdent = opts.moduleIdent || null;
   const texts = [];
   const textsByCmd = {};
+  const positiveBodiesByCmd = {};
   const truncatedFrames = [];  // ★ 2026-11-23 v0.8.3 批次C：截断留证（不进 texts，仅用于明确诊断）
   let miss = 0;
   for (const cmd of frames) {
@@ -429,6 +430,7 @@ export async function identityAdjudicate(cmdFn, p, fam, expect, opts = {}) {
       if (expand1A && miss >= IDENT_1A_MAX_MISS) break;
       continue;
     }
+    positiveBodiesByCmd[req] = body.slice();
     const text = body.slice(skip)
       .filter((c) => c >= 0x20 && c < 0x7f)
       .map((c) => String.fromCharCode(c)).join('').trim();
@@ -467,16 +469,17 @@ export async function identityAdjudicate(cmdFn, p, fam, expect, opts = {}) {
       .filter((h) => h && h.module && h.variant)
       .map((h) => ({ module: String(h.module), variant: String(h.variant) }));
     if (!cands.length) { dsnUnresolved = true; continue; }
-    // 多候选（050018 → BCM_hinten + BCM_vorne）按期望模块名消歧；
-    // 无期望模块时取表序首条（E0 候选数组顺序），不是按侧别/顺序猜。
-    const expected = cands.find((h) => expectNames.includes(normIdent(h.module)));
-    const chosen = expected || cands[0];
+    // 多候选（050018 → BCM_hinten + BCM_vorne）只允许在目标候选模块
+    // 交集恰好一个时消歧；零个或多个交集都保持未决，不能取首候选。
+    const expected = cands.filter((h) => expectNames.includes(normIdent(h.module)));
+    const chosen = expected.length === 1 ? expected[0] : null;
+    if (!chosen) { dsnUnresolved = true; continue; }
     dsn = {
       text: key,
       module: chosen.module,
       variant: chosen.variant,
       candidates: cands,
-      disambiguated: Boolean(expected),
+      disambiguated: true,
     };
     break;
   }
@@ -495,7 +498,7 @@ export async function identityAdjudicate(cmdFn, p, fam, expect, opts = {}) {
     ...verdict,
     verdict: finalVerdict,
     text: dsn ? dsn.text : (verdict.text || dsnTexts.join(' | ')),
-    texts, frames, textsByCmd, truncatedFrames,
+    texts, frames, textsByCmd, positiveBodiesByCmd, truncatedFrames,
     dsn, dsnTexts, nameTexts, dsnUnresolved,
     variant: dsn ? dsn.variant : '',
     matchedModule: dsn ? dsn.module : '',

@@ -1,0 +1,149 @@
+{
+ "moduleTableReferences": 995,
+ "uniqueRecords": 789,
+ "recordsParsed": 781,
+ "recordsUnparsed": 8,
+ "duplicateReferences": 206,
+ "valueSetErrorCount": 0,
+ "valueSetErrors": [],
+ "variantsParsed": 3758,
+ "maxRulesPerVariant": 202,
+ "selectorSidDistribution": {
+  "0x10": 1,
+  "0x1A": 164,
+  "0x21": 7,
+  "0x2101": 2,
+  "0x22": 1390
+ },
+ "referencedFormulaCount": 107,
+ "formulaStatus": {
+  "identical": 69,
+  "textTable": 4,
+  "missingOrUnsupported": 34
+ },
+ "hashRules": {
+  "records": 622,
+  "modules": 204,
+  "platformFamilies": [
+   "918S",
+   "992",
+   "9X1",
+   "9X6",
+   "9X7",
+   "CAJUN",
+   "CS1",
+   "E1",
+   "E2",
+   "E3",
+   "G1",
+   "G2",
+   "G3",
+   "J1"
+  ],
+  "selectorCountDistribution": {
+   "1": 1,
+   "2": 500,
+   "3": 80,
+   "4": 41
+  }
+ },
+ "jaNeinRules": {
+  "records": 115,
+  "modules": 42,
+  "platformFamilies": [
+   "918S",
+   "9X1",
+   "CAJUN",
+   "CS1",
+   "E2",
+   "G1"
+  ],
+  "selectorCountDistribution": {
+   "2": 13,
+   "3": 65,
+   "4": 37
+  }
+ },
+ "unparsed": [
+  {
+   "recordRef": "0x27F60",
+   "reason": "four-or-more-leading-zero-bytes",
+   "references": [
+    {
+     "platform": "9X1",
+     "module": "BV_BatteEnergContrModulOBD"
+    }
+   ]
+  },
+  {
+   "recordRef": "0x27F61",
+   "reason": "four-or-more-leading-zero-bytes",
+   "references": [
+    {
+     "platform": "9X1",
+     "module": "BV_BrakeBoostOBD"
+    }
+   ]
+  },
+  {
+   "recordRef": "0x27F62",
+   "reason": "four-or-more-leading-zero-bytes",
+   "references": [
+    {
+     "platform": "9X1",
+     "module": "BV_BrakeOBD"
+    }
+   ]
+  },
+  {
+   "recordRef": "0x27F63",
+   "reason": "four-or-more-leading-zero-bytes",
+   "references": [
+    {
+     "platform": "9X1",
+     "module": "BV_DriveMotorContrModulOBD"
+    }
+   ]
+  },
+  {
+   "recordRef": "0x27F64",
+   "reason": "four-or-more-leading-zero-bytes",
+   "references": [
+    {
+     "platform": "9X1",
+     "module": "BV_EnginContrModulOBD"
+    }
+   ]
+  },
+  {
+   "recordRef": "0x27F65",
+   "reason": "four-or-more-leading-zero-bytes",
+   "references": [
+    {
+     "platform": "9X1",
+     "module": "BV_ThermManagOBD"
+    }
+   ]
+  },
+  {
+   "recordRef": "0x27F66",
+   "reason": "name-missing-nul",
+   "references": [
+    {
+     "platform": "9X1",
+     "module": "BV_TransContrModulOBD"
+    }
+   ]
+  },
+  {
+   "recordRef": "0xF19E0022",
+   "reason": "record-out-of-range",
+   "references": [
+    {
+     "platform": "E3",
+     "module": "DiagnServi_ReadDataByIdentASAMODXFileIdent"
+    }
+   ]
+  }
+ ]
+}

@@ -130,12 +130,26 @@ def _resolve_unit(raw: str | None) -> tuple[int | None, dict | None]:
     return unit_id, unit_by_id(unit_id)
 
 
-def _resolve_maps(parsed: dict) -> list:
+def _resolve_maps(parsed: dict, fields: tuple[str, ...] = ("maps",),
+                  literal_targets: dict[str, str] | None = None) -> list:
+    literals = literal_targets or {}
     out = []
-    for entry in parsed.get("maps") or []:
+    for field in fields:
+      for entry in parsed.get(field) or []:
         lo, hi, tid = entry
+        tid_key = str(tid).upper()
+        if tid_key in literals:
+            out.append({
+                "lower": lo,
+                "upper": hi,
+                "textId": None,
+                "label": literals[tid_key],
+                "labelOrigin": None,
+                "literal": True,
+            })
+            continue
         try:
-            tid_int = int(str(tid), 16)
+            tid_int = int(tid_key, 16)
         except ValueError:
             tid_int = None
         row = text_by_id(tid_int) if tid_int is not None else None
@@ -145,8 +159,61 @@ def _resolve_maps(parsed: dict) -> list:
             "textId": str(tid),
             "label": row.get("text") if row else None,
             "labelOrigin": row.get("origin") if row else None,
+            "literal": False,
         })
     return out
+
+
+def _protect_texttable_literal_targets(text: str) -> tuple[str, dict[str, str]]:
+    """Make non-hex TEXTTABLE labels parseable without interpreting them.
+
+    The shared formula parser only accepts hexadecimal map destinations.  For a
+    TEXTTABLE, the destination is a literal label (for example ``nein`` or a
+    label containing spaces/``+``).  Replace only those destinations with
+    unique numeric tokens for parsing, then map the tokens back to the exact
+    original labels.  This is generic for TEXTTABLE and does not special-case
+    any label value.
+    """
+    if not re.match(r"^\s*TEXTTABLE\s*:", text, re.I):
+        return text, {}
+    if "]->" not in text:
+        return text, {}
+
+    out: list[str] = []
+    literals: dict[str, str] = {}
+    pos = 0
+    token_index = 0
+    for match in re.finditer(r"\]->", text):
+        if match.start() < pos:
+            continue
+        target_start = match.end()
+        if re.match(r"0x[0-9A-Fa-f]+", text[target_start:]):
+            continue
+        target_end = target_start
+        while target_end < len(text):
+            ch = text[target_end]
+            if ch == ";":
+                break
+            if ch == "," and re.match(
+                r",\s*(?:[A-Za-z][A-Za-z0-9]*=|Ic:)", text[target_end:], re.I
+            ):
+                break
+            target_end += 1
+        label = text[target_start:target_end]
+        if not label:
+            return text, {}
+        while True:
+            token = f"0x{0xF0000000 + token_index:08X}"
+            token_index += 1
+            tid = token[2:].upper()
+            if token.lower() not in text.lower() and tid not in literals:
+                break
+        literals[tid] = label
+        out.append(text[pos:target_start])
+        out.append(token)
+        pos = target_end
+    out.append(text[pos:])
+    return "".join(out), literals
 
 
 def _normalize_bytefield_map_tokens(text: str) -> str:
@@ -208,7 +275,8 @@ def _codec_supported(parsed: dict, *, width: int, high_low) -> tuple[bool, str |
     text_result = result in {"A_BYTEFIELD", "A_ASCIISTRING", "A_UNICODE2STRING", "A_UTF8STRING"}
     if text_storage:
         if storage == "A_BYTEFIELD" and kind == "TEXTTABLE":
-            return (bool(parsed.get("maps")), None if parsed.get("maps") else "texttable-empty")
+            has_maps = bool(parsed.get("maps") or parsed.get("ic"))
+            return (has_maps, None if has_maps else "texttable-empty")
         if kind != "IDENTICAL":
             return False, f"text-formula-{kind}"
         if storage == "A_BYTEFIELD":
@@ -236,7 +304,7 @@ def _codec_supported(parsed: dict, *, width: int, high_low) -> tuple[bool, str |
                 return False, "piecewise-segment-incomplete"
             if seg.get("xb") == 0 or seg.get("xc") == 0:
                 return False, "piecewise-coeff"
-    if kind == "TEXTTABLE" and not parsed.get("maps"):
+    if kind == "TEXTTABLE" and not (parsed.get("maps") or parsed.get("ic")):
         return False, "texttable-empty"
     return True, None
 
@@ -256,7 +324,9 @@ def formula_definition(formula_id: int) -> dict:
         return base
     fields = (row.get("structured") or {}).get("fields") or []
     text = next((f.get("text") for f in fields if f.get("text") is not None), "")
-    parsed = x431_formula.parse_formula_text(_normalize_bytefield_map_tokens(text))
+    normalized_text = _normalize_bytefield_map_tokens(text)
+    parsed_text, literal_targets = _protect_texttable_literal_targets(normalized_text)
+    parsed = x431_formula.parse_formula_text(parsed_text)
     origin = gag_payload_origin("EXPRESS.GAG", row["index"])
     unit_id, unit = _resolve_unit(parsed.get("unit"))
     kind = parsed.get("kind")
@@ -273,17 +343,19 @@ def formula_definition(formula_id: int) -> dict:
     supported, unsupported_reason = _codec_supported(
         parsed, width=width, high_low=parsed.get("highLow")
     )
-    maps = _resolve_maps(parsed)
+    maps = _resolve_maps(parsed, ("maps",), literal_targets)
+    ic = _resolve_maps(parsed, ("ic",), literal_targets)
     out = {
         **base,
         **jsonable(parsed),
         "sourceText": text,
-        "parsedText": _normalize_bytefield_map_tokens(text),
+        "parsedText": normalized_text,
         "unitId": unit_id,
         "unit": unit.get("text") if unit else None,
         "unitRaw": parsed.get("unit"),
         "unitOrigin": unit.get("origin") if unit else None,
         "maps": maps,
+        "ic": ic,
         "codecSupported": supported,
         "codecUnsupportedReason": unsupported_reason,
         "effectiveBitLength": width,

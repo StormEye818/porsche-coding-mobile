@@ -15,7 +15,8 @@
  * ──────────────────────────────
  *   - 从 src/probe.js / src/coder.js / src/app.js **抽取真实源码**，注入真实依赖
  *     （probe 同门导出、coder 真 CodingError 结构、REG 真注册表）后 new Function 执行；
- *   - A 正路径：完整多帧 → DSN 050018 精确命中、消歧 GT4；
+ *   - A 正路径：完整多帧在唯一目标模块内 → DSN 050018 精确命中 GT4；
+ *     双目标模块时保持未决，不取候选首项；
  *   - B 负路径：仅 FF（无 CF）/ 单帧 "050" → 不出现 GT4/GT5、不假命中 "050"；
  *   - C 截断诊断：真执行 coder.js catch 留证 + identityAdjudicate → verdict='truncated'，
  *     且 flag=0 帧容错语义逐字节不变；
@@ -104,16 +105,17 @@ function makeAdjudicate(src) {
 /* ───────────── 0x0e23 真实帧集与真实应答原文（rx=0x777） ───────────── */
 const FRAMES_0E23 = ['3E00', '22F1A2', '1003'];       // 实发集：无 22F19E
 const P = { tx: 0x070D, rx: 0x777 };
-const EXPECT = { keys: ['BCM_hinten', 'BCM_vorne'] };  // 050018 双候选，按模块名消歧
+const EXPECT = { keys: ['BCM_hinten'] };  // 唯一目标模块内，050018 可精确落位
+const EXPECT_AMBIGUOUS = { keys: ['BCM_hinten', 'BCM_vorne'] };
 const OPTS = { frames: FRAMES_0E23, moduleIdent: REG.moduleIdent, identToVariant: REG.identToVariant };
 // 完整多帧：FF 声明 9B + 6B 数据（62 F1 A2 30 35 30 = "050"）+ CF 3B（30 31 38 = "018"）
 // 与 tools/verify-isotp-truncation.mjs FULL_RAW 逐字节同源，剥 3B 头即 "050018"。
 const RAW_FULL = '777 10 09 62 F1 A2 30 35 30\r777 21 30 31 38';
 const RAW_FF_ONLY = '777100962F1A2303530';            // 实车截断：声明 9B、实收 6B、缺 CF
 const RAW_DSN_050 = '777 06 62 F1 A2 30 35 30';       // 单帧半 DSN "050"（查表不得前缀命中）
-const runAdj = (adj, raw) => adj(
+const runAdj = (adj, raw, expect = EXPECT) => adj(
   async (hex) => (String(hex).toUpperCase() === '22F1A2' ? raw : ''),
-  P, 'uds', EXPECT, OPTS,
+  P, 'uds', expect, OPTS,
 );
 
 const clean = makeAdjudicate(ADJ_SRC);
@@ -129,6 +131,11 @@ ck('A_FULL_DSN_HITS_GT4',
   && a.matchedModule === 'BCM_hinten' && a.dsn?.text === '050018'
   && a.dsn?.disambiguated === true,
   `verdict=${a.verdict} variant=${a.variant || '-'} dsn=${a.dsn?.text || '-'} disambiguated=${a.dsn?.disambiguated}`);
+const aAmbiguous = await runAdj(clean, RAW_FULL, EXPECT_AMBIGUOUS);
+ck('A_AMBIGUOUS_DOES_NOT_PICK_FIRST',
+  aAmbiguous.verdict !== 'match' && !aAmbiguous.variant && !aAmbiguous.dsn
+  && !/GT4|GT5/.test(JSON.stringify(aAmbiguous)),
+  `verdict=${aAmbiguous.verdict} variant=${aAmbiguous.variant || '-'} dsn=${JSON.stringify(aAmbiguous.dsn)}`);
 
 /* ───────────── B 负路径：仅 FF / 半 DSN 不假命中 ───────────── */
 const b = await runAdj(clean, RAW_FF_ONLY);

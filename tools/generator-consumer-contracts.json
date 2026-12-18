@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "purpose": "阶段F：git tracked 的 33 个 tools/build-*/tools/export-* 生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
-  "countExpected": 33,
+  "purpose": "阶段F：git tracked 的 34 个 tools/build-*/tools/export-* 生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
+  "countExpected": 34,
   "runtimeCountedTypes": [
     "nodeFunction",
     "gateCommand"
@@ -118,6 +118,28 @@
         }
       },
       "evidence": "真实身份裁决函数 moduleFromIdent 用产物里的 identToVariant 真值调用，代表识别串 900000 必须解出模块。"
+    },
+    {
+      "generator": "tools/build-ident-rules.py",
+      "artifact": "data/ident-rules.json",
+      "consumer": "nodeFunction",
+      "check": {
+        "module": "./src/identity-rules.js",
+        "fn": "identityRuleRecords",
+        "args": [
+          {
+            "$": "artifact"
+          },
+          "9X1",
+          [
+            "Steering_Control_Unit"
+          ]
+        ],
+        "assert": {
+          "nonEmpty": true
+        }
+      },
+      "evidence": "真实运行时作用域索引 identityRuleRecords 直接消费生成的 ident-rules.json，9X1 的 Steering_Control_Unit 必须解析出非空规则记录。"
     },
     {
       "generator": "tools/build-model-sysid-map.mjs",

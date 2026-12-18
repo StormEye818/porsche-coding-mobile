@@ -276,7 +276,7 @@ export function pickFamilyByEvidence(entries, ev = {}) {
   }
 
   // ② 件号（JOB.BIN 会话库，memcmp 全等）
-  let partHit = null;
+  let partHits = null;
   const pnTokens = [...(ev.partNo ? [ev.partNo] : []), ...(ev.partTokens || [])]
     .map((t) => String(t || '')).filter(Boolean);
   for (const pn of pnTokens) {
@@ -287,7 +287,7 @@ export function pickFamilyByEvidence(entries, ev = {}) {
     if (narrowed.length) {
       evidence.push(`件号「${pn}」→ ${narrowed.map((e) => e.mod).join('/')}`);
       pool = narrowed;
-      partHit = hits.find((h) => h.module === pool[0].mod) || hits[0];
+      partHits = hits;
       break;
     }
   }
@@ -306,19 +306,41 @@ export function pickFamilyByEvidence(entries, ev = {}) {
     }
   }
 
-  const chosen = pool[0];
-  // 变体：识别串注册表 > 件号表 > null（调用方回落 autoPickVariant）
-  let variant = null, how = '';
-  const names = (chosen?.mi?.variants || []).map((v) => v.name || String(v.file || '').replace(/\.json$/i, ''));
-  const identVariant = (identHits || []).find((h) => h.module === chosen.mod && names.includes(h.variant)) || null;
-  if (identVariant) {
-    variant = identVariant.variant;
-    how = `识别串注册表（DSN.BIN）→ ${variant}`;
-  } else if (partHit && partHit.module === chosen.mod && names.includes(partHit.variant)) {
-    variant = String(partHit.variant).split(',')[0];
-    how = `件号表（JOB.BIN）→ ${variant}`;
+  if (pool.length !== 1) {
+    return {
+      mod: '',
+      variant: null,
+      how: `家族未决（候选 ${pool.map((e) => e.mod).join('/')}；无唯一证据，不取首候选）`,
+      evidence,
+    };
   }
-  const steps = evidence.length ? evidence.join('；') : '无识别串/件号命中，取首候选';
+  const chosen = pool[0];
+  // 变体：识别串注册表 > 件号表 > null（调用方回落 autoPickVariant）。
+  // 同一模块内仍必须唯一；多条候选只保留未决，不按数组顺序猜。
+  let variant = null;
+  let how = '';
+  const names = (chosen?.mi?.variants || []).map((v) => v.name || String(v.file || '').replace(/\.json$/i, ''));
+  const identVariants = [...new Set((identHits || [])
+    .filter((h) => h.module === chosen.mod && names.includes(h.variant))
+    .map((h) => h.variant))];
+  if (identVariants.length === 1) {
+    variant = identVariants[0];
+    how = `识别串注册表（DSN.BIN）→ ${variant}`;
+  } else if (identVariants.length > 1) {
+    how = `识别串注册表多候选未决（${identVariants.join(' / ')}）`;
+  } else {
+    const partVariants = [...new Set((partHits || [])
+      .filter((h) => h.module === chosen.mod
+        && names.includes(String(h.variant || '').split(',')[0]))
+      .map((h) => String(h.variant).split(',')[0]))];
+    if (partVariants.length === 1) {
+      variant = partVariants[0];
+      how = `件号表（JOB.BIN）→ ${variant}`;
+    } else if (partVariants.length > 1) {
+      how = `件号表多候选未决（${partVariants.join(' / ')}）`;
+    }
+  }
+  const steps = evidence.length ? evidence.join('；') : '单一候选模块';
   return {
     mod: chosen.mod,
     variant,
