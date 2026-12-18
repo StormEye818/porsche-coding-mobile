@@ -29,8 +29,9 @@
  *    当前无自动重连，需人工确认后重进模块）。
  */
 
-import { extractField, injectField, decodeValue, encodeValue, canWrite, fieldInRange, READ_SIDS, WRITE_SIDS, writeLidBytes, SAFETY } from './schema.js';
-import { decodeRawValue, encodePhysicalValue, mergeMaskedRaw } from './value-codec.js';
+import { extractField, injectField, decodeValue, encodeValue, canWrite, READ_SIDS, WRITE_SIDS, writeLidBytes, SAFETY } from './schema.js';
+import { mergeMaskedRaw } from './value-codec.js';
+import { validateCodingTarget } from './coding-value.js';
 import { seedKeyProviderVerified } from './seedkey.js';
 import { oemSessionFor } from './oem-session-table.js';
 import {
@@ -2003,22 +2004,10 @@ export class Coder {
       throw new CodingError(`参数 ${p?.name || p?.id || '(未命名)'} 未通过写入定义闸：` +
         `${p?.modelAmbiguous ? '车型/变体归属未证明' : '写服务、LID 或公式未闭合'}，拒绝写入`);
     }
-    // The UI parses physical text before calling Coder, while other callers
-    // can still pass raw bits directly.  Re-evaluate the package formula at
-    // this boundary so an unsupported / non-invertible formula can never
-    // reach security access or the wire even when the UI gate is bypassed.
-    if (p?.formulaId || p?.formulaDef || p?.formulaKind) {
-      const decoded = decodeRawValue(value, p);
-      if (!decoded.ok) {
-        throw new CodingError(`参数 ${p.name} 的公式值未闭合（${decoded.reason || 'raw-only'}），拒绝构写`);
-      }
-      const encoded = encodePhysicalValue(decoded.value, p);
-      const want = BigInt(value);
-      const got = encoded.ok ? BigInt(encoded.rawValue) : null;
-      if (!encoded.ok || got !== want) {
-        throw new CodingError(`参数 ${p.name} 的公式逆变换未通过（${encoded.reason || 'roundtrip-mismatch'}），拒绝构写`);
-      }
-    }
+    // UI 只把物理文本转换为原始目标值；其他调用方也可能直接传入原始位。
+    // 此处重新解码、回环和检查源数据物理范围，不信任界面已经校验。
+    const targetCheck = validateCodingTarget(p, value);
+    if (!targetCheck.ok) throw new CodingError(targetCheck.message);
 
     // ★ LID 来自参数条目，绝不硬编码 —— 猜错 DID 会写坏别的块。
     const lidRaw = p.lid ?? p.did;
@@ -2065,12 +2054,6 @@ export class Coder {
         `${p.name} 无读服务（记录 readSid=0x${Number(readSidRaw).toString(16)}，` +
         `表内无回落读服务）：参考诊断仪 读不到=不写，禁止写入。`);
     }
-    // 位宽/值域可表示性是构帧不变量，不能由安全增强开关关闭。
-    if (!fieldInRange(p, value)) {
-      throw new CodingError(
-        `${p.name} 的目标值 ${String(value)} 超出字段可表示范围 ${p.min ?? 0}…${p.max ?? '?'}（${p.bitsize} bit），拒绝写入。`);
-    }
-
     this._say(`\n=== ${p.name} → ${decodeValue(p, value)} ===`);
     this._say(`  位置: byte ${p.byte} bit ${p.bit}（宽 ${p.bitsize}）  风险: ${p.risk}`);
     this._say(`  服务: 读 ${readSid.toString(16)} / 写 ${writeSid.toString(16)}  LID=0x${lid.toString(16)}`);

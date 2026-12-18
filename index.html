@@ -142,6 +142,10 @@ label{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
 .codSearch input:focus{border-color:var(--acc)}
 .pdCurrent{color:var(--acc);font-size:15px}
 .pdCurrent b{color:var(--acc)}
+.pdInputGroup{display:flex;align-items:center;gap:8px}
+.pdInputGroup #pVal{min-width:0;flex:1}
+.pdUnit{font-size:13px;color:var(--sub);white-space:nowrap}
+.pdUnit.unknown{font-size:11.5px;color:var(--warn)}
 .paramDetail label{margin-bottom:8px;font-size:13px;color:var(--sub)}
 .paramDetail .acts{margin-top:16px}
 /* 特殊功能列表 */
@@ -161,12 +165,25 @@ label{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
 .ruleCoding{display:flex;flex-direction:column;gap:12px}
 .ruleGroup{background:var(--card);border-radius:10px;padding:12px}
 .ruleGroupTitle{font-size:14px;font-weight:600;margin-bottom:10px;color:var(--acc)}
-.ruleRow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.ruleRow{display:grid;grid-template-columns:minmax(180px,1fr) minmax(110px,auto) minmax(150px,auto);
+  align-items:start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .ruleRow:last-child{border-bottom:none}
-.ruleName{font-size:12.5px;flex:1;margin-right:10px}
+.ruleName{font-size:12.5px;min-width:0}
 .ruleName small{color:var(--sub);font-size:10.5px}
-.ruleInput{flex-shrink:0}
-.ruleInput select,.ruleInput input{padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font-size:12px;max-width:120px}
+.ruleRange{color:var(--sub);font-size:11.5px;text-align:right;white-space:nowrap;padding-top:3px}
+.ruleControl{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
+.ruleInput{display:inline-flex;align-items:center;gap:6px}
+.ruleInput select,.ruleInput input{padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font-size:12px;max-width:170px}
+.ruleInput input[type=number]{text-align:right}
+.ruleUnit{font-size:11.5px;color:var(--sub);white-space:nowrap}
+.ruleUnit.unknown{font-size:10.5px;color:var(--warn)}
+.ruleDiff{font-size:10.5px;color:var(--acc);text-align:right}
+@media (max-width:640px){
+  .ruleRow{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .ruleRange{grid-column:1 / -1;grid-row:2;text-align:left;white-space:normal;padding-top:0}
+  .ruleControl{grid-column:2;grid-row:1}
+  .ruleDiff{max-width:210px}
+}
 /* 全屏加载遮罩 */
 #loadingMask{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);
   display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}

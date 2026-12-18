@@ -86,6 +86,13 @@ const withBytes = (name, bytes) => {
       && hallView.options.find((o) => o.selected)?.value === '否'
       && hallFlapView.kind === 'select'
       && hallFlapView.options.find((o) => o.selected)?.value === '否');
+
+  const changedFromCurrent = (value) => String(value) !== String(hallView.value);
+  ok('#15 TEXTTABLE 改回当前标签后清除差异状态',
+    hallView.value === '否'
+      && changedFromCurrent('是')
+      && !changedFromCurrent('否'),
+    `current=${hallView.value}`);
 }
 
 {
@@ -124,8 +131,9 @@ const withBytes = (name, bytes) => {
   const start = app.indexOf('function showRuleBatchEdit');
   const end = app.indexOf('\nasync function readBlocksForItems', start);
   const body = start >= 0 && end > start ? app.slice(start, end) : '';
-  ok('#15 批量编辑 UI 已接入统一控制模型与触碰筛选，不再直接预填 raw/校验未触碰行',
-    body.includes('buildRuleBatchControl(p)')
+  ok('#15 批量编辑 UI 已接入共享控件模型与触碰筛选，不再直接预填 raw/校验未触碰行',
+    body.includes('buildCodingControl(p)')
+      && body.includes('renderCodingControl(control')
       && body.includes('collectRuleBatchChanges(entries)')
       && !body.includes('value="${p.currentValue ?? 0}"'));
 }

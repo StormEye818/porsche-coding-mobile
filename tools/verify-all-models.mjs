@@ -225,6 +225,7 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   const coder = readFileSync(new URL('../src/coder.js', import.meta.url), 'utf8');
   const schema = readFileSync(new URL('../src/schema.js', import.meta.url), 'utf8');
+  const codingValue = readFileSync(new URL('../src/coding-value.js', import.meta.url), 'utf8');
   const variant = readFileSync(new URL('../src/variant.js', import.meta.url), 'utf8');
   const probe = readFileSync(new URL('../src/probe.js', import.meta.url), 'utf8');
   // ★ 2026-11-16：等待/保活常量数据驱动后新增 src/comm-timeouts.js（值来自原厂侧取证）。
@@ -272,7 +273,9 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
     /range: false/.test(schema)
     && !/SAFETY\.range && !fieldInRange/.test(app)
     && !/SAFETY\.range && !fieldInRange/.test(coder)
-    && /if \(!fieldInRange\(p, value\)\)/.test(coder));
+    && /const targetCheck = validateCodingTarget\(p, value\)/.test(coder)
+    && !/SAFETY\.range[\s\S]{0,80}validateCodingTarget/.test(coder)
+    && /if \(fieldInRange\(p, rawValue\)\) return null/.test(codingValue));
   ok('回读不一致默认不回滚（记录失败）', /!SAFETY\.autoRestore[\s\S]{0,200}记录失败/.test(coder));
   ok('写路径 skipIdent（不重跑识别链）', /enterSession\(sess, \{ skipIdent: true, strictSession: true \}\)/.test(coder));
   // ★ 2026-11-12 逐 ECU 原厂会话：写路径会话号必须由 resolveSession() 取证据，

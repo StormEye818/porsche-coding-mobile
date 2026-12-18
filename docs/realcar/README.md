@@ -16,6 +16,9 @@
 | `docs/realcar/2026-12-15-981-issue3-nrc31-read.txt` | 实车原始日志 | 读测试：三模块编码块读取，`22F1F0→62F1F0` 正响应，trace=a5957a34 |
 | `docs/realcar/2026-12-15-981-issue3-backup.txt` | 实车原始日志 | 设码-备份所有编码（BCM_hinten），29/35 块备份成功，全程只读 |
 | `docs/realcar/2026-12-15-981-issue3-ignition-retest.txt` | 实车原始日志 | 点火 ON 后重进 BCM_hinten，失败块与熄火状态逐块一致 |
+| `docs/realcar/2026-12-18-981-issue15-16-accept.md` | issue #15/#16 实车验收 | 981 BCM_hinten 规则编码扰流器参数块只读复核：默认物理值/单位/TEXTTABLE 标签正确；未改动批量写入、下拉往返、触碰后写闸门三项通过；日志无写类 SID |
+| `docs/realcar/2026-12-18-981-issue15-16-readonly.txt` | 实车业务日志 | trace=3156adae，219 行 `[PC]` 业务日志（`>>` 仅 10/1A/21/22/3E） |
+| `docs/realcar/2026-12-17-981-BCM_vorne-coding-backup.json` | 实车备份 | BCM_vorne 编码块 22/25 备份成功（22 份，365 字节）；0x060A 为 NRC 0x22，0x0550/0x0551 为 NRC 0x33，全程只读 |
 | `docs/realcar/2026-12-01-981-BCM-hinten-fc-accept.md` | 修复版实车验收 | 新连接无手工命令：MX+ 上模式 1 生效，`22F1A2` 收齐 `050018`，命中 GT4；全程只读 |
 | `docs/realcar/2026-11-30-981-BCM-hinten-identcmd.md` | 诊断交接 | 2015 981 进入「后端电子设备」时 `22F1A2` 多帧截断被 `identCmd` 作用域错误掩盖；含修复待办与验收项 |
 | `docs/realcar/2026-11-30-981-BCM-hinten-v084-vehicle.txt` | 修复版实车只读记录 | 定位 OBDLink 默认流控地址错误；`STCFCPA 70D, 777` 后取得 `050018` 并命中 GT4 |

@@ -16,10 +16,11 @@ import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
 import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
-import { canWrite, riskLabel, extractField, decodeValue, validateParam, parseFieldInput, fieldInRange, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
+import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
-import { decodePhysical, decodeRawValue, rawFieldBytes } from './value-codec.js';
-import { buildRuleBatchControl, collectRuleBatchChanges } from './rule-batch-edit.js';
+import { decodePhysical, rawFieldBytes } from './value-codec.js';
+import { buildCodingControl, collectRuleBatchChanges, renderCodingControl } from './rule-batch-edit.js';
+import { describeCodingValue, validateCodingInput, validateCodingTarget } from './coding-value.js';
 import {
   READ_OUTCOMES,
   READ_SOURCE_CODING,
@@ -2378,9 +2379,8 @@ function rangeHint(p) {
   if (p.kind === 'bytes' || p.kind === 'string') {
     return `${p.bitsize} bit · 原始字节`;
   }
-  if (p.physicalMin != null || p.physicalMax != null) {
-    return `物理范围 ${p.physicalMin ?? '?'}..${p.physicalMax ?? '?'}${p.unit ? ' ' + p.unit : ''}`;
-  }
+  const described = describeCodingValue(p, undefined);
+  if (described.physical) return described.range.text;
   const hi = p.max ?? p.maxText ?? '?';
   // ★ 2026-12-15 P1-06：编码池去重为平台 canonical 模型后，包内 maxText
   //   现值条目为 13188/13188；显示仍严格按记录 bitsize 计算 2^bitsize-1，
@@ -2397,12 +2397,6 @@ function rangeHint(p) {
     if (bits > 0) return `上限 2^${bits}-1（${Math.ceil(bits / 8)} 字节）`;
   }
   return `范围 ${p.min ?? 0}..${hi}`;
-}
-function inputRangeHint(p) {
-  if (p?.formulaDef && (p.physicalMin != null || p.physicalMax != null)) {
-    return `${p.physicalMin ?? '?'} … ${p.physicalMax ?? '?'}${p.unit ? ' ' + p.unit : ''}`;
-  }
-  return `${p?.min ?? 0} … ${p?.max ?? p?.maxText ?? '?'}`;
 }
 function formulaEnum(f) {
   if (f?.kind !== 'TEXTTABLE' || !Array.isArray(f.maps)) return null;
@@ -2777,26 +2771,36 @@ function showRuleBatchEdit(title, items) {
   const esc = (x) => String(x ?? '').replace(/[<>&"]/g, (c) => ({
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;',
   }[c]));
+  const controls = items.map((p) => buildCodingControl(p));
   const rows = items.map((p, rowIdx) => {
-    const curVal = p.currentValue !== undefined ? decodeValue(p, p.currentValue) : '?';
-    const control = buildRuleBatchControl(p);
-    let inputHtml;
-    if (control.kind === 'select') {
-      inputHtml = `<select class="ruleVal" data-idx="${rowIdx}" data-touched="0" onchange="this.dataset.touched='1'">${control.options.map((o) =>
-        `<option value="${esc(o.value)}" ${o.selected ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
-    } else {
-      const wide = control.textInput || String(control.value).length > 16;
-      inputHtml = `<input class="ruleVal" data-idx="${rowIdx}" data-touched="0" oninput="this.dataset.touched='1'"
-        type="${control.textInput ? 'text' : 'number'}" inputmode="${control.textInput ? 'text' : 'decimal'}"
-        ${control.textInput ? '' : 'step="any"'} value="${esc(control.value)}"
-        min="${esc(control.min)}" max="${esc(control.max)}"
-        style="width:${wide ? 150 : 70}px">${control.unit ? ` <span class="ruleUnit">${esc(control.unit)}</span>` : ''}`;
-    }
+    const control = controls[rowIdx];
+    const rangeId = `ruleValRange${rowIdx}`;
+    const unitId = `ruleValUnit${rowIdx}`;
+    const hasUnit = control.kind === 'input'
+      && (control.unitState === 'known' || control.unitState === 'unrecognized');
+    const describedBy = [
+      control.rangeText ? rangeId : '',
+      hasUnit ? unitId : '',
+    ].filter(Boolean).join(' ');
+    const inputHtml = renderCodingControl(control, {
+      className: 'ruleVal',
+      groupClass: 'ruleInput',
+      unitClass: 'ruleUnit',
+      unitId,
+      ariaLabel: p.name,
+      describedBy,
+      dataIdx: rowIdx,
+      dataTouched: true,
+    });
     // 显示完整路径（含 L3 上下文）
     const pathStr = (p.path || []).slice(1).join(' › ');
     return `<div class="ruleRow">
-      <div class="ruleName">${p.name}<br><small>${pathStr} · byte ${p.byte} bit ${p.bit} · 当前: ${curVal}</small></div>
-      <div class="ruleInput">${inputHtml}</div>
+      <div class="ruleName">${esc(p.name)}<br><small>${esc(pathStr)} · byte ${p.byte} bit ${p.bit}</small></div>
+      <div class="ruleRange"${control.rangeText ? ` id="${rangeId}"` : ''}>${control.rangeText ? esc(control.rangeText) : ''}</div>
+      <div class="ruleControl">
+        <span class="ruleDiff" hidden></span>
+        ${inputHtml}
+      </div>
     </div>`;
   }).join('');
 
@@ -2810,6 +2814,25 @@ function showRuleBatchEdit(title, items) {
         <button id="ruleBatchWrite" class="primary">批量写入</button>
       </div>
     </div>`;
+
+  $('navList').querySelectorAll('.ruleVal').forEach((el) => {
+    const update = () => {
+      const idx = Number(el.dataset.idx);
+      const control = controls[idx];
+      const row = el.closest('.ruleRow');
+      const diff = row?.querySelector('.ruleDiff');
+      el.dataset.touched = '1';
+      if (!diff || !control) return;
+      const target = control.unitState === 'known'
+        ? `${el.value} ${control.unit}`
+        : (control.unitState === 'unrecognized' ? `${el.value}（单位待识别）` : el.value);
+      const changed = String(el.value) !== String(control.value);
+      diff.textContent = changed ? `当前 ${control.currentDisplay} → 目标 ${target}` : '';
+      diff.hidden = !changed;
+    };
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
 
   $('ruleBatchWrite').onclick = async () => {
     const entries = Array.from($('navList').querySelectorAll('.ruleVal')).map((el) => ({
@@ -4061,49 +4084,35 @@ function renderParamDetail(p) {
     setTimeout(() => { if (currentParam?.id === p.id) doRead(p); }, 0);
   }
   const ro = !canWrite(p);
-  const en = p.enum ? Object.entries(p.enum) : [];
-  const curVal = p.currentValue !== undefined ? decodeValue(p, p.currentValue) : null;
-  const hasFormula = !!(p.formulaDef || p.formulaKind || p.dataType || p.baseDataType);
-  const decodedCur = hasFormula && p.currentValue !== undefined
-    ? decodeRawValue(p.currentValue, p) : null;
-
-  // 枚举只显示人能看懂的文字
-  let input = '';
-  if (p.kind === 'switch' || p.kind === 'enum') {
-    // 统一用下拉框，显示 enum 的实际值（参考诊断仪的做法）
-    // ⚠️ enum key 是**十进制**字符串，不是 hex（见前面注释）
-    // ⚠️ 必须按 currentValue 预选（2026-10-18 审计）：此前不设 selected，
-    //    打开一个枚举/开关参数后直接点「写入」会写**第一个选项**（常常是 0/关），
-    //    而不是当前值 —— 用户以为没改，实际把车改了。
-    const formulaText = p.formulaDef?.kind === 'TEXTTABLE';
-    const opts = (en.length ? en : [[0, '关'], [1, '开']]);
-    const cur = (p.currentValue == null) ? null : Number(p.currentValue);
-    input = `<select id="pVal">${opts.map(([k, v]) => {
-      const selected = formulaText
-        ? (decodedCur?.ok && String(decodedCur.value) === String(v))
-        : (cur != null && Number(k) === cur);
-      return `<option value="${formulaText ? escP(v) : Number(k)}" ${selected ? 'selected' : ''}>${escP(v)}</option>`;
-    }).join('')}</select>`;
-    if (p.currentValue == null) input += `<div class="hint" style="color:#c0392b">当前值未读到 —— 下拉框默认是第一项，请先「读当前值」或确认目标值后再写入。</div>`;
-  } else {
-    // 宽字段（>53 位）用 text：HTML number input 会把 64 位值转成浮点/科学计数，
-    // 提交时已经丢精度；text + inputmode=numeric 保留原始十进制串，交给 parseFieldInput 转 BigInt。
-    const textType = p.kind === 'bytes' || p.kind === 'string' || p.codecSupported === false;
-    const rawBytes = p.currentValue == null ? null : rawFieldBytes(p.currentValue, p);
-    const inputVal = decodedCur
-      ? (decodedCur.ok ? String(decodedCur.display ?? decodedCur.value)
-        : (decodedCur.display ?? (rawBytes ? rawBytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ') : '')))
-      : (p.currentValue == null ? '' : String(p.currentValue));
-    const lo = p.physicalMin ?? p.min ?? '';
-    const hi = p.physicalMax ?? p.max ?? '';
-    input = `<input id="pVal" type="${textType ? 'text' : 'number'}" ${textType ? '' : 'step="any"'} inputmode="${textType ? 'text' : 'decimal'}"
-        min="${lo}" max="${hi}" value="${escP(inputVal)}"${p.codecSupported === false ? ' disabled' : ''}>
-      <div class="hint">验证状态：<b>${p.level || '—'}</b> · ${textType
-        ? (decodedCur && !decodedCur.ok
-          ? `原始字节 ${rawBytes ? rawBytes.length : Math.ceil((p.bitsize || 0) / 8)} B（公式未闭合，只读）`
-          : `原始字段 ${p.bitsize} bit（十六进制字节，不做数值伪装）`)
-        : `物理范围 <b>${p.physicalMin ?? '?'} … ${p.physicalMax ?? '?'}</b> · ${p.formulaKind || '公式'}`}</div>`;
-  }
+  const view = describeCodingValue(p, p.currentValue);
+  const control = buildCodingControl(p);
+  const curVal = p.currentValue == null ? null : control.currentDisplay;
+  const hasUnit = control.kind === 'input'
+    && (control.unitState === 'known' || control.unitState === 'unrecognized');
+  const hasRangeHint = control.kind === 'input' && !control.textInput && Boolean(control.rangeText);
+  const describedBy = [
+    hasRangeHint ? 'pValRange' : '',
+    hasUnit ? 'pValUnit' : '',
+  ].filter(Boolean).join(' ');
+  const input = renderCodingControl(control, {
+    id: 'pVal',
+    groupClass: 'pdInputGroup',
+    unitClass: 'pdUnit',
+    unitId: 'pValUnit',
+    describedBy,
+    style: 'flex:1;min-width:0',
+  });
+  const rawBytes = p.currentValue == null ? null : rawFieldBytes(p.currentValue, p);
+  const detailText = control.textInput
+    ? (view.decoded && !view.decoded.ok
+      ? `原始字节 ${rawBytes ? rawBytes.length : Math.ceil((p.bitsize || 0) / 8)} B（公式未闭合，只读）`
+      : `原始字段 ${p.bitsize} bit（按原始文本输入）`)
+    : `<b>${escP(control.rangeText || '范围未提供')}</b> · ${escP(p.formulaKind || p.formulaDef?.kind || '公式')}`;
+  const fieldHint = control.kind === 'select'
+    ? (p.currentValue == null
+      ? '<div class="hint" style="color:#c0392b">当前值未读到 —— 请先「读当前值」并确认目标值后再写入。</div>'
+      : '')
+    : `<div class="hint"${hasRangeHint ? ' id="pValRange"' : ''}>验证状态：<b>${p.level || '—'}</b> · ${detailText}</div>`;
 
   $('navList').innerHTML = `
     <div class="paramDetail">
@@ -4114,13 +4123,16 @@ function renderParamDetail(p) {
       </div>
       <div class="pdMeta">
         ${curVal !== null ? `<div class="pdRow pdCurrent"><span>当前值</span><span><b>${curVal}</b></span></div>` : ''}
+        ${view.physical ? `<div class="pdRow"><span>物理定义范围</span><span>${escP(view.range.text)}</span></div>
+        <div class="pdRow"><span>原始范围</span><span>${escP(view.rawRange.text)}</span></div>` : ''}
         <div class="pdRow"><span>位置</span><span>byte ${p.byte} · bit ${p.bit} · 宽 ${p.bitsize}</span></div>
         <div class="pdRow"><span>服务</span><span>读 0x${(p.readSid ?? 0x21).toString(16).toUpperCase()} / 写 0x${(p.writeSid ?? 0x3B).toString(16).toUpperCase()} · LID 0x${(p.lid ?? 0).toString(16).toUpperCase()}</span></div>
         <div class="pdRow"><span>源坐标</span><span>${escP(p.origin?.member || '缺')} @ 0x${Number(p.origin?.decodedOffset ?? 0).toString(16).toUpperCase()} · ${escP(p.formulaId || '无公式')}</span></div>
         <div class="pdRow"><span>风险</span><span class="risk-${p.risk || 'low'}">${riskLabel(p.risk)}</span></div>
       </div>
-      <label>目标值</label>
+      <label for="pVal">目标值</label>
       ${input}
+      ${fieldHint}
       <div class="acts">
         <button id="pRead">读当前值</button>
         <button id="pWrite" class="${ro ? '' : 'primary'}"${ro ? ' disabled' : ''}>写入</button>
@@ -4135,16 +4147,12 @@ function renderParamDetail(p) {
       return;
     }
     const raw = $('pVal')?.value ?? '0';
-    const v = parseFieldInput(p, raw);
-    if (v == null) {
-      toast('err', '值无效', p.bitsize > 53 ? '请输入十进制或 0x 前缀的整数' : '请输入数字');
+    const checked = validateCodingInput(p, raw);
+    if (!checked.ok) {
+      toast('err', checked.code === 'physical-range' ? '值超出范围' : '值无效', checked.message);
       return;
     }
-    if (!fieldInRange(p, v)) {
-      toast('err', '值超出范围', `可填 ${inputRangeHint(p)}`);
-      return;
-    }
-    doWrite(p, v);
+    doWrite(p, checked.rawValue);
   };
 }
 
@@ -4207,47 +4215,36 @@ function showCurveGroup(g) {
 function showParam(p) {
   currentParam = p;
   $('secParam').style.display = '';
+  const escP = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
   const ro = !canWrite(p);
-  const en = p.enum ? Object.entries(p.enum) : [];
-  const hasFormula = !!(p.formulaDef || p.formulaKind || p.dataType || p.baseDataType);
-  const decodedCur = hasFormula && p.currentValue !== undefined
-    ? decodeRawValue(p.currentValue, p) : null;
-
-  // 按 kind 给不同输入：开关 / 下拉 / 数字
-  let input = '';
-  if (p.kind === 'switch') {
-    const on = p.currentValue === 1 || p.currentValue === '1';
-    input = `<div class="switchRow">
-      <button class="swBtn ${on ? '' : 'sel'}" data-v="0">关</button>
-      <button class="swBtn ${on ? 'sel' : ''}" data-v="1">开</button>
-    </div>`;
-  } else if (p.kind === 'enum') {
-    const cur = (p.currentValue == null) ? null : Number(p.currentValue);
-    const formulaText = p.formulaDef?.kind === 'TEXTTABLE';
-    input = `<select id="pVal">${en.map(([k, v]) => {
-      const selected = formulaText
-        ? (decodedCur?.ok && String(decodedCur.value) === String(v))
-        : (cur != null && Number(k) === cur);
-      return `<option value="${formulaText ? String(v).replace(/"/g, '&quot;') : Number(k)}" ${selected ? 'selected' : ''}>${formulaText ? v : `${k} = ${v}`}</option>`;
-    }).join('')}</select>`;
-  } else {
-    const textType = p.kind === 'bytes' || p.kind === 'string' || p.codecSupported === false;
-    const rawBytes = p.currentValue == null ? null : rawFieldBytes(p.currentValue, p);
-    const inputVal = decodedCur
-      ? (decodedCur.ok ? String(decodedCur.display ?? decodedCur.value)
-        : (decodedCur.display ?? (rawBytes ? rawBytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ') : '')))
-      : (p.currentValue == null ? '' : String(p.currentValue));
-    const lo = p.physicalMin ?? p.min ?? '';
-    const hi = p.physicalMax ?? p.max ?? '';
-    input = `<input id="pVal" type="${textType ? 'text' : 'number'}" ${textType ? '' : 'step="any"'} inputmode="${textType ? 'text' : 'decimal'}"
-        min="${lo}" max="${hi}" value="${String(inputVal).replace(/"/g, '&quot;')}"${p.codecSupported === false ? ' disabled' : ''}>
-      <div class="hint">验证状态：<b>${p.level || '—'}</b> · ${textType
-        ? (decodedCur && !decodedCur.ok
-          ? `原始字节 ${rawBytes ? rawBytes.length : Math.ceil((p.bitsize || 0) / 8)} B（公式未闭合，只读）`
-          : `原始字段 ${p.bitsize} bit（十六进制字节，不做数值伪装）`)
-        : `物理范围 <b>${p.physicalMin ?? '?'} … ${p.physicalMax ?? '?'}</b> · ${p.formulaKind || '公式'}`}</div>`;
-  }
-  const enHtml = en.length ? `<br>枚举：<br>${en.map(([k, v]) => `${k} = ${v}`).join('<br>')}` : '';
+  const view = describeCodingValue(p, p.currentValue);
+  const control = buildCodingControl(p);
+  const hasUnit = control.kind === 'input'
+    && (control.unitState === 'known' || control.unitState === 'unrecognized');
+  const hasRangeHint = control.kind === 'input' && !control.textInput && Boolean(control.rangeText);
+  const describedBy = [
+    hasRangeHint ? 'legacyPValRange' : '',
+    hasUnit ? 'legacyPValUnit' : '',
+  ].filter(Boolean).join(' ');
+  const input = renderCodingControl(control, {
+    id: 'pVal',
+    groupClass: 'pdInputGroup',
+    unitClass: 'pdUnit',
+    unitId: 'legacyPValUnit',
+    describedBy,
+    style: 'flex:1;min-width:0',
+  });
+  const rawBytes = p.currentValue == null ? null : rawFieldBytes(p.currentValue, p);
+  const detailText = control.textInput
+    ? (view.decoded && !view.decoded.ok
+      ? `原始字节 ${rawBytes ? rawBytes.length : Math.ceil((p.bitsize || 0) / 8)} B（公式未闭合，只读）`
+      : `原始字段 ${p.bitsize} bit（按原始文本输入）`)
+    : `<b>${escP(control.rangeText || '范围未提供')}</b> · ${escP(p.formulaKind || p.formulaDef?.kind || '公式')}`;
+  const fieldHint = control.kind === 'select'
+    ? (p.currentValue == null
+      ? '<div class="hint" style="color:#c0392b">当前值未读到 —— 请先「读当前值」并确认目标值后再写入。</div>'
+      : '')
+    : `<div class="hint"${hasRangeHint ? ' id="legacyPValRange"' : ''}>验证状态：<b>${p.level || '—'}</b> · ${detailText}</div>`;
 
   $('paramBox').innerHTML = `
     <div class="param">
@@ -4257,10 +4254,11 @@ function showParam(p) {
         位置：byte ${p.byte} · bit ${p.bit} · 宽 ${p.bitsize}<br>
         服务：读 0x${(p.readSid ?? 0x21).toString(16).toUpperCase()} / 写 0x${(p.writeSid ?? 0x3B).toString(16).toUpperCase()}
              · LID 0x${(p.lid ?? 0).toString(16).toUpperCase()}<br>
-        风险：<span class="risk-${p.risk || 'low'}">${riskLabel(p.risk)}</span>${enHtml}
+        风险：<span class="risk-${p.risk || 'low'}">${riskLabel(p.risk)}</span>
       </div>
       <label>目标值</label>
       ${input}
+      ${fieldHint}
       <div class="acts">
         <button id="pRead">读当前值</button>
         <button id="pWrite" class="${ro ? '' : 'primary'}"${ro ? ' disabled' : ''}>写入</button>
@@ -4268,31 +4266,19 @@ function showParam(p) {
       <div class="hint">${ro ? readOnlyReason(p) : ''}</div>
     </div>`;
 
-  // 开关按钮选中态
-  $('paramBox').querySelectorAll('.swBtn').forEach((b) => {
-    b.onclick = () => {
-      $('paramBox').querySelectorAll('.swBtn').forEach((x) => x.classList.remove('sel'));
-      b.classList.add('sel');
-    };
-  });
   $('pRead').onclick = () => doRead(p);
   $('pWrite').onclick = () => {
     if (ro) {
       toast('warn', `「${p.name}」是只读项`, readOnlyReason(p));
       return;
     }
-    const sw = $('paramBox').querySelector('.swBtn.sel');
-    const raw = sw ? sw.dataset.v : ($('pVal')?.value ?? '0');
-    const v = parseFieldInput(p, raw);
-    if (v == null) {
-      toast('err', '值无效', p.bitsize > 53 ? '请输入十进制或 0x 前缀的整数' : '请输入数字');
+    const raw = $('pVal')?.value ?? '0';
+    const checked = validateCodingInput(p, raw);
+    if (!checked.ok) {
+      toast('err', checked.code === 'physical-range' ? '值超出范围' : '值无效', checked.message);
       return;
     }
-    if (!fieldInRange(p, v)) {
-      toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}`);
-      return;
-    }
-    doWrite(p, v);
+    doWrite(p, checked.rawValue);
   };
   $('secParam').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -4345,6 +4331,11 @@ function seedKeyAliasUnverified() {
 }
 
 async function doWrite(p, v) {
+  const target = validateCodingTarget(p, v);
+  if (!target.ok) {
+    toast('err', target.code === 'physical-range' ? '值超出范围' : '拒绝写入', target.message);
+    return;
+  }
   if (!needLink()) return;
   const denied = writeDeniedReason();
   if (denied) {
@@ -4416,11 +4407,6 @@ async function doWrite(p, v) {
   //   level/WRITE_ENABLED 只在 SAFETY.level 开启时参与（默认关 = 原厂行为）。
   if (!canWrite(p)) {
     toast('err', `「${p.name}」不可写`, readOnlyReason(p));
-    return;
-  }
-  // 位宽与值域可表示性永远生效；不能由安全增强开关关闭。
-  if (!fieldInRange(p, v)) {
-    toast('err', '值超出范围', `可填 ${p.min} … ${p.max}，当前 ${v}`);
     return;
   }
   toast('info', `写入 ${p.name} = ${decodeValue(p, v)}`, '进会话 → 安全访问 → 写 → 回读校验 …');
@@ -4588,8 +4574,9 @@ $('vmOk').onclick = async () => {
     log(`「${p.name}」不可写`, 'err');
     return;
   }
-  if (!fieldInRange(p, v)) {
-    log(`值超出字段可表示范围：可填 ${p.min} … ${p.max}，当前 ${v}`, 'err');
+  const target = validateCodingTarget(p, v);
+  if (!target.ok) {
+    log(target.message, 'err');
     return;
   }
   log(`—— 写入 ${p.name} = ${decodeValue(p, v)} ——`, 'info');

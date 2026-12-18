@@ -50,6 +50,7 @@ export const LEVEL_LABEL = {
  */
 
 import { decodeRawValue, encodePhysicalValue } from './value-codec.js';
+import { formatPhysicalDisplay } from './value-presentation.js';
 
 /** 校验一条参数是否合法 */
 export function validateParam(p) {
@@ -252,10 +253,7 @@ export function decodeValue(p, raw) {
   if (p?.formulaDef || p?.formula || p?.formulaKind || p?.dataType) {
     const decoded = decodeRawValue(raw, p);
     if (decoded.ok) {
-      const shown = decoded.display ?? String(decoded.value);
-      return decoded.unit && String(decoded.unit).length < 5
-        ? `${shown} ${decoded.unit}`
-        : shown;
+      return formatPhysicalDisplay(decoded, p);
     }
     // Never label the undecoded integer as a physical value. Keep it visibly
     // raw so an unsupported formula cannot leak into a confirmation dialog.

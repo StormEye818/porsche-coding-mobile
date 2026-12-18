@@ -254,16 +254,18 @@ if (!process.argv.includes('--refill')) {
   const SCHEMA_DST = path.join(WWW, 'www-schema.js');
   const VALUE_CODEC_SRC = path.join(MOBILE, 'src', 'value-codec.js');
   const VALUE_CODEC_DST = path.join(WWW, 'value-codec.js');
+  const VALUE_PRESENTATION_SRC = path.join(MOBILE, 'src', 'value-presentation.js');
+  const VALUE_PRESENTATION_DST = path.join(WWW, 'value-presentation.js');
   const catalogText = fs.readFileSync(CATALOG_SRC, 'utf8');
   const rewritten = catalogText.replace(/from '\.\/schema\.js'/g, "from './www-schema.js'");
   if (!DRY) {
     fs.copyFileSync(CATALOG_SRC, CATALOG_DST);
     fs.writeFileSync(CATALOG_DST, rewritten, 'utf8');
     fs.copyFileSync(SCHEMA_SRC, SCHEMA_DST);
-    // P1-01：schema.js 现在 import './value-codec.js'；feature-catalog 单独以 ESM
-    // 加载 www-schema.js 时，依赖必须同目录存在，否则 UI bootstrap 在真 WebView
-    // 与 e2e 沙箱都会 MODULE_NOT_FOUND。
+    // schema.js 的两个纯模块依赖必须与 www-schema.js 同目录，否则
+    // feature-catalog 单独以 ESM 加载时会在真 WebView 与 e2e 沙箱报 MODULE_NOT_FOUND。
     fs.copyFileSync(VALUE_CODEC_SRC, VALUE_CODEC_DST);
+    fs.copyFileSync(VALUE_PRESENTATION_SRC, VALUE_PRESENTATION_DST);
   }
   const catalogSrcText = fs.readFileSync(CATALOG_SRC, 'utf8');
   if (!fs.readFileSync(SCHEMA_SRC, 'utf8').includes('export function enumeratePages')) {

@@ -546,6 +546,20 @@ export class MockAdapter extends Emitter {
           if (!t) return '';
           return this.#frame([0x62, 0xF1, 0x9E, ...[...t].map((c) => c.charCodeAt(0) & 0xff)]);
         }
+        // ★ 身份帧 22F1A2：模拟模式返回当前模块 DSN / 识别串，走与真车相同的
+        //   identityAdjudicate 裁决。不能落入 #readBlock 造编码块——那会让身份
+        //   变成可打印乱码并按 fail-closed 拒绝加载模块。
+        if (sid === 0x22 && did === 0xF1A2) {
+          const injected = this.blocks[0xF1A2];
+          if (injected) return this.#frame([0x62, 0xF1, 0xA2, ...injected]);
+          const atTarget = this.identText
+            && (this.identTextTx == null || this.identTextTx === this.address.tx);
+          const t = (atTarget ? this.identText : '')
+            || (ecu && (ecu.ident22a2 || ecu.dsn))
+            || '';
+          if (!t) return '';
+          return this.#frame([0x62, 0xF1, 0xA2, ...[...t].map((c) => c.charCodeAt(0) & 0xff)]);
+        }
         const data = this.#readBlock(id, sid);
         return this.#frame([sid + 0x40, ...id, ...data]);
       }

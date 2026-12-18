@@ -396,20 +396,28 @@ if (manifest) {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// [A+] 产物代码副本：sync.mjs 还会把 src 的两个模块重写成 www/ 下的纯 ESM 产物
+// [A+] 产物代码副本：sync.mjs 还会把 src 的 UI 侧纯 ESM 模块同步到 www/
 //   · www/www-schema.js  = src/schema.js 原样拷贝
 //   · www/feature-catalog.js = src/special-catalog.js，且 `from './schema.js'`
 //     必须被改写为 `from './www-schema.js'`（否则浏览器 404、整模块图挂掉）
-// 这两条与 data/ 是同一类缺陷：改了 src 忘了 sync，装进 app 的就是旧代码。
+//   · www/value-codec.js / www/value-presentation.js = schema 的直接依赖
+// 这些副本与 data/ 是同一类缺陷：改了 src 忘了 sync，装进 app 的就是旧代码。
 // ───────────────────────────────────────────────────────────────────
 console.log('\n[A+] 产物代码副本与 src 源文件的一致性');
 {
   const WWW_SCHEMA = path.join(ROOT, 'www', 'www-schema.js');
   const SRC_CATALOG = path.join(ROOT, 'src', 'special-catalog.js');
   const schemaSrc = path.join(ROOT, 'src', 'schema.js');
-  const hasAll = [WWW_SCHEMA, SRC_CATALOG, WWW_CATALOG, schemaSrc].every((p) => fs.existsSync(p));
+  const valueCodecSrc = path.join(ROOT, 'src', 'value-codec.js');
+  const wwwValueCodec = path.join(ROOT, 'www', 'value-codec.js');
+  const valuePresentationSrc = path.join(ROOT, 'src', 'value-presentation.js');
+  const wwwValuePresentation = path.join(ROOT, 'www', 'value-presentation.js');
+  const hasAll = [
+    WWW_SCHEMA, SRC_CATALOG, WWW_CATALOG, schemaSrc,
+    wwwValueCodec, valueCodecSrc, wwwValuePresentation, valuePresentationSrc,
+  ].every((p) => fs.existsSync(p));
   if (!hasAll) {
-    check('[A+] 产物代码副本存在（www/www-schema.js · www/feature-catalog.js）', false,
+    check('[A+] 产物代码副本存在（schema / feature-catalog / 纯模块依赖）', false,
       '有文件缺失');
   } else {
     const schemaSame = sha256File(WWW_SCHEMA) === sha256File(schemaSrc);
@@ -424,8 +432,14 @@ console.log('\n[A+] 产物代码副本与 src 源文件的一致性');
       catalogSame ? `一致（${actualCatalog.length} 字节）`
         : `www=${actualCatalog.length} 字节 / 期望=${expectedCatalog.length} 字节`
           + ' —— 改了 src/special-catalog.js 未跑 sync');
-    if (!schemaSame || !catalogSame) {
-      console.log('    ⚠ 这两条与 [A] 一样是「预期红」：跑 node scripts/sync.mjs 后自动转绿。');
+    const codecSame = sha256File(wwwValueCodec) === sha256File(valueCodecSrc);
+    check('[A+] www/value-codec.js 与 src/value-codec.js 逐字节相等', codecSame,
+      codecSame ? '一致' : '—— 改了 src/value-codec.js 未跑 sync');
+    const presentationSame = sha256File(wwwValuePresentation) === sha256File(valuePresentationSrc);
+    check('[A+] www/value-presentation.js 与 src/value-presentation.js 逐字节相等', presentationSame,
+      presentationSame ? '一致' : '—— 改了 src/value-presentation.js 未跑 sync');
+    if (!schemaSame || !catalogSame || !codecSame || !presentationSame) {
+      console.log('    ⚠ 这些与 [A] 一样是「预期红」：跑 node scripts/sync.mjs 后自动转绿。');
     }
   }
 }
