@@ -21,16 +21,33 @@ export function extractIdentityText(body) {
     .trim();
 }
 
-async function attemptIdentity(coder, identCmd, timeoutMs) {
+function rememberIdentity(coder, identCmd, dsn) {
+  if (!dsn) return;
+  if (coder.identByCmd) coder.identByCmd[identCmd] = dsn;
+  coder.lastIdent = dsn;
+}
+
+async function attemptIdentity(coder, identCmd, timeoutMs, { cache = true } = {}) {
   try {
     const response = await coder.uds(identCmd, timeoutMs, { allowEmpty: true });
     const dsn = extractIdentityText(response?.body);
     if (!dsn) {
-      return { status: 'empty', dsn: '', identCmd, error: null };
+      return {
+        status: 'empty',
+        dsn: '',
+        identCmd,
+        body: Array.isArray(response?.body) ? response.body : [],
+        error: null,
+      };
     }
-    if (coder.identByCmd) coder.identByCmd[identCmd] = dsn;
-    coder.lastIdent = dsn;
-    return { status: 'ok', dsn, identCmd, error: null };
+    if (cache) rememberIdentity(coder, identCmd, dsn);
+    return {
+      status: 'ok',
+      dsn,
+      identCmd,
+      body: Array.isArray(response?.body) ? response.body : [],
+      error: null,
+    };
   } catch (error) {
     const message = String(error?.message || error || '未知错误');
     const status = error?.kind === 'truncated' || /多帧应答被截断|truncated/i.test(message)
@@ -40,6 +57,7 @@ async function attemptIdentity(coder, identCmd, timeoutMs) {
       status,
       dsn: '',
       identCmd,
+      body: [],
       error: {
         kind: error?.kind || status,
         message,
@@ -51,6 +69,84 @@ async function attemptIdentity(coder, identCmd, timeoutMs) {
   }
 }
 
+const IDENTITY_FAMILY_PROBES = [
+  {
+    family: 'kwp',
+    command: '1A9F',
+    matches: (body) => body[0] === 0x5A && body[1] === 0x9F,
+  },
+  {
+    family: 'uds',
+    command: '22F1A2',
+    matches: (body) => body[0] === 0x62 && body[1] === 0xF1 && body[2] === 0xA2,
+  },
+];
+
+function probeStepText(probe, result, matched) {
+  if (matched && result.status === 'ok') {
+    return `${probe.command} → 匹配正响应（${result.dsn}）`;
+  }
+  if (matched) {
+    return `${probe.command} → 匹配正响应但识别文本为空`;
+  }
+  if (result.status === 'ok' || result.status === 'empty') {
+    const body = Array.from(result.body || [])
+      .map((byte) => byte.toString(16).padStart(2, '0').toUpperCase())
+      .join(' ');
+    return `${probe.command} → 应答不匹配（${body || '空'}）`;
+  }
+  return `${probe.command} → ${result.error?.message || result.status}`;
+}
+
+/**
+ * Bounded identity-based family probe used only when static and online
+ * evidence did not identify the protocol. It never defaults null to UDS:
+ * KWP 1A9F is tried once, then UDS 22F1A2 once, and both must return their
+ * exact positive response shape. No match is an explicit unknown-family result.
+ */
+async function probeIdentityFamily(coder, timeoutMs) {
+  const attempts = [];
+  for (const probe of IDENTITY_FAMILY_PROBES) {
+    const result = await attemptIdentity(coder, probe.command, timeoutMs, { cache: false });
+    const matched = result.status === 'ok' || result.status === 'empty'
+      ? probe.matches(result.body)
+      : false;
+    const step = {
+      family: probe.family,
+      command: probe.command,
+      matched,
+      status: result.status,
+      text: '',
+    };
+    step.text = probeStepText(probe, result, matched);
+    attempts.push(step);
+    if (matched) {
+      rememberIdentity(coder, probe.command, result.dsn);
+      return {
+        ...result,
+        family: probe.family,
+        probedFamily: true,
+        attempts,
+      };
+    }
+  }
+  return {
+    status: 'unknown_family',
+    family: null,
+    probedFamily: true,
+    dsn: '',
+    identCmd: IDENTITY_FAMILY_PROBES.map((probe) => probe.command).join('/'),
+    attempts,
+    error: {
+      kind: 'unknown_family',
+      message: '1A9F 与 22F1A2 均未得到匹配正响应，不能猜测诊断协议族',
+      expected: null,
+      received: null,
+      raw: '',
+    },
+  };
+}
+
 /**
  * 读模块身份；ISO-TP 下首次截断时做“流控生效判定”并回落地址对（ADR-0004）。
  *
@@ -58,9 +154,12 @@ async function attemptIdentity(coder, identCmd, timeoutMs) {
  * 回落只重试一次，使用与首次相同的超时；仍失败时保留结构化错误。
  */
 export async function readModuleIdentity(coder, family, timeoutMs) {
+  if (family !== 'kwp' && family !== 'uds') {
+    return probeIdentityFamily(coder, timeoutMs);
+  }
   const identCmd = identityCommandFor(family);
   const first = await attemptIdentity(coder, identCmd, timeoutMs);
-  if (first.status !== 'truncated') return first;
+  if (first.status !== 'truncated') return { ...first, family };
 
   // 历史日志重放不是活适配器：截断是脚本事实，不能触发在线回落，
   // 否则会往日志里补造观测样本中不存在的帧。
@@ -70,16 +169,16 @@ export async function readModuleIdentity(coder, family, timeoutMs) {
     && [6, 7, 8, 9].includes(Number(coder.protocol))
     && coder.fcPath !== 'pair'
     && typeof coder.applyFlowControlPairFallback === 'function';
-  if (!canFallback) return { ...first, fallbackTried: false };
+  if (!canFallback) return { ...first, family, fallbackTried: false };
 
   let fallbackReceipts = null;
   try {
     fallbackReceipts = await coder.applyFlowControlPairFallback();
   } catch (error) {
-    return { ...first, fallbackTried: true, fallbackError: String(error?.message || error) };
+    return { ...first, family, fallbackTried: true, fallbackError: String(error?.message || error) };
   }
   // 适配器层没有 ST 地址对能力（老桩/非 Elm327 端口）：回落并未真正执行，不冒充“已尝试”。
-  if (fallbackReceipts?.unsupported) return { ...first, fallbackTried: false };
+  if (fallbackReceipts?.unsupported) return { ...first, family, fallbackTried: false };
   const second = await attemptIdentity(coder, identCmd, timeoutMs);
   if (second.status === 'ok') {
     coder.fcPath = 'pair';
@@ -87,10 +186,13 @@ export async function readModuleIdentity(coder, family, timeoutMs) {
       coder._say(`  流控生效判定 → 地址对回落成功（${identCmd} 收齐多帧）`);
     }
   }
-  return { ...second, fallbackTried: true, fallbackReceipts };
+  return { ...second, family, fallbackTried: true, fallbackReceipts };
 }
 
 export function identityReadFailureMessage(result) {
+  if (result?.status === 'unknown_family') {
+    return '无法确定诊断协议族：1A9F 与 22F1A2 均未得到匹配正响应';
+  }
   if (result?.status === 'empty') {
     return `身份读取未返回有效数据（${result.identCmd || '未知识别帧'}）`;
   }

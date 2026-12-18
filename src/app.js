@@ -47,6 +47,12 @@ import { OEM_SESSION_BY_SYSID } from './oem-session-table.js';
 import { WRITE_ALIGNMENT, WRITE_GATE, writeProfileFromAlignment, setWriteGateMode, setRuntimeWriteProof } from './write-alignment.js';
 import { verifyWriteBehaviorRuntime } from './write-runtime-proof.js';
 import { setRoutineGateItems, assertDrivableRoutine } from './routine-gate.js';
+import {
+  addressNeedsProbe,
+  resolveDiagnosticFamily,
+  resolveProbeFamily,
+  tableUniqueAddress,
+} from './routing-evidence.js';
 
 // 地址探测指令（已逆，见 ECU-ADDRESSING-20261019.md §8）
 // sel=blockKey → 探测命令，用响应 flags 消歧候选地址
@@ -379,9 +385,11 @@ const ECU_ADDR = {
   //   rx=tx+8 惯例（GW=710/77A 实证 rx 可≠+8，运行时以应答为准）。
   'IC(仪表)':               { tx: null, rx: null, state: 'unknown', note: '寻址表链解析（RE-MODELADDR §2.2 R1/R2）' },
   '组合仪表':               { tx: null, rx: null, state: 'unknown', note: '寻址表链解析（RE-MODELADDR §2.2 R1/R2）' },
-  'EPS(电动助力转向系统)':   { tx: 0x730, rx: 0x738, state: 'candidate', note: '候选·未验证' },
-  '电动转向':               { tx: 0x730, rx: 0x738, state: 'candidate', note: '候选·未验证' },
-  '动力转向':               { tx: 0x730, rx: 0x738, state: 'candidate', note: '候选·未验证' },
+  // 0x0e45 的 0x0712/0x077C 只在 SYS_DATA/bind-plan 中作静态候选，
+  // bindDirect=false；不得再用旧猜测直发身份帧，必须走探测链。
+  'EPS(电动助力转向系统)':   { tx: null, rx: null, state: 'unknown', note: 'bind-plan 静态候选须探测' },
+  '电动转向':               { tx: null, rx: null, state: 'unknown', note: 'bind-plan 静态候选须探测' },
+  '动力转向':               { tx: null, rx: null, state: 'unknown', note: 'bind-plan 静态候选须探测' },
   'Tiptronic 变速器控制':    { tx: 0x7E1, rx: 0x7E9, state: 'candidate', note: '标准 7E1；可进入' },
   'TCM/PDK(自动变速箱控制模块)': { tx: 0x7E1, rx: 0x7E9, state: 'candidate', note: '标准 7E1；可进入' },
   '驻车制动器':             { tx: null, rx: null, state: 'unknown', note: '7E3 与安全气囊冲突，待 CAN 表/扫描；不能猜' },
@@ -422,11 +430,13 @@ const ECU_ADDR = {
  *   合并：任一信号=KWP → 'kwp'（10 89 主会话全库×4 两族通用零错，§1.3）；
  *   全部信号=UDS → 'uds'；无信号 → null（按规格未覆盖，走 10 89 同形）。
  */
-function familyFor(label, tx = null, { readSid = null, items = null, modules = null } = {}) {
-  const signals = [];
-  const push = (f) => { if (f) signals.push(f); };
-  if (readSid != null) push(familyOfReadSid(readSid));
-  if (items && items.length) push(familyOfItems(items));
+function familyDecisionFor(label, tx = null, {
+  rx = null,
+  readSid = null,
+  items = null,
+  modules = null,
+  bootstrap = null,
+} = {}) {
   // ② 模块记录统计：优先显式模块集（进模块流），无则按 label→sysId→模块反查
   // ★ 2026-11-11 原厂对齐（CODE-AUDIT §4.2 偏离④）：删除 `N.includes(k)||k.includes(N)` 的
   //   模糊键查找（与「禁止近似 join / 不猜」纪律冲突，且模糊结果会决定发不发 10 03）。
@@ -439,15 +449,6 @@ function familyFor(label, tx = null, { readSid = null, items = null, modules = n
       mods = modsForSysId(sysId);
     }
   }
-  if (mods.length && typeof moduleFamily !== 'undefined' && moduleFamily) {
-    let kwp = 0, uds = 0;
-    for (const m of mods) {
-      const st = moduleFamily[m];
-      if (!st) continue;
-      kwp += st.kwp || 0; uds += st.uds || 0;
-    }
-    if (kwp || uds) push(kwp >= uds ? 'kwp' : 'uds');
-  }
   // ③ 【2026-11-10 删除】原「按 tx 查寻址表行的 proto」信号。
   //    证据：真车日志里连接阶段对 DME(0x7E0) 发了 `1003`（=判成 uds），
   //    但 DME 是 KWP —— coding-v2 里 DME_BDE_Continental 39 条全是 readSid=0x21/0x3B，
@@ -456,9 +457,19 @@ function familyFor(label, tx = null, { readSid = null, items = null, modules = n
   //    删掉后：连接阶段无信号 → family=null → 走 10 89（对 DME 正确）；
   //    进模块阶段由 ②（模块记录统计，43/47 模块有确定答案）定族。
   void tx;
-  if (signals.includes('kwp')) return 'kwp';
-  if (signals.includes('uds')) return 'uds';
-  return null;
+  return resolveDiagnosticFamily({
+    tx,
+    rx,
+    bootstrap,
+    readSid,
+    items,
+    modules: mods,
+    moduleFamily: typeof moduleFamily !== 'undefined' ? moduleFamily : null,
+  });
+}
+
+function familyFor(label, tx = null, opts = {}) {
+  return familyDecisionFor(label, tx, opts).family;
 }
 
 // ★ 2026-11-05 终审③：地址缓存/手工兜底退役 —— 参考诊断仪 每次进模块新鲜解析
@@ -582,7 +593,11 @@ function addrCandsFor(label, sys = null) {
  */
 function addrTableUnique(label, sys = null) {
   const cs = addrCandsFor(label, sys);
-  return cs.length === 1 ? cs[0] : null;
+  if (cs.length !== 1) return null;
+  const entry = addrEntryFor(label, sys);
+  const sid = planSysIdFor(label, sys?.modules, currentModel, entry?.sysId);
+  const plan = bindPlanFor(sid) || bindPlanFor(entry?.sysId);
+  return tableUniqueAddress(cs[0], plan);
 }
 
 /**
@@ -727,7 +742,18 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         }
         return null;
       }
-      const fam = opts.family || familyFor(label, p.tx, { modules: opts.modules });
+      const famDecision = resolveProbeFamily({
+        tx: p.tx,
+        rx: p.rx,
+        bootstrap: coder.identityBootstrap,
+        callerFamily: opts.family,
+        modules: opts.modules,
+        moduleFamily: typeof moduleFamily !== 'undefined' ? moduleFamily : null,
+      });
+      const fam = famDecision.family;
+      if (fam && famDecision.bootstrap) {
+        note(`协议族=${fam}（连接自检 ${famDecision.bootstrap.command || '身份帧'} 正响应，地址匹配）`);
+      }
       // ★ 探针阶段只有「应答即绑」，不发身份帧；finish() 内不发任何帧。
       //   身份裁决在 enterSystem 之后按 cat=0x60 四帧 3E00→22F19E→22F1A2→1003 做。
       const finish = async (hit) => hit;
@@ -3043,7 +3069,11 @@ async function enterSystem(sys) {
     simRow = await simStaticRowFor(sys);
   }
   state.currentAddr = null;   // 进模块失败时不能沿用上一个模块的地址证据
+  await ensureBindPlan();
   let addr = addrFor(sys.label, currentModel, sys);
+  const entry0 = addrEntryFor(sys.label, sys);
+  const addressPlanId = planSysIdFor(sys.label, sys.modules, currentModel, entry0?.sysId);
+  const addressPlan = bindPlanFor(addressPlanId) || bindPlanFor(entry0?.sysId);
   // ★ table-unique 直进（文档 §5 第二级），**必须在探测之前**：
   //   2026-11-04 真机事故——旧顺序先探测/兜底再查表唯一，被污染的 v4 表唯一候选
   //   （IC→0x746 脏行）抢跑直进全灭。v5 表已结构化 + 共享唯一降级，唯一才可信。
@@ -3055,10 +3085,12 @@ async function enterSystem(sys) {
   }
   // ★ 终审③⑤（2026-11-05）：新鲜解析（无缓存/无手工兜底）；探测命中=文本匹配**静默采纳**
   //   （参考诊断仪 进模块无确认弹窗，TEXT_CN UI 文本库实证）；解析失败=物理下限终态（通讯失败）。
-  const entry0 = addrEntryFor(sys.label, sys);
-  const hasShortlist = (entry0?.cands || []).length + (entry0?.candsAux || []).length > 1;
-  const needProbe = !addr || addr.tx == null || addr.rx == null
-    || (addr.state === 'candidate' && hasShortlist);
+  const shortlistCount = (entry0?.cands || []).length + (entry0?.candsAux || []).length;
+  const needProbe = addressNeedsProbe({
+    address: addr,
+    shortlistCount,
+    plan: addressPlan,
+  });
   if (simActive) {
     // ★ 阶段 B 短路点：模拟模式在此整体退出真车链（probeAddressFor → bindByRequestKey →
     //   live-map fail-closed）。模拟车没有原生发现上报，套真车 R 级 gate 只会得到
@@ -3091,7 +3123,12 @@ async function enterSystem(sys) {
       log(`  ${sys.label} 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…`, 'info');
       // 首次进模块也要先加载家族统计，再决定探针族，不能首趟 null、次趟才正确。
       await ensureModuleFamily();
-      const enterFamily0 = familyFor(sys.label, null, { modules: sys.modules });
+      const enterDecision0 = familyDecisionFor(sys.label, addr?.tx ?? null, {
+        rx: addr?.rx ?? null,
+        modules: sys.modules,
+        bootstrap: coder.identityBootstrap,
+      });
+      const enterFamily0 = enterDecision0.family;
       const probed = await probeAddressFor(sys.label, addr?.probeCmd, {
         variantNames: varNames, modRecords: modRecs, modules: sys.modules, sys,
         family: enterFamily0,
@@ -3130,7 +3167,17 @@ async function enterSystem(sys) {
   //   ⚠️ 2026-11-10：先确保模块记录统计已加载 —— 否则首次进模块 family 恒 null，
   //   UDS 模块会被当成「族未证」直接发 10 89（跳过 10 03），会话可能建不上。
   await ensureModuleFamily();
-  const enterFamily = familyFor(sys.label, addr.tx, { modules: sys.modules });
+  const enterDecision = familyDecisionFor(sys.label, addr.tx, {
+    rx: addr.rx,
+    modules: sys.modules,
+    bootstrap: coder.identityBootstrap,
+  });
+  let enterFamily = enterDecision.family;
+  if (enterDecision.bootstrap) {
+    log(`  · 协议族=${enterFamily}（连接自检 ${enterDecision.bootstrap.command || '身份帧'} 正响应，地址 0x${hx(addr.tx)}/0x${hx(addr.rx)} 匹配）`, 'info');
+  } else if (enterDecision.source === 'module-stats-mixed') {
+    log('  · 候选模块同时含 KWP/UDS，静态统计不定族；身份读取执行有界协议探测', 'info');
+  }
   await coder.setAddress(addr.tx, addr.rx, sys.label, { family: enterFamily });
   coder.hasModuleAddress = true;  // 自动搜索不得把此地址误当成车辆身份读取地址
   coder.modelLabel = currentModel || null;   // 备份归属：防止跨车型恢复
@@ -3143,6 +3190,17 @@ async function enterSystem(sys) {
   // ★ 身份应答必须完整。空应答、传输失败或多帧截断都中止进入，不能用半包
   //   继续猜变体；真实错误保留给 UI/Logcat，禁止退化成变量引用错误。
   const identityRead = await readModuleIdentity(coder, enterFamily, timeoutFor('SHORT'));
+  if (Array.isArray(identityRead.attempts)) {
+    for (const step of identityRead.attempts) {
+      log(`  · 协议族探测 ${step.text}`, step.matched ? 'info' : 'warn');
+    }
+  }
+  if (identityRead.status === 'ok' && identityRead.family && identityRead.family !== enterFamily) {
+    enterFamily = identityRead.family;
+    coder.family = enterFamily;
+    coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
+    log(`  ✅ 协议族探测确定 ${enterFamily.toUpperCase()}（${identityRead.identCmd} 匹配正响应）`, 'ok');
+  }
   if (identityRead.status !== 'ok') {
     state.identityUnresolved = true;
     state.identityVerdict = {
