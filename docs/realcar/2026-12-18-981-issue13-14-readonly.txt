@@ -1,0 +1,180 @@
+12-18 19:22:19.605 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=none] 载入 25 个车型 / 6410 个模块变体（按需加载）
+12-18 19:22:19.606 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=none] 载入 0 个参数
+12-18 19:22:21.574 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] 开始连接自检 —— 配件发现 → 会话 → 协议锁定 → 模块探测
+12-18 19:22:22.350 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] ✅ 蓝牙发现: OBDLink MX+ 53935 · 00:04:3E:8A:50:47 · 记住的设备直连 · 通道 经典蓝牙 SPP
+12-18 19:22:24.064 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] ✅ 蓝牙会话: 已打开（经典蓝牙 SPP），蓝牙通道
+12-18 19:22:24.599 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] ✅ ELM327: ATI
+12-18 19:22:30.444 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] ✅ 协议锁定: ATSP6（CAN 11bit/500k）已锁定 · KWP 1A9F 有应答
+12-18 19:22:30.446 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] seed/key 将在进模块时按模块解析（mode 表→名字分发）
+12-18 19:22:30.452 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] ✅ 连接就绪 —— 可以选模块读写了
+12-18 19:22:33.340 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] —— 自动搜索：读 VIN / 车名 ——
+12-18 19:22:33.341 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   寻址 → DME  tx=0x7e0 rx=0x7e8
+12-18 19:22:33.587 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   绑定换算 tx=0x7E0→码0xCE rx=0x7E8→码0xC6
+12-18 19:22:34.274 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   流控 → 模式1 FCSH=7E0
+12-18 19:22:35.497 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   >> 221102
+12-18 19:22:35.498 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   << 7E8037F2212
+12-18 19:22:36.787 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   >> 221101
+12-18 19:22:36.787 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   << 7E8037F2212
+12-18 19:22:38.037 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   >> 1A90
+12-18 19:22:38.038 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   << 7E810135A9057503041
+12-18 19:22:39.290 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   >> 2151
+12-18 19:22:39.291 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   << 7E8037F2112
+12-18 19:22:39.293 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   221102 → 服务 0x22 被拒（NRC 0x12 子功能不支持）
+12-18 19:22:39.293 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   221101 → 服务 0x22 被拒（NRC 0x12 子功能不支持）
+12-18 19:22:39.294 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   1A90 → 5a 90 57 50 30 41 42 32 39 38 31 46 4b 31 38 30 39 36 32
+12-18 19:22:39.295 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   2151 → 服务 0x21 被拒（NRC 0x12 子功能不支持）
+12-18 19:22:39.296 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd] VIN = WP0AB2981FK180962 —— 正在匹配车型年款 …
+12-18 19:22:39.298 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   VIN=WP0AB2981FK180962 · 年款码=F → 2015 年款 · 车型判断：Boxster（981） / Cayman（981）（参考诊断仪 分派 id=13 · 车型码 981 · 平台 9X1） · 应答名（无）
+12-18 19:22:39.300 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=6710cedd]   候选车型数据集相同（Boxster（981） / Cayman（981））——合并单确认（双候选合并·链穷尽未获应答名）
+12-18 19:22:41.682 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=6710cedd] ✅ 已选 Boxster（981） —— （双候选合并·链穷尽未获应答名）
+12-18 19:22:52.572 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   · 协议族=kwp（连接自检 1A9F 正响应，地址 0x7E0/0x7E8 匹配）
+12-18 19:22:52.573 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   寻址 → ECM/DME(发动机控制模块)  tx=0x7e0 rx=0x7e8
+12-18 19:22:52.821 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   绑定换算 tx=0x7E0→码0xCE rx=0x7E8→码0xC6
+12-18 19:22:53.530 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   流控 → 模式1 FCSH=7E0
+12-18 19:23:02.915 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 1A9F
+12-18 19:23:02.918 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 7E8065A9F50323030
+12-18 19:23:02.925 W/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=unknown][trace=6710cedd]   · 识别串「P200」未匹配名字注册表，地址证据保持 measured
+12-18 19:23:02.948 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   seed/key：原厂mode 0x41 · 模板族 0x02 · 会话 0x0304（照抄 securityModel）
+12-18 19:23:02.949 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   ✅ 原厂会话=10 89（ECM/DME(发动机控制模块) · sysId 0x0e01 · 代际 0x0E · 要求正响应）
+12-18 19:23:02.949 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]      原厂进模块序列(flag:HEX): 1:1089 1:1A9F 1:1089 | 0:3E00 1:22F19E 1:22F1A2 0:1003
+12-18 19:23:02.951 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   ✅ 原厂进模块序列（0x0e01 · cat 16 · 3 帧 · 0x7e0/0x7e8）：1:1089 1:1A9F 1:1089
+12-18 19:23:04.215 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 1089
+12-18 19:23:04.215 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 7E8025089
+12-18 19:23:05.508 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 1A9F
+12-18 19:23:05.512 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 7E8065A9F50323030
+12-18 19:23:05.515 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   识别 1A9F → 5a 9f 50 32 30 30  「P200」
+12-18 19:23:06.840 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 1089
+12-18 19:23:06.842 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 7E8025089
+12-18 19:23:06.846 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   ✅ 原厂序列执行完毕：发送 3 帧 / 跳过 0 帧 / 识别「P200」
+12-18 19:23:06.864 W/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=unknown][trace=6710cedd]   · 身份裁决（进模块后）：3 帧 1089→1A9F→1089 · 身份证据 1/3 帧（实发帧集 × 剥头正响应） · 请求 22F1A2/1A9F → mismatch · 件号 — · 规则 nameVariant + PARTNUMBER memcmp
+12-18 19:23:06.865 W/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=unknown][trace=6710cedd]   ⚠ 身份文本「P200」不匹配 —— 绑定后不换候选（孪生组命中才接受，不承诺左右）
+12-18 19:23:06.902 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   🔎 家族证据：识别串「P200」→ BV_ECM_UDS/DME_BDE_Continental；协议族 kwp 兜底 → DME_BDE_Continental
+12-18 19:23:06.903 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   📦 数据家族分派 → DME_BDE_Continental · 变体 SDI9_1_981_3_4L_EU5（家族 DME_BDE_Continental（识别串「P200」→ BV_ECM_UDS/DME_BDE_Continental；协议族 kwp 兜底 → DME_BDE_Continental） · 识别串注册表（DSN.BIN）→ SDI9_1_981_3_4L_EU5）
+12-18 19:23:06.904 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   🧩 DME_BDE_Continental 使用已选变体：SDI9_1_981_3_4L_EU5
+12-18 19:23:08.180 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A4
+12-18 19:23:08.180 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:09.459 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A6
+12-18 19:23:09.464 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:10.790 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21AB
+12-18 19:23:10.792 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:12.093 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21AA
+12-18 19:23:12.096 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:13.422 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21AF
+12-18 19:23:13.424 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:14.688 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 2101
+12-18 19:23:14.691 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E80461012C94
+12-18 19:23:15.985 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A7
+12-18 19:23:15.988 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:17.296 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B6
+12-18 19:23:17.297 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:18.619 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B7
+12-18 19:23:18.621 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:19.947 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B8
+12-18 19:23:19.951 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:21.280 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B9
+12-18 19:23:21.281 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:22.580 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21BA
+12-18 19:23:22.580 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:23.906 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21BB
+12-18 19:23:23.907 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:25.197 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A9
+12-18 19:23:25.200 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:26.534 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A8
+12-18 19:23:26.537 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:27.830 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B5
+12-18 19:23:27.834 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:29.159 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A2
+12-18 19:23:29.164 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:30.460 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A3
+12-18 19:23:30.464 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:31.732 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21AD
+12-18 19:23:31.735 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:33.032 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B0
+12-18 19:23:33.035 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:34.365 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B1
+12-18 19:23:34.368 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:35.636 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B2
+12-18 19:23:35.639 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:36.941 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B3
+12-18 19:23:36.943 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:38.213 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21AC
+12-18 19:23:38.216 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:39.546 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A1
+12-18 19:23:39.547 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:40.814 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21A5
+12-18 19:23:40.817 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:42.114 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21AE
+12-18 19:23:42.117 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:43.412 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 21B4
+12-18 19:23:43.416 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8037F2178
+12-18 19:23:44.707 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A9F
+12-18 19:23:44.712 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8065A9F50323030
+12-18 19:23:46.009 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A95
+12-18 19:23:46.014 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E810115A9557303643
+12-18 19:23:47.280 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A9A
+12-18 19:23:47.282 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E810105A9A00000000
+12-18 19:23:48.580 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A84
+12-18 19:23:48.582 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8055A84161226
+12-18 19:23:49.846 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A93
+12-18 19:23:49.848 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8055A93483034
+12-18 19:23:51.120 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A87
+12-18 19:23:51.124 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8100D5A8739383136
+12-18 19:23:52.451 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A9E
+12-18 19:23:52.454 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8065A9E00000000
+12-18 19:23:53.756 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A92
+12-18 19:23:53.759 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8100E5A9230383031
+12-18 19:23:55.058 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A91
+12-18 19:23:55.062 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8100D5A9139393136
+12-18 19:23:56.365 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A9C
+12-18 19:23:56.366 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8065A9C00050100
+12-18 19:23:57.664 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A90
+12-18 19:23:57.667 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E810135A9057503041
+12-18 19:23:58.942 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 1A9D
+12-18 19:23:58.947 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E810135A9D57503041
+12-18 19:24:00.209 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 22F006
+12-18 19:24:00.214 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E80462F00601
+12-18 19:24:01.506 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 22F008
+12-18 19:24:01.509 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8100862F008020202
+12-18 19:24:02.777 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 22F001
+12-18 19:24:02.783 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E80662F001160714
+12-18 19:24:04.014 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 22F004
+12-18 19:24:04.015 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E80662F004393032
+12-18 19:24:05.283 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   >> 22F003
+12-18 19:24:05.285 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   << 7E8101262F003573036
+12-18 19:24:05.298 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd]   ECM/DME(发动机控制模块) 读取摘要：唯一读块 45，成功 45，失败 0，取消 0，未执行 0；编码块 28/28；身份记录 17/17
+12-18 19:24:05.302 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=6710cedd] ✅ ECM/DME(发动机控制模块) 读取完成 —— 45 个唯一读块均已读取
+12-18 19:24:23.049 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=6710cedd] 已退出 ECM/DME(发动机控制模块) —— 回到系统列表
+12-18 19:24:32.126 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   EPS(电动助力转向系统) 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…
+12-18 19:24:33.356 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   · 探 0x712/0x77C: 221409 → NRC 负响应=地址在场，探测阶段按 E0 可绑；身份/读码另判（7F2231）
+12-18 19:24:33.360 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   · 探 0x712/0x77C: 221409 → [77C] 7F2231
+12-18 19:24:33.432 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   ✅ EPS(电动助力转向系统) → 0x712/0x77C
+12-18 19:24:33.439 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   寻址 → EPS(电动助力转向系统)  tx=0x712 rx=0x77c
+12-18 19:24:33.630 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   绑定换算 tx=0x712→码0x3C rx=0x77C→码0x52
+12-18 19:24:34.285 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   流控 → 模式1 FCSH=712
+12-18 19:24:35.580 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 22F1A2
+12-18 19:24:35.583 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 77C100962F1A2303030
+12-18 19:24:35.592 W/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=unknown][trace=6710cedd]   · 识别串「000005」未匹配名字注册表，地址证据保持 probed
+12-18 19:24:35.593 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   seed/key：原厂mode 0x2b · 模板族 0x01 · 会话 0x0304（照抄 securityModel）
+12-18 19:24:35.593 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   ✅ 原厂会话=10 03（EPS(电动助力转向系统) · sysId 0x0e45 · 代际 0x0E · 尽力而为）
+12-18 19:24:35.593 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]      原厂进模块序列(flag:HEX): 0:3E00 1:22F1A2 1:22F19E 1:22F1DF 0:1003
+12-18 19:24:35.593 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   ✅ 原厂进模块序列（0x0e45 · cat 16 · 5 帧 · 0x712/0x77c）：0:3E00 1:22F1A2 1:22F19E 1:22F1DF 0:1003
+12-18 19:24:36.855 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 3E00
+12-18 19:24:36.856 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 77C027E00
+12-18 19:24:38.150 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 22F1A2
+12-18 19:24:38.158 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 77C100962F1A2303030
+12-18 19:24:38.164 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   识别 22F1A2 → 62 f1 a2 30 30 30 30 30 35  「000005」
+12-18 19:24:39.457 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 22F19E
+12-18 19:24:39.460 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 77C100862F19E5F4550
+12-18 19:24:39.464 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   识别 22F19E → 62 f1 9e 5f 45 50 53 5f  「_EPS_」
+12-18 19:24:40.756 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 22F1DF
+12-18 19:24:40.757 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 77C0462F1DF40
+12-18 19:24:40.758 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   识别 22F1DF → 62 f1 df 40  「@」
+12-18 19:24:42.021 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   >> 1003
+12-18 19:24:42.025 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   << 77C065003003201F4
+12-18 19:24:42.029 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   (会话 1003 flag=0 —— 原厂尽力而为，不硬等 50 xx)
+12-18 19:24:42.031 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   ✅ 原厂序列执行完毕：发送 5 帧 / 跳过 0 帧 / 识别「000005 _EPS_ @」
+12-18 19:24:42.034 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   · 身份裁决（进模块后）：5 帧 3E00→22F1A2→22F19E→22F1DF→1003 · 身份证据 2/5 帧（实发帧集 × 剥头正响应） · 请求 22F1A2/1A9F → match · 件号 000005 · 规则 identToVariant 精确命中 000005 → BCM_hinten/BCM_hinten_G1_VR12 · DSN BCM_hinten/BCM_hinten_G1_VR12
+12-18 19:24:42.037 I/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=6710cedd]   📦 数据家族分派 → Hinterachslenkung（家族 Hinterachslenkung（无识别串/件号命中，取首候选））
+12-18 19:24:42.038 W/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=Hinterachslenkung][trace=6710cedd]   🧩 Hinterachslenkung 变体未识别（未识别（不自动兜底））—— 按 fail-closed 不加载编码块（不猜变体）
+12-18 19:24:42.040 W/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=Hinterachslenkung][trace=6710cedd]   ⚠ EPS(电动助力转向系统) 读取摘要：唯一读块 0，成功 0，失败 0，取消 0，未执行 0；编码块 0/0；身份记录 0/0
+12-18 19:24:42.115 W/Capacitor/Console(21588): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=Hinterachslenkung][trace=6710cedd]   🧩 Hinterachslenkung 身份或变体未确认 —— 保持未识别，不落定默认变体
