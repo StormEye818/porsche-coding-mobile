@@ -13,10 +13,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readModuleIdentity } from '../src/module-identity-read.js';
 import { sweepPlan } from '../src/sweep.js';
+import { ProtocolResolver, protocolHints } from '../src/protocol-resolver.js';
 import {
   addressNeedsProbe,
-  resolveDiagnosticFamily,
-  resolveProbeFamily,
   tableUniqueAddress,
 } from '../src/routing-evidence.js';
 
@@ -59,18 +58,17 @@ function ok(name, condition, detail = '') {
     tableUniqueAddress({ tx: 0x0712, rx: 0x077C }, plan) === null);
 
   const epsModules = ['Hinterachslenkung', 'Steering_Control_Unit'];
-  const epsFamily = resolveDiagnosticFamily({
-    tx: 0x0712,
-    rx: 0x077C,
+  const epsHints = protocolHints({
     modules: epsModules,
     moduleFamily: readJson('data/module-family.json'),
   });
   const probeFnAt = appSource.indexOf('function probeChainFor');
   const probeFn = probeFnAt >= 0 ? appSource.slice(probeFnAt, probeFnAt + 240) : '';
   const epsProbeFrame = (/return \['([0-9A-F]+)'\];\s*\/\/ UDS/.exec(probeFn) || [])[1] || '';
-  ok('#13 0x0e45 的两个具体候选均指向 UDS，候选链发送原厂 221409 探测帧',
-    epsFamily.family === 'uds' && epsProbeFrame === '221409',
-    JSON.stringify({ family: epsFamily.family, frame: epsProbeFrame }));
+  ok('#13 0x0e45 静态提示 UDS 优先，候选链发送原厂 221409 探测帧',
+    epsHints.order[0] === 'uds' && epsHints.hints[0]?.confidence === 'hint'
+      && epsProbeFrame === '221409',
+    JSON.stringify({ order: epsHints.order, hints: epsHints.hints, frame: epsProbeFrame }));
 
   const directPlan = { bindDirect: true, pairs: [{ tx: '0x0712', rx: '0x077C' }] };
   const directCandidate = { tx: 0x0712, rx: 0x077C, state: 'candidate' };
@@ -106,92 +104,128 @@ function ok(name, condition, detail = '') {
     family: 'kwp',
     command: '1A9F',
     raw: '7E8 5A 9F 50 32 30 30',
+    protocol: 6,
   };
 
-  const online = resolveDiagnosticFamily({
-    tx: 0x07E0,
-    rx: 0x07E8,
-    bootstrap,
+  const dmeHints = protocolHints({
     modules: dmeModules,
     moduleFamily,
   });
-  ok('#14 当前地址的 1A9F→5A9F 正响应优先于模块统计多数',
-    online.family === 'kwp' && online.source === 'identity-bootstrap',
-    JSON.stringify({ family: online.family, source: online.source }));
+  ok('#14 多个冲突候选模块不按记录总数投票，只保留默认 KWP→UDS 顺序',
+    dmeHints.order[0] === 'kwp' && dmeHints.hints.length === 0
+      && dmeHints.mixed === true && !Object.hasOwn(dmeHints, 'family'),
+    JSON.stringify(dmeHints));
 
-  const probeOnline = resolveProbeFamily({
+  const seedCalls = [];
+  const seeded = new ProtocolResolver({
+    address: () => ({ tx: 0x07e0, rx: 0x07e8, canProtocol: 6 }),
+    flowControlPath: () => 'mode1',
+    async sendIdentity(command) {
+      seedCalls.push(command);
+      return { body: [0x5A, 0x9F, 0x50, 0x32, 0x30, 0x30] };
+    },
+    async applyFlowControlPairFallback() {
+      return { ok: true };
+    },
+  });
+  ok('#14 精确作用域的 1A9F→5A9F 自检证据可写入 resolver 种子',
+    seeded.seed(bootstrap) === true);
+  const online = await seeded.resolve({
     tx: 0x07e0,
     rx: 0x07e8,
-    bootstrap,
-    callerFamily: 'uds',
-    modules: dmeModules,
-    moduleFamily,
+    canProtocol: 6,
+    hints: { order: ['uds', 'kwp'] },
+    timeoutMs: 100,
   });
-  ok('#14 候选探测的地址匹配正响应也优先于探测前传入的统计族',
-    probeOnline.family === 'kwp' && probeOnline.source === 'identity-bootstrap',
-    JSON.stringify({ family: probeOnline.family, source: probeOnline.source }));
+  ok('#14 当前地址的在线正响应证据优先于冲突静态提示',
+    online.family === 'kwp' && online.evidenceType === 'cache'
+      && online.cacheHit === true
+      && JSON.stringify(seedCalls) === '["1A9F"]',
+    JSON.stringify({ online, calls: seedCalls }));
 
-  const unrelated = resolveDiagnosticFamily({
-    tx: 0x0710,
-    rx: 0x077A,
-    bootstrap,
-    modules: dmeModules,
-    moduleFamily,
+  const unrelated = new ProtocolResolver({
+    address: () => ({ tx: 0x0710, rx: 0x077a, canProtocol: 6 }),
+    flowControlPath: () => 'mode1',
+    async sendIdentity() { throw new Error('must not send'); },
   });
-  ok('#14 不同地址的自检证据不得串用；混合候选统计不得猜 UDS',
-    unrelated.family === null && unrelated.source === 'module-stats-mixed',
-    JSON.stringify({ family: unrelated.family, source: unrelated.source }));
+  ok('#14 不同地址的连接自检证据不得串用',
+    unrelated.seed(bootstrap) === false);
 
-  const udsOnly = resolveDiagnosticFamily({
+  const udsOnly = protocolHints({
     modules: ['BV_ECM_UDS'],
     moduleFamily,
   });
-  const kwpOnly = resolveDiagnosticFamily({
+  const kwpOnly = protocolHints({
     modules: ['DME_BDE_Continental'],
     moduleFamily,
   });
-  ok('#14 单一族候选仍按记录统计定族，不把 981 DME 整体硬编码为 KWP',
-    udsOnly.family === 'uds' && kwpOnly.family === 'kwp',
-    JSON.stringify({ uds: udsOnly.family, kwp: kwpOnly.family }));
+  ok('#14 单族候选只排序探测，仍不输出最终协议族',
+    udsOnly.order[0] === 'uds' && kwpOnly.order[0] === 'kwp'
+      && !Object.hasOwn(udsOnly, 'family') && !Object.hasOwn(kwpOnly, 'family'),
+    JSON.stringify({ uds: udsOnly.order, kwp: kwpOnly.order }));
 
-  const explicitUds = resolveDiagnosticFamily({
+  const explicitUds = protocolHints({
     modules: ['DME_BDE_Continental'],
     moduleFamily,
     readSid: 0x22,
     items: [{ readSid: 0x22 }],
   });
-  ok('#14 显式 UDS 记录优先于冲突的模块统计，不被统计里的 KWP 覆盖',
-    explicitUds.family === 'uds' && explicitUds.source === 'read-sid'
-      && explicitUds.moduleStats.family === 'kwp',
-    JSON.stringify({ family: explicitUds.family, source: explicitUds.source, moduleStats: explicitUds.moduleStats }));
+  ok('#14 显式 UDS 记录只调整探测顺序，不产生最终裁决',
+    explicitUds.order[0] === 'uds'
+      && explicitUds.hints[0]?.confidence === 'hint'
+      && explicitUds.moduleStats.kwp > explicitUds.moduleStats.uds,
+    JSON.stringify(explicitUds));
 
-  const explicitKwp = resolveDiagnosticFamily({
+  const explicitKwp = protocolHints({
     modules: ['BV_ECM_UDS'],
     moduleFamily,
     readSid: 0x21,
   });
-  ok('#14 显式 KWP 记录同样优先于冲突的模块统计',
-    explicitKwp.family === 'kwp' && explicitKwp.source === 'read-sid'
-      && explicitKwp.moduleStats.family === 'uds',
-    JSON.stringify({ family: explicitKwp.family, source: explicitKwp.source, moduleStats: explicitKwp.moduleStats }));
+  ok('#14 显式 KWP 记录同样只提供顺序提示',
+    explicitKwp.order[0] === 'kwp'
+      && explicitKwp.hints[0]?.confidence === 'hint'
+      && explicitKwp.moduleStats.uds > explicitKwp.moduleStats.kwp,
+    JSON.stringify(explicitKwp));
 
-  ok('#14 app 在 probe 与 enterSystem 两处都传入 coder.identityBootstrap',
-    (appSource.match(/bootstrap:\s*coder\.identityBootstrap/g) || []).length >= 2);
+  ok('#14 app 只使用 protocolHintsFor/readModuleIdentity，不再直接产生静态 family',
+    /function protocolHintsFor\(/.test(appSource)
+      && !/function familyDecisionFor\(/.test(appSource)
+      && !/function familyFor\(/.test(appSource)
+      && !/resolveDiagnosticFamily|resolveProbeFamily/.test(appSource));
 }
 
 // ── #14: bounded protocol probe when no family evidence exists ─────────────
 {
   const makeCoder = (handler) => {
     const calls = [];
-    return {
+    const coder = {
       calls,
+      tx: 0x7e0,
+      rx: 0x7e8,
+      protocol: 6,
       identByCmd: {},
       lastIdent: '',
       async uds(command) {
         calls.push(command);
         return handler(command);
       },
+      getProtocolResolver() {
+        if (!this.protocolResolver) {
+          this.protocolResolver = new ProtocolResolver({
+            address: () => ({
+              tx: this.tx,
+              rx: this.rx,
+              canProtocol: Number(this.protocol),
+            }),
+            flowControlPath: () => 'mode1',
+            sendIdentity: (command) => this.uds(command),
+            applyFlowControlPairFallback: async () => ({ ok: false }),
+          });
+        }
+        return this.protocolResolver;
+      },
     };
+    return coder;
   };
   const positive = (family) => {
     if (family === 'kwp') {
@@ -213,7 +247,7 @@ function ok(name, condition, detail = '') {
   ok('#14 无族证据时先做有界 KWP 身份探测，正响应后不再猜发 22F1A2',
     kwp.status === 'ok' && kwp.family === 'kwp'
       && JSON.stringify(kwpCoder.calls) === '["1A9F"]'
-      && kwp.dsn === 'P200',
+      && kwp.identity?.dsn === 'P200',
     JSON.stringify({ status: kwp.status, family: kwp.family, calls: kwpCoder.calls }));
 
   const udsCoder = makeCoder((command) => {
@@ -224,7 +258,7 @@ function ok(name, condition, detail = '') {
   ok('#14 KWP 探测无匹配正响应时只再试一次 UDS 22F1A2',
     uds.status === 'ok' && uds.family === 'uds'
       && JSON.stringify(udsCoder.calls) === '["1A9F","22F1A2"]'
-      && uds.dsn === '050018',
+      && uds.identity?.dsn === '050018',
     JSON.stringify({ status: uds.status, family: uds.family, calls: udsCoder.calls }));
 
   const neitherCoder = makeCoder(() => nrc(0x11));

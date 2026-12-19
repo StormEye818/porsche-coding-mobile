@@ -275,7 +275,15 @@ export class LinkDoctor {
         locked = p;
         // 只保存可用于身份读取的正响应证据；7F/NRC 仅说明协议有回应，不能当 VIN 地址证据。
         if (/5A\s*9F/i.test(r)) {
-          this.identityBootstrap = { tx: 0x7E0, rx: 0x7E8, family: 'kwp', command: '1A9F', raw: r, protocol: p };
+          this.identityBootstrap = {
+            tx: 0x7E0,
+            rx: 0x7E8,
+            family: 'kwp',
+            command: '1A9F',
+            raw: r,
+            protocol: p,
+            source: 'link-doctor',
+          };
         }
         break;
       }

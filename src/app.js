@@ -15,7 +15,7 @@
 import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
 import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
-import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfReadSid, familyOfItems } from './coder.js';
+import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
 import { decodePhysical, rawFieldBytes } from './value-codec.js';
@@ -50,10 +50,9 @@ import { verifyWriteBehaviorRuntime } from './write-runtime-proof.js';
 import { setRoutineGateItems, assertDrivableRoutine } from './routine-gate.js';
 import {
   addressNeedsProbe,
-  resolveDiagnosticFamily,
-  resolveProbeFamily,
   tableUniqueAddress,
 } from './routing-evidence.js';
+import { protocolHints } from './protocol-resolver.js';
 
 // 地址探测指令（已逆，见 ECU-ADDRESSING-20261019.md §8）
 // sel=blockKey → 探测命令，用响应 flags 消歧候选地址
@@ -434,21 +433,16 @@ const ECU_ADDR = {
 };
 
 /**
- * 会话流家族 —— 通用规则（任务清单⑤ / RE-FLOWSPEC §6，零特判）：
- *   KWP 流=10 89 直接建会话（不发 10 03）；UDS 流=10 03（§1.3「另含」）。
- *   信号（全部数据驱动，按优先级收集）：
- *     ① 记录 SID 字段（readSid / 记录集多数）—— §6 分派键；
- *     ② 目标模块记录统计（data/module-family.json，由 data/models 全量记录生成）；
- *     ③ 寻址表行 proto（SYS_DATA proto 0x01=KWP 0x03=UDS，RE-MODELADDR §2.1）。
- *   合并：任一信号=KWP → 'kwp'（10 89 主会话全库×4 两族通用零错，§1.3）；
- *   全部信号=UDS → 'uds'；无信号 → null（按规格未覆盖，走 10 89 同形）。
+ * Static record/module signals are probe-order hints only. The final family is
+ * assigned exclusively after ProtocolResolver receives an exact online
+ * positive response for the current connection/protocol/tx/rx scope.
  */
-function familyDecisionFor(label, tx = null, {
+function protocolHintsFor(label, tx = null, {
   rx = null,
   readSid = null,
   items = null,
   modules = null,
-  bootstrap = null,
+  moduleFamily: familyStats = null,
 } = {}) {
   // ② 模块记录统计：优先显式模块集（进模块流），无则按 label→sysId→模块反查
   // ★ 2026-11-11 原厂对齐（CODE-AUDIT §4.2 偏离④）：删除 `N.includes(k)||k.includes(N)` 的
@@ -467,22 +461,15 @@ function familyDecisionFor(label, tx = null, {
   //    但 DME 是 KWP —— coding-v2 里 DME_BDE_Continental 39 条全是 readSid=0x21/0x3B，
   //    module-family.json 也是 kwp 4104 : uds 324。说明表 A 行的 proto 字段不可靠：
   //    同一 tx 会命中多行、proto 混杂，先命中的那条就决定了结果。
-  //    删掉后：连接阶段无信号 → family=null → 走 10 89（对 DME 正确）；
-  //    进模块阶段由 ②（模块记录统计，43/47 模块有确定答案）定族。
+  //    此类信息只能给探测顺序提示，不能产生最终 family。
   void tx;
-  return resolveDiagnosticFamily({
-    tx,
-    rx,
-    bootstrap,
+  void rx;
+  return protocolHints({
     readSid,
     items,
     modules: mods,
-    moduleFamily: typeof moduleFamily !== 'undefined' ? moduleFamily : null,
+    moduleFamily: familyStats || (typeof moduleFamily !== 'undefined' ? moduleFamily : null),
   });
-}
-
-function familyFor(label, tx = null, opts = {}) {
-  return familyDecisionFor(label, tx, opts).family;
 }
 
 // ★ 2026-11-05 终审③：地址缓存/手工兜底退役 —— 参考诊断仪 每次进模块新鲜解析
@@ -755,18 +742,10 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         }
         return null;
       }
-      const famDecision = resolveProbeFamily({
-        tx: p.tx,
-        rx: p.rx,
-        bootstrap: coder.identityBootstrap,
-        callerFamily: opts.family,
-        modules: opts.modules,
-        moduleFamily: typeof moduleFamily !== 'undefined' ? moduleFamily : null,
-      });
-      const fam = famDecision.family;
-      if (fam && famDecision.bootstrap) {
-        note(`协议族=${fam}（连接自检 ${famDecision.bootstrap.command || '身份帧'} 正响应，地址匹配）`);
-      }
+      // Static signals only select the address-discovery probe shape. They do
+      // not produce a final protocol family and are never returned here.
+      const probeFamily = opts.hints?.hints?.[0]?.family
+        || (opts.family === 'kwp' || opts.family === 'uds' ? opts.family : null);
       // ★ 探针阶段只有「应答即绑」，不发身份帧；finish() 内不发任何帧。
       //   身份裁决在 enterSystem 之后按 cat=0x60 四帧 3E00→22F19E→22F1A2→1003 做。
       const finish = async (hit) => hit;
@@ -775,7 +754,7 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         // n==0：原厂 cbz 分支跳过探针循环，直接按请求键做链路层绑定（0 探针帧）。
         note(`ATSH/ATCRA OK → n=0 链路绑定（0 探针帧，原厂cbz 分支）`);
         return await finish({ tx: p.tx, rx: p.rx, cmd: '', ident: '', confidence: 'bound',
-          family: fam || null, requestKey: rk });
+          requestKey: rk });
       }
       if (!rk) {
         // 无请求键：绑定入参缺失 → fail-closed，绝不拿 CAN 当请求键凑一个。
@@ -783,7 +762,7 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         return null;
       }
       void probeCmd;
-      const cmds = probeChainFor(fam);
+      const cmds = probeChainFor(probeFamily);
       for (let ci = 0; ci < cmds.length; ci++) {
         const cmd = cmds[ci];
         // ★ 绑定入参 = 请求键；每候选仅 `probeChainFor` 的 1 帧，uxth==1 才算成功。
@@ -824,7 +803,7 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         });
         if (!result.ok) { note(`${cmd} → ${result.code}（无原生上报，不绑）`); continue; }
         return await finish({ tx: p.tx, rx: p.rx, cmd, ident: '', confidence: 'bound',
-          family: fam || null, requestKey: result.binding.requestKey, provable: PROVABLE_RUNTIME });
+          requestKey: result.binding.requestKey, provable: PROVABLE_RUNTIME });
       }
     } catch (e) { note(`异常 ${e.message || e}`); }
     return null;
@@ -1558,7 +1537,7 @@ $('btnForgetBt').onclick = () => {
  * ★ 2026-11-13 T03 D-4 两链口径（PRD v1.3 §5 D-4）：
  *   本函数是**展示层**校验（app.js 内零调用点），只用于 UI 显示提醒，
  *   **绝不用于卡主链**。VIN 主链在 src/coder.js：
- *     · detectIdentityFamily.vinOf —— 原始 17 字节取法 + vinCharsetFilter()
+ *     · readVehicleIdentity.vin  —— 原始 17 字节取法
  *     · readVinByObd.vinOf         —— 同一 IsCharNum 过滤 + /[A-Za-z0-9]{17}/
  *   两链共用 `isCharNum`（原厂库 @0x7078 的 [0-9A-Za-z]，含 I/O/Q 与小写），
  *   对 `WP0ZZZ98Z4L000IOQ1` 这类含 I/O/Q 的输入产出逐字节相同的判定。
@@ -1608,7 +1587,7 @@ async function autoSearch(opts = {}) {
     // 身份读取地址必须来自自检证据；进过其它模块后不能沿用其地址。
     const bootstrap = coder.identityBootstrap;
     if (bootstrap && Number.isInteger(bootstrap.tx) && Number.isInteger(bootstrap.rx)) {
-      await coder.setAddress(bootstrap.tx, bootstrap.rx, 'DME', { family: bootstrap.family || null });
+      await coder.setAddress(bootstrap.tx, bootstrap.rx, 'DME', { family: null });
     } else {
       if (coder.hasModuleAddress && !simMode) {
         toast('warn', '请先重新连接自检', '当前没有保存的身份读取地址，不能沿用其它 ECU 的地址读 VIN');
@@ -1617,19 +1596,23 @@ async function autoSearch(opts = {}) {
       // fresh 默认候选仅是适配层起点，不是“原厂固定 DME”规则。
       await coder.address();
     }
-    let family = bootstrap?.family || null;
-    let preflight = null;
-    if (!family) {
-      preflight = await coder.detectIdentityFamily();
-      for (const s of preflight.steps) log(`  ${s}`, 'info');
-      if (!preflight.family) {
-        toast('warn', '无法确定诊断协议族', '1A90 与 1003→22F190 均未得到匹配正响应；请手动选择车型');
-        return;
-      }
-      family = preflight.family;
+    const resolver = coder.getProtocolResolver();
+    if (bootstrap) resolver.seed(bootstrap);
+    const identityRead = await readModuleIdentity(coder, null, timeoutFor('SHORT'));
+    for (const line of identityRead.logs || []) log(`  · ${line}`, 'info');
+    for (const step of identityRead.attempts || []) {
+      if (!step.matched) log(`  · 身份探测 ${step.command} → ${step.status}`, 'warn');
     }
+    if (!identityRead.family || identityRead.identity?.status !== 'ok') {
+      toast('warn', '无法确定诊断协议族',
+        identityRead.family
+          ? '协议正响应已命中，但当前身份文本不完整；请手动选择车型'
+          : '1A9F 与 22F1A2 均未得到匹配正响应；请手动选择车型');
+      return;
+    }
+    const family = identityRead.family;
     coder.family = family;
-    const idn = await coder.readVehicleIdentity(family, preflight);
+    const idn = await coder.readVehicleIdentity(family);
     for (const s of idn.steps) log('  ' + s, 'info');
     let vin = idn.vin || '';
     // 主链读不到 VIN 时，补一条 OBD 广播读（21 09 05 → 09 02）。
@@ -3136,15 +3119,13 @@ async function enterSystem(sys) {
       log(`  ${sys.label} 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…`, 'info');
       // 首次进模块也要先加载家族统计，再决定探针族，不能首趟 null、次趟才正确。
       await ensureModuleFamily();
-      const enterDecision0 = familyDecisionFor(sys.label, addr?.tx ?? null, {
+      const enterHints0 = protocolHintsFor(sys.label, addr?.tx ?? null, {
         rx: addr?.rx ?? null,
         modules: sys.modules,
-        bootstrap: coder.identityBootstrap,
       });
-      const enterFamily0 = enterDecision0.family;
       const probed = await probeAddressFor(sys.label, addr?.probeCmd, {
         variantNames: varNames, modRecords: modRecs, modules: sys.modules, sys,
-        family: enterFamily0,
+        hints: enterHints0,
         otherLabels: (modelsCatalog?.models?.[currentModel]?.modules || []).map((m) => m.module),
       });
       if (probed) {
@@ -3180,60 +3161,62 @@ async function enterSystem(sys) {
   //   ⚠️ 2026-11-10：先确保模块记录统计已加载 —— 否则首次进模块 family 恒 null，
   //   UDS 模块会被当成「族未证」直接发 10 89（跳过 10 03），会话可能建不上。
   await ensureModuleFamily();
-  const enterDecision = familyDecisionFor(sys.label, addr.tx, {
+  const protocolHint = protocolHintsFor(sys.label, addr.tx, {
     rx: addr.rx,
     modules: sys.modules,
-    bootstrap: coder.identityBootstrap,
   });
-  let enterFamily = enterDecision.family;
-  if (enterDecision.bootstrap) {
-    log(`  · 协议族=${enterFamily}（连接自检 ${enterDecision.bootstrap.command || '身份帧'} 正响应，地址 0x${hx(addr.tx)}/0x${hx(addr.rx)} 匹配）`, 'info');
-  } else if (enterDecision.source === 'module-stats-mixed') {
-    log('  · 候选模块同时含 KWP/UDS，静态统计不定族；身份读取执行有界协议探测', 'info');
+  if (protocolHint.mixed) {
+    log('  · 候选模块同时含 KWP/UDS，静态统计只提示探测顺序，不产生最终协议族', 'info');
+  } else if (protocolHint.hints.length) {
+    log(`  · 静态协议提示：先试 ${protocolHint.hints[0].family.toUpperCase()}（仅排序，不作裁决）`, 'info');
   }
-  await coder.setAddress(addr.tx, addr.rx, sys.label, { family: enterFamily });
+  await coder.setAddress(addr.tx, addr.rx, sys.label, { family: null });
   coder.hasModuleAddress = true;  // 自动搜索不得把此地址误当成车辆身份读取地址
   coder.modelLabel = currentModel || null;   // 备份归属：防止跨车型恢复
-  // ★ 2026-11-13 T03-f seed/key 生产链：删掉 `simMode ? {verified:true}` 无条件短路，
-  //   **模拟与真车同走 writeProfileFor**（按车型/模块/地址/会话家族 4 项运行时证据 +
-  //   13 项写对齐行为实跑判定）。模拟模式不再自带「免验证」特权：写闸门只有一条路径。
-  //   coder.js:1087 的 setAddress 兜底（换地址后置 verified:false）保持不变。
-  await ensureRuntimeWriteProof();
-  coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
   // ★ 身份应答必须完整。空应答、传输失败或多帧截断都中止进入，不能用半包
   //   继续猜变体；真实错误保留给 UI/Logcat，禁止退化成变量引用错误。
-  const identityRead = await readModuleIdentity(coder, enterFamily, timeoutFor('SHORT'));
+  const identityRead = await readModuleIdentity(coder, protocolHint, timeoutFor('SHORT'));
+  for (const line of identityRead.logs || []) log(`  · ${line}`, 'info');
   if (Array.isArray(identityRead.attempts)) {
     for (const step of identityRead.attempts) {
-      log(`  · 协议族探测 ${step.text}`, step.matched ? 'info' : 'warn');
+      log(`  · 协议族探测 ${step.command} → ${step.status}${step.matched ? '（匹配正响应）' : ''}`,
+        step.matched ? 'info' : 'warn');
     }
   }
-  if (identityRead.status === 'ok' && identityRead.family && identityRead.family !== enterFamily) {
-    enterFamily = identityRead.family;
-    coder.family = enterFamily;
-    coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
-    log(`  ✅ 协议族探测确定 ${enterFamily.toUpperCase()}（${identityRead.identCmd} 匹配正响应）`, 'ok');
-  }
-  if (identityRead.status !== 'ok') {
+  if (!identityRead.family || identityRead.identity?.status !== 'ok') {
     state.identityUnresolved = true;
     state.identityVerdict = {
       verdict: identityRead.status,
       text: '',
-      error: identityRead.error,
+      error: identityRead.identity?.error || {
+        kind: identityRead.status,
+        message: identityRead.family ? '身份文本为空' : '无法确定协议族',
+      },
     };
     state.currentAddr = null;
     coder.hasModuleAddress = false;
-    const why = identityReadFailureMessage(identityRead);
+    coder.family = null;
+    const why = identityRead.family
+      ? identityReadFailureMessage(identityRead.identity)
+      : identityReadFailureMessage(identityRead);
     log(`  ❌ ${why}`, 'err');
-    if (identityRead.error?.raw) {
-      log(`  · 身份原始应答：${identityRead.error.raw}`, 'warn');
+    if (identityRead.identity?.error?.raw) {
+      log(`  · 身份原始应答：${identityRead.identity.error.raw}`, 'warn');
     }
     hideLoading();
     toast('err', `${sys.label} 身份读取失败`, why);
     return false;
   }
+  const enterFamily = identityRead.family;
+  coder.family = enterFamily;
+  // ★ 2026-11-13 T03-f seed/key 生产链：模拟与真车同走 writeProfileFor。
+  await ensureRuntimeWriteProof();
+  coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
+  log(`  ✅ 在线正响应确定 ${enterFamily.toUpperCase()}`
+    + `（${identityRead.identity.identCmd}，来源 ${identityRead.evidenceType}`
+    + `${identityRead.cacheHit ? ' / 作用域缓存命中' : ''}）`, 'ok');
   {
-    const dsn = identityRead.dsn;
+    const dsn = identityRead.identity.dsn;
     if (dsn && identTextMatch(dsn, sys.label, varNames, modRecs, sys.modules)) {
       log(`  ✅ 身份文本匹配（识别串「${dsn.slice(0, 24)}」）`, 'ok');
       // 阶段 B：模拟车的身份文本匹配只升证据说明，不改 state/provable —— 不冒充真车 R 级。

@@ -40,6 +40,7 @@ import {
 import { timeoutFor, KEEPALIVE_MS, MAX_PENDING_MS } from './comm-timeouts.js';
 import { needsSegmentation } from './isotp-tx.js';
 import { assertDrivableRoutine } from './routine-gate.js';
+import { createCoderProtocolResolver } from './protocol-resolver.js';
 
 // ═══════════════════════════════════════════════════════════════
 //  7F <sid> 78（responsePending）的默认边界与实验续等参数
@@ -486,7 +487,7 @@ export function isCharNum(c) {
 
 /**
  * 按 IsCharNum 语义过滤文本：只保留 [0-9A-Za-z]，其余字节（含空白/控制符）丢弃。
- * 主链 detectIdentityFamily.vinOf 与 OBD 链 readVinByObd.vinOf 共用。
+ * 主链 readVehicleIdentity 与 OBD 链 readVinByObd.vinOf 共用。
  * @param {string} text 原始文本
  * @returns {string} 仅含字母数字的文本
  */
@@ -691,6 +692,8 @@ export class Coder {
     // ★ 会话流家族（RE-FLOWSPEC §6/§7 + 任务清单⑤）：KWP 流=10 89 直接建会话（不发 10 03），
     //   UDS 流=10 03。分派键=编码记录 SID 对/ECU 模板（非识别串）。null=家族未证（按规格未覆盖）。
     this.family = family;         // 'kwp' | 'uds' | null
+    this.identityBootstrap = null;
+    this.protocolResolver = null;
     // ★ 2026-11-13 T03-f：删除 `mock ? {verified:true} : ...` 无条件放行。
     //   构造期一律 `verified:false`；模拟与真车同走 app.writeProfileFor 授予。
     //   用同一对象引用作「未被显式赋值」哨兵：任何 `c.diagProfile = {...}` 显式
@@ -871,6 +874,14 @@ export class Coder {
     if (r?.ok) this.fcPath = 'pair';
     this._say(`  流控生效判定 → 模式1未生效，尝试自定义流控地址对（${r?.pair || '无回执'}）`);
     return r;
+  }
+
+  /** One scoped online protocol resolver per live Coder connection. */
+  getProtocolResolver() {
+    if (!this.protocolResolver) {
+      this.protocolResolver = createCoderProtocolResolver(this);
+    }
+    return this.protocolResolver;
   }
 
   /**
@@ -1253,52 +1264,35 @@ export class Coder {
    *      这属于明确标注的适配层保守路径，不宣称覆盖原厂全部分支。
    *   ⚠️ `22 14 0A` 支链触发条件按规格未覆盖 —— 不发。
    */
-  /**
-   * fresh 自动搜索的适配层定族前言（不是原厂额外帧序）：
-   * 只在当前已验证地址上尝试 1A90，失败后尝试 1003→22F190；
-   * 只接受匹配 rx 的 5A90/5003+62F190，NRC/NO DATA/错 ID 均不定族。
-   */
+  /** Compatibility wrapper: family comes only from the shared resolver. */
   async detectIdentityFamily() {
-    const out = { family: null, vin: '', vinSrc: '', steps: [] };
-    // ★ 2026-11-13 T03 D-4：主链保持**原始 17 字节取法**（不套 ISO 3779 正则），
-    //   只用同一个 IsCharNum 原语过滤字符集；OBD 链 readVinByObd 用同一原语 +
-    //   /[A-Za-z0-9]{17}/，两链对同一 VIN 输入判定逐字节相同。
-    const ascii = (arr) => arr.filter((c) => c !== 0)
-      .map((c) => String.fromCharCode(c)).join('');
-    const vinCharNumText = (arr) => vinCharsetFilter(ascii(arr));
-    // mock 不再无条件放行：模拟适配器同样按回帧 ID 校验（帧头由 mock 的
-    // address.rx 生成，与 this.rx 一致时通过；错址照样判死）。
-    const rxOk = (raw) => {
-      const ids = [...new Set(frameIdsOf(raw || ''))];
-      return !ids.length || ids.every((id) => id === this.rx);
+    const resolved = await this.getProtocolResolver().resolve({
+      tx: this.tx,
+      rx: this.rx,
+      canProtocol: Number(this.protocol),
+      hints: null,
+      timeoutMs: timeoutFor('SHORT'),
+    });
+    const identityComplete = resolved.family
+      && resolved.identity?.status === 'ok'
+      && !!resolved.identity?.dsn;
+    const out = {
+      family: identityComplete ? resolved.family : null,
+      vin: '',
+      vinSrc: '',
+      steps: [...(resolved.logs || [])],
     };
-    const vinOf = (body, start) => {
-      const v = vinCharNumText(Array.from(body || []).slice(start, start + 17));
-      return v.length >= 11 ? v : '';
+    if (!identityComplete) {
+      out.steps.push('协议族或当前身份不完整，停止后续车辆识别');
+      return out;
+    }
+    const identity = await this.readVehicleIdentity(resolved.family);
+    return {
+      ...out,
+      vin: identity.vin || '',
+      vinSrc: identity.vinSrc || '',
+      steps: [...out.steps, ...(identity.steps || [])],
     };
-    try {
-      const r = await this.uds('1A90', timeoutFor('SHORT'));
-      const b = Array.from(r.body || []);
-      out.steps.push(`1A90 → ${b.map((x) => x.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
-      if (rxOk(r.raw) && b[0] === 0x5a && b[1] === 0x90) {
-        const vin = vinOf(b, 2);
-        if (vin) return { ...out, family: 'kwp', vin, vinSrc: '1A90' };
-      }
-    } catch (e) { out.steps.push(`1A90 → ${e.message}`); }
-    try {
-      const s = await this.uds('1003', timeoutFor('SHORT'));
-      const sb = Array.from(s.body || []);
-      out.steps.push(`1003 → ${sb.map((x) => x.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
-      if (!rxOk(s.raw) || sb[0] !== 0x50 || sb[1] !== 0x03) return out;
-      const r = await this.uds('22F190', timeoutFor('SHORT'));
-      const b = Array.from(r.body || []);
-      out.steps.push(`22F190 → ${b.map((x) => x.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
-      if (rxOk(r.raw) && b[0] === 0x62 && b[1] === 0xf1 && b[2] === 0x90) {
-        const vin = vinOf(b, 3);
-        if (vin) return { ...out, family: 'uds', vin, vinSrc: '22F190' };
-      }
-    } catch (e) { out.steps.push(`UDS 定族 → ${e.message}`); }
-    return out;
   }
 
   async readVehicleIdentity(family = this.family, preflight = null) {
@@ -1397,7 +1391,7 @@ export class Coder {
     //   = [0-9A-Za-z]，**含 I/O/Q 与小写**。ISO 3779 的 I/O/Q 排除只是展示层约定，
     //   不是原厂取 VIN 的规则；旧 VIN_RE /[A-HJ-NPR-Z0-9]{17}/ 会把
     //   `WP0ZZZ98Z4L000IOQ1` 这类含 I/O/Q 的合法串整条拒掉，与主链
-    //   detectIdentityFamily 的「原始 17 字节取法」判定不一致（D-4 两链须逐字节相同）。
+    //   readVehicleIdentity 的「原始 17 字节取法」判定不一致（D-4 两链须逐字节相同）。
     //   现在两链共用 vinCharsetFilter() + 同一个 VIN_RE，字符集判定必然一致。
     const VIN_RE = /[A-Za-z0-9]{17}/;
     const vinOf = (body, hdr) => {

@@ -9,6 +9,7 @@ import { Coder } from '../src/coder.js';
 import { WRITE_ALIGNMENT, evaluateWriteAlignmentChecks } from '../src/write-alignment.js';
 import { makeResolverProvider } from '../src/seedkey-resolver.js';
 import { makeProvider } from '../src/seedkey.js';
+import { readModuleIdentity } from '../src/module-identity-read.js';
 
 let pass = 0;
 const ok = (name, condition, detail = '') => {
@@ -50,31 +51,43 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
   tx: 0x7e0, rx: 0x7e8, ecuName: 'DME', verbose: false,
 });
 
-// fresh KWP：1A90 的正响应必须能定族并保留 VIN。
+// fresh KWP：唯一在线正响应 1A9F→5A9F 才能定族。
 {
-  const c = coderFor({ '1A90': isoTp('7E8', `5A 90 ${vinHex}`) });
-  const r = await c.detectIdentityFamily();
-  ok('fresh KWP 由 5A90 定族并读取 VIN', r.family === 'kwp' && r.vin === vin, r.vinSrc);
+  const c = coderFor({ '1A9F': isoTp('7E8', '5A 9F 44 4D 45') });
+  const r = await readModuleIdentity(c, null, 100);
+  ok('fresh KWP 由 1A9F→5A9F 精确正响应定族',
+    r.family === 'kwp' && r.identity?.dsn === 'DME'
+      && JSON.stringify(c.elm.calls) === '["1A9F"]',
+    JSON.stringify({ family: r.family, calls: c.elm.calls }));
 }
 
-// fresh UDS：KWP 失败后，必须严格按 1003→22F190 定族。
+// fresh UDS：KWP 失败后，只以 22F1A2→62F1A2 精确正响应定族。
 {
   const c = coderFor({
-    '1A90': '7E8 03 7F 1A 11',
-    '1003': '7E8 02 50 03',
-    '22F190': isoTp('7E8', `62 F1 90 ${vinHex}`),
+    '1A9F': '7E8 03 7F 1A 11',
+    '22F1A2': isoTp('7E8', '62 F1 A2 30 35 30 30 31 38'),
   });
-  const r = await c.detectIdentityFamily();
-  ok('fresh UDS 由 5003+62F190 定族', r.family === 'uds' && r.vin === vin);
-  ok('fresh UDS 探测顺序为 1A90→1003→22F190',
-    c.elm.calls.join(',') === '1A90,1003,22F190', c.elm.calls.join(','));
+  const r = await readModuleIdentity(c, null, 100);
+  ok('fresh UDS 由 22F1A2→62F1A2 精确正响应定族',
+    r.family === 'uds' && r.identity?.dsn === '050018');
+  ok('fresh UDS 探测顺序为 1A9F→22F1A2',
+    c.elm.calls.join(',') === '1A9F,22F1A2', c.elm.calls.join(','));
 }
 
 // 错 CAN ID 即使内容像 VIN，也不能定族。
 {
-  const c = coderFor({ '1A90': isoTp('7E9', `5A 90 ${vinHex}`) }, { mock: false });
+  const c = coderFor({ '1A9F': isoTp('7E9', '5A 9F 44 4D 45') }, { mock: false });
+  const r = await readModuleIdentity(c, null, 100);
+  ok('错 CAN ID 不得定族', r.family === null && r.status === 'unknown_family');
+}
+
+// 协议头命中了，但没有完整身份文本时也不能进入后续读取。
+{
+  const c = coderFor({ '1A9F': isoTp('7E8', '5A 9F') });
   const r = await c.detectIdentityFamily();
-  ok('错 CAN ID 不得定族', r.family === null && !r.vin);
+  ok('协议头命中但身份文本为空时兼容入口仍 fail-closed',
+    r.family === null && r.vin === '' && JSON.stringify(c.elm.calls) === '["1A9F"]',
+    JSON.stringify({ result: r, calls: c.elm.calls }));
 }
 
 // preflight 已读 VIN 时，不重复发 VIN 请求；221102 同串 VIN 不得当车名。
@@ -273,6 +286,24 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
   await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /已声明支持的宽度/);
   ok('声明 provider 遇 3 字节 seed → 闸门提前拒发 key',
     !c.elm.calls.some((x) => /^270A/i.test(x)));
+}
+
+// 自动搜索与模块进入必须共用同一个 Coder-owned ProtocolResolver。
+{
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const autoAt = app.indexOf('async function autoSearch');
+  const autoEnd = app.indexOf('\n}\n', autoAt);
+  const autoBody = autoAt >= 0 ? app.slice(autoAt, autoEnd) : '';
+  const enterAt = app.indexOf('async function enterSystem');
+  const enterEnd = app.indexOf('\n}\n', enterAt);
+  const enterBody = enterAt >= 0 ? app.slice(enterAt, enterEnd) : '';
+  ok('autoSearch 使用唯一协议 resolver，不再依赖 detectIdentityFamily',
+    /getProtocolResolver\(\)/.test(autoBody)
+      && /readModuleIdentity\(coder/.test(autoBody)
+      && /!identityRead\.family\s*\|\|\s*identityRead\.identity\?\.status\s*!==\s*'ok'/.test(autoBody)
+      && !/coder\.detectIdentityFamily/.test(app));
+  ok('enterSystem 使用同一 readModuleIdentity/resolver 路径',
+    /readModuleIdentity\(coder,\s*protocolHint/.test(enterBody));
 }
 
 console.log(`\n===== 运行时安全回归：${pass} 通过 / 0 失败 =====`);
