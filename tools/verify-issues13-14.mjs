@@ -63,12 +63,13 @@ function ok(name, condition, detail = '') {
     moduleFamily: readJson('data/module-family.json'),
   });
   const probeFnAt = appSource.indexOf('function probeChainFor');
-  const probeFn = probeFnAt >= 0 ? appSource.slice(probeFnAt, probeFnAt + 240) : '';
-  const epsProbeFrame = (/return \['([0-9A-F]+)'\];\s*\/\/ UDS/.exec(probeFn) || [])[1] || '';
-  ok('#13 0x0e45 静态提示 UDS 优先，候选链发送原厂 221409 探测帧',
+  const probeFn = probeFnAt >= 0 ? appSource.slice(probeFnAt, probeFnAt + 320) : '';
+  const probeFrame = (/return \['([0-9A-F]+)'\]/.exec(probeFn) || [])[1] || '';
+  ok('#13 0x0e45 静态提示 UDS 优先，但地址发现帧与协议族无关且固定为原厂 221409',
     epsHints.order[0] === 'uds' && epsHints.hints[0]?.confidence === 'hint'
-      && epsProbeFrame === '221409',
-    JSON.stringify({ order: epsHints.order, hints: epsHints.hints, frame: epsProbeFrame }));
+      && /function probeChainFor\s*\(\s*\)/.test(probeFn)
+      && probeFrame === '221409' && !/family/.test(probeFn),
+    JSON.stringify({ order: epsHints.order, hints: epsHints.hints, frame: probeFrame }));
 
   const directPlan = { bindDirect: true, pairs: [{ tx: '0x0712', rx: '0x077C' }] };
   const directCandidate = { tx: 0x0712, rx: 0x077C, state: 'candidate' };

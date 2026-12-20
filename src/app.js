@@ -519,7 +519,7 @@ function ecuAddrFromTable(label, sys) {
 // ★ 2026-11-05 终审①：EXT_ADDRS 手工地址表退役 —— 候选序=表行序（cands/candsAux）+探测族序。
 
 /**
- * 候选地址的探测帧（按协议族）—— **每候选 1 帧**，与 原厂`DriveLinksMode_1001` 一致。
+ * 候选地址的发现帧 —— **每候选 1 帧**，与 原厂 `DriveLinksMode_1001` 一致。
  *
  * 依据（.so 逐指令，RE-DISCOVERY-20261110 §1）：
  *   `0x18f4c/0x18f52 movw sl,#0x1409; movt sl,#0xff00` → 发现帧 `0xFF001409`(22 14 09)；
@@ -531,19 +531,15 @@ function ecuAddrFromTable(label, sys) {
  *   （每族 2–3 帧：`221409`+`221102`、`1A9F`+`3E`、族未证三帧）。原厂每候选只 1 帧；
  *   ★ 第十阶段收口：绑定失败时按原厂 `0x18FE2` 补发一帧 `221102`（见 tryAddr），
  *   但补帧响应不作为绑定成功依据，仍跳过候选走枚举兜底。
- *   KWP 族的 1A 9F 有实车证据（DME 回 `5A 9F …`，且拒绝 `22 F1 A2`/`3E 00` 子功能）。
- *
  * ★ 2026-11-13 T03-a：这里只定义**探针阶段**的每候选发现帧。身份裁决阶段
  *   （cat=0x60 四帧 3E00→22F19E→22F1A2→1003）已移到进模块之后，不在此函数、
  *   也不在 finish() 里发帧。两阶段帧集分列，避免再出现「探针阶段多发 2 帧」的
  *   阶段错位（②-b 验收：期望四帧 vs 实发 diff=空、frameCountDiff=0）。
  *
- * @param {'kwp'|'uds'|null} family
  * @returns {string[]} 单帧数组（保持数组形状，调用方按顺序发）
  */
-function probeChainFor(family) {
-  if (family === 'kwp') return ['1A9F'];
-  return ['221409'];   // UDS 与族未证：原厂的全车系统一发现帧
+function probeChainFor() {
+  return ['221409'];   // DriveLinksMode_1001 的唯一候选发现帧
 }
 
 let probeAbort = false;
@@ -742,10 +738,6 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         }
         return null;
       }
-      // Static signals only select the address-discovery probe shape. They do
-      // not produce a final protocol family and are never returned here.
-      const probeFamily = opts.hints?.hints?.[0]?.family
-        || (opts.family === 'kwp' || opts.family === 'uds' ? opts.family : null);
       // ★ 探针阶段只有「应答即绑」，不发身份帧；finish() 内不发任何帧。
       //   身份裁决在 enterSystem 之后按 cat=0x60 四帧 3E00→22F19E→22F1A2→1003 做。
       const finish = async (hit) => hit;
@@ -762,7 +754,7 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         return null;
       }
       void probeCmd;
-      const cmds = probeChainFor(probeFamily);
+      const cmds = probeChainFor();
       for (let ci = 0; ci < cmds.length; ci++) {
         const cmd = cmds[ci];
         // ★ 绑定入参 = 请求键；每候选仅 `probeChainFor` 的 1 帧，uxth==1 才算成功。
