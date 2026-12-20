@@ -6,7 +6,8 @@
  * module-scoped rule evaluation, fail-closed ambiguity/metadata handling, and
  * the real 981 EPS response vectors.
  */
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -19,6 +20,7 @@ import {
 import { identityAdjudicate } from '../src/probe.js';
 import { pickFamilyByEvidence } from '../src/variant.js';
 import { decodeRawValue, encodePhysicalValue } from '../src/value-codec.js';
+import { resolveReferenceRoot } from './reference-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const readJson = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
@@ -103,6 +105,77 @@ ok('统计-107 个公式及分类',
     && STATS.formulaStatus?.textTable === 4
     && STATS.formulaStatus?.missingOrUnsupported === 34,
   JSON.stringify({ count: STATS.referencedFormulaCount, status: STATS.formulaStatus }));
+
+/* ── 1b. DSN physical module order and provenance ───────────────────────── */
+ok('统计-平台数与模块表物理行数',
+  STATS.platforms === 14 && STATS.moduleTableRows === 995,
+  JSON.stringify({ platforms: STATS.platforms, rows: STATS.moduleTableRows }));
+ok('generated sourceSha256 与 stats 同源',
+  /^[0-9a-f]{64}$/.test(String(RULES.sourceSha256 || ''))
+    && RULES.sourceSha256 === STATS.sourceSha256,
+  JSON.stringify({ rules: RULES.sourceSha256, stats: STATS.sourceSha256 }));
+
+const refRoot = resolveReferenceRoot();
+const dsnPath = refRoot ? join(refRoot, 'decoded', 'DSN.BIN') : null;
+if (dsnPath && existsSync(dsnPath)) {
+  const dsn = readFileSync(dsnPath);
+  const dsnSha = createHash('sha256').update(dsn).digest('hex');
+  ok('sourceSha256 等于 DSN.BIN 原始字节 SHA-256', RULES.sourceSha256 === dsnSha, dsnSha);
+
+  const parseModuleRows = (buf, off) => {
+    const rows = [];
+    let pos = off + 2;
+    while (pos + 9 <= buf.length) {
+      const nameLen = buf.readUInt16LE(pos + 1);
+      if (nameLen < 2 || pos + 3 + nameLen + 6 > buf.length) break;
+      const raw = buf.subarray(pos + 3, pos + 3 + nameLen);
+      if (raw[raw.length - 1] !== 0
+          || Array.from(raw.subarray(0, -1)).some((byte) => byte < 32 || byte >= 127)) break;
+      const name = raw.subarray(0, -1).toString('latin1');
+      rows.push({
+        name,
+        rowOffset: pos,
+        recPtr: `0x${buf.readUInt32LE(pos + 3 + nameLen).toString(16).toUpperCase()}`,
+      });
+      pos += 3 + nameLen + 6;
+    }
+    return rows;
+  };
+  const physicalTables = new Map();
+  let pos = 1;
+  for (let index = 0; index < 22; index += 1) {
+    const nameLen = dsn.readUInt16LE(pos + 1);
+    const platform = dsn.subarray(pos + 3, pos + 3 + nameLen - 1)
+      .toString('latin1').toUpperCase();
+    const payloadOff = dsn.readUInt32LE(pos + 3 + nameLen);
+    pos += 3 + nameLen + 4;
+    if (!payloadOff) continue;
+    const rows = physicalTables.get(platform) || [];
+    rows.push(...parseModuleRows(dsn, payloadOff));
+    physicalTables.set(platform, rows);
+  }
+
+  const orderBad = [];
+  const moduleKeyBad = [];
+  for (const [platform, rows] of physicalTables) {
+    const meta = RULES.moduleTables?.[platform];
+    if (JSON.stringify(meta?.moduleOrder || []) !== JSON.stringify(rows.map((row) => row.name))
+        || JSON.stringify(meta?.moduleRows || []) !== JSON.stringify(rows)) {
+      orderBad.push(platform);
+    }
+    const uniqueOrder = [...new Set(rows.map((row) => row.name))];
+    if (JSON.stringify(Object.keys(RULES.platforms?.[platform] || {}))
+        !== JSON.stringify(uniqueOrder)) {
+      moduleKeyBad.push(platform);
+    }
+  }
+  ok('每个平台 moduleOrder/moduleRows 与 DSN 物理表逐行一致',
+    orderBad.length === 0, orderBad.join(','));
+  ok('platforms[platform] 模块键按 DSN 首次物理顺序（非字母排序）',
+    moduleKeyBad.length === 0, moduleKeyBad.join(','));
+} else {
+  ok('DSN.BIN 可定位并核对 sourceSha256', false, 'reference root unavailable');
+}
 
 /* ── 2. Literal TEXTTABLE mappings are parsed generically ───────────────── */
 const fNein = RULES.formulas?.['0xA0000001'];

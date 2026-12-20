@@ -1,7 +1,8 @@
 {
- "schemaVersion": 2,
+ "schemaVersion": 3,
  "kind": "ident-rules",
  "source": "DSN.BIN（顶层索引→平台模块表→唯一物理记录→值集规则）",
+ "sourceSha256": "55e87f5aee37ac5e6a2566434c3e78b3cd3ce1fda86ce70fe9fda981d802291f",
  "selectorLayout": {
   "leadingPadding": "0..3 bytes, each 0x00",
   "selectorCount": "u8",
@@ -58012,483 +58013,6 @@
   }
  },
  "platforms": {
-  "918S": {
-   "Aero": [
-    "0x44F09"
-   ],
-   "Airbag": [
-    "0x44FE6"
-   ],
-   "AnzeigenDomaenenRechner": [
-    "0x4524B"
-   ],
-   "BCM_hinten": [
-    "0x4531A"
-   ],
-   "BCM_vorne": [
-    "0x45907"
-   ],
-   "BKE": [
-    "0x46511"
-   ],
-   "BKV": [
-    "0x469BC"
-   ],
-   "BMS2": [
-    "0x46AE6"
-   ],
-   "BV_AirCondiComprUDS": [
-    "0x46BD2"
-   ],
-   "BV_BatteChargContrModulUDS": [
-    "0x46C86"
-   ],
-   "BV_DriveMotorContrModulUDS_A01": [
-    "0x46F39"
-   ],
-   "CAN_CAN_Gateway": [
-    "0x47D4C"
-   ],
-   "EPB": [
-    "0x48350"
-   ],
-   "Getriebesteuerung_PDK": [
-    "0x4845E"
-   ],
-   "Hinterachslenkung": [
-    "0x486DE"
-   ],
-   "Kombiinstrument": [
-    "0x48850"
-   ],
-   "Lenkstockschalter": [
-    "0x48DA4"
-   ],
-   "Lenkstockschalter2": [
-    "0x48F20"
-   ],
-   "Lift_VA": [
-    "0x48FA8"
-   ],
-   "MED17_1_11": [
-    "0x490E5"
-   ],
-   "PASM_PADM": [
-    "0x49248"
-   ],
-   "PSM": [
-    "0x494FB"
-   ],
-   "RDK": [
-    "0x4967D"
-   ],
-   "SCHEINWERFER": [
-    "0x49778"
-   ],
-   "SCHEINWERFER_LED": [
-    "0x498F7"
-   ],
-   "Steering_Control_Unit": [
-    "0x49B9F"
-   ],
-   "TUER_VORNE": [
-    "0x49EA0"
-   ],
-   "Touchbedienfeld": [
-    "0x49DD9"
-   ],
-   "Waehlhebel": [
-    "0x4A089"
-   ]
-  },
-  "992": {
-   "BV_ActuaForExterNoiseUDS": [
-    "0x886DF"
-   ],
-   "BV_ActuaForStrucBorneSoundUDS": [
-    "0x80BBC"
-   ],
-   "BV_AdaptCruisContrUDS": [
-    "0x80D65"
-   ],
-   "BV_AerodContrUnitUDS": [
-    "0x80F1F"
-   ],
-   "BV_AirCondiComprSubUDS": [
-    "0x8896B"
-   ],
-   "BV_AirbaUDS": [
-    "0x81131"
-   ],
-   "BV_AllWheelContrUDS": [
-    "0x81351"
-   ],
-   "BV_AnaloClockUDS": [
-    "0x81509"
-   ],
-   "BV_AntenContrModulUDS": [
-    "0x8150A"
-   ],
-   "BV_BatteEnergContrModulUDS": [
-    "0x8896C"
-   ],
-   "BV_BatteJunctBoxUDS": [
-    "0x88AB3"
-   ],
-   "BV_BatteMonitContrModulUDS": [
-    "0x81684"
-   ],
-   "BV_BeameModulMatriHeadlLeftUDS": [
-    "0x88B7C"
-   ],
-   "BV_BeameModulMatriHeadlRightUDS": [
-    "0x88C44"
-   ],
-   "BV_BedienSG_vo_MSB": [
-    "0x817AD"
-   ],
-   "BV_Brake1UDS": [
-    "0x81A28"
-   ],
-   "BV_BrakeBoostUDS": [
-    "0x821DD"
-   ],
-   "BV_CamerSysteRearViewUDS": [
-    "0x82919"
-   ],
-   "BV_CatalHeatiUDS": [
-    "0x88D0D"
-   ],
-   "BV_CeiliLightModulUDS": [
-    "0x82A3C"
-   ],
-   "BV_CentrElectUDS": [
-    "0x82B06"
-   ],
-   "BV_CentrModulComfoSysteUDS": [
-    "0x83023"
-   ],
-   "BV_Charg1MobilDevicUDS": [
-    "0x8384A"
-   ],
-   "BV_ChassContrUDS": [
-    "0x8396B"
-   ],
-   "BV_ContrModulForSunroUDS": [
-    "0x8425C"
-   ],
-   "BV_ContrUnitDigitMatriLightUDS": [
-    "0x88DCD"
-   ],
-   "BV_ContrUnitForWiperMotorUDS": [
-    "0x84507"
-   ],
-   "BV_ContrUnitHandsOnDetecSteerWheelUDS": [
-    "0x88F36"
-   ],
-   "BV_ContrUnitLaneChangAssis2UDS": [
-    "0x84508"
-   ],
-   "BV_DCDCConveContrModulHVUDS": [
-    "0x88F37"
-   ],
-   "BV_DashBoardUDS": [
-    "0x8462E"
-   ],
-   "BV_DoorElectDriveSideUDS": [
-    "0x84CC5"
-   ],
-   "BV_DoorElectPasseSideUDS": [
-    "0x84DEA"
-   ],
-   "BV_DriveMotorContrModulUDS": [
-    "0x89086"
-   ],
-   "BV_DynamAssemMountUDS": [
-    "0x84F0F"
-   ],
-   "BV_ElectAdjusSteerColumUDS": [
-    "0x84FD4"
-   ],
-   "BV_ElectCharg2UDS": [
-    "0x896F0"
-   ],
-   "BV_ElectChargUDS": [
-    "0x897B6"
-   ],
-   "BV_ElectRoofContrUDS": [
-    "0x8509F"
-   ],
-   "BV_EnginContrModul1UDS": [
-    "0x73F1B"
-   ],
-   "BV_FreshAirBloweFrontUDS": [
-    "0x851B5"
-   ],
-   "BV_FrontAxleLiftSysteUDS": [
-    "0x85282"
-   ],
-   "BV_FrontSensoDriveAssisSysteUDS": [
-    "0x85448"
-   ],
-   "BV_GaragDoorOpeneContrModulUDS": [
-    "0x857E8"
-   ],
-   "BV_GatewUDS": [
-    "0x85903"
-   ],
-   "BV_GearShiftContrModulUDS": [
-    "0x85B2C"
-   ],
-   "BV_InforContrUnit1UDS": [
-    "0x85C48"
-   ],
-   "BV_InfotInterUDS": [
-    "0x898B1"
-   ],
-   "BV_LaneChangAssisUDS": [
-    "0x86210"
-   ],
-   "BV_LightContrLeft2UDS": [
-    "0x86336"
-   ],
-   "BV_LightContrRight2UDS": [
-    "0x865BB"
-   ],
-   "BV_MultiFunctSteerWheelContrModulUDS": [
-    "0x86843"
-   ],
-   "BV_NightVisioUDS": [
-    "0x86844"
-   ],
-   "BV_RearAxleSteerUDS": [
-    "0x86B33"
-   ],
-   "BV_RollContrSysteUDS": [
-    "0x8997B"
-   ],
-   "BV_SeatAdjusDriveSideUDS": [
-    "0x86D65"
-   ],
-   "BV_SeatAdjusPasseSideUDS": [
-    "0x86E32"
-   ],
-   "BV_Senso1WetDetecUDS": [
-    "0x86EFF"
-   ],
-   "BV_Senso2WetDetecUDS": [
-    "0x86F00"
-   ],
-   "BV_SoundSysteUDS": [
-    "0x86F01"
-   ],
-   "BV_SteerAssisUDS": [
-    "0x87158"
-   ],
-   "BV_SteerColumElectUDS": [
-    "0x87742"
-   ],
-   "BV_SteerColumLockiUDS": [
-    "0x87A54"
-   ],
-   "BV_TelemCommuUnitUDS": [
-    "0x87BBC"
-   ],
-   "BV_TelemDiagnContrUnitUDS": [
-    "0x89A3E"
-   ],
-   "BV_ThermManagUDS": [
-    "0x89B3D"
-   ],
-   "BV_TirePressMonit1UDS": [
-    "0x87DE7"
-   ],
-   "BV_TransContrModulUDS": [
-    "0x87FBA"
-   ],
-   "BV_ValveBlock1InDriveSideFrontSeatUDS": [
-    "0x8859D"
-   ],
-   "BV_ValveBlock1InPasseSideFrontSeatUDS": [
-    "0x8859E"
-   ],
-   "BV_VehicTrackSysteUDS": [
-    "0x8859F"
-   ],
-   "BV_WaterContrUnitUDS": [
-    "0x89CF8"
-   ]
-  },
-  "9X1": {
-   "ACC3": [
-    "0x1A166"
-   ],
-   "Airbag": [
-    "0x1A42E"
-   ],
-   "Allrad": [
-    "0x1A693"
-   ],
-   "BCM_hinten": [
-    "0x1A85E"
-   ],
-   "BCM_vorne": [
-    "0x1AE4B"
-   ],
-   "BKE": [
-    "0x1BA55"
-   ],
-   "BV_ActuaForStrucBorneSoundUDS": [
-    "0x1BF00"
-   ],
-   "BV_BatteEnergContrModulOBD": [
-    "0x27F60"
-   ],
-   "BV_BrakeBoostOBD": [
-    "0x27F61"
-   ],
-   "BV_BrakeOBD": [
-    "0x27F62"
-   ],
-   "BV_ContrUnitLaneChangAssis2UDS": [
-    "0x1C013"
-   ],
-   "BV_DriveMotorContrModulOBD": [
-    "0x27F63"
-   ],
-   "BV_ECM_UDS": [
-    "0x1C1D9"
-   ],
-   "BV_EnginContrModul1UDS": [
-    "0x23828"
-   ],
-   "BV_EnginContrModulOBD": [
-    "0x27F64"
-   ],
-   "BV_InforContrUnit1UDS": [
-    "0x1CD20"
-   ],
-   "BV_InforContrUnit1UDSDesay": [
-    "0x27E98"
-   ],
-   "BV_SoundSysteUDS": [
-    "0x1CF17"
-   ],
-   "BV_TVTunerUDS": [
-    "0x1D079"
-   ],
-   "BV_ThermManagOBD": [
-    "0x27F65"
-   ],
-   "BV_TransContrModulOBD": [
-    "0x27F66"
-   ],
-   "CAN_CAN_Gateway": [
-    "0x1D122"
-   ],
-   "DME_BDE_Continental": [
-    "0x1D77E"
-   ],
-   "EPB": [
-    "0x1E242"
-   ],
-   "ERA_GLONASS": [
-    "0x1E350"
-   ],
-   "ERA_GLONASS_VFA": [
-    "0x27DD6"
-   ],
-   "Frontkamera": [
-    "0x1E400"
-   ],
-   "Getriebesteuerung_PDK": [
-    "0x1EC75"
-   ],
-   "Head_Unit": [
-    "0x1EF80"
-   ],
-   "Hinterachslenkung": [
-    "0x1F164"
-   ],
-   "Kombiinstrument_MM": [
-    "0x1F381"
-   ],
-   "Lenkstockschalter": [
-    "0x1FBA8"
-   ],
-   "Lift_VA": [
-    "0x1FD7A"
-   ],
-   "Lift_VA_Gen2": [
-    "0x1FEB7"
-   ],
-   "MED17_1_11": [
-    "0x1FFA2"
-   ],
-   "PASM_PADM": [
-    "0x2049D"
-   ],
-   "PDC": [
-    "0x2083F"
-   ],
-   "PDCC_2": [
-    "0x20AD3"
-   ],
-   "PSM": [
-    "0x20C74"
-   ],
-   "RDK": [
-    "0x20ECD"
-   ],
-   "RDK3": [
-    "0x20FC8"
-   ],
-   "RaceApp": [
-    "0x20ECB"
-   ],
-   "Rueckfahrkamera_II": [
-    "0x211E0"
-   ],
-   "SCHEINWERFER": [
-    "0x21324"
-   ],
-   "SCHEINWERFER_LED": [
-    "0x214A3"
-   ],
-   "SWSG": [
-    "0x2228A"
-   ],
-   "Sitzsteuergeraet": [
-    "0x2174B"
-   ],
-   "Steering_Control_Unit": [
-    "0x21FC3"
-   ],
-   "TUER_HINTEN": [
-    "0x22772"
-   ],
-   "TUER_VORNE": [
-    "0x22B06"
-   ],
-   "TVTuner": [
-    "0x22CEF"
-   ],
-   "Verdeck_Synchronisation": [
-    "0x22E02"
-   ],
-   "Verdeck_Targa": [
-    "0x22EAF"
-   ],
-   "Verstaerker": [
-    "0x230BF"
-   ],
-   "Waehlhebel": [
-    "0x23223"
-   ],
-   "Zusatzinstrument": [
-    "0x2331F"
-   ]
-  },
   "9X6": {
    "9x6_ABS": [
     "0x3A869"
@@ -58514,11 +58038,11 @@
    "9x6_DME_M_5_2_2": [
     "0x3BF0C"
    ],
-   "9x6_Klima_GT": [
-    "0x3C240"
-   ],
    "9x6_Klimaanlage": [
     "0x3C15D"
+   ],
+   "9x6_Klima_GT": [
+    "0x3C240"
    ],
    "9x6_Kombi": [
     "0x3C2A1"
@@ -58576,351 +58100,6 @@
    ],
    "E1_pcm2_telefon": [
     "0x3DEB5"
-   ]
-  },
-  "9X7": {
-   "Dynamische_Aggregatelagerung": [
-    "0x3E680"
-   ],
-   "Getriebesteuerung_PDK": [
-    "0x3E6E9"
-   ],
-   "Head_Unit": [
-    "0x3E8AA"
-   ],
-   "TVTuner": [
-    "0x3E9E0"
-   ],
-   "Waehlhebel": [
-    "0x3EA8F"
-   ],
-   "_9x7_CDR24": [
-    "0x3FDE1"
-   ],
-   "_9x7_airbag": [
-    "0x3EB31"
-   ],
-   "_9x7_aws": [
-    "0x3EDF8"
-   ],
-   "_9x7_bde": [
-    "0x3EF32"
-   ],
-   "_9x7_bsg": [
-    "0x3F9D8"
-   ],
-   "_9x7_bug": [
-    "0x3FC72"
-   ],
-   "_9x7_dme_me78": [
-    "0x3FE6D"
-   ],
-   "_9x7_dme_me781": [
-    "0x40908"
-   ],
-   "_9x7_gateway": [
-    "0x40CE5"
-   ],
-   "_9x7_heck": [
-    "0x40EAD"
-   ],
-   "_9x7_klima": [
-    "0x41338"
-   ],
-   "_9x7_kombi": [
-    "0x41686"
-   ],
-   "_9x7_kurve": [
-    "0x42A32"
-   ],
-   "_9x7_lenk": [
-    "0x42AC0"
-   ],
-   "_9x7_park": [
-    "0x4324F"
-   ],
-   "_9x7_pas": [
-    "0x4330E"
-   ],
-   "_9x7_pasm": [
-    "0x43490"
-   ],
-   "_9x7_pcm2_amp": [
-    "0x43562"
-   ],
-   "_9x7_pcm2_cdc": [
-    "0x4372E"
-   ],
-   "_9x7_pcm2_gw": [
-    "0x437BF"
-   ],
-   "_9x7_pcm2_mmi": [
-    "0x4381B"
-   ],
-   "_9x7_pcm2_navi": [
-    "0x438C2"
-   ],
-   "_9x7_pcm2_tel": [
-    "0x4391F"
-   ],
-   "_9x7_pdc": [
-    "0x43A38"
-   ],
-   "_9x7_psm": [
-    "0x43AF9"
-   ],
-   "_9x7_ptm": [
-    "0x43FC9"
-   ],
-   "_9x7_rdk": [
-    "0x44068"
-   ],
-   "_9x7_sitz": [
-    "0x4420C"
-   ],
-   "_9x7_targa": [
-    "0x44299"
-   ],
-   "_9x7_tiptrnc_987": [
-    "0x44391"
-   ],
-   "_9x7_tiptrnc_997": [
-    "0x443ED"
-   ],
-   "_9x7_tiptrnc_C7": [
-    "0x44514"
-   ],
-   "_9x7_tuerb": [
-    "0x4460E"
-   ],
-   "_9x7_tuerf": [
-    "0x447FE"
-   ],
-   "_9x7_uhr": [
-    "0x449EE"
-   ],
-   "_9x7_vdst": [
-    "0x44AAF"
-   ]
-  },
-  "CAJUN": {
-   "ACC3": [
-    "0x28525"
-   ],
-   "Airbag": [
-    "0x287ED"
-   ],
-   "Allrad": [
-    "0x289C3"
-   ],
-   "BCM_hinten": [
-    "0x28BFB"
-   ],
-   "BCM_vorne": [
-    "0x28E62"
-   ],
-   "BKE": [
-    "0x29310"
-   ],
-   "BV_ActuaForStrucBorneSoundUDS": [
-    "0x296E1"
-   ],
-   "BV_BKE": [
-    "0x2960D"
-   ],
-   "BV_Charg1MobilDevicUDS": [
-    "0x30CCD"
-   ],
-   "BV_ContrUnitLaneChangAssis2UDS": [
-    "0x30D99"
-   ],
-   "BV_ECM20_FSI": [
-    "0x297F4"
-   ],
-   "BV_ECM30_GEN2_TNF": [
-    "0x29D18"
-   ],
-   "BV_ECM_UDS": [
-    "0x2A6F1"
-   ],
-   "BV_EnginContrModul1UDS": [
-    "0x3008F"
-   ],
-   "BV_EnginContrModulMacanIII": [
-    "0x30F49"
-   ],
-   "BV_FrontSensoDriveAssisSysteUDS": [
-    "0x30AAC"
-   ],
-   "BV_InforContrUnit1PAGUDS": [
-    "0x30B97"
-   ],
-   "BV_InforContrUnit1UDS": [
-    "0x2ABF4"
-   ],
-   "BV_InforContrUnit1UDSDesay": [
-    "0x32824"
-   ],
-   "BV_MediaPlayePosit1UDS": [
-    "0x2ADEB"
-   ],
-   "BV_ParkiAssisUDS": [
-    "0x32634"
-   ],
-   "BV_R4Evo4": [
-    "0x31C2F"
-   ],
-   "BV_RealTopView2": [
-    "0x2AE96"
-   ],
-   "BV_ReducContrModulPAGUDS": [
-    "0x30C32"
-   ],
-   "BV_ReducContrModulUDS": [
-    "0x2B103"
-   ],
-   "BV_SoundSysteUDS": [
-    "0x2B1FF"
-   ],
-   "BV_TVTunerUDS": [
-    "0x2B51B"
-   ],
-   "BV_TrailFunctUDS": [
-    "0x2B361"
-   ],
-   "BV_TransContrModulUDS": [
-    "0x2B3EB"
-   ],
-   "CAN_CAN_Gateway": [
-    "0x2B5C4"
-   ],
-   "DME_BDE_Continental": [
-    "0x2BC20"
-   ],
-   "EPB": [
-    "0x2BE26"
-   ],
-   "EPS": [
-    "0x2BF21"
-   ],
-   "ERA_GLONASS": [
-    "0x2C28D"
-   ],
-   "ERA_GLONASS_VFA": [
-    "0x32572"
-   ],
-   "ESP_Colorado": [
-    "0x2C33D"
-   ],
-   "Frontkamera": [
-    "0x2C677"
-   ],
-   "Head_Unit": [
-    "0x2CEEC"
-   ],
-   "Heckklappe": [
-    "0x2D0D0"
-   ],
-   "Kombiinstrument_MM": [
-    "0x2D2E4"
-   ],
-   "Kompass": [
-    "0x2D6E8"
-   ],
-   "Lenkstockschalter": [
-    "0x2D864"
-   ],
-   "PASM": [
-    "0x2D9E0"
-   ],
-   "PDC": [
-    "0x2DB80"
-   ],
-   "Quersperre": [
-    "0x2DCDC"
-   ],
-   "RDK3": [
-    "0x2DDEE"
-   ],
-   "Rueckfahrkamera_II": [
-    "0x2E006"
-   ],
-   "SCHEINWERFER": [
-    "0x2E14A"
-   ],
-   "SCHEINWERFER_LED": [
-    "0x2E2C9"
-   ],
-   "SWA2": [
-    "0x2EF25"
-   ],
-   "Sitzsteuergeraet": [
-    "0x2E571"
-   ],
-   "TUER_HINTEN": [
-    "0x2EFCA"
-   ],
-   "TUER_VORNE": [
-    "0x2F487"
-   ],
-   "TVTuner": [
-    "0x2F799"
-   ],
-   "Verstaerker": [
-    "0x2F8AC"
-   ],
-   "Zusatzheizung": [
-    "0x2FA10"
-   ],
-   "Zusatzinstrument": [
-    "0x2FB86"
-   ]
-  },
-  "CS1": {
-   "Airbag": [
-    "0x6C506"
-   ],
-   "BCM_hinten": [
-    "0x6C76B"
-   ],
-   "BCM_vorne": [
-    "0x6CD58"
-   ],
-   "BKE": [
-    "0x6D962"
-   ],
-   "BV_EnginContrModul1UDS": [
-    "0x70221"
-   ],
-   "CAN_CAN_Gateway": [
-    "0x6DE0D"
-   ],
-   "DME_BDE_Continental": [
-    "0x6E411"
-   ],
-   "Getriebesteuerung_PDK": [
-    "0x6EED5"
-   ],
-   "Kombiinstrument_MM": [
-    "0x6F1E0"
-   ],
-   "Lenkstockschalter": [
-    "0x6F751"
-   ],
-   "PSM": [
-    "0x6F923"
-   ],
-   "RDK": [
-    "0x6FB7A"
-   ],
-   "Steering_Control_Unit": [
-    "0x6FC75"
-   ],
-   "TUER_VORNE": [
-    "0x6FF3C"
-   ],
-   "Waehlhebel": [
-    "0x70125"
    ]
   },
   "E1": {
@@ -59064,6 +58243,131 @@
    ],
    "TVTuner": [
     "0x3A493"
+   ]
+  },
+  "9X7": {
+   "Dynamische_Aggregatelagerung": [
+    "0x3E680"
+   ],
+   "Getriebesteuerung_PDK": [
+    "0x3E6E9"
+   ],
+   "Head_Unit": [
+    "0x3E8AA"
+   ],
+   "TVTuner": [
+    "0x3E9E0"
+   ],
+   "Waehlhebel": [
+    "0x3EA8F"
+   ],
+   "_9x7_CDR24": [
+    "0x3FDE1"
+   ],
+   "_9x7_airbag": [
+    "0x3EB31"
+   ],
+   "_9x7_aws": [
+    "0x3EDF8"
+   ],
+   "_9x7_bde": [
+    "0x3EF32"
+   ],
+   "_9x7_bsg": [
+    "0x3F9D8"
+   ],
+   "_9x7_bug": [
+    "0x3FC72"
+   ],
+   "_9x7_dme_me78": [
+    "0x3FE6D"
+   ],
+   "_9x7_dme_me781": [
+    "0x40908"
+   ],
+   "_9x7_gateway": [
+    "0x40CE5"
+   ],
+   "_9x7_heck": [
+    "0x40EAD"
+   ],
+   "_9x7_klima": [
+    "0x41338"
+   ],
+   "_9x7_kombi": [
+    "0x41686"
+   ],
+   "_9x7_kurve": [
+    "0x42A32"
+   ],
+   "_9x7_lenk": [
+    "0x42AC0"
+   ],
+   "_9x7_park": [
+    "0x4324F"
+   ],
+   "_9x7_pas": [
+    "0x4330E"
+   ],
+   "_9x7_pasm": [
+    "0x43490"
+   ],
+   "_9x7_pcm2_amp": [
+    "0x43562"
+   ],
+   "_9x7_pcm2_cdc": [
+    "0x4372E"
+   ],
+   "_9x7_pcm2_gw": [
+    "0x437BF"
+   ],
+   "_9x7_pcm2_mmi": [
+    "0x4381B"
+   ],
+   "_9x7_pcm2_navi": [
+    "0x438C2"
+   ],
+   "_9x7_pcm2_tel": [
+    "0x4391F"
+   ],
+   "_9x7_pdc": [
+    "0x43A38"
+   ],
+   "_9x7_psm": [
+    "0x43AF9"
+   ],
+   "_9x7_ptm": [
+    "0x43FC9"
+   ],
+   "_9x7_rdk": [
+    "0x44068"
+   ],
+   "_9x7_sitz": [
+    "0x4420C"
+   ],
+   "_9x7_targa": [
+    "0x44299"
+   ],
+   "_9x7_tiptrnc_987": [
+    "0x44391"
+   ],
+   "_9x7_tiptrnc_C7": [
+    "0x44514"
+   ],
+   "_9x7_tiptrnc_997": [
+    "0x443ED"
+   ],
+   "_9x7_tuerb": [
+    "0x4460E"
+   ],
+   "_9x7_tuerf": [
+    "0x447FE"
+   ],
+   "_9x7_uhr": [
+    "0x449EE"
+   ],
+   "_9x7_vdst": [
+    "0x44AAF"
    ]
   },
   "E2": {
@@ -59248,323 +58552,6 @@
     "0xDBA3"
    ]
   },
-  "E3": {
-   "BV_ActivAccelPedalUDS": [
-    "0x4AEF5"
-   ],
-   "BV_ActuaForExterNoiseUDS": [
-    "0x4AEF6"
-   ],
-   "BV_ActuaForStrucBorneSoundUDS": [
-    "0x4B182"
-   ],
-   "BV_AdaptCruisContrInnoDriveUDS": [
-    "0x4B32B"
-   ],
-   "BV_AdaptCruisContrUDS": [
-    "0x4B426"
-   ],
-   "BV_AerodContrUnitUDS": [
-    "0x4B5E0"
-   ],
-   "BV_AirCondiComprSubUDS": [
-    "0x4B7F2"
-   ],
-   "BV_AirCondiUDS": [
-    "0x4B7F3"
-   ],
-   "BV_AirbaUDS": [
-    "0x4BD1F"
-   ],
-   "BV_AllWheelContrUDS": [
-    "0x4BF76"
-   ],
-   "BV_AnaloClockUDS": [
-    "0x4C12E"
-   ],
-   "BV_AntenContrModulUDS": [
-    "0x4C12F"
-   ],
-   "BV_AssemMountUDS": [
-    "0x4C2A9"
-   ],
-   "BV_AutomTransFluidPumpUDS": [
-    "0x4C36A"
-   ],
-   "BV_AuxilParkiHeateUDS": [
-    "0x4C36B"
-   ],
-   "BV_BatteChargContrModulUDS": [
-    "0x4C438"
-   ],
-   "BV_BatteEnergContrModul2UDS": [
-    "0x4CDE7"
-   ],
-   "BV_BatteEnergContrModulUDS": [
-    "0x4CF50"
-   ],
-   "BV_BatteJunctBoxUDS": [
-    "0x4D097"
-   ],
-   "BV_BatteMonitContrModulUDS": [
-    "0x4D160"
-   ],
-   "BV_BeameModulMatriHeadlLeftUDS": [
-    "0x5BEAE"
-   ],
-   "BV_BeameModulMatriHeadlRightUDS": [
-    "0x5BF76"
-   ],
-   "BV_BedienSG_hi_MSB": [
-    "0x4D289"
-   ],
-   "BV_BedienSG_vo_MSB": [
-    "0x4D4DC"
-   ],
-   "BV_Brake1UDS": [
-    "0x4D722"
-   ],
-   "BV_BrakeBoostUDS": [
-    "0x4DED7"
-   ],
-   "BV_CamerSysteRearViewUDS": [
-    "0x4E613"
-   ],
-   "BV_CeiliLightModulUDS": [
-    "0x4E736"
-   ],
-   "BV_CellModulContr1UDS": [
-    "0x4E800"
-   ],
-   "BV_CellModulContr2UDS": [
-    "0x4E8CB"
-   ],
-   "BV_CellModulContr3UDS": [
-    "0x4E996"
-   ],
-   "BV_CellModulContr4UDS": [
-    "0x4EA61"
-   ],
-   "BV_CellModulContr5UDS": [
-    "0x4EB2C"
-   ],
-   "BV_CellModulContr6UDS": [
-    "0x4EBF7"
-   ],
-   "BV_CellModulContr7UDS": [
-    "0x4ECC2"
-   ],
-   "BV_CellModulContr8UDS": [
-    "0x4ED8D"
-   ],
-   "BV_CentrElectUDS": [
-    "0x4EE58"
-   ],
-   "BV_CentrModulComfoSysteUDS": [
-    "0x4F389"
-   ],
-   "BV_Charg1MobilDevicUDS": [
-    "0x5C03F"
-   ],
-   "BV_ChassContrUDS": [
-    "0x4FB9C"
-   ],
-   "BV_ClutcContrUnitSubUDS": [
-    "0x5048D"
-   ],
-   "BV_ContrHeadRearLeftUDS": [
-    "0x50551"
-   ],
-   "BV_ContrHeadRearRightUDS": [
-    "0x5066D"
-   ],
-   "BV_ContrModulForSunroUDS": [
-    "0x5078B"
-   ],
-   "BV_ContrUnitDigitMatriLightUDS": [
-    "0x50B49"
-   ],
-   "BV_ContrUnitForWiperMotorUDS": [
-    "0x50A36"
-   ],
-   "BV_ContrUnitHandsOnDetecSteerWheelUDS": [
-    "0x51669"
-   ],
-   "BV_ContrUnitLaneChangAssis2UDS": [
-    "0x50A37"
-   ],
-   "BV_DCDCConveContrModulHVUDS": [
-    "0x51AFE"
-   ],
-   "BV_DCDCConveContrModulUDS": [
-    "0x50CB2"
-   ],
-   "BV_DashBoardUDS": [
-    "0x50DD3"
-   ],
-   "BV_DeckLidContrUnitUDS": [
-    "0x513BA"
-   ],
-   "BV_DisplUnit3ForMultiSysteUDS": [
-    "0x514D8"
-   ],
-   "BV_DisplUnit4ForMultiSysteUDS": [
-    "0x515A1"
-   ],
-   "BV_DoorElectDriveSideUDS": [
-    "0x5166A"
-   ],
-   "BV_DoorElectPasseSideUDS": [
-    "0x5178F"
-   ],
-   "BV_DoorElectRearDriveSideUDS": [
-    "0x518B4"
-   ],
-   "BV_DoorElectRearPasseSideUDS": [
-    "0x519D9"
-   ],
-   "BV_DriveMotorContrModulUDS": [
-    "0x51C4D"
-   ],
-   "BV_ElectAdjusSteerColumUDS": [
-    "0x52209"
-   ],
-   "BV_EnginContrModul1UDS": [
-    "0x522D4"
-   ],
-   "BV_FreshAirBloweFrontUDS": [
-    "0x57D7B"
-   ],
-   "BV_FrontCorneRadar1UDS": [
-    "0x57E48"
-   ],
-   "BV_FrontCorneRadar2UDS": [
-    "0x57F15"
-   ],
-   "BV_FrontSensoDriveAssisSysteUDS": [
-    "0x57FE2"
-   ],
-   "BV_GaragDoorOpeneContrModulUDS": [
-    "0x58382"
-   ],
-   "BV_GatewUDS": [
-    "0x5844A"
-   ],
-   "BV_GearShiftContrModulUDS": [
-    "0x58881"
-   ],
-   "BV_HeadUpDisplUDS": [
-    "0x5899D"
-   ],
-   "BV_IncabContrProteDevicUDS": [
-    "0x58A64"
-   ],
-   "BV_InforContrUnit1UDS": [
-    "0x58B7D"
-   ],
-   "BV_InfotInterUDS": [
-    "0x5C160"
-   ],
-   "BV_LaneChangAssisUDS": [
-    "0x590DB"
-   ],
-   "BV_LightContrLeft2UDS": [
-    "0x59201"
-   ],
-   "BV_LightContrLeftUDS": [
-    "0x59525"
-   ],
-   "BV_LightContrRight2UDS": [
-    "0x59643"
-   ],
-   "BV_LightContrRightUDS": [
-    "0x598CB"
-   ],
-   "BV_LockElectUDS": [
-    "0x599EB"
-   ],
-   "BV_MediaPlayePosit1UDS": [
-    "0x59B4A"
-   ],
-   "BV_NightVisioUDS": [
-    "0x59C09"
-   ],
-   "BV_RainLightRecogSensoUDS": [
-    "0x5C2C6"
-   ],
-   "BV_RearAxleSteerUDS": [
-    "0x59EF8"
-   ],
-   "BV_ReducContrModulUDS": [
-    "0x5A22B"
-   ],
-   "BV_RollContrSysteUDS": [
-    "0x5A2F0"
-   ],
-   "BV_SeatAdjusDriveSideUDS": [
-    "0x5A472"
-   ],
-   "BV_SeatAdjusPasseSideUDS": [
-    "0x5A53F"
-   ],
-   "BV_SeatAdjusRearDriveSideUDS": [
-    "0x5A60C"
-   ],
-   "BV_SeatAdjusRearPasseSideUDS": [
-    "0x5A6D9"
-   ],
-   "BV_SoundSysteUDS": [
-    "0x5A7A6"
-   ],
-   "BV_SteerAssisUDS": [
-    "0x5A9FD"
-   ],
-   "BV_SteerColumElectUDS": [
-    "0x5AFE7"
-   ],
-   "BV_SteerColumLockiUDS": [
-    "0x5B14C"
-   ],
-   "BV_TelemCommuUnitUDS": [
-    "0x5B2B4"
-   ],
-   "BV_TelemDiagnContrUnitUDS": [
-    "0x5B69A"
-   ],
-   "BV_ThermManagUDS": [
-    "0x5B4DF"
-   ],
-   "BV_TirePressMonit1UDS": [
-    "0x5B833"
-   ],
-   "BV_TrailFunctUDS": [
-    "0x5BA06"
-   ],
-   "BV_TransContrModulUDS": [
-    "0x5BB86"
-   ],
-   "BV_ValveBlock1InDriveSideFrontSeatUDS": [
-    "0x5BC48"
-   ],
-   "BV_ValveBlock1InPasseSideFrontSeatUDS": [
-    "0x5BC49"
-   ],
-   "BV_ValveBlock2InDriveSideFrontSeatUDS": [
-    "0x5BD6C"
-   ],
-   "BV_ValveBlock2InPasseSideFrontSeatUDS": [
-    "0x5BD6D"
-   ],
-   "BV_VehicTrackSysteUDS": [
-    "0x5BD6E"
-   ],
-   "BV_WaterContrUnitUDS": [
-    "0x5BC4A"
-   ],
-   "DiagnServi_ReadDataByIdentASAMODXFileIdent": [
-    "0xF19E0022"
-   ]
-  },
   "G1": {
    "ACC3": [
     "0xE502"
@@ -59674,11 +58661,11 @@
    "SCHEINWERFER_LED": [
     "0x17B77"
    ],
-   "SWA": [
-    "0x1867F"
-   ],
    "SWA2": [
     "0x18803"
+   ],
+   "SWA": [
+    "0x1867F"
    ],
    "SWSG_mit_AFS_ALWR": [
     "0x188A8"
@@ -59708,75 +58695,968 @@
     "0x19683"
    ]
   },
-  "G2": {
-   "BV_ActivAccelPedalUDS": [
-    "0x618CD"
+  "9X1": {
+   "ACC3": [
+    "0x1A166"
    ],
-   "BV_ActuaForExterNoiseUDS": [
-    "0x618CE"
+   "Airbag": [
+    "0x1A42E"
+   ],
+   "Allrad": [
+    "0x1A693"
+   ],
+   "BCM_hinten": [
+    "0x1A85E"
+   ],
+   "BCM_vorne": [
+    "0x1AE4B"
+   ],
+   "BKE": [
+    "0x1BA55"
    ],
    "BV_ActuaForStrucBorneSoundUDS": [
-    "0x61B5A"
+    "0x1BF00"
    ],
-   "BV_AdaptCruisContr2UDS": [
-    "0x61D03"
+   "BV_ContrUnitLaneChangAssis2UDS": [
+    "0x1C013"
    ],
-   "BV_AdaptCruisContrInnoDriveUDS": [
-    "0x61E1B"
+   "BV_ECM_UDS": [
+    "0x1C1D9"
    ],
-   "BV_AdaptCruisContrUDS": [
-    "0x61F16"
+   "BV_InforContrUnit1UDS": [
+    "0x1CD20"
    ],
-   "BV_AerodContrUnitUDS": [
-    "0x620D0"
+   "BV_SoundSysteUDS": [
+    "0x1CF17"
    ],
-   "BV_AirCondiComprSubUDS": [
-    "0x622E2"
+   "BV_TVTunerUDS": [
+    "0x1D079"
+   ],
+   "CAN_CAN_Gateway": [
+    "0x1D122"
+   ],
+   "DME_BDE_Continental": [
+    "0x1D77E"
+   ],
+   "EPB": [
+    "0x1E242"
+   ],
+   "ERA_GLONASS": [
+    "0x1E350"
+   ],
+   "Frontkamera": [
+    "0x1E400"
+   ],
+   "Getriebesteuerung_PDK": [
+    "0x1EC75"
+   ],
+   "Head_Unit": [
+    "0x1EF80"
+   ],
+   "Hinterachslenkung": [
+    "0x1F164"
+   ],
+   "Kombiinstrument_MM": [
+    "0x1F381"
+   ],
+   "Lenkstockschalter": [
+    "0x1FBA8"
+   ],
+   "Lift_VA": [
+    "0x1FD7A"
+   ],
+   "Lift_VA_Gen2": [
+    "0x1FEB7"
+   ],
+   "MED17_1_11": [
+    "0x1FFA2"
+   ],
+   "PASM_PADM": [
+    "0x2049D"
+   ],
+   "PDC": [
+    "0x2083F"
+   ],
+   "PDCC_2": [
+    "0x20AD3"
+   ],
+   "PSM": [
+    "0x20C74"
+   ],
+   "RDK": [
+    "0x20ECD"
+   ],
+   "RDK3": [
+    "0x20FC8"
+   ],
+   "RaceApp": [
+    "0x20ECB"
+   ],
+   "Rueckfahrkamera_II": [
+    "0x211E0"
+   ],
+   "SCHEINWERFER": [
+    "0x21324"
+   ],
+   "SCHEINWERFER_LED": [
+    "0x214A3"
+   ],
+   "SWSG": [
+    "0x2228A"
+   ],
+   "Sitzsteuergeraet": [
+    "0x2174B"
+   ],
+   "Steering_Control_Unit": [
+    "0x21FC3"
+   ],
+   "TUER_HINTEN": [
+    "0x22772"
+   ],
+   "TUER_VORNE": [
+    "0x22B06"
+   ],
+   "TVTuner": [
+    "0x22CEF"
+   ],
+   "Verdeck_Synchronisation": [
+    "0x22E02"
+   ],
+   "Verdeck_Targa": [
+    "0x22EAF"
+   ],
+   "Verstaerker": [
+    "0x230BF"
+   ],
+   "Waehlhebel": [
+    "0x23223"
+   ],
+   "Zusatzinstrument": [
+    "0x2331F"
+   ],
+   "BV_EnginContrModul1UDS": [
+    "0x23828"
+   ],
+   "BV_BatteEnergContrModulOBD": [
+    "0x27F60"
+   ],
+   "BV_BrakeBoostOBD": [
+    "0x27F61"
+   ],
+   "BV_BrakeOBD": [
+    "0x27F62"
+   ],
+   "BV_DriveMotorContrModulOBD": [
+    "0x27F63"
+   ],
+   "BV_EnginContrModulOBD": [
+    "0x27F64"
+   ],
+   "BV_ThermManagOBD": [
+    "0x27F65"
+   ],
+   "BV_TransContrModulOBD": [
+    "0x27F66"
+   ],
+   "ERA_GLONASS_VFA": [
+    "0x27DD6"
+   ],
+   "BV_InforContrUnit1UDSDesay": [
+    "0x27E98"
+   ]
+  },
+  "CAJUN": {
+   "ACC3": [
+    "0x28525"
+   ],
+   "Airbag": [
+    "0x287ED"
+   ],
+   "Allrad": [
+    "0x289C3"
+   ],
+   "BCM_hinten": [
+    "0x28BFB"
+   ],
+   "BCM_vorne": [
+    "0x28E62"
+   ],
+   "BKE": [
+    "0x29310"
+   ],
+   "BV_BKE": [
+    "0x2960D"
+   ],
+   "BV_ActuaForStrucBorneSoundUDS": [
+    "0x296E1"
+   ],
+   "BV_ECM20_FSI": [
+    "0x297F4"
+   ],
+   "BV_ECM30_GEN2_TNF": [
+    "0x29D18"
+   ],
+   "BV_ECM_UDS": [
+    "0x2A6F1"
+   ],
+   "BV_InforContrUnit1UDS": [
+    "0x2ABF4"
+   ],
+   "BV_MediaPlayePosit1UDS": [
+    "0x2ADEB"
+   ],
+   "BV_RealTopView2": [
+    "0x2AE96"
+   ],
+   "BV_ReducContrModulUDS": [
+    "0x2B103"
+   ],
+   "BV_SoundSysteUDS": [
+    "0x2B1FF"
+   ],
+   "BV_TVTunerUDS": [
+    "0x2B51B"
+   ],
+   "BV_TrailFunctUDS": [
+    "0x2B361"
+   ],
+   "BV_TransContrModulUDS": [
+    "0x2B3EB"
+   ],
+   "CAN_CAN_Gateway": [
+    "0x2B5C4"
+   ],
+   "DME_BDE_Continental": [
+    "0x2BC20"
+   ],
+   "EPB": [
+    "0x2BE26"
+   ],
+   "EPS": [
+    "0x2BF21"
+   ],
+   "ERA_GLONASS": [
+    "0x2C28D"
+   ],
+   "ESP_Colorado": [
+    "0x2C33D"
+   ],
+   "Frontkamera": [
+    "0x2C677"
+   ],
+   "Head_Unit": [
+    "0x2CEEC"
+   ],
+   "Heckklappe": [
+    "0x2D0D0"
+   ],
+   "Kombiinstrument_MM": [
+    "0x2D2E4"
+   ],
+   "Kompass": [
+    "0x2D6E8"
+   ],
+   "Lenkstockschalter": [
+    "0x2D864"
+   ],
+   "PASM": [
+    "0x2D9E0"
+   ],
+   "PDC": [
+    "0x2DB80"
+   ],
+   "Quersperre": [
+    "0x2DCDC"
+   ],
+   "RDK3": [
+    "0x2DDEE"
+   ],
+   "Rueckfahrkamera_II": [
+    "0x2E006"
+   ],
+   "SCHEINWERFER": [
+    "0x2E14A"
+   ],
+   "SCHEINWERFER_LED": [
+    "0x2E2C9"
+   ],
+   "SWA2": [
+    "0x2EF25"
+   ],
+   "Sitzsteuergeraet": [
+    "0x2E571"
+   ],
+   "TUER_HINTEN": [
+    "0x2EFCA"
+   ],
+   "TUER_VORNE": [
+    "0x2F487"
+   ],
+   "TVTuner": [
+    "0x2F799"
+   ],
+   "Verstaerker": [
+    "0x2F8AC"
+   ],
+   "Zusatzheizung": [
+    "0x2FA10"
+   ],
+   "Zusatzinstrument": [
+    "0x2FB86"
+   ],
+   "BV_EnginContrModul1UDS": [
+    "0x3008F"
+   ],
+   "BV_FrontSensoDriveAssisSysteUDS": [
+    "0x30AAC"
+   ],
+   "BV_InforContrUnit1PAGUDS": [
+    "0x30B97"
+   ],
+   "BV_ReducContrModulPAGUDS": [
+    "0x30C32"
+   ],
+   "BV_Charg1MobilDevicUDS": [
+    "0x30CCD"
+   ],
+   "BV_ParkiAssisUDS": [
+    "0x32634"
+   ],
+   "BV_ContrUnitLaneChangAssis2UDS": [
+    "0x30D99"
+   ],
+   "BV_EnginContrModulMacanIII": [
+    "0x30F49"
+   ],
+   "BV_R4Evo4": [
+    "0x31C2F"
+   ],
+   "ERA_GLONASS_VFA": [
+    "0x32572"
+   ],
+   "BV_InforContrUnit1UDSDesay": [
+    "0x32824"
+   ]
+  },
+  "918S": {
+   "Aero": [
+    "0x44F09"
+   ],
+   "Airbag": [
+    "0x44FE6"
+   ],
+   "AnzeigenDomaenenRechner": [
+    "0x4524B"
+   ],
+   "BCM_hinten": [
+    "0x4531A"
+   ],
+   "BCM_vorne": [
+    "0x45907"
+   ],
+   "BKE": [
+    "0x46511"
+   ],
+   "BKV": [
+    "0x469BC"
+   ],
+   "BMS2": [
+    "0x46AE6"
+   ],
+   "BV_AirCondiComprUDS": [
+    "0x46BD2"
+   ],
+   "BV_BatteChargContrModulUDS": [
+    "0x46C86"
+   ],
+   "BV_DriveMotorContrModulUDS_A01": [
+    "0x46F39"
+   ],
+   "CAN_CAN_Gateway": [
+    "0x47D4C"
+   ],
+   "EPB": [
+    "0x48350"
+   ],
+   "Getriebesteuerung_PDK": [
+    "0x4845E"
+   ],
+   "Hinterachslenkung": [
+    "0x486DE"
+   ],
+   "Kombiinstrument": [
+    "0x48850"
+   ],
+   "Lenkstockschalter": [
+    "0x48DA4"
+   ],
+   "Lenkstockschalter2": [
+    "0x48F20"
+   ],
+   "Lift_VA": [
+    "0x48FA8"
+   ],
+   "MED17_1_11": [
+    "0x490E5"
+   ],
+   "PASM_PADM": [
+    "0x49248"
+   ],
+   "PSM": [
+    "0x494FB"
+   ],
+   "RDK": [
+    "0x4967D"
+   ],
+   "SCHEINWERFER": [
+    "0x49778"
+   ],
+   "SCHEINWERFER_LED": [
+    "0x498F7"
+   ],
+   "Steering_Control_Unit": [
+    "0x49B9F"
+   ],
+   "TUER_VORNE": [
+    "0x49EA0"
+   ],
+   "Touchbedienfeld": [
+    "0x49DD9"
+   ],
+   "Waehlhebel": [
+    "0x4A089"
+   ]
+  },
+  "E3": {
+   "BV_AirbaUDS": [
+    "0x4BD1F"
+   ],
+   "BV_GatewUDS": [
+    "0x5844A"
+   ],
+   "BV_EnginContrModul1UDS": [
+    "0x522D4"
+   ],
+   "BV_TransContrModulUDS": [
+    "0x5BB86"
+   ],
+   "BV_AutomTransFluidPumpUDS": [
+    "0x4C36A"
+   ],
+   "BV_BatteEnergContrModulUDS": [
+    "0x4CF50"
+   ],
+   "BV_BatteEnergContrModul2UDS": [
+    "0x4CDE7"
+   ],
+   "BV_BatteMonitContrModulUDS": [
+    "0x4D160"
+   ],
+   "BV_DriveMotorContrModulUDS": [
+    "0x51C4D"
+   ],
+   "BV_BatteChargContrModulUDS": [
+    "0x4C438"
+   ],
+   "BV_DashBoardUDS": [
+    "0x50DD3"
+   ],
+   "BV_SteerColumElectUDS": [
+    "0x5AFE7"
+   ],
+   "BV_LaneChangAssisUDS": [
+    "0x590DB"
+   ],
+   "BV_ContrUnitLaneChangAssis2UDS": [
+    "0x50A37"
+   ],
+   "BV_AnaloClockUDS": [
+    "0x4C12E"
+   ],
+   "BV_InforContrUnit1UDS": [
+    "0x58B7D"
+   ],
+   "BV_ContrHeadRearLeftUDS": [
+    "0x50551"
+   ],
+   "BV_ContrHeadRearRightUDS": [
+    "0x5066D"
+   ],
+   "BV_SoundSysteUDS": [
+    "0x5A7A6"
    ],
    "BV_AirCondiUDS": [
-    "0x622E3"
+    "0x4B7F3"
    ],
+   "BV_AirCondiComprSubUDS": [
+    "0x4B7F2"
+   ],
+   "BV_CamerSysteRearViewUDS": [
+    "0x4E613"
+   ],
+   "BV_AntenContrModulUDS": [
+    "0x4C12F"
+   ],
+   "BV_TirePressMonit1UDS": [
+    "0x5B833"
+   ],
+   "BV_ChassContrUDS": [
+    "0x4FB9C"
+   ],
+   "BV_RollContrSysteUDS": [
+    "0x5A2F0"
+   ],
+   "BV_SteerAssisUDS": [
+    "0x5A9FD"
+   ],
+   "BV_Brake1UDS": [
+    "0x4D722"
+   ],
+   "BV_CentrElectUDS": [
+    "0x4EE58"
+   ],
+   "BV_CentrModulComfoSysteUDS": [
+    "0x4F389"
+   ],
+   "BV_BedienSG_vo_MSB": [
+    "0x4D4DC"
+   ],
+   "BV_BedienSG_hi_MSB": [
+    "0x4D289"
+   ],
+   "BV_LightContrLeftUDS": [
+    "0x59525"
+   ],
+   "BV_LightContrRightUDS": [
+    "0x598CB"
+   ],
+   "BV_LightContrLeft2UDS": [
+    "0x59201"
+   ],
+   "BV_LightContrRight2UDS": [
+    "0x59643"
+   ],
+   "BV_SeatAdjusDriveSideUDS": [
+    "0x5A472"
+   ],
+   "BV_SeatAdjusPasseSideUDS": [
+    "0x5A53F"
+   ],
+   "BV_ValveBlock1InDriveSideFrontSeatUDS": [
+    "0x5BC48"
+   ],
+   "BV_ValveBlock1InPasseSideFrontSeatUDS": [
+    "0x5BC49"
+   ],
+   "BV_ValveBlock2InDriveSideFrontSeatUDS": [
+    "0x5BD6C"
+   ],
+   "BV_ValveBlock2InPasseSideFrontSeatUDS": [
+    "0x5BD6D"
+   ],
+   "BV_DoorElectDriveSideUDS": [
+    "0x5166A"
+   ],
+   "BV_DoorElectPasseSideUDS": [
+    "0x5178F"
+   ],
+   "BV_DoorElectRearDriveSideUDS": [
+    "0x518B4"
+   ],
+   "BV_DoorElectRearPasseSideUDS": [
+    "0x519D9"
+   ],
+   "BV_AdaptCruisContrUDS": [
+    "0x4B426"
+   ],
+   "BV_AllWheelContrUDS": [
+    "0x4BF76"
+   ],
+   "BV_LockElectUDS": [
+    "0x599EB"
+   ],
+   "BV_DeckLidContrUnitUDS": [
+    "0x513BA"
+   ],
+   "BV_TrailFunctUDS": [
+    "0x5BA06"
+   ],
+   "BV_AuxilParkiHeateUDS": [
+    "0x4C36B"
+   ],
+   "BV_FrontCorneRadar2UDS": [
+    "0x57F15"
+   ],
+   "BV_FrontCorneRadar1UDS": [
+    "0x57E48"
+   ],
+   "BV_DCDCConveContrModulUDS": [
+    "0x50CB2"
+   ],
+   "BV_MediaPlayePosit1UDS": [
+    "0x59B4A"
+   ],
+   "BV_ActuaForStrucBorneSoundUDS": [
+    "0x4B182"
+   ],
+   "BV_ActuaForExterNoiseUDS": [
+    "0x4AEF6"
+   ],
+   "BV_ContrModulForSunroUDS": [
+    "0x5078B"
+   ],
+   "BV_CeiliLightModulUDS": [
+    "0x4E736"
+   ],
+   "BV_DisplUnit4ForMultiSysteUDS": [
+    "0x515A1"
+   ],
+   "BV_DisplUnit3ForMultiSysteUDS": [
+    "0x514D8"
+   ],
+   "BV_GearShiftContrModulUDS": [
+    "0x58881"
+   ],
+   "BV_BrakeBoostUDS": [
+    "0x4DED7"
+   ],
+   "BV_AssemMountUDS": [
+    "0x4C2A9"
+   ],
+   "BV_ThermManagUDS": [
+    "0x5B4DF"
+   ],
+   "BV_FreshAirBloweFrontUDS": [
+    "0x57D7B"
+   ],
+   "BV_ActivAccelPedalUDS": [
+    "0x4AEF5"
+   ],
+   "BV_SteerColumLockiUDS": [
+    "0x5B14C"
+   ],
+   "BV_ElectAdjusSteerColumUDS": [
+    "0x52209"
+   ],
+   "BV_NightVisioUDS": [
+    "0x59C09"
+   ],
+   "BV_AdaptCruisContrInnoDriveUDS": [
+    "0x4B32B"
+   ],
+   "BV_FrontSensoDriveAssisSysteUDS": [
+    "0x57FE2"
+   ],
+   "BV_RearAxleSteerUDS": [
+    "0x59EF8"
+   ],
+   "BV_GaragDoorOpeneContrModulUDS": [
+    "0x58382"
+   ],
+   "BV_ContrUnitForWiperMotorUDS": [
+    "0x50A36"
+   ],
+   "BV_AerodContrUnitUDS": [
+    "0x4B5E0"
+   ],
+   "BV_VehicTrackSysteUDS": [
+    "0x5BD6E"
+   ],
+   "BV_CellModulContr1UDS": [
+    "0x4E800"
+   ],
+   "BV_CellModulContr2UDS": [
+    "0x4E8CB"
+   ],
+   "BV_CellModulContr3UDS": [
+    "0x4E996"
+   ],
+   "BV_CellModulContr4UDS": [
+    "0x4EA61"
+   ],
+   "BV_CellModulContr5UDS": [
+    "0x4EB2C"
+   ],
+   "BV_CellModulContr6UDS": [
+    "0x4EBF7"
+   ],
+   "BV_CellModulContr7UDS": [
+    "0x4ECC2"
+   ],
+   "BV_CellModulContr8UDS": [
+    "0x4ED8D"
+   ],
+   "BV_HeadUpDisplUDS": [
+    "0x5899D"
+   ],
+   "BV_BatteJunctBoxUDS": [
+    "0x4D097"
+   ],
+   "BV_ClutcContrUnitSubUDS": [
+    "0x5048D"
+   ],
+   "BV_SeatAdjusRearDriveSideUDS": [
+    "0x5A60C"
+   ],
+   "BV_SeatAdjusRearPasseSideUDS": [
+    "0x5A6D9"
+   ],
+   "BV_TelemCommuUnitUDS": [
+    "0x5B2B4"
+   ],
+   "BV_ReducContrModulUDS": [
+    "0x5A22B"
+   ],
+   "BV_IncabContrProteDevicUDS": [
+    "0x58A64"
+   ],
+   "BV_Charg1MobilDevicUDS": [
+    "0x5C03F"
+   ],
+   "BV_InfotInterUDS": [
+    "0x5C160"
+   ],
+   "BV_BeameModulMatriHeadlLeftUDS": [
+    "0x5BEAE"
+   ],
+   "BV_BeameModulMatriHeadlRightUDS": [
+    "0x5BF76"
+   ],
+   "BV_ContrUnitDigitMatriLightUDS": [
+    "0x50B49"
+   ],
+   "BV_ContrUnitHandsOnDetecSteerWheelUDS": [
+    "0x51669"
+   ],
+   "BV_DCDCConveContrModulHVUDS": [
+    "0x51AFE"
+   ],
+   "BV_TelemDiagnContrUnitUDS": [
+    "0x5B69A"
+   ],
+   "BV_WaterContrUnitUDS": [
+    "0x5BC4A"
+   ],
+   "BV_RainLightRecogSensoUDS": [
+    "0x5C2C6"
+   ],
+   "DiagnServi_ReadDataByIdentASAMODXFileIdent": [
+    "0xF19E0022"
+   ]
+  },
+  "G2": {
    "BV_AirbaUDS": [
     "0x627EE"
    ],
-   "BV_AnaloClockUDS": [
-    "0x629B8"
+   "BV_GatewUDS": [
+    "0x68677"
    ],
-   "BV_AuxilParkiHeateUDS": [
-    "0x629B9"
+   "BV_EnginContrModul1UDS": [
+    "0x5D02E"
    ],
-   "BV_BatteChargContrModulUDS": [
-    "0x62A86"
-   ],
-   "BV_BatteEnergContrModul2UDS": [
-    "0x633DC"
+   "BV_TransContrModulUDS": [
+    "0x6B8C9"
    ],
    "BV_BatteEnergContrModulUDS": [
     "0x63545"
    ],
-   "BV_BatteJunctBoxUDS": [
-    "0x6368C"
+   "BV_BatteEnergContrModul2UDS": [
+    "0x633DC"
    ],
    "BV_BatteMonitContrModulUDS": [
     "0x63755"
    ],
-   "BV_BedienSG_hi_MSB": [
-    "0x637E1"
+   "BV_DriveMotorContrModulUDS": [
+    "0x67CE2"
    ],
-   "BV_BedienSG_vo_MSB": [
-    "0x63A34"
+   "BV_BatteChargContrModulUDS": [
+    "0x62A86"
    ],
-   "BV_Brake1UDS": [
-    "0x63CAF"
+   "BV_DashBoardUDS": [
+    "0x67268"
    ],
-   "BV_BrakeBoostUDS": [
-    "0x6436B"
+   "BV_SteerColumElectUDS": [
+    "0x6B05D"
+   ],
+   "BV_LaneChangAssisUDS": [
+    "0x69150"
+   ],
+   "BV_ContrUnitLaneChangAssis2UDS": [
+    "0x67021"
+   ],
+   "BV_AnaloClockUDS": [
+    "0x629B8"
+   ],
+   "BV_InforContrUnit1UDS": [
+    "0x68C27"
+   ],
+   "BV_ContrHeadRearLeftUDS": [
+    "0x669C4"
+   ],
+   "BV_ContrHeadRearRightUDS": [
+    "0x66AE0"
+   ],
+   "BV_TVTunerUDS": [
+    "0x6B32A"
+   ],
+   "BV_SoundSysteUDS": [
+    "0x6A8D1"
+   ],
+   "BV_AirCondiUDS": [
+    "0x622E3"
+   ],
+   "BV_AirCondiComprSubUDS": [
+    "0x622E2"
    ],
    "BV_CamerSysteRearViewUDS": [
     "0x64AA7"
    ],
+   "BV_FrontSensoDriveAssisSysteUDS": [
+    "0x684E6"
+   ],
+   "BV_TirePressMonit1UDS": [
+    "0x6B5B2"
+   ],
+   "BV_ChassContrUDS": [
+    "0x6600F"
+   ],
+   "BV_RollContrSysteUDS": [
+    "0x6A2C6"
+   ],
+   "BV_SteerAssisUDS": [
+    "0x6AB28"
+   ],
+   "BV_Brake1UDS": [
+    "0x63CAF"
+   ],
+   "BV_CentrElectUDS": [
+    "0x652EC"
+   ],
+   "BV_CentrModulComfoSysteUDS": [
+    "0x6581D"
+   ],
+   "BV_BedienSG_vo_MSB": [
+    "0x63A34"
+   ],
+   "BV_BedienSG_hi_MSB": [
+    "0x637E1"
+   ],
+   "BV_LightContrLeftUDS": [
+    "0x694FB"
+   ],
+   "BV_LightContrRightUDS": [
+    "0x698A1"
+   ],
+   "BV_LightContrLeft2UDS": [
+    "0x69276"
+   ],
+   "BV_LightContrRight2UDS": [
+    "0x69619"
+   ],
+   "BV_SeatAdjusDriveSideUDS": [
+    "0x6A448"
+   ],
+   "BV_SeatAdjusPasseSideUDS": [
+    "0x6A515"
+   ],
+   "BV_DoorElectDriveSideUDS": [
+    "0x6784E"
+   ],
+   "BV_DoorElectPasseSideUDS": [
+    "0x67973"
+   ],
+   "BV_DoorElectRearDriveSideUDS": [
+    "0x67A98"
+   ],
+   "BV_DoorElectRearPasseSideUDS": [
+    "0x67BBD"
+   ],
+   "BV_AdaptCruisContr2UDS": [
+    "0x61D03"
+   ],
+   "BV_AdaptCruisContrUDS": [
+    "0x61F16"
+   ],
+   "BV_LockElectUDS": [
+    "0x699C1"
+   ],
+   "BV_DeckLidContrUnitUDS": [
+    "0x6759F"
+   ],
+   "BV_TrailFunctUDS": [
+    "0x6B749"
+   ],
+   "BV_AuxilParkiHeateUDS": [
+    "0x629B9"
+   ],
+   "BV_DCDCConveContrModulUDS": [
+    "0x67147"
+   ],
+   "BV_MediaPlayePosit1UDS": [
+    "0x69B20"
+   ],
+   "BV_ActuaForStrucBorneSoundUDS": [
+    "0x61B5A"
+   ],
+   "BV_ActuaForExterNoiseUDS": [
+    "0x618CE"
+   ],
+   "BV_ContrModulForSunroUDS": [
+    "0x66D75"
+   ],
+   "BV_ContrModul2ForSunroUDS": [
+    "0x66BFE"
+   ],
    "BV_CeiliLightModulUDS": [
     "0x64BCA"
+   ],
+   "BV_DisplUnit4ForMultiSysteUDS": [
+    "0x67786"
+   ],
+   "BV_DisplUnit3ForMultiSysteUDS": [
+    "0x676BD"
+   ],
+   "BV_GearShiftContrModulUDS": [
+    "0x68A44"
+   ],
+   "BV_BrakeBoostUDS": [
+    "0x6436B"
+   ],
+   "BV_ThermManagUDS": [
+    "0x6B43B"
+   ],
+   "BV_FreshAirBloweFrontUDS": [
+    "0x68419"
+   ],
+   "BV_ActivAccelPedalUDS": [
+    "0x618CD"
+   ],
+   "BV_SteerColumLockiUDS": [
+    "0x6B1C2"
+   ],
+   "BV_ElectAdjusSteerColumUDS": [
+    "0x6834E"
+   ],
+   "BV_NightVisioUDS": [
+    "0x69BDF"
+   ],
+   "BV_AdaptCruisContrInnoDriveUDS": [
+    "0x61E1B"
+   ],
+   "BV_RearAxleSteerUDS": [
+    "0x69ECE"
+   ],
+   "BV_GaragDoorOpeneContrModulUDS": [
+    "0x685AF"
+   ],
+   "BV_ContrUnitForWiperMotorUDS": [
+    "0x67020"
+   ],
+   "BV_AerodContrUnitUDS": [
+    "0x620D0"
+   ],
+   "BV_VehicTrackSysteUDS": [
+    "0x6BDF2"
    ],
    "BV_CellModulContr1UDS": [
     "0x64C94"
@@ -59802,140 +59682,14 @@
    "BV_CellModulContr8UDS": [
     "0x65221"
    ],
-   "BV_CentrElectUDS": [
-    "0x652EC"
-   ],
-   "BV_CentrModulComfoSysteUDS": [
-    "0x6581D"
-   ],
-   "BV_Charg1MobilDevicUDS": [
-    "0x6BF32"
-   ],
-   "BV_ChassContrUDS": [
-    "0x6600F"
-   ],
-   "BV_ClutcContrUnitSubUDS": [
-    "0x66900"
-   ],
-   "BV_ContrHeadRearLeftUDS": [
-    "0x669C4"
-   ],
-   "BV_ContrHeadRearRightUDS": [
-    "0x66AE0"
-   ],
-   "BV_ContrModul2ForSunroUDS": [
-    "0x66BFE"
-   ],
-   "BV_ContrModulForSunroUDS": [
-    "0x66D75"
-   ],
-   "BV_ContrUnitForWiperMotorUDS": [
-    "0x67020"
-   ],
-   "BV_ContrUnitLaneChangAssis2UDS": [
-    "0x67021"
-   ],
-   "BV_DCDCConveContrModulUDS": [
-    "0x67147"
-   ],
-   "BV_DashBoardUDS": [
-    "0x67268"
-   ],
-   "BV_DeckLidContrUnitUDS": [
-    "0x6759F"
-   ],
-   "BV_DisplUnit3ForMultiSysteUDS": [
-    "0x676BD"
-   ],
-   "BV_DisplUnit4ForMultiSysteUDS": [
-    "0x67786"
-   ],
-   "BV_DoorElectDriveSideUDS": [
-    "0x6784E"
-   ],
-   "BV_DoorElectPasseSideUDS": [
-    "0x67973"
-   ],
-   "BV_DoorElectRearDriveSideUDS": [
-    "0x67A98"
-   ],
-   "BV_DoorElectRearPasseSideUDS": [
-    "0x67BBD"
-   ],
-   "BV_DriveMotorContrModulUDS": [
-    "0x67CE2"
-   ],
-   "BV_ERA_GLONASS": [
-    "0x6828A"
-   ],
-   "BV_ElectAdjusSteerColumUDS": [
-    "0x6834E"
-   ],
-   "BV_EnginContrModul1UDS": [
-    "0x5D02E"
-   ],
-   "BV_FreshAirBloweFrontUDS": [
-    "0x68419"
-   ],
-   "BV_FrontSensoDriveAssisSysteUDS": [
-    "0x684E6"
-   ],
-   "BV_GaragDoorOpeneContrModulUDS": [
-    "0x685AF"
-   ],
-   "BV_GatewUDS": [
-    "0x68677"
-   ],
-   "BV_GearShiftContrModulUDS": [
-    "0x68A44"
-   ],
    "BV_HeadUpDisplUDS": [
     "0x68B60"
    ],
-   "BV_InforContrUnit1UDS": [
-    "0x68C27"
+   "BV_BatteJunctBoxUDS": [
+    "0x6368C"
    ],
-   "BV_InfotInterUDS": [
-    "0x6C053"
-   ],
-   "BV_LaneChangAssisUDS": [
-    "0x69150"
-   ],
-   "BV_LightContrLeft2UDS": [
-    "0x69276"
-   ],
-   "BV_LightContrLeftUDS": [
-    "0x694FB"
-   ],
-   "BV_LightContrRight2UDS": [
-    "0x69619"
-   ],
-   "BV_LightContrRightUDS": [
-    "0x698A1"
-   ],
-   "BV_LockElectUDS": [
-    "0x699C1"
-   ],
-   "BV_MediaPlayePosit1UDS": [
-    "0x69B20"
-   ],
-   "BV_NightVisioUDS": [
-    "0x69BDF"
-   ],
-   "BV_RearAxleSteerUDS": [
-    "0x69ECE"
-   ],
-   "BV_ReducContrModulUDS": [
-    "0x6A201"
-   ],
-   "BV_RollContrSysteUDS": [
-    "0x6A2C6"
-   ],
-   "BV_SeatAdjusDriveSideUDS": [
-    "0x6A448"
-   ],
-   "BV_SeatAdjusPasseSideUDS": [
-    "0x6A515"
+   "BV_ClutcContrUnitSubUDS": [
+    "0x66900"
    ],
    "BV_SeatAdjusRearDriveSideUDS": [
     "0x6A5E2"
@@ -59943,294 +59697,311 @@
    "BV_SeatAdjusRearPasseSideUDS": [
     "0x6A804"
    ],
-   "BV_SoundSysteUDS": [
-    "0x6A8D1"
+   "BV_ReducContrModulUDS": [
+    "0x6A201"
    ],
-   "BV_SteerAssisUDS": [
-    "0x6AB28"
+   "BV_ERA_GLONASS": [
+    "0x6828A"
    ],
-   "BV_SteerColumElectUDS": [
-    "0x6B05D"
+   "BV_Charg1MobilDevicUDS": [
+    "0x6BF32"
    ],
-   "BV_SteerColumLockiUDS": [
-    "0x6B1C2"
-   ],
-   "BV_TVTunerUDS": [
-    "0x6B32A"
+   "BV_InfotInterUDS": [
+    "0x6C053"
    ],
    "BV_TelemCommuUnitUDS": [
     "0x6C175"
    ],
    "BV_TelemDiagnContrUnitUDS": [
     "0x6A6AF"
-   ],
-   "BV_ThermManagUDS": [
-    "0x6B43B"
-   ],
-   "BV_TirePressMonit1UDS": [
-    "0x6B5B2"
-   ],
-   "BV_TrailFunctUDS": [
-    "0x6B749"
-   ],
-   "BV_TransContrModulUDS": [
-    "0x6B8C9"
-   ],
-   "BV_VehicTrackSysteUDS": [
-    "0x6BDF2"
    ]
   },
-  "G3": {
-   "BV_ActuaForExterNoiseUDS": [
-    "0xA40CC"
+  "CS1": {
+   "Airbag": [
+    "0x6C506"
    ],
-   "BV_ActuaForStrucBorneSoundUDS": [
-    "0x95C83"
+   "BCM_hinten": [
+    "0x6C76B"
    ],
-   "BV_AdaptCruisContrUDS": [
-    "0x9B41B"
+   "BCM_vorne": [
+    "0x6CD58"
    ],
-   "BV_AerodContrUnitUDS": [
-    "0x9C057"
+   "BKE": [
+    "0x6D962"
    ],
-   "BV_AirCondiUDS": [
-    "0x9D722"
+   "CAN_CAN_Gateway": [
+    "0x6DE0D"
    ],
-   "BV_AirbaUDS": [
-    "0x9CF62"
+   "DME_BDE_Continental": [
+    "0x6E411"
    ],
-   "BV_AntenContrModulUDS": [
-    "0x9E490"
+   "Getriebesteuerung_PDK": [
+    "0x6EED5"
    ],
-   "BV_AuxilParkiHeateUDS": [
-    "0x9EBC5"
+   "Kombiinstrument_MM": [
+    "0x6F1E0"
    ],
-   "BV_BatteChargContrModulUDS": [
-    "0x9F9A2"
+   "Lenkstockschalter": [
+    "0x6F751"
    ],
-   "BV_BatteEnergContrModulUDS": [
-    "0xA1A7E"
+   "PSM": [
+    "0x6F923"
    ],
-   "BV_BeameModulMatriHeadlLeftUDS": [
-    "0xA2525"
+   "RDK": [
+    "0x6FB7A"
    ],
-   "BV_BeameModulMatriHeadlRightUDS": [
-    "0xA2A1D"
+   "Steering_Control_Unit": [
+    "0x6FC75"
    ],
-   "BV_BedienSG_hi_MSB": [
-    "0xA2AD2"
+   "TUER_VORNE": [
+    "0x6FF3C"
    ],
-   "BV_BedienSG_vo_MSB": [
-    "0xA3D5E"
-   ],
-   "BV_Brake1UDS": [
-    "0x9B791"
-   ],
-   "BV_BrakeBoostUDS": [
-    "0x9DDC1"
-   ],
-   "BV_CamerSysteRearViewUDS": [
-    "0x9F0AB"
-   ],
-   "BV_CentrElectUDS": [
-    "0xA0A20"
-   ],
-   "BV_CentrModulComfoSysteUDS": [
-    "0xA2D11"
-   ],
-   "BV_Charg1MobilDevicUDS": [
-    "0xA4344"
-   ],
-   "BV_Charg2MobilDevicUDS": [
-    "0x957E9"
-   ],
-   "BV_ChassContrUDS": [
-    "0x9C574"
-   ],
-   "BV_ContrModul2ForSunroUDS": [
-    "0x9ED33"
-   ],
-   "BV_ContrModulForSunroUDS": [
-    "0xA01A5"
-   ],
-   "BV_ContrUnitDigitMatriLightUDS": [
-    "0xA0F3F"
-   ],
-   "BV_ContrUnitLaneChangAssis2UDS": [
-    "0xA1F66"
-   ],
-   "BV_DCDCConveContrModulHVUDS": [
-    "0xA3F90"
-   ],
-   "BV_DashBoardUDS": [
-    "0xA3524"
-   ],
-   "BV_DeckLidContrUnitUDS": [
-    "0x95B77"
-   ],
-   "BV_DoorElectDriveSideUDS": [
-    "0x9B307"
-   ],
-   "BV_DoorElectPasseSideUDS": [
-    "0x9BF46"
-   ],
-   "BV_DoorElectRearDriveSideUDS": [
-    "0x9CE51"
-   ],
-   "BV_DoorElectRearPasseSideUDS": [
-    "0x9D32F"
-   ],
-   "BV_DriveMotorContrModulUDS": [
-    "0xA10A8"
+   "Waehlhebel": [
+    "0x70125"
    ],
    "BV_EnginContrModul1UDS": [
-    "0x95E18"
-   ],
-   "BV_FrontCorneRadar1UDS": [
-    "0x9D4F7"
-   ],
-   "BV_FrontCorneRadar2UDS": [
-    "0x9DC4E"
-   ],
-   "BV_FrontSensoDriveAssisSysteUDS": [
-    "0x9E5F6"
-   ],
-   "BV_GatewUDS": [
-    "0x9EE96"
-   ],
-   "BV_GearShiftContrModulUDS": [
-    "0xA043C"
-   ],
-   "BV_HeadUpDisplUDS": [
-    "0xA0698"
-   ],
-   "BV_InforContrUnit1UDS": [
-    "0xA1650"
-   ],
-   "BV_InfotInterUDS": [
-    "0xA1BB1"
-   ],
-   "BV_LaneChangAssisUDS": [
-    "0xA2078"
-   ],
-   "BV_LightContrLeft2UDS": [
-    "0xA25D9"
-   ],
-   "BV_LightContrRight2UDS": [
-    "0xA399E"
-   ],
-   "BV_LockElectUDS": [
-    "0xA3C13"
-   ],
-   "BV_NightVisioUDS": [
-    "0x9589C"
-   ],
-   "BV_RearAxleSteerUDS": [
-    "0x9C255"
-   ],
-   "BV_RollContrSysteUDS": [
-    "0x9D228"
-   ],
-   "BV_SeatAdjusDriveSideUDS": [
-    "0x9D16F"
-   ],
-   "BV_SeatAdjusPasseSideUDS": [
-    "0x9D5B0"
-   ],
-   "BV_SeatAdjusRearDriveSideUDS": [
-    "0x9D669"
-   ],
-   "BV_SeatAdjusRearPasseSideUDS": [
-    "0x9DD07"
-   ],
-   "BV_SoundSysteUDS": [
-    "0x9E982"
-   ],
-   "BV_SteerAssisUDS": [
-    "0x9F1BA"
-   ],
-   "BV_SteerColumElectUDS": [
-    "0x9F851"
-   ],
-   "BV_SteerColumLockiUDS": [
-    "0xA0544"
-   ],
-   "BV_TelemCommuUnitUDS": [
-    "0xA07F5"
-   ],
-   "BV_TelemDiagnContrUnitUDS": [
-    "0xA1D18"
-   ],
-   "BV_ThermManagUDS": [
-    "0xA218A"
-   ],
-   "BV_TirePressMonit1UDS": [
-    "0xA284A"
-   ],
-   "BV_TrailFunctUDS": [
-    "0xA3832"
+    "0x70221"
+   ]
+  },
+  "992": {
+   "BV_EnginContrModul1UDS": [
+    "0x73F1B"
    ],
    "BV_TransContrModulUDS": [
-    "0xA4451"
+    "0x87FBA"
+   ],
+   "BV_AirbaUDS": [
+    "0x81131"
+   ],
+   "BV_Brake1UDS": [
+    "0x81A28"
+   ],
+   "BV_DashBoardUDS": [
+    "0x8462E"
+   ],
+   "BV_GatewUDS": [
+    "0x85903"
+   ],
+   "BV_ChassContrUDS": [
+    "0x8396B"
+   ],
+   "BV_CentrElectUDS": [
+    "0x82B06"
+   ],
+   "BV_CentrModulComfoSysteUDS": [
+    "0x83023"
+   ],
+   "BV_ContrModulForSunroUDS": [
+    "0x8425C"
+   ],
+   "BV_AllWheelContrUDS": [
+    "0x81351"
+   ],
+   "BV_SteerColumElectUDS": [
+    "0x87742"
+   ],
+   "BV_TirePressMonit1UDS": [
+    "0x87DE7"
+   ],
+   "BV_AdaptCruisContrUDS": [
+    "0x80D65"
+   ],
+   "BV_SoundSysteUDS": [
+    "0x86F01"
+   ],
+   "BV_GearShiftContrModulUDS": [
+    "0x85B2C"
+   ],
+   "BV_SteerAssisUDS": [
+    "0x87158"
+   ],
+   "BV_InforContrUnit1UDS": [
+    "0x85C48"
+   ],
+   "BV_AnaloClockUDS": [
+    "0x81509"
+   ],
+   "BV_CamerSysteRearViewUDS": [
+    "0x82919"
+   ],
+   "BV_BatteMonitContrModulUDS": [
+    "0x81684"
+   ],
+   "BV_LaneChangAssisUDS": [
+    "0x86210"
+   ],
+   "BV_ContrUnitLaneChangAssis2UDS": [
+    "0x84508"
+   ],
+   "BV_BedienSG_vo_MSB": [
+    "0x817AD"
+   ],
+   "BV_LightContrLeft2UDS": [
+    "0x86336"
+   ],
+   "BV_LightContrRight2UDS": [
+    "0x865BB"
+   ],
+   "BV_SeatAdjusDriveSideUDS": [
+    "0x86D65"
+   ],
+   "BV_SeatAdjusPasseSideUDS": [
+    "0x86E32"
+   ],
+   "BV_DoorElectDriveSideUDS": [
+    "0x84CC5"
+   ],
+   "BV_DoorElectPasseSideUDS": [
+    "0x84DEA"
+   ],
+   "BV_ActuaForStrucBorneSoundUDS": [
+    "0x80BBC"
+   ],
+   "BV_CeiliLightModulUDS": [
+    "0x82A3C"
+   ],
+   "BV_BrakeBoostUDS": [
+    "0x821DD"
+   ],
+   "BV_FreshAirBloweFrontUDS": [
+    "0x851B5"
+   ],
+   "BV_SteerColumLockiUDS": [
+    "0x87A54"
+   ],
+   "BV_ElectAdjusSteerColumUDS": [
+    "0x84FD4"
+   ],
+   "BV_NightVisioUDS": [
+    "0x86844"
+   ],
+   "BV_FrontSensoDriveAssisSysteUDS": [
+    "0x85448"
+   ],
+   "BV_GaragDoorOpeneContrModulUDS": [
+    "0x857E8"
+   ],
+   "BV_ContrUnitForWiperMotorUDS": [
+    "0x84507"
+   ],
+   "BV_AerodContrUnitUDS": [
+    "0x80F1F"
+   ],
+   "BV_VehicTrackSysteUDS": [
+    "0x8859F"
+   ],
+   "BV_TelemCommuUnitUDS": [
+    "0x87BBC"
+   ],
+   "BV_ElectRoofContrUDS": [
+    "0x8509F"
+   ],
+   "BV_FrontAxleLiftSysteUDS": [
+    "0x85282"
+   ],
+   "BV_DynamAssemMountUDS": [
+    "0x84F0F"
+   ],
+   "BV_RearAxleSteerUDS": [
+    "0x86B33"
+   ],
+   "BV_MultiFunctSteerWheelContrModulUDS": [
+    "0x86843"
+   ],
+   "BV_Senso1WetDetecUDS": [
+    "0x86EFF"
+   ],
+   "BV_Senso2WetDetecUDS": [
+    "0x86F00"
+   ],
+   "BV_AntenContrModulUDS": [
+    "0x8150A"
+   ],
+   "BV_ValveBlock1InPasseSideFrontSeatUDS": [
+    "0x8859E"
+   ],
+   "BV_Charg1MobilDevicUDS": [
+    "0x8384A"
+   ],
+   "BV_ValveBlock1InDriveSideFrontSeatUDS": [
+    "0x8859D"
+   ],
+   "BV_ActuaForExterNoiseUDS": [
+    "0x886DF"
+   ],
+   "BV_AirCondiComprSubUDS": [
+    "0x8896B"
+   ],
+   "BV_BatteEnergContrModulUDS": [
+    "0x8896C"
+   ],
+   "BV_BatteJunctBoxUDS": [
+    "0x88AB3"
+   ],
+   "BV_BeameModulMatriHeadlLeftUDS": [
+    "0x88B7C"
+   ],
+   "BV_BeameModulMatriHeadlRightUDS": [
+    "0x88C44"
+   ],
+   "BV_CatalHeatiUDS": [
+    "0x88D0D"
+   ],
+   "BV_ContrUnitDigitMatriLightUDS": [
+    "0x88DCD"
+   ],
+   "BV_ContrUnitHandsOnDetecSteerWheelUDS": [
+    "0x88F36"
+   ],
+   "BV_DCDCConveContrModulHVUDS": [
+    "0x88F37"
+   ],
+   "BV_DriveMotorContrModulUDS": [
+    "0x89086"
+   ],
+   "BV_ElectCharg2UDS": [
+    "0x896F0"
+   ],
+   "BV_ElectChargUDS": [
+    "0x897B6"
+   ],
+   "BV_InfotInterUDS": [
+    "0x898B1"
+   ],
+   "BV_RollContrSysteUDS": [
+    "0x8997B"
+   ],
+   "BV_TelemDiagnContrUnitUDS": [
+    "0x89A3E"
+   ],
+   "BV_ThermManagUDS": [
+    "0x89B3D"
+   ],
+   "BV_WaterContrUnitUDS": [
+    "0x89CF8"
    ]
   },
   "J1": {
-   "BV_ActuaForExterNoiseUDS": [
-    "0x8FC26"
-   ],
-   "BV_ActuaForStrucBorneSoundUDS": [
-    "0x8B87C"
-   ],
-   "BV_AdaptCruisContrUDS": [
-    "0x8BC37"
-   ],
-   "BV_AerodContrUnitUDS": [
-    "0x8BA25"
-   ],
-   "BV_AirCondiComprSubUDS": [
-    "0x8E9A8"
-   ],
-   "BV_AirCondiUDS": [
-    "0x8E9A9"
+   "BV_EnginContrModul1UDS": [
+    "0x91D97"
    ],
    "BV_AirbaUDS": [
     "0x8EED5"
    ],
-   "BV_AnaloClockUDS": [
-    "0x8E82D"
-   ],
-   "BV_AntenContrModulUDS": [
-    "0x8E82E"
-   ],
-   "BV_BatteChargContrModulUDS": [
-    "0x8B079"
-   ],
-   "BV_BatteEnergContrModulUDS": [
-    "0x8A9B7"
-   ],
-   "BV_BatteMonitContrModulUDS": [
-    "0x8F348"
-   ],
-   "BV_BeameModulMatriHeadlLeftUDS": [
-    "0x94B3B"
-   ],
-   "BV_BeameModulMatriHeadlRightUDS": [
-    "0x94C03"
-   ],
-   "BV_BedienSG_hi_MSB": [
-    "0x8F0F5"
-   ],
    "BV_Brake1UDS": [
     "0x8F471"
    ],
-   "BV_BrakeBoostUDS": [
-    "0x92DEF"
+   "BV_AirCondiUDS": [
+    "0x8E9A9"
    ],
-   "BV_CamerSysteRearViewUDS": [
-    "0x92CCC"
+   "BV_DashBoardUDS": [
+    "0x916B6"
    ],
-   "BV_CeiliLightModulUDS": [
-    "0x92C02"
+   "BV_GatewUDS": [
+    "0x90CB2"
+   ],
+   "BV_ChassContrUDS": [
+    "0x93E06"
    ],
    "BV_CentrElectUDS": [
     "0x8E2FC"
@@ -60238,44 +60009,95 @@
    "BV_CentrModulComfoSysteUDS": [
     "0x935F3"
    ],
-   "BV_Charg1MobilDevicUDS": [
-    "0x934D2"
+   "BV_DeckLidContrUnitUDS": [
+    "0x8DFED"
    ],
-   "BV_ChassContrUDS": [
-    "0x93E06"
+   "BV_SteerColumElectUDS": [
+    "0x8C77C"
    ],
-   "BV_ContrModulForAuxilAirHeateUDS": [
-    "0x919D8"
+   "BV_TirePressMonit1UDS": [
+    "0x8D546"
    ],
-   "BV_ContrModulForSunroUDS": [
-    "0x946F7"
+   "BV_AdaptCruisContrUDS": [
+    "0x8BC37"
    ],
-   "BV_ContrUnitDigitMatriLightUDS": [
-    "0x94CCC"
+   "BV_SoundSysteUDS": [
+    "0x8FEB5"
    ],
-   "BV_ContrUnitForWiperMotorUDS": [
-    "0x91B4A"
+   "BV_BatteEnergContrModulUDS": [
+    "0x8A9B7"
    ],
-   "BV_ContrUnitHandsOnDetecSteerWheelUDS": [
-    "0x91B4B"
+   "BV_DriveMotorContrModulUDS": [
+    "0x92801"
+   ],
+   "BV_GearShiftContrModulUDS": [
+    "0x9159A"
+   ],
+   "BV_SteerAssisUDS": [
+    "0x8CE48"
+   ],
+   "BV_InforContrUnit1UDS": [
+    "0x91103"
+   ],
+   "BV_AirCondiComprSubUDS": [
+    "0x8E9A8"
+   ],
+   "BV_AnaloClockUDS": [
+    "0x8E82D"
+   ],
+   "BV_CamerSysteRearViewUDS": [
+    "0x92CCC"
+   ],
+   "BV_LockElectUDS": [
+    "0x8C4F6"
+   ],
+   "BV_TrailFunctUDS": [
+    "0x8CCC8"
+   ],
+   "BV_BatteMonitContrModulUDS": [
+    "0x8F348"
+   ],
+   "BV_LaneChangAssisUDS": [
+    "0x8C655"
    ],
    "BV_ContrUnitLaneChangAssis2UDS": [
     "0x91B4C"
    ],
-   "BV_ContrUnitWirelChargUDS": [
-    "0x919D9"
+   "BV_AntenContrModulUDS": [
+    "0x8E82E"
    ],
-   "BV_DCDCConveContrModulHV2UDS": [
-    "0x8E10B"
+   "BV_RollContrSysteUDS": [
+    "0x90757"
    ],
-   "BV_DCDCConveContrModulHVUDS": [
-    "0x8DD1B"
+   "BV_BedienSG_hi_MSB": [
+    "0x8F0F5"
    ],
-   "BV_DashBoardUDS": [
-    "0x916B6"
+   "BV_LightContrLeft2UDS": [
+    "0x8BDF2"
    ],
-   "BV_DeckLidContrUnitUDS": [
-    "0x8DFED"
+   "BV_LightContrRight2UDS": [
+    "0x8C26E"
+   ],
+   "BV_SeatAdjusDriveSideUDS": [
+    "0x905BD"
+   ],
+   "BV_SeatAdjusPasseSideUDS": [
+    "0x9068A"
+   ],
+   "BV_ValveBlock1InDriveSideFrontSeatUDS": [
+    "0x8C77B"
+   ],
+   "BV_ValveBlock1InPasseSideFrontSeatUDS": [
+    "0x8C8E1"
+   ],
+   "BV_BatteChargContrModulUDS": [
+    "0x8B079"
+   ],
+   "BV_ValveBlock2InDriveSideFrontSeatUDS": [
+    "0x8FEB2"
+   ],
+   "BV_ValveBlock2InPasseSideFrontSeatUDS": [
+    "0x8FEB3"
    ],
    "BV_DoorElectDriveSideUDS": [
     "0x8E1D7"
@@ -60289,65 +60111,86 @@
    "BV_DoorElectRearPasseSideUDS": [
     "0x92A12"
    ],
-   "BV_DriveMotorContrModulUDS": [
-    "0x92801"
-   ],
-   "BV_ElectAdjusSteerColumUDS": [
-    "0x92B37"
-   ],
-   "BV_EnginContrModul1UDS": [
-    "0x91D97"
+   "BV_FrontCorneRadar2UDS": [
+    "0x8D7E6"
    ],
    "BV_FrontCorneRadar1UDS": [
     "0x8D719"
    ],
-   "BV_FrontCorneRadar2UDS": [
-    "0x8D7E6"
+   "BV_ActuaForStrucBorneSoundUDS": [
+    "0x8B87C"
+   ],
+   "BV_ActuaForExterNoiseUDS": [
+    "0x8FC26"
+   ],
+   "BV_CeiliLightModulUDS": [
+    "0x92C02"
+   ],
+   "BV_BrakeBoostUDS": [
+    "0x92DEF"
+   ],
+   "BV_ThermManagUDS": [
+    "0x8C8E2"
+   ],
+   "BV_SteerColumLockiUDS": [
+    "0x8D432"
+   ],
+   "BV_ElectAdjusSteerColumUDS": [
+    "0x92B37"
+   ],
+   "BV_NightVisioUDS": [
+    "0x9010C"
    ],
    "BV_FrontSensoDriveAssisSysteUDS": [
     "0x8D97B"
    ],
+   "BV_RearAxleSteerUDS": [
+    "0x9097F"
+   ],
    "BV_GaragDoorOpeneContrModulUDS": [
     "0x8D8B3"
    ],
-   "BV_GatewUDS": [
-    "0x90CB2"
+   "BV_ContrUnitForWiperMotorUDS": [
+    "0x91B4A"
    ],
-   "BV_GearSelecContrModulUDS": [
-    "0x91102"
-   ],
-   "BV_GearShiftContrModulUDS": [
-    "0x9159A"
+   "BV_AerodContrUnitUDS": [
+    "0x8BA25"
    ],
    "BV_HeadUpDisplUDS": [
     "0x91041"
    ],
-   "BV_InforContrUnit1UDS": [
-    "0x91103"
+   "BV_TelemCommuUnitUDS": [
+    "0x8CA9D"
+   ],
+   "BV_Charg1MobilDevicUDS": [
+    "0x934D2"
+   ],
+   "BV_ContrModulForAuxilAirHeateUDS": [
+    "0x919D8"
+   ],
+   "BV_ContrUnitHandsOnDetecSteerWheelUDS": [
+    "0x91B4B"
+   ],
+   "BV_ContrUnitWirelChargUDS": [
+    "0x919D9"
+   ],
+   "BV_DCDCConveContrModulHV2UDS": [
+    "0x8E10B"
+   ],
+   "BV_DCDCConveContrModulHVUDS": [
+    "0x8DD1B"
+   ],
+   "BV_GearSelecContrModulUDS": [
+    "0x91102"
    ],
    "BV_InfotInterUDS": [
     "0x90EDB"
    ],
-   "BV_LaneChangAssisUDS": [
-    "0x8C655"
-   ],
    "BV_LaserScannUDS": [
     "0x8C077"
    ],
-   "BV_LightContrLeft2UDS": [
-    "0x8BDF2"
-   ],
-   "BV_LightContrRight2UDS": [
-    "0x8C26E"
-   ],
-   "BV_LockElectUDS": [
-    "0x8C4F6"
-   ],
    "BV_MultiFunctSteerWheelContrModulUDS": [
     "0x8BDF1"
-   ],
-   "BV_NightVisioUDS": [
-    "0x9010C"
    ],
    "BV_OTASoftwParti1UDS": [
     "0x8FEB4"
@@ -60355,56 +60198,6270 @@
    "BV_OverTheAirFunctContrUnitUDS": [
     "0x903FB"
    ],
-   "BV_RearAxleSteerUDS": [
-    "0x9097F"
-   ],
-   "BV_RollContrSysteUDS": [
-    "0x90757"
-   ],
-   "BV_SeatAdjusDriveSideUDS": [
-    "0x905BD"
-   ],
-   "BV_SeatAdjusPasseSideUDS": [
-    "0x9068A"
-   ],
-   "BV_SoundSysteUDS": [
-    "0x8FEB5"
-   ],
-   "BV_SteerAssisUDS": [
-    "0x8CE48"
-   ],
-   "BV_SteerColumElectUDS": [
-    "0x8C77C"
-   ],
-   "BV_SteerColumLockiUDS": [
-    "0x8D432"
-   ],
-   "BV_TelemCommuUnitUDS": [
-    "0x8CA9D"
+   "BV_ContrModulForSunroUDS": [
+    "0x946F7"
    ],
    "BV_TelemDiagnContrUnitUDS": [
     "0x949A2"
    ],
-   "BV_ThermManagUDS": [
-    "0x8C8E2"
+   "BV_BeameModulMatriHeadlLeftUDS": [
+    "0x94B3B"
+   ],
+   "BV_BeameModulMatriHeadlRightUDS": [
+    "0x94C03"
+   ],
+   "BV_ContrUnitDigitMatriLightUDS": [
+    "0x94CCC"
+   ]
+  },
+  "G3": {
+   "BV_EnginContrModul1UDS": [
+    "0x95E18"
+   ],
+   "BV_TransContrModulUDS": [
+    "0xA4451"
+   ],
+   "BV_AirbaUDS": [
+    "0x9CF62"
+   ],
+   "BV_Brake1UDS": [
+    "0x9B791"
+   ],
+   "BV_AirCondiUDS": [
+    "0x9D722"
+   ],
+   "BV_DashBoardUDS": [
+    "0xA3524"
+   ],
+   "BV_GatewUDS": [
+    "0x9EE96"
+   ],
+   "BV_ChassContrUDS": [
+    "0x9C574"
+   ],
+   "BV_CentrElectUDS": [
+    "0xA0A20"
+   ],
+   "BV_CentrModulComfoSysteUDS": [
+    "0xA2D11"
+   ],
+   "BV_ContrModulForSunroUDS": [
+    "0xA01A5"
+   ],
+   "BV_DeckLidContrUnitUDS": [
+    "0x95B77"
+   ],
+   "BV_SteerColumElectUDS": [
+    "0x9F851"
    ],
    "BV_TirePressMonit1UDS": [
-    "0x8D546"
+    "0xA284A"
+   ],
+   "BV_AdaptCruisContrUDS": [
+    "0x9B41B"
+   ],
+   "BV_SoundSysteUDS": [
+    "0x9E982"
+   ],
+   "BV_BatteEnergContrModulUDS": [
+    "0xA1A7E"
+   ],
+   "BV_DriveMotorContrModulUDS": [
+    "0xA10A8"
+   ],
+   "BV_GearShiftContrModulUDS": [
+    "0xA043C"
+   ],
+   "BV_SteerAssisUDS": [
+    "0x9F1BA"
+   ],
+   "BV_InforContrUnit1UDS": [
+    "0xA1650"
+   ],
+   "BV_CamerSysteRearViewUDS": [
+    "0x9F0AB"
+   ],
+   "BV_LockElectUDS": [
+    "0xA3C13"
    ],
    "BV_TrailFunctUDS": [
-    "0x8CCC8"
+    "0xA3832"
    ],
-   "BV_ValveBlock1InDriveSideFrontSeatUDS": [
-    "0x8C77B"
+   "BV_AuxilParkiHeateUDS": [
+    "0x9EBC5"
    ],
-   "BV_ValveBlock1InPasseSideFrontSeatUDS": [
-    "0x8C8E1"
+   "BV_ContrUnitDigitMatriLightUDS": [
+    "0xA0F3F"
    ],
-   "BV_ValveBlock2InDriveSideFrontSeatUDS": [
-    "0x8FEB2"
+   "BV_LaneChangAssisUDS": [
+    "0xA2078"
    ],
-   "BV_ValveBlock2InPasseSideFrontSeatUDS": [
-    "0x8FEB3"
+   "BV_ContrUnitLaneChangAssis2UDS": [
+    "0xA1F66"
+   ],
+   "BV_AntenContrModulUDS": [
+    "0x9E490"
+   ],
+   "BV_RollContrSysteUDS": [
+    "0x9D228"
+   ],
+   "BV_BedienSG_vo_MSB": [
+    "0xA3D5E"
+   ],
+   "BV_BedienSG_hi_MSB": [
+    "0xA2AD2"
+   ],
+   "BV_LightContrLeft2UDS": [
+    "0xA25D9"
+   ],
+   "BV_LightContrRight2UDS": [
+    "0xA399E"
+   ],
+   "BV_SeatAdjusDriveSideUDS": [
+    "0x9D16F"
+   ],
+   "BV_SeatAdjusPasseSideUDS": [
+    "0x9D5B0"
+   ],
+   "BV_BatteChargContrModulUDS": [
+    "0x9F9A2"
+   ],
+   "BV_DoorElectDriveSideUDS": [
+    "0x9B307"
+   ],
+   "BV_DoorElectPasseSideUDS": [
+    "0x9BF46"
+   ],
+   "BV_DoorElectRearDriveSideUDS": [
+    "0x9CE51"
+   ],
+   "BV_DoorElectRearPasseSideUDS": [
+    "0x9D32F"
+   ],
+   "BV_FrontCorneRadar2UDS": [
+    "0x9DC4E"
+   ],
+   "BV_FrontCorneRadar1UDS": [
+    "0x9D4F7"
+   ],
+   "BV_ActuaForStrucBorneSoundUDS": [
+    "0x95C83"
+   ],
+   "BV_ActuaForExterNoiseUDS": [
+    "0xA40CC"
+   ],
+   "BV_BrakeBoostUDS": [
+    "0x9DDC1"
+   ],
+   "BV_ThermManagUDS": [
+    "0xA218A"
+   ],
+   "BV_SteerColumLockiUDS": [
+    "0xA0544"
+   ],
+   "BV_NightVisioUDS": [
+    "0x9589C"
+   ],
+   "BV_FrontSensoDriveAssisSysteUDS": [
+    "0x9E5F6"
+   ],
+   "BV_RearAxleSteerUDS": [
+    "0x9C255"
+   ],
+   "BV_AerodContrUnitUDS": [
+    "0x9C057"
+   ],
+   "BV_HeadUpDisplUDS": [
+    "0xA0698"
+   ],
+   "BV_SeatAdjusRearDriveSideUDS": [
+    "0x9D669"
+   ],
+   "BV_SeatAdjusRearPasseSideUDS": [
+    "0x9DD07"
+   ],
+   "BV_TelemCommuUnitUDS": [
+    "0xA07F5"
+   ],
+   "BV_ContrModul2ForSunroUDS": [
+    "0x9ED33"
+   ],
+   "BV_Charg1MobilDevicUDS": [
+    "0xA4344"
+   ],
+   "BV_InfotInterUDS": [
+    "0xA1BB1"
+   ],
+   "BV_TelemDiagnContrUnitUDS": [
+    "0xA1D18"
+   ],
+   "BV_DCDCConveContrModulHVUDS": [
+    "0xA3F90"
+   ],
+   "BV_BeameModulMatriHeadlRightUDS": [
+    "0xA2A1D"
+   ],
+   "BV_BeameModulMatriHeadlLeftUDS": [
+    "0xA2525"
+   ],
+   "BV_Charg2MobilDevicUDS": [
+    "0x957E9"
+   ]
+  }
+ },
+ "moduleTables": {
+  "9X6": {
+   "moduleOrder": [
+    "9x6_ABS",
+    "9x6_Airbag",
+    "9x6_Alarmanlage",
+    "9x6_DME_ME7_11_M",
+    "9x6_DME_ME7_11_S",
+    "9x6_DME_ME7_2",
+    "9x6_DME_ME7_8",
+    "9x6_DME_M_5_2_2",
+    "9x6_Klimaanlage",
+    "9x6_Klima_GT",
+    "9x6_Kombi",
+    "9x6_PCM1",
+    "9x6_PSM",
+    "9x6_RDK",
+    "9x6_SitzMemo",
+    "9x6_TargaDach",
+    "9x6_Tiptronic_G40G50",
+    "9x6_Tiptronic_GTOP",
+    "9x6_UEB",
+    "9x6_Verdeck",
+    "9x6_lwr",
+    "9x6_pdc",
+    "E1_pcm2_bose",
+    "E1_pcm2_cd_navi",
+    "E1_pcm2_cdc",
+    "E1_pcm2_gw",
+    "E1_pcm2_mmi",
+    "E1_pcm2_sbs",
+    "E1_pcm2_telefon",
+    "9x6_ABS",
+    "9x6_Airbag",
+    "9x6_Alarmanlage",
+    "9x6_DME_ME7_11_M",
+    "9x6_DME_ME7_11_S",
+    "9x6_DME_ME7_2",
+    "9x6_DME_ME7_8",
+    "9x6_DME_M_5_2_2",
+    "9x6_Klimaanlage",
+    "9x6_Klima_GT",
+    "9x6_Kombi",
+    "9x6_PCM1",
+    "9x6_PSM",
+    "9x6_RDK",
+    "9x6_SitzMemo",
+    "9x6_TargaDach",
+    "9x6_Tiptronic_G40G50",
+    "9x6_Tiptronic_GTOP",
+    "9x6_UEB",
+    "9x6_Verdeck",
+    "9x6_lwr",
+    "9x6_pdc",
+    "E1_pcm2_bose",
+    "E1_pcm2_cd_navi",
+    "E1_pcm2_cdc",
+    "E1_pcm2_gw",
+    "E1_pcm2_mmi",
+    "E1_pcm2_sbs",
+    "E1_pcm2_telefon"
+   ],
+   "moduleRows": [
+    {
+     "name": "9x6_ABS",
+     "rowOffset": 239089,
+     "recPtr": "0x3A869"
+    },
+    {
+     "name": "9x6_Airbag",
+     "rowOffset": 239106,
+     "recPtr": "0x3AAB0"
+    },
+    {
+     "name": "9x6_Alarmanlage",
+     "rowOffset": 239126,
+     "recPtr": "0x3AB5B"
+    },
+    {
+     "name": "9x6_DME_ME7_11_M",
+     "rowOffset": 239151,
+     "recPtr": "0x3ADCF"
+    },
+    {
+     "name": "9x6_DME_ME7_11_S",
+     "rowOffset": 239177,
+     "recPtr": "0x3AFE7"
+    },
+    {
+     "name": "9x6_DME_ME7_2",
+     "rowOffset": 239203,
+     "recPtr": "0x3B1FF"
+    },
+    {
+     "name": "9x6_DME_ME7_8",
+     "rowOffset": 239226,
+     "recPtr": "0x3B845"
+    },
+    {
+     "name": "9x6_DME_M_5_2_2",
+     "rowOffset": 239249,
+     "recPtr": "0x3BF0C"
+    },
+    {
+     "name": "9x6_Klimaanlage",
+     "rowOffset": 239274,
+     "recPtr": "0x3C15D"
+    },
+    {
+     "name": "9x6_Klima_GT",
+     "rowOffset": 239299,
+     "recPtr": "0x3C240"
+    },
+    {
+     "name": "9x6_Kombi",
+     "rowOffset": 239321,
+     "recPtr": "0x3C2A1"
+    },
+    {
+     "name": "9x6_PCM1",
+     "rowOffset": 239340,
+     "recPtr": "0x3C9FE"
+    },
+    {
+     "name": "9x6_PSM",
+     "rowOffset": 239358,
+     "recPtr": "0x3CB25"
+    },
+    {
+     "name": "9x6_RDK",
+     "rowOffset": 239375,
+     "recPtr": "0x3CD27"
+    },
+    {
+     "name": "9x6_SitzMemo",
+     "rowOffset": 239392,
+     "recPtr": "0x3CDB9"
+    },
+    {
+     "name": "9x6_TargaDach",
+     "rowOffset": 239414,
+     "recPtr": "0x3CEB6"
+    },
+    {
+     "name": "9x6_Tiptronic_G40G50",
+     "rowOffset": 239437,
+     "recPtr": "0x3CF90"
+    },
+    {
+     "name": "9x6_Tiptronic_GTOP",
+     "rowOffset": 239467,
+     "recPtr": "0x3D1A0"
+    },
+    {
+     "name": "9x6_UEB",
+     "rowOffset": 239495,
+     "recPtr": "0x3D2DC"
+    },
+    {
+     "name": "9x6_Verdeck",
+     "rowOffset": 239512,
+     "recPtr": "0x3D36F"
+    },
+    {
+     "name": "9x6_lwr",
+     "rowOffset": 239533,
+     "recPtr": "0x3C9A3"
+    },
+    {
+     "name": "9x6_pdc",
+     "rowOffset": 239550,
+     "recPtr": "0x3CA94"
+    },
+    {
+     "name": "E1_pcm2_bose",
+     "rowOffset": 239567,
+     "recPtr": "0x3D466"
+    },
+    {
+     "name": "E1_pcm2_cd_navi",
+     "rowOffset": 239589,
+     "recPtr": "0x3D5C7"
+    },
+    {
+     "name": "E1_pcm2_cdc",
+     "rowOffset": 239614,
+     "recPtr": "0x3D566"
+    },
+    {
+     "name": "E1_pcm2_gw",
+     "rowOffset": 239635,
+     "recPtr": "0x3D62C"
+    },
+    {
+     "name": "E1_pcm2_mmi",
+     "rowOffset": 239655,
+     "recPtr": "0x3DA7C"
+    },
+    {
+     "name": "E1_pcm2_sbs",
+     "rowOffset": 239676,
+     "recPtr": "0x3DE54"
+    },
+    {
+     "name": "E1_pcm2_telefon",
+     "rowOffset": 239697,
+     "recPtr": "0x3DEB5"
+    },
+    {
+     "name": "9x6_ABS",
+     "rowOffset": 239089,
+     "recPtr": "0x3A869"
+    },
+    {
+     "name": "9x6_Airbag",
+     "rowOffset": 239106,
+     "recPtr": "0x3AAB0"
+    },
+    {
+     "name": "9x6_Alarmanlage",
+     "rowOffset": 239126,
+     "recPtr": "0x3AB5B"
+    },
+    {
+     "name": "9x6_DME_ME7_11_M",
+     "rowOffset": 239151,
+     "recPtr": "0x3ADCF"
+    },
+    {
+     "name": "9x6_DME_ME7_11_S",
+     "rowOffset": 239177,
+     "recPtr": "0x3AFE7"
+    },
+    {
+     "name": "9x6_DME_ME7_2",
+     "rowOffset": 239203,
+     "recPtr": "0x3B1FF"
+    },
+    {
+     "name": "9x6_DME_ME7_8",
+     "rowOffset": 239226,
+     "recPtr": "0x3B845"
+    },
+    {
+     "name": "9x6_DME_M_5_2_2",
+     "rowOffset": 239249,
+     "recPtr": "0x3BF0C"
+    },
+    {
+     "name": "9x6_Klimaanlage",
+     "rowOffset": 239274,
+     "recPtr": "0x3C15D"
+    },
+    {
+     "name": "9x6_Klima_GT",
+     "rowOffset": 239299,
+     "recPtr": "0x3C240"
+    },
+    {
+     "name": "9x6_Kombi",
+     "rowOffset": 239321,
+     "recPtr": "0x3C2A1"
+    },
+    {
+     "name": "9x6_PCM1",
+     "rowOffset": 239340,
+     "recPtr": "0x3C9FE"
+    },
+    {
+     "name": "9x6_PSM",
+     "rowOffset": 239358,
+     "recPtr": "0x3CB25"
+    },
+    {
+     "name": "9x6_RDK",
+     "rowOffset": 239375,
+     "recPtr": "0x3CD27"
+    },
+    {
+     "name": "9x6_SitzMemo",
+     "rowOffset": 239392,
+     "recPtr": "0x3CDB9"
+    },
+    {
+     "name": "9x6_TargaDach",
+     "rowOffset": 239414,
+     "recPtr": "0x3CEB6"
+    },
+    {
+     "name": "9x6_Tiptronic_G40G50",
+     "rowOffset": 239437,
+     "recPtr": "0x3CF90"
+    },
+    {
+     "name": "9x6_Tiptronic_GTOP",
+     "rowOffset": 239467,
+     "recPtr": "0x3D1A0"
+    },
+    {
+     "name": "9x6_UEB",
+     "rowOffset": 239495,
+     "recPtr": "0x3D2DC"
+    },
+    {
+     "name": "9x6_Verdeck",
+     "rowOffset": 239512,
+     "recPtr": "0x3D36F"
+    },
+    {
+     "name": "9x6_lwr",
+     "rowOffset": 239533,
+     "recPtr": "0x3C9A3"
+    },
+    {
+     "name": "9x6_pdc",
+     "rowOffset": 239550,
+     "recPtr": "0x3CA94"
+    },
+    {
+     "name": "E1_pcm2_bose",
+     "rowOffset": 239567,
+     "recPtr": "0x3D466"
+    },
+    {
+     "name": "E1_pcm2_cd_navi",
+     "rowOffset": 239589,
+     "recPtr": "0x3D5C7"
+    },
+    {
+     "name": "E1_pcm2_cdc",
+     "rowOffset": 239614,
+     "recPtr": "0x3D566"
+    },
+    {
+     "name": "E1_pcm2_gw",
+     "rowOffset": 239635,
+     "recPtr": "0x3D62C"
+    },
+    {
+     "name": "E1_pcm2_mmi",
+     "rowOffset": 239655,
+     "recPtr": "0x3DA7C"
+    },
+    {
+     "name": "E1_pcm2_sbs",
+     "rowOffset": 239676,
+     "recPtr": "0x3DE54"
+    },
+    {
+     "name": "E1_pcm2_telefon",
+     "rowOffset": 239697,
+     "recPtr": "0x3DEB5"
+    }
+   ]
+  },
+  "E1": {
+   "moduleOrder": [
+    "E1_EDC17",
+    "E1_ahsg",
+    "E1_airbag",
+    "E1_aws",
+    "E1_bsg",
+    "E1_gateway_can",
+    "E1_gateway_can",
+    "E1_gateway_kline",
+    "E1_grda",
+    "E1_heck",
+    "E1_heck_kl",
+    "E1_kessy",
+    "E1_klima",
+    "E1_kombi",
+    "E1_komp",
+    "E1_lenk",
+    "E1_lssg",
+    "E1_lwr_links",
+    "E1_lwr_neu",
+    "E1_lwr_rechts",
+    "E1_med91_me711",
+    "E1_niveau",
+    "E1_pcm2_bose",
+    "E1_pcm2_cd_navi",
+    "E1_pcm2_cdc",
+    "E1_pcm2_dvd_navi",
+    "E1_pcm2_gw",
+    "E1_pcm2_mmi",
+    "E1_pcm2_satradio",
+    "E1_pcm2_sbs",
+    "E1_pcm2_sbs2",
+    "E1_pcm2_telefon",
+    "E1_pcm2_tvtuner",
+    "E1_pdc",
+    "E1_pdcc_ors",
+    "E1_psm",
+    "E1_qssg",
+    "E1_rdk",
+    "E1_sdi41",
+    "E1_sitzb",
+    "E1_sitzf",
+    "E1_swsg_links",
+    "E1_swsg_rechts",
+    "E1_tiptrnc",
+    "E1_wisch",
+    "E1_wzh",
+    "Head_Unit",
+    "TVTuner"
+   ],
+   "moduleRows": [
+    {
+     "name": "E1_EDC17",
+     "rowOffset": 207086,
+     "recPtr": "0x33AD5"
+    },
+    {
+     "name": "E1_ahsg",
+     "rowOffset": 207104,
+     "recPtr": "0x32CAB"
+    },
+    {
+     "name": "E1_airbag",
+     "rowOffset": 207121,
+     "recPtr": "0x3303B"
+    },
+    {
+     "name": "E1_aws",
+     "rowOffset": 207140,
+     "recPtr": "0x332C3"
+    },
+    {
+     "name": "E1_bsg",
+     "rowOffset": 207156,
+     "recPtr": "0x3362D"
+    },
+    {
+     "name": "E1_gateway_can",
+     "rowOffset": 207172,
+     "recPtr": "0x33B97"
+    },
+    {
+     "name": "E1_gateway_can",
+     "rowOffset": 207196,
+     "recPtr": "0x33B97"
+    },
+    {
+     "name": "E1_gateway_kline",
+     "rowOffset": 207220,
+     "recPtr": "0x33CE3"
+    },
+    {
+     "name": "E1_grda",
+     "rowOffset": 207246,
+     "recPtr": "0x33D43"
+    },
+    {
+     "name": "E1_heck",
+     "rowOffset": 207263,
+     "recPtr": "0x33DA0"
+    },
+    {
+     "name": "E1_heck_kl",
+     "rowOffset": 207280,
+     "recPtr": "0x33EDB"
+    },
+    {
+     "name": "E1_kessy",
+     "rowOffset": 207300,
+     "recPtr": "0x34118"
+    },
+    {
+     "name": "E1_klima",
+     "rowOffset": 207318,
+     "recPtr": "0x34395"
+    },
+    {
+     "name": "E1_kombi",
+     "rowOffset": 207336,
+     "recPtr": "0x3465D"
+    },
+    {
+     "name": "E1_komp",
+     "rowOffset": 207354,
+     "recPtr": "0x34986"
+    },
+    {
+     "name": "E1_lenk",
+     "rowOffset": 207371,
+     "recPtr": "0x34A18"
+    },
+    {
+     "name": "E1_lssg",
+     "rowOffset": 207388,
+     "recPtr": "0x34A75"
+    },
+    {
+     "name": "E1_lwr_links",
+     "rowOffset": 207405,
+     "recPtr": "0x34B1C"
+    },
+    {
+     "name": "E1_lwr_neu",
+     "rowOffset": 207427,
+     "recPtr": "0x34B7E"
+    },
+    {
+     "name": "E1_lwr_rechts",
+     "rowOffset": 207447,
+     "recPtr": "0x34BDE"
+    },
+    {
+     "name": "E1_med91_me711",
+     "rowOffset": 207470,
+     "recPtr": "0x34C41"
+    },
+    {
+     "name": "E1_niveau",
+     "rowOffset": 207494,
+     "recPtr": "0x362E4"
+    },
+    {
+     "name": "E1_pcm2_bose",
+     "rowOffset": 207513,
+     "recPtr": "0x36DA7"
+    },
+    {
+     "name": "E1_pcm2_cd_navi",
+     "rowOffset": 207535,
+     "recPtr": "0x36F08"
+    },
+    {
+     "name": "E1_pcm2_cdc",
+     "rowOffset": 207560,
+     "recPtr": "0x36EA7"
+    },
+    {
+     "name": "E1_pcm2_dvd_navi",
+     "rowOffset": 207581,
+     "recPtr": "0x36F6D"
+    },
+    {
+     "name": "E1_pcm2_gw",
+     "rowOffset": 207607,
+     "recPtr": "0x36FD3"
+    },
+    {
+     "name": "E1_pcm2_mmi",
+     "rowOffset": 207627,
+     "recPtr": "0x3734F"
+    },
+    {
+     "name": "E1_pcm2_satradio",
+     "rowOffset": 207648,
+     "recPtr": "0x3766F"
+    },
+    {
+     "name": "E1_pcm2_sbs",
+     "rowOffset": 207674,
+     "recPtr": "0x37774"
+    },
+    {
+     "name": "E1_pcm2_sbs2",
+     "rowOffset": 207695,
+     "recPtr": "0x377D5"
+    },
+    {
+     "name": "E1_pcm2_telefon",
+     "rowOffset": 207717,
+     "recPtr": "0x37837"
+    },
+    {
+     "name": "E1_pcm2_tvtuner",
+     "rowOffset": 207742,
+     "recPtr": "0x37940"
+    },
+    {
+     "name": "E1_pdc",
+     "rowOffset": 207767,
+     "recPtr": "0x379A5"
+    },
+    {
+     "name": "E1_pdcc_ors",
+     "rowOffset": 207783,
+     "recPtr": "0x37CC6"
+    },
+    {
+     "name": "E1_psm",
+     "rowOffset": 207804,
+     "recPtr": "0x37F5E"
+    },
+    {
+     "name": "E1_qssg",
+     "rowOffset": 207820,
+     "recPtr": "0x39288"
+    },
+    {
+     "name": "E1_rdk",
+     "rowOffset": 207837,
+     "recPtr": "0x392E5"
+    },
+    {
+     "name": "E1_sdi41",
+     "rowOffset": 207853,
+     "recPtr": "0x395F9"
+    },
+    {
+     "name": "E1_sitzb",
+     "rowOffset": 207871,
+     "recPtr": "0x39B64"
+    },
+    {
+     "name": "E1_sitzf",
+     "rowOffset": 207889,
+     "recPtr": "0x39BC2"
+    },
+    {
+     "name": "E1_swsg_links",
+     "rowOffset": 207907,
+     "recPtr": "0x39C20"
+    },
+    {
+     "name": "E1_swsg_rechts",
+     "rowOffset": 207930,
+     "recPtr": "0x39E60"
+    },
+    {
+     "name": "E1_tiptrnc",
+     "rowOffset": 207954,
+     "recPtr": "0x3A0A1"
+    },
+    {
+     "name": "E1_wisch",
+     "rowOffset": 207974,
+     "recPtr": "0x3A1B8"
+    },
+    {
+     "name": "E1_wzh",
+     "rowOffset": 207992,
+     "recPtr": "0x3A296"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 208008,
+     "recPtr": "0x3A370"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 208027,
+     "recPtr": "0x3A493"
+    }
+   ]
+  },
+  "9X7": {
+   "moduleOrder": [
+    "Dynamische_Aggregatelagerung",
+    "Getriebesteuerung_PDK",
+    "Head_Unit",
+    "TVTuner",
+    "Waehlhebel",
+    "_9x7_CDR24",
+    "_9x7_airbag",
+    "_9x7_aws",
+    "_9x7_bde",
+    "_9x7_bsg",
+    "_9x7_bug",
+    "_9x7_dme_me78",
+    "_9x7_dme_me781",
+    "_9x7_gateway",
+    "_9x7_heck",
+    "_9x7_klima",
+    "_9x7_kombi",
+    "_9x7_kurve",
+    "_9x7_lenk",
+    "_9x7_park",
+    "_9x7_pas",
+    "_9x7_pasm",
+    "_9x7_pcm2_amp",
+    "_9x7_pcm2_cdc",
+    "_9x7_pcm2_gw",
+    "_9x7_pcm2_mmi",
+    "_9x7_pcm2_navi",
+    "_9x7_pcm2_tel",
+    "_9x7_pdc",
+    "_9x7_psm",
+    "_9x7_ptm",
+    "_9x7_rdk",
+    "_9x7_sitz",
+    "_9x7_targa",
+    "_9x7_tiptrnc_987",
+    "_9x7_tiptrnc_C7",
+    "_9x7_tiptrnc_997",
+    "_9x7_tuerb",
+    "_9x7_tuerf",
+    "_9x7_uhr",
+    "_9x7_vdst",
+    "Dynamische_Aggregatelagerung",
+    "Getriebesteuerung_PDK",
+    "Head_Unit",
+    "TVTuner",
+    "Waehlhebel",
+    "_9x7_CDR24",
+    "_9x7_airbag",
+    "_9x7_aws",
+    "_9x7_bde",
+    "_9x7_bsg",
+    "_9x7_bug",
+    "_9x7_dme_me78",
+    "_9x7_dme_me781",
+    "_9x7_gateway",
+    "_9x7_heck",
+    "_9x7_klima",
+    "_9x7_kombi",
+    "_9x7_kurve",
+    "_9x7_lenk",
+    "_9x7_park",
+    "_9x7_pas",
+    "_9x7_pasm",
+    "_9x7_pcm2_amp",
+    "_9x7_pcm2_cdc",
+    "_9x7_pcm2_gw",
+    "_9x7_pcm2_mmi",
+    "_9x7_pcm2_navi",
+    "_9x7_pcm2_tel",
+    "_9x7_pdc",
+    "_9x7_psm",
+    "_9x7_ptm",
+    "_9x7_rdk",
+    "_9x7_sitz",
+    "_9x7_targa",
+    "_9x7_tiptrnc_987",
+    "_9x7_tiptrnc_997",
+    "_9x7_tiptrnc_C7",
+    "_9x7_tuerb",
+    "_9x7_tuerf",
+    "_9x7_uhr",
+    "_9x7_vdst",
+    "Dynamische_Aggregatelagerung",
+    "Getriebesteuerung_PDK",
+    "Head_Unit",
+    "TVTuner",
+    "Waehlhebel",
+    "_9x7_CDR24",
+    "_9x7_airbag",
+    "_9x7_aws",
+    "_9x7_bde",
+    "_9x7_bsg",
+    "_9x7_bug",
+    "_9x7_dme_me78",
+    "_9x7_dme_me781",
+    "_9x7_gateway",
+    "_9x7_heck",
+    "_9x7_klima",
+    "_9x7_kombi",
+    "_9x7_kurve",
+    "_9x7_lenk",
+    "_9x7_park",
+    "_9x7_pas",
+    "_9x7_pasm",
+    "_9x7_pcm2_amp",
+    "_9x7_pcm2_cdc",
+    "_9x7_pcm2_gw",
+    "_9x7_pcm2_mmi",
+    "_9x7_pcm2_navi",
+    "_9x7_pcm2_tel",
+    "_9x7_pdc",
+    "_9x7_psm",
+    "_9x7_ptm",
+    "_9x7_rdk",
+    "_9x7_sitz",
+    "_9x7_targa",
+    "_9x7_tiptrnc_987",
+    "_9x7_tiptrnc_C7",
+    "_9x7_tiptrnc_997",
+    "_9x7_tuerb",
+    "_9x7_tuerf",
+    "_9x7_uhr",
+    "_9x7_vdst"
+   ],
+   "moduleRows": [
+    {
+     "name": "Dynamische_Aggregatelagerung",
+     "rowOffset": 254753,
+     "recPtr": "0x3E680"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 254791,
+     "recPtr": "0x3E6E9"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 254822,
+     "recPtr": "0x3E8AA"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 254841,
+     "recPtr": "0x3E9E0"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 254858,
+     "recPtr": "0x3EA8F"
+    },
+    {
+     "name": "_9x7_CDR24",
+     "rowOffset": 254878,
+     "recPtr": "0x3FDE1"
+    },
+    {
+     "name": "_9x7_airbag",
+     "rowOffset": 254898,
+     "recPtr": "0x3EB31"
+    },
+    {
+     "name": "_9x7_aws",
+     "rowOffset": 254919,
+     "recPtr": "0x3EDF8"
+    },
+    {
+     "name": "_9x7_bde",
+     "rowOffset": 254937,
+     "recPtr": "0x3EF32"
+    },
+    {
+     "name": "_9x7_bsg",
+     "rowOffset": 254955,
+     "recPtr": "0x3F9D8"
+    },
+    {
+     "name": "_9x7_bug",
+     "rowOffset": 254973,
+     "recPtr": "0x3FC72"
+    },
+    {
+     "name": "_9x7_dme_me78",
+     "rowOffset": 254991,
+     "recPtr": "0x3FE6D"
+    },
+    {
+     "name": "_9x7_dme_me781",
+     "rowOffset": 255014,
+     "recPtr": "0x40908"
+    },
+    {
+     "name": "_9x7_gateway",
+     "rowOffset": 255038,
+     "recPtr": "0x40CE5"
+    },
+    {
+     "name": "_9x7_heck",
+     "rowOffset": 255060,
+     "recPtr": "0x40EAD"
+    },
+    {
+     "name": "_9x7_klima",
+     "rowOffset": 255079,
+     "recPtr": "0x41338"
+    },
+    {
+     "name": "_9x7_kombi",
+     "rowOffset": 255099,
+     "recPtr": "0x41686"
+    },
+    {
+     "name": "_9x7_kurve",
+     "rowOffset": 255119,
+     "recPtr": "0x42A32"
+    },
+    {
+     "name": "_9x7_lenk",
+     "rowOffset": 255139,
+     "recPtr": "0x42AC0"
+    },
+    {
+     "name": "_9x7_park",
+     "rowOffset": 255158,
+     "recPtr": "0x4324F"
+    },
+    {
+     "name": "_9x7_pas",
+     "rowOffset": 255177,
+     "recPtr": "0x4330E"
+    },
+    {
+     "name": "_9x7_pasm",
+     "rowOffset": 255195,
+     "recPtr": "0x43490"
+    },
+    {
+     "name": "_9x7_pcm2_amp",
+     "rowOffset": 255214,
+     "recPtr": "0x43562"
+    },
+    {
+     "name": "_9x7_pcm2_cdc",
+     "rowOffset": 255237,
+     "recPtr": "0x4372E"
+    },
+    {
+     "name": "_9x7_pcm2_gw",
+     "rowOffset": 255260,
+     "recPtr": "0x437BF"
+    },
+    {
+     "name": "_9x7_pcm2_mmi",
+     "rowOffset": 255282,
+     "recPtr": "0x4381B"
+    },
+    {
+     "name": "_9x7_pcm2_navi",
+     "rowOffset": 255305,
+     "recPtr": "0x438C2"
+    },
+    {
+     "name": "_9x7_pcm2_tel",
+     "rowOffset": 255329,
+     "recPtr": "0x4391F"
+    },
+    {
+     "name": "_9x7_pdc",
+     "rowOffset": 255352,
+     "recPtr": "0x43A38"
+    },
+    {
+     "name": "_9x7_psm",
+     "rowOffset": 255370,
+     "recPtr": "0x43AF9"
+    },
+    {
+     "name": "_9x7_ptm",
+     "rowOffset": 255388,
+     "recPtr": "0x43FC9"
+    },
+    {
+     "name": "_9x7_rdk",
+     "rowOffset": 255406,
+     "recPtr": "0x44068"
+    },
+    {
+     "name": "_9x7_sitz",
+     "rowOffset": 255424,
+     "recPtr": "0x4420C"
+    },
+    {
+     "name": "_9x7_targa",
+     "rowOffset": 255443,
+     "recPtr": "0x44299"
+    },
+    {
+     "name": "_9x7_tiptrnc_987",
+     "rowOffset": 255463,
+     "recPtr": "0x44391"
+    },
+    {
+     "name": "_9x7_tiptrnc_C7",
+     "rowOffset": 255489,
+     "recPtr": "0x44514"
+    },
+    {
+     "name": "_9x7_tiptrnc_997",
+     "rowOffset": 255514,
+     "recPtr": "0x443ED"
+    },
+    {
+     "name": "_9x7_tuerb",
+     "rowOffset": 255540,
+     "recPtr": "0x4460E"
+    },
+    {
+     "name": "_9x7_tuerf",
+     "rowOffset": 255560,
+     "recPtr": "0x447FE"
+    },
+    {
+     "name": "_9x7_uhr",
+     "rowOffset": 255580,
+     "recPtr": "0x449EE"
+    },
+    {
+     "name": "_9x7_vdst",
+     "rowOffset": 255598,
+     "recPtr": "0x44AAF"
+    },
+    {
+     "name": "Dynamische_Aggregatelagerung",
+     "rowOffset": 253888,
+     "recPtr": "0x3E680"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 253926,
+     "recPtr": "0x3E6E9"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 253957,
+     "recPtr": "0x3E8AA"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 253976,
+     "recPtr": "0x3E9E0"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 253993,
+     "recPtr": "0x3EA8F"
+    },
+    {
+     "name": "_9x7_CDR24",
+     "rowOffset": 254013,
+     "recPtr": "0x3FDE1"
+    },
+    {
+     "name": "_9x7_airbag",
+     "rowOffset": 254033,
+     "recPtr": "0x3EB31"
+    },
+    {
+     "name": "_9x7_aws",
+     "rowOffset": 254054,
+     "recPtr": "0x3EDF8"
+    },
+    {
+     "name": "_9x7_bde",
+     "rowOffset": 254072,
+     "recPtr": "0x3EF32"
+    },
+    {
+     "name": "_9x7_bsg",
+     "rowOffset": 254090,
+     "recPtr": "0x3F9D8"
+    },
+    {
+     "name": "_9x7_bug",
+     "rowOffset": 254108,
+     "recPtr": "0x3FC72"
+    },
+    {
+     "name": "_9x7_dme_me78",
+     "rowOffset": 254126,
+     "recPtr": "0x3FE6D"
+    },
+    {
+     "name": "_9x7_dme_me781",
+     "rowOffset": 254149,
+     "recPtr": "0x40908"
+    },
+    {
+     "name": "_9x7_gateway",
+     "rowOffset": 254173,
+     "recPtr": "0x40CE5"
+    },
+    {
+     "name": "_9x7_heck",
+     "rowOffset": 254195,
+     "recPtr": "0x40EAD"
+    },
+    {
+     "name": "_9x7_klima",
+     "rowOffset": 254214,
+     "recPtr": "0x41338"
+    },
+    {
+     "name": "_9x7_kombi",
+     "rowOffset": 254234,
+     "recPtr": "0x41686"
+    },
+    {
+     "name": "_9x7_kurve",
+     "rowOffset": 254254,
+     "recPtr": "0x42A32"
+    },
+    {
+     "name": "_9x7_lenk",
+     "rowOffset": 254274,
+     "recPtr": "0x42AC0"
+    },
+    {
+     "name": "_9x7_park",
+     "rowOffset": 254293,
+     "recPtr": "0x4324F"
+    },
+    {
+     "name": "_9x7_pas",
+     "rowOffset": 254312,
+     "recPtr": "0x4330E"
+    },
+    {
+     "name": "_9x7_pasm",
+     "rowOffset": 254330,
+     "recPtr": "0x43490"
+    },
+    {
+     "name": "_9x7_pcm2_amp",
+     "rowOffset": 254349,
+     "recPtr": "0x43562"
+    },
+    {
+     "name": "_9x7_pcm2_cdc",
+     "rowOffset": 254372,
+     "recPtr": "0x4372E"
+    },
+    {
+     "name": "_9x7_pcm2_gw",
+     "rowOffset": 254395,
+     "recPtr": "0x437BF"
+    },
+    {
+     "name": "_9x7_pcm2_mmi",
+     "rowOffset": 254417,
+     "recPtr": "0x4381B"
+    },
+    {
+     "name": "_9x7_pcm2_navi",
+     "rowOffset": 254440,
+     "recPtr": "0x438C2"
+    },
+    {
+     "name": "_9x7_pcm2_tel",
+     "rowOffset": 254464,
+     "recPtr": "0x4391F"
+    },
+    {
+     "name": "_9x7_pdc",
+     "rowOffset": 254487,
+     "recPtr": "0x43A38"
+    },
+    {
+     "name": "_9x7_psm",
+     "rowOffset": 254505,
+     "recPtr": "0x43AF9"
+    },
+    {
+     "name": "_9x7_ptm",
+     "rowOffset": 254523,
+     "recPtr": "0x43FC9"
+    },
+    {
+     "name": "_9x7_rdk",
+     "rowOffset": 254541,
+     "recPtr": "0x44068"
+    },
+    {
+     "name": "_9x7_sitz",
+     "rowOffset": 254559,
+     "recPtr": "0x4420C"
+    },
+    {
+     "name": "_9x7_targa",
+     "rowOffset": 254578,
+     "recPtr": "0x44299"
+    },
+    {
+     "name": "_9x7_tiptrnc_987",
+     "rowOffset": 254598,
+     "recPtr": "0x44391"
+    },
+    {
+     "name": "_9x7_tiptrnc_997",
+     "rowOffset": 254624,
+     "recPtr": "0x443ED"
+    },
+    {
+     "name": "_9x7_tiptrnc_C7",
+     "rowOffset": 254650,
+     "recPtr": "0x44514"
+    },
+    {
+     "name": "_9x7_tuerb",
+     "rowOffset": 254675,
+     "recPtr": "0x4460E"
+    },
+    {
+     "name": "_9x7_tuerf",
+     "rowOffset": 254695,
+     "recPtr": "0x447FE"
+    },
+    {
+     "name": "_9x7_uhr",
+     "rowOffset": 254715,
+     "recPtr": "0x449EE"
+    },
+    {
+     "name": "_9x7_vdst",
+     "rowOffset": 254733,
+     "recPtr": "0x44AAF"
+    },
+    {
+     "name": "Dynamische_Aggregatelagerung",
+     "rowOffset": 254753,
+     "recPtr": "0x3E680"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 254791,
+     "recPtr": "0x3E6E9"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 254822,
+     "recPtr": "0x3E8AA"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 254841,
+     "recPtr": "0x3E9E0"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 254858,
+     "recPtr": "0x3EA8F"
+    },
+    {
+     "name": "_9x7_CDR24",
+     "rowOffset": 254878,
+     "recPtr": "0x3FDE1"
+    },
+    {
+     "name": "_9x7_airbag",
+     "rowOffset": 254898,
+     "recPtr": "0x3EB31"
+    },
+    {
+     "name": "_9x7_aws",
+     "rowOffset": 254919,
+     "recPtr": "0x3EDF8"
+    },
+    {
+     "name": "_9x7_bde",
+     "rowOffset": 254937,
+     "recPtr": "0x3EF32"
+    },
+    {
+     "name": "_9x7_bsg",
+     "rowOffset": 254955,
+     "recPtr": "0x3F9D8"
+    },
+    {
+     "name": "_9x7_bug",
+     "rowOffset": 254973,
+     "recPtr": "0x3FC72"
+    },
+    {
+     "name": "_9x7_dme_me78",
+     "rowOffset": 254991,
+     "recPtr": "0x3FE6D"
+    },
+    {
+     "name": "_9x7_dme_me781",
+     "rowOffset": 255014,
+     "recPtr": "0x40908"
+    },
+    {
+     "name": "_9x7_gateway",
+     "rowOffset": 255038,
+     "recPtr": "0x40CE5"
+    },
+    {
+     "name": "_9x7_heck",
+     "rowOffset": 255060,
+     "recPtr": "0x40EAD"
+    },
+    {
+     "name": "_9x7_klima",
+     "rowOffset": 255079,
+     "recPtr": "0x41338"
+    },
+    {
+     "name": "_9x7_kombi",
+     "rowOffset": 255099,
+     "recPtr": "0x41686"
+    },
+    {
+     "name": "_9x7_kurve",
+     "rowOffset": 255119,
+     "recPtr": "0x42A32"
+    },
+    {
+     "name": "_9x7_lenk",
+     "rowOffset": 255139,
+     "recPtr": "0x42AC0"
+    },
+    {
+     "name": "_9x7_park",
+     "rowOffset": 255158,
+     "recPtr": "0x4324F"
+    },
+    {
+     "name": "_9x7_pas",
+     "rowOffset": 255177,
+     "recPtr": "0x4330E"
+    },
+    {
+     "name": "_9x7_pasm",
+     "rowOffset": 255195,
+     "recPtr": "0x43490"
+    },
+    {
+     "name": "_9x7_pcm2_amp",
+     "rowOffset": 255214,
+     "recPtr": "0x43562"
+    },
+    {
+     "name": "_9x7_pcm2_cdc",
+     "rowOffset": 255237,
+     "recPtr": "0x4372E"
+    },
+    {
+     "name": "_9x7_pcm2_gw",
+     "rowOffset": 255260,
+     "recPtr": "0x437BF"
+    },
+    {
+     "name": "_9x7_pcm2_mmi",
+     "rowOffset": 255282,
+     "recPtr": "0x4381B"
+    },
+    {
+     "name": "_9x7_pcm2_navi",
+     "rowOffset": 255305,
+     "recPtr": "0x438C2"
+    },
+    {
+     "name": "_9x7_pcm2_tel",
+     "rowOffset": 255329,
+     "recPtr": "0x4391F"
+    },
+    {
+     "name": "_9x7_pdc",
+     "rowOffset": 255352,
+     "recPtr": "0x43A38"
+    },
+    {
+     "name": "_9x7_psm",
+     "rowOffset": 255370,
+     "recPtr": "0x43AF9"
+    },
+    {
+     "name": "_9x7_ptm",
+     "rowOffset": 255388,
+     "recPtr": "0x43FC9"
+    },
+    {
+     "name": "_9x7_rdk",
+     "rowOffset": 255406,
+     "recPtr": "0x44068"
+    },
+    {
+     "name": "_9x7_sitz",
+     "rowOffset": 255424,
+     "recPtr": "0x4420C"
+    },
+    {
+     "name": "_9x7_targa",
+     "rowOffset": 255443,
+     "recPtr": "0x44299"
+    },
+    {
+     "name": "_9x7_tiptrnc_987",
+     "rowOffset": 255463,
+     "recPtr": "0x44391"
+    },
+    {
+     "name": "_9x7_tiptrnc_C7",
+     "rowOffset": 255489,
+     "recPtr": "0x44514"
+    },
+    {
+     "name": "_9x7_tiptrnc_997",
+     "rowOffset": 255514,
+     "recPtr": "0x443ED"
+    },
+    {
+     "name": "_9x7_tuerb",
+     "rowOffset": 255540,
+     "recPtr": "0x4460E"
+    },
+    {
+     "name": "_9x7_tuerf",
+     "rowOffset": 255560,
+     "recPtr": "0x447FE"
+    },
+    {
+     "name": "_9x7_uhr",
+     "rowOffset": 255580,
+     "recPtr": "0x449EE"
+    },
+    {
+     "name": "_9x7_vdst",
+     "rowOffset": 255598,
+     "recPtr": "0x44AAF"
+    }
+   ]
+  },
+  "E2": {
+   "moduleOrder": [
+    "ACC3",
+    "Airbag",
+    "Allrad",
+    "Anhaenger",
+    "BCM_hinten",
+    "BCM_vorne",
+    "BKE",
+    "BMS2",
+    "BV_ActuaForExterNoiseUDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_AirCondiComprUDS",
+    "BV_BatteChargContrModulUDS",
+    "BV_BatteEnergContrModulUDS",
+    "BV_DriveMotorContrModulUDS_A01",
+    "BV_ECM30TFS",
+    "BV_ECM30TNF",
+    "BV_ECM30_GEN2_TNF",
+    "BV_ECM36FSI",
+    "BV_ECM42TDI",
+    "BV_ECM_UDS",
+    "BV_InforContrUnit1UDS",
+    "BV_MediaPlayePosit1UDS",
+    "BV_RealTopView2",
+    "BV_SoundSysteUDS",
+    "BV_TVTunerUDS",
+    "BV_TrailFunctUDS",
+    "BV_TransContrModulUDS",
+    "CAN_CAN_Gateway",
+    "DME_BDE_Continental",
+    "DME_SIMOS_30_TFSI",
+    "EPB",
+    "ERA_GLONASS",
+    "ESP_Colorado",
+    "Frontkamera",
+    "Head_Unit",
+    "Heckklappe",
+    "Kombiinstrument",
+    "Kompass",
+    "Lenkhilfe",
+    "Lenkstockschalter",
+    "PASM",
+    "PDC",
+    "PDCC",
+    "Quersperre",
+    "RDK",
+    "RDK3",
+    "Rueckfahrkamera",
+    "Rueckfahrkamera_II",
+    "SCHEINWERFER",
+    "SCHEINWERFER_LED",
+    "SWA",
+    "SWA2",
+    "SWSG_mit_AFS_ALWR",
+    "SWSG_mit_AFS_ALWR",
+    "Sitzsteuergeraet",
+    "Sitzsteuergeraet",
+    "TUER_HINTEN",
+    "TUER_HINTEN",
+    "TUER_VORNE",
+    "TUER_VORNE",
+    "TVTuner",
+    "Verstaerker",
+    "Zusatzheizung",
+    "Zusatzinstrument",
+    "BV_ECM42TDI"
+   ],
+   "moduleRows": [
+    {
+     "name": "ACC3",
+     "rowOffset": 233,
+     "recPtr": "0x6A3"
+    },
+    {
+     "name": "Airbag",
+     "rowOffset": 247,
+     "recPtr": "0x96B"
+    },
+    {
+     "name": "Allrad",
+     "rowOffset": 263,
+     "recPtr": "0xB41"
+    },
+    {
+     "name": "Anhaenger",
+     "rowOffset": 279,
+     "recPtr": "0xD30"
+    },
+    {
+     "name": "BCM_hinten",
+     "rowOffset": 298,
+     "recPtr": "0xEEC"
+    },
+    {
+     "name": "BCM_vorne",
+     "rowOffset": 318,
+     "recPtr": "0x1153"
+    },
+    {
+     "name": "BKE",
+     "rowOffset": 337,
+     "recPtr": "0x1601"
+    },
+    {
+     "name": "BMS2",
+     "rowOffset": 350,
+     "recPtr": "0x1CC6"
+    },
+    {
+     "name": "BV_ActuaForExterNoiseUDS",
+     "rowOffset": 364,
+     "recPtr": "0x1E40"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 398,
+     "recPtr": "0x1EEE"
+    },
+    {
+     "name": "BV_AirCondiComprUDS",
+     "rowOffset": 437,
+     "recPtr": "0x2001"
+    },
+    {
+     "name": "BV_BatteChargContrModulUDS",
+     "rowOffset": 466,
+     "recPtr": "0x20B5"
+    },
+    {
+     "name": "BV_BatteEnergContrModulUDS",
+     "rowOffset": 502,
+     "recPtr": "0x2368"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS_A01",
+     "rowOffset": 538,
+     "recPtr": "0x261C"
+    },
+    {
+     "name": "BV_ECM30TFS",
+     "rowOffset": 578,
+     "recPtr": "0x3888"
+    },
+    {
+     "name": "BV_ECM30TNF",
+     "rowOffset": 599,
+     "recPtr": "0x4848"
+    },
+    {
+     "name": "BV_ECM30_GEN2_TNF",
+     "rowOffset": 620,
+     "recPtr": "0x4CBE"
+    },
+    {
+     "name": "BV_ECM36FSI",
+     "rowOffset": 647,
+     "recPtr": "0x59D1"
+    },
+    {
+     "name": "BV_ECM42TDI",
+     "rowOffset": 668,
+     "recPtr": "0x665E"
+    },
+    {
+     "name": "BV_ECM_UDS",
+     "rowOffset": 689,
+     "recPtr": "0x79A1"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 709,
+     "recPtr": "0x7CD7"
+    },
+    {
+     "name": "BV_MediaPlayePosit1UDS",
+     "rowOffset": 740,
+     "recPtr": "0x7ECE"
+    },
+    {
+     "name": "BV_RealTopView2",
+     "rowOffset": 772,
+     "recPtr": "0x7F79"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 797,
+     "recPtr": "0x81E6"
+    },
+    {
+     "name": "BV_TVTunerUDS",
+     "rowOffset": 823,
+     "recPtr": "0x857F"
+    },
+    {
+     "name": "BV_TrailFunctUDS",
+     "rowOffset": 846,
+     "recPtr": "0x8348"
+    },
+    {
+     "name": "BV_TransContrModulUDS",
+     "rowOffset": 872,
+     "recPtr": "0x83D2"
+    },
+    {
+     "name": "CAN_CAN_Gateway",
+     "rowOffset": 903,
+     "recPtr": "0x8628"
+    },
+    {
+     "name": "DME_BDE_Continental",
+     "rowOffset": 928,
+     "recPtr": "0x8C2C"
+    },
+    {
+     "name": "DME_SIMOS_30_TFSI",
+     "rowOffset": 957,
+     "recPtr": "0x91C6"
+    },
+    {
+     "name": "EPB",
+     "rowOffset": 984,
+     "recPtr": "0x9429"
+    },
+    {
+     "name": "ERA_GLONASS",
+     "rowOffset": 997,
+     "recPtr": "0x9582"
+    },
+    {
+     "name": "ESP_Colorado",
+     "rowOffset": 1018,
+     "recPtr": "0x9632"
+    },
+    {
+     "name": "Frontkamera",
+     "rowOffset": 1040,
+     "recPtr": "0x996C"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 1061,
+     "recPtr": "0xA1E1"
+    },
+    {
+     "name": "Heckklappe",
+     "rowOffset": 1080,
+     "recPtr": "0xA377"
+    },
+    {
+     "name": "Kombiinstrument",
+     "rowOffset": 1100,
+     "recPtr": "0xA58B"
+    },
+    {
+     "name": "Kompass",
+     "rowOffset": 1125,
+     "recPtr": "0xA8E4"
+    },
+    {
+     "name": "Lenkhilfe",
+     "rowOffset": 1142,
+     "recPtr": "0xAA60"
+    },
+    {
+     "name": "Lenkstockschalter",
+     "rowOffset": 1161,
+     "recPtr": "0xAC2A"
+    },
+    {
+     "name": "PASM",
+     "rowOffset": 1188,
+     "recPtr": "0xAEA8"
+    },
+    {
+     "name": "PDC",
+     "rowOffset": 1202,
+     "recPtr": "0xB471"
+    },
+    {
+     "name": "PDCC",
+     "rowOffset": 1215,
+     "recPtr": "0xB669"
+    },
+    {
+     "name": "Quersperre",
+     "rowOffset": 1229,
+     "recPtr": "0xB807"
+    },
+    {
+     "name": "RDK",
+     "rowOffset": 1249,
+     "recPtr": "0xB919"
+    },
+    {
+     "name": "RDK3",
+     "rowOffset": 1262,
+     "recPtr": "0xBA75"
+    },
+    {
+     "name": "Rueckfahrkamera",
+     "rowOffset": 1276,
+     "recPtr": "0xBC8D"
+    },
+    {
+     "name": "Rueckfahrkamera_II",
+     "rowOffset": 1301,
+     "recPtr": "0xBDFA"
+    },
+    {
+     "name": "SCHEINWERFER",
+     "rowOffset": 1329,
+     "recPtr": "0xBF3E"
+    },
+    {
+     "name": "SCHEINWERFER_LED",
+     "rowOffset": 1351,
+     "recPtr": "0xC0BD"
+    },
+    {
+     "name": "SWA",
+     "rowOffset": 1377,
+     "recPtr": "0xCD19"
+    },
+    {
+     "name": "SWA2",
+     "rowOffset": 1390,
+     "recPtr": "0xCE9A"
+    },
+    {
+     "name": "SWSG_mit_AFS_ALWR",
+     "rowOffset": 1404,
+     "recPtr": "0xCF3F"
+    },
+    {
+     "name": "SWSG_mit_AFS_ALWR",
+     "rowOffset": 1431,
+     "recPtr": "0xCF3F"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 1458,
+     "recPtr": "0xC365"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 1484,
+     "recPtr": "0xC365"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 1510,
+     "recPtr": "0xD051"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 1531,
+     "recPtr": "0xD051"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 1552,
+     "recPtr": "0xD4A4"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 1572,
+     "recPtr": "0xD4A4"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 1592,
+     "recPtr": "0xD7B6"
+    },
+    {
+     "name": "Verstaerker",
+     "rowOffset": 1609,
+     "recPtr": "0xD8C9"
+    },
+    {
+     "name": "Zusatzheizung",
+     "rowOffset": 1630,
+     "recPtr": "0xDA2D"
+    },
+    {
+     "name": "Zusatzinstrument",
+     "rowOffset": 1653,
+     "recPtr": "0xDBA3"
+    },
+    {
+     "name": "BV_ECM42TDI",
+     "rowOffset": 1679,
+     "recPtr": "0x665E"
+    }
+   ]
+  },
+  "G1": {
+   "moduleOrder": [
+    "ACC3",
+    "Airbag",
+    "Anhaenger",
+    "BCM_hinten",
+    "BCM_vorne",
+    "BKE",
+    "BMS2",
+    "BV_AirCondiComprUDS",
+    "BV_BatteChargContrModulUDS",
+    "BV_BatteEnergContrModulUDS",
+    "BV_DriveMotorContrModulUDS_A01",
+    "BV_ECM30TFS",
+    "BV_ECM30_GEN2_TNF",
+    "BV_TransContrModulUDS",
+    "CAN_CAN_Gateway",
+    "DME_BDE_Continental",
+    "EPB",
+    "Frontkamera",
+    "Getriebesteuerung_PDK",
+    "Head_Unit",
+    "Heckklappe",
+    "Kombiinstrument",
+    "Lenkhilfe",
+    "Lenkstockschalter",
+    "PASM",
+    "PDC",
+    "PDCC",
+    "PSM",
+    "Quersperre",
+    "RDK",
+    "RDK3",
+    "RealTopview",
+    "Rueckfahrkamera",
+    "Rueckfahrkamera_II",
+    "SCHEINWERFER",
+    "SCHEINWERFER_LED",
+    "SWA2",
+    "SWA",
+    "SWSG_mit_AFS_ALWR",
+    "SWSG_mit_AFS_ALWR",
+    "Sitzsteuergeraet",
+    "Sitzsteuergeraet",
+    "TUER_HINTEN",
+    "TUER_HINTEN",
+    "TUER_VORNE",
+    "TUER_VORNE",
+    "TVTuner",
+    "Verstaerker",
+    "Waehlhebel",
+    "Zusatzheizung",
+    "Zusatzinstrument"
+   ],
+   "moduleRows": [
+    {
+     "name": "ACC3",
+     "rowOffset": 57518,
+     "recPtr": "0xE502"
+    },
+    {
+     "name": "Airbag",
+     "rowOffset": 57532,
+     "recPtr": "0xE7CA"
+    },
+    {
+     "name": "Anhaenger",
+     "rowOffset": 57548,
+     "recPtr": "0xEB75"
+    },
+    {
+     "name": "BCM_hinten",
+     "rowOffset": 57567,
+     "recPtr": "0xEE62"
+    },
+    {
+     "name": "BCM_vorne",
+     "rowOffset": 57587,
+     "recPtr": "0xF181"
+    },
+    {
+     "name": "BKE",
+     "rowOffset": 57606,
+     "recPtr": "0xF7A7"
+    },
+    {
+     "name": "BMS2",
+     "rowOffset": 57619,
+     "recPtr": "0xFF20"
+    },
+    {
+     "name": "BV_AirCondiComprUDS",
+     "rowOffset": 57633,
+     "recPtr": "0x1009A"
+    },
+    {
+     "name": "BV_BatteChargContrModulUDS",
+     "rowOffset": 57662,
+     "recPtr": "0x1014E"
+    },
+    {
+     "name": "BV_BatteEnergContrModulUDS",
+     "rowOffset": 57698,
+     "recPtr": "0x10401"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS_A01",
+     "rowOffset": 57734,
+     "recPtr": "0x106B5"
+    },
+    {
+     "name": "BV_ECM30TFS",
+     "rowOffset": 57774,
+     "recPtr": "0x11921"
+    },
+    {
+     "name": "BV_ECM30_GEN2_TNF",
+     "rowOffset": 57795,
+     "recPtr": "0x128E1"
+    },
+    {
+     "name": "BV_TransContrModulUDS",
+     "rowOffset": 57822,
+     "recPtr": "0x135F4"
+    },
+    {
+     "name": "CAN_CAN_Gateway",
+     "rowOffset": 57853,
+     "recPtr": "0x137A1"
+    },
+    {
+     "name": "DME_BDE_Continental",
+     "rowOffset": 57878,
+     "recPtr": "0x13E99"
+    },
+    {
+     "name": "EPB",
+     "rowOffset": 57907,
+     "recPtr": "0x14B89"
+    },
+    {
+     "name": "Frontkamera",
+     "rowOffset": 57920,
+     "recPtr": "0x14CE2"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 57941,
+     "recPtr": "0x15557"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 57972,
+     "recPtr": "0x15735"
+    },
+    {
+     "name": "Heckklappe",
+     "rowOffset": 57991,
+     "recPtr": "0x15919"
+    },
+    {
+     "name": "Kombiinstrument",
+     "rowOffset": 58011,
+     "recPtr": "0x15B5F"
+    },
+    {
+     "name": "Lenkhilfe",
+     "rowOffset": 58036,
+     "recPtr": "0x160B3"
+    },
+    {
+     "name": "Lenkstockschalter",
+     "rowOffset": 58055,
+     "recPtr": "0x1627D"
+    },
+    {
+     "name": "PASM",
+     "rowOffset": 58082,
+     "recPtr": "0x163F4"
+    },
+    {
+     "name": "PDC",
+     "rowOffset": 58096,
+     "recPtr": "0x16BC8"
+    },
+    {
+     "name": "PDCC",
+     "rowOffset": 58109,
+     "recPtr": "0x16E5F"
+    },
+    {
+     "name": "PSM",
+     "rowOffset": 58123,
+     "recPtr": "0x17082"
+    },
+    {
+     "name": "Quersperre",
+     "rowOffset": 58136,
+     "recPtr": "0x1729D"
+    },
+    {
+     "name": "RDK",
+     "rowOffset": 58156,
+     "recPtr": "0x173AF"
+    },
+    {
+     "name": "RDK3",
+     "rowOffset": 58169,
+     "recPtr": "0x174AA"
+    },
+    {
+     "name": "RealTopview",
+     "rowOffset": 58183,
+     "recPtr": "0x17638"
+    },
+    {
+     "name": "Rueckfahrkamera",
+     "rowOffset": 58204,
+     "recPtr": "0x17748"
+    },
+    {
+     "name": "Rueckfahrkamera_II",
+     "rowOffset": 58229,
+     "recPtr": "0x178B4"
+    },
+    {
+     "name": "SCHEINWERFER",
+     "rowOffset": 58257,
+     "recPtr": "0x179F8"
+    },
+    {
+     "name": "SCHEINWERFER_LED",
+     "rowOffset": 58279,
+     "recPtr": "0x17B77"
+    },
+    {
+     "name": "SWA2",
+     "rowOffset": 58305,
+     "recPtr": "0x18803"
+    },
+    {
+     "name": "SWA",
+     "rowOffset": 58319,
+     "recPtr": "0x1867F"
+    },
+    {
+     "name": "SWSG_mit_AFS_ALWR",
+     "rowOffset": 58332,
+     "recPtr": "0x188A8"
+    },
+    {
+     "name": "SWSG_mit_AFS_ALWR",
+     "rowOffset": 58359,
+     "recPtr": "0x188A8"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 58386,
+     "recPtr": "0x17E1F"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 58412,
+     "recPtr": "0x17E1F"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 58438,
+     "recPtr": "0x189BB"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 58459,
+     "recPtr": "0x189BB"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 58480,
+     "recPtr": "0x18E78"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 58500,
+     "recPtr": "0x18E78"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 58520,
+     "recPtr": "0x1918A"
+    },
+    {
+     "name": "Verstaerker",
+     "rowOffset": 58537,
+     "recPtr": "0x1929D"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 58558,
+     "recPtr": "0x19401"
+    },
+    {
+     "name": "Zusatzheizung",
+     "rowOffset": 58578,
+     "recPtr": "0x194B8"
+    },
+    {
+     "name": "Zusatzinstrument",
+     "rowOffset": 58601,
+     "recPtr": "0x19683"
+    }
+   ]
+  },
+  "9X1": {
+   "moduleOrder": [
+    "ACC3",
+    "Airbag",
+    "Allrad",
+    "BCM_hinten",
+    "BCM_vorne",
+    "BKE",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_ECM_UDS",
+    "BV_InforContrUnit1UDS",
+    "BV_SoundSysteUDS",
+    "BV_TVTunerUDS",
+    "CAN_CAN_Gateway",
+    "DME_BDE_Continental",
+    "EPB",
+    "ERA_GLONASS",
+    "Frontkamera",
+    "Getriebesteuerung_PDK",
+    "Head_Unit",
+    "Hinterachslenkung",
+    "Hinterachslenkung",
+    "Kombiinstrument_MM",
+    "Lenkstockschalter",
+    "Lift_VA",
+    "Lift_VA_Gen2",
+    "MED17_1_11",
+    "PASM_PADM",
+    "PDC",
+    "PDCC_2",
+    "PSM",
+    "RDK",
+    "RDK3",
+    "RaceApp",
+    "Rueckfahrkamera_II",
+    "SCHEINWERFER",
+    "SCHEINWERFER_LED",
+    "SWSG",
+    "SWSG",
+    "Sitzsteuergeraet",
+    "Sitzsteuergeraet",
+    "Steering_Control_Unit",
+    "TUER_HINTEN",
+    "TUER_HINTEN",
+    "TUER_VORNE",
+    "TUER_VORNE",
+    "TVTuner",
+    "Verdeck_Synchronisation",
+    "Verdeck_Targa",
+    "Verstaerker",
+    "Waehlhebel",
+    "Zusatzinstrument",
+    "BV_EnginContrModul1UDS",
+    "BV_BatteEnergContrModulOBD",
+    "BV_BrakeBoostOBD",
+    "BV_BrakeOBD",
+    "BV_DriveMotorContrModulOBD",
+    "BV_EnginContrModulOBD",
+    "BV_ThermManagOBD",
+    "BV_TransContrModulOBD",
+    "ERA_GLONASS_VFA",
+    "BV_InforContrUnit1UDSDesay",
+    "ACC3",
+    "Airbag",
+    "Allrad",
+    "BCM_hinten",
+    "BCM_vorne",
+    "BKE",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_ECM_UDS",
+    "BV_InforContrUnit1UDS",
+    "BV_SoundSysteUDS",
+    "BV_TVTunerUDS",
+    "CAN_CAN_Gateway",
+    "DME_BDE_Continental",
+    "EPB",
+    "ERA_GLONASS",
+    "Frontkamera",
+    "Getriebesteuerung_PDK",
+    "Head_Unit",
+    "Hinterachslenkung",
+    "Hinterachslenkung",
+    "Kombiinstrument_MM",
+    "Lenkstockschalter",
+    "Lift_VA",
+    "Lift_VA_Gen2",
+    "MED17_1_11",
+    "PASM_PADM",
+    "PDC",
+    "PDCC_2",
+    "PSM",
+    "RDK",
+    "RDK3",
+    "RaceApp",
+    "Rueckfahrkamera_II",
+    "SCHEINWERFER",
+    "SCHEINWERFER_LED",
+    "SWSG",
+    "SWSG",
+    "Sitzsteuergeraet",
+    "Sitzsteuergeraet",
+    "Steering_Control_Unit",
+    "TUER_HINTEN",
+    "TUER_HINTEN",
+    "TUER_VORNE",
+    "TUER_VORNE",
+    "TVTuner",
+    "Verdeck_Synchronisation",
+    "Verdeck_Targa",
+    "Verstaerker",
+    "Waehlhebel",
+    "Zusatzinstrument",
+    "BV_EnginContrModul1UDS",
+    "BV_BatteEnergContrModulOBD",
+    "BV_BrakeBoostOBD",
+    "BV_BrakeOBD",
+    "BV_DriveMotorContrModulOBD",
+    "BV_EnginContrModulOBD",
+    "BV_ThermManagOBD",
+    "BV_TransContrModulOBD",
+    "ERA_GLONASS_VFA",
+    "BV_InforContrUnit1UDSDesay"
+   ],
+   "moduleRows": [
+    {
+     "name": "ACC3",
+     "rowOffset": 105358,
+     "recPtr": "0x1A166"
+    },
+    {
+     "name": "Airbag",
+     "rowOffset": 105372,
+     "recPtr": "0x1A42E"
+    },
+    {
+     "name": "Allrad",
+     "rowOffset": 105388,
+     "recPtr": "0x1A693"
+    },
+    {
+     "name": "BCM_hinten",
+     "rowOffset": 105404,
+     "recPtr": "0x1A85E"
+    },
+    {
+     "name": "BCM_vorne",
+     "rowOffset": 105424,
+     "recPtr": "0x1AE4B"
+    },
+    {
+     "name": "BKE",
+     "rowOffset": 105443,
+     "recPtr": "0x1BA55"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 105456,
+     "recPtr": "0x1BF00"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 105495,
+     "recPtr": "0x1BF00"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 105534,
+     "recPtr": "0x1C013"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 105574,
+     "recPtr": "0x1C013"
+    },
+    {
+     "name": "BV_ECM_UDS",
+     "rowOffset": 105614,
+     "recPtr": "0x1C1D9"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 105634,
+     "recPtr": "0x1CD20"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 105665,
+     "recPtr": "0x1CF17"
+    },
+    {
+     "name": "BV_TVTunerUDS",
+     "rowOffset": 105691,
+     "recPtr": "0x1D079"
+    },
+    {
+     "name": "CAN_CAN_Gateway",
+     "rowOffset": 105714,
+     "recPtr": "0x1D122"
+    },
+    {
+     "name": "DME_BDE_Continental",
+     "rowOffset": 105739,
+     "recPtr": "0x1D77E"
+    },
+    {
+     "name": "EPB",
+     "rowOffset": 105768,
+     "recPtr": "0x1E242"
+    },
+    {
+     "name": "ERA_GLONASS",
+     "rowOffset": 105781,
+     "recPtr": "0x1E350"
+    },
+    {
+     "name": "Frontkamera",
+     "rowOffset": 105802,
+     "recPtr": "0x1E400"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 105823,
+     "recPtr": "0x1EC75"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 105854,
+     "recPtr": "0x1EF80"
+    },
+    {
+     "name": "Hinterachslenkung",
+     "rowOffset": 105873,
+     "recPtr": "0x1F164"
+    },
+    {
+     "name": "Hinterachslenkung",
+     "rowOffset": 105900,
+     "recPtr": "0x1F164"
+    },
+    {
+     "name": "Kombiinstrument_MM",
+     "rowOffset": 105927,
+     "recPtr": "0x1F381"
+    },
+    {
+     "name": "Lenkstockschalter",
+     "rowOffset": 105955,
+     "recPtr": "0x1FBA8"
+    },
+    {
+     "name": "Lift_VA",
+     "rowOffset": 105982,
+     "recPtr": "0x1FD7A"
+    },
+    {
+     "name": "Lift_VA_Gen2",
+     "rowOffset": 105999,
+     "recPtr": "0x1FEB7"
+    },
+    {
+     "name": "MED17_1_11",
+     "rowOffset": 106021,
+     "recPtr": "0x1FFA2"
+    },
+    {
+     "name": "PASM_PADM",
+     "rowOffset": 106041,
+     "recPtr": "0x2049D"
+    },
+    {
+     "name": "PDC",
+     "rowOffset": 106060,
+     "recPtr": "0x2083F"
+    },
+    {
+     "name": "PDCC_2",
+     "rowOffset": 106073,
+     "recPtr": "0x20AD3"
+    },
+    {
+     "name": "PSM",
+     "rowOffset": 106089,
+     "recPtr": "0x20C74"
+    },
+    {
+     "name": "RDK",
+     "rowOffset": 106102,
+     "recPtr": "0x20ECD"
+    },
+    {
+     "name": "RDK3",
+     "rowOffset": 106115,
+     "recPtr": "0x20FC8"
+    },
+    {
+     "name": "RaceApp",
+     "rowOffset": 106129,
+     "recPtr": "0x20ECB"
+    },
+    {
+     "name": "Rueckfahrkamera_II",
+     "rowOffset": 106146,
+     "recPtr": "0x211E0"
+    },
+    {
+     "name": "SCHEINWERFER",
+     "rowOffset": 106174,
+     "recPtr": "0x21324"
+    },
+    {
+     "name": "SCHEINWERFER_LED",
+     "rowOffset": 106196,
+     "recPtr": "0x214A3"
+    },
+    {
+     "name": "SWSG",
+     "rowOffset": 106222,
+     "recPtr": "0x2228A"
+    },
+    {
+     "name": "SWSG",
+     "rowOffset": 106236,
+     "recPtr": "0x2228A"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 106250,
+     "recPtr": "0x2174B"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 106276,
+     "recPtr": "0x2174B"
+    },
+    {
+     "name": "Steering_Control_Unit",
+     "rowOffset": 106302,
+     "recPtr": "0x21FC3"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 106333,
+     "recPtr": "0x22772"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 106354,
+     "recPtr": "0x22772"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 106375,
+     "recPtr": "0x22B06"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 106395,
+     "recPtr": "0x22B06"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 106415,
+     "recPtr": "0x22CEF"
+    },
+    {
+     "name": "Verdeck_Synchronisation",
+     "rowOffset": 106432,
+     "recPtr": "0x22E02"
+    },
+    {
+     "name": "Verdeck_Targa",
+     "rowOffset": 106465,
+     "recPtr": "0x22EAF"
+    },
+    {
+     "name": "Verstaerker",
+     "rowOffset": 106488,
+     "recPtr": "0x230BF"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 106509,
+     "recPtr": "0x23223"
+    },
+    {
+     "name": "Zusatzinstrument",
+     "rowOffset": 106529,
+     "recPtr": "0x2331F"
+    },
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 106555,
+     "recPtr": "0x23828"
+    },
+    {
+     "name": "BV_BatteEnergContrModulOBD",
+     "rowOffset": 106587,
+     "recPtr": "0x27F60"
+    },
+    {
+     "name": "BV_BrakeBoostOBD",
+     "rowOffset": 106623,
+     "recPtr": "0x27F61"
+    },
+    {
+     "name": "BV_BrakeOBD",
+     "rowOffset": 106649,
+     "recPtr": "0x27F62"
+    },
+    {
+     "name": "BV_DriveMotorContrModulOBD",
+     "rowOffset": 106670,
+     "recPtr": "0x27F63"
+    },
+    {
+     "name": "BV_EnginContrModulOBD",
+     "rowOffset": 106706,
+     "recPtr": "0x27F64"
+    },
+    {
+     "name": "BV_ThermManagOBD",
+     "rowOffset": 106737,
+     "recPtr": "0x27F65"
+    },
+    {
+     "name": "BV_TransContrModulOBD",
+     "rowOffset": 106763,
+     "recPtr": "0x27F66"
+    },
+    {
+     "name": "ERA_GLONASS_VFA",
+     "rowOffset": 106794,
+     "recPtr": "0x27DD6"
+    },
+    {
+     "name": "BV_InforContrUnit1UDSDesay",
+     "rowOffset": 106819,
+     "recPtr": "0x27E98"
+    },
+    {
+     "name": "ACC3",
+     "rowOffset": 105358,
+     "recPtr": "0x1A166"
+    },
+    {
+     "name": "Airbag",
+     "rowOffset": 105372,
+     "recPtr": "0x1A42E"
+    },
+    {
+     "name": "Allrad",
+     "rowOffset": 105388,
+     "recPtr": "0x1A693"
+    },
+    {
+     "name": "BCM_hinten",
+     "rowOffset": 105404,
+     "recPtr": "0x1A85E"
+    },
+    {
+     "name": "BCM_vorne",
+     "rowOffset": 105424,
+     "recPtr": "0x1AE4B"
+    },
+    {
+     "name": "BKE",
+     "rowOffset": 105443,
+     "recPtr": "0x1BA55"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 105456,
+     "recPtr": "0x1BF00"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 105495,
+     "recPtr": "0x1BF00"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 105534,
+     "recPtr": "0x1C013"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 105574,
+     "recPtr": "0x1C013"
+    },
+    {
+     "name": "BV_ECM_UDS",
+     "rowOffset": 105614,
+     "recPtr": "0x1C1D9"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 105634,
+     "recPtr": "0x1CD20"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 105665,
+     "recPtr": "0x1CF17"
+    },
+    {
+     "name": "BV_TVTunerUDS",
+     "rowOffset": 105691,
+     "recPtr": "0x1D079"
+    },
+    {
+     "name": "CAN_CAN_Gateway",
+     "rowOffset": 105714,
+     "recPtr": "0x1D122"
+    },
+    {
+     "name": "DME_BDE_Continental",
+     "rowOffset": 105739,
+     "recPtr": "0x1D77E"
+    },
+    {
+     "name": "EPB",
+     "rowOffset": 105768,
+     "recPtr": "0x1E242"
+    },
+    {
+     "name": "ERA_GLONASS",
+     "rowOffset": 105781,
+     "recPtr": "0x1E350"
+    },
+    {
+     "name": "Frontkamera",
+     "rowOffset": 105802,
+     "recPtr": "0x1E400"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 105823,
+     "recPtr": "0x1EC75"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 105854,
+     "recPtr": "0x1EF80"
+    },
+    {
+     "name": "Hinterachslenkung",
+     "rowOffset": 105873,
+     "recPtr": "0x1F164"
+    },
+    {
+     "name": "Hinterachslenkung",
+     "rowOffset": 105900,
+     "recPtr": "0x1F164"
+    },
+    {
+     "name": "Kombiinstrument_MM",
+     "rowOffset": 105927,
+     "recPtr": "0x1F381"
+    },
+    {
+     "name": "Lenkstockschalter",
+     "rowOffset": 105955,
+     "recPtr": "0x1FBA8"
+    },
+    {
+     "name": "Lift_VA",
+     "rowOffset": 105982,
+     "recPtr": "0x1FD7A"
+    },
+    {
+     "name": "Lift_VA_Gen2",
+     "rowOffset": 105999,
+     "recPtr": "0x1FEB7"
+    },
+    {
+     "name": "MED17_1_11",
+     "rowOffset": 106021,
+     "recPtr": "0x1FFA2"
+    },
+    {
+     "name": "PASM_PADM",
+     "rowOffset": 106041,
+     "recPtr": "0x2049D"
+    },
+    {
+     "name": "PDC",
+     "rowOffset": 106060,
+     "recPtr": "0x2083F"
+    },
+    {
+     "name": "PDCC_2",
+     "rowOffset": 106073,
+     "recPtr": "0x20AD3"
+    },
+    {
+     "name": "PSM",
+     "rowOffset": 106089,
+     "recPtr": "0x20C74"
+    },
+    {
+     "name": "RDK",
+     "rowOffset": 106102,
+     "recPtr": "0x20ECD"
+    },
+    {
+     "name": "RDK3",
+     "rowOffset": 106115,
+     "recPtr": "0x20FC8"
+    },
+    {
+     "name": "RaceApp",
+     "rowOffset": 106129,
+     "recPtr": "0x20ECB"
+    },
+    {
+     "name": "Rueckfahrkamera_II",
+     "rowOffset": 106146,
+     "recPtr": "0x211E0"
+    },
+    {
+     "name": "SCHEINWERFER",
+     "rowOffset": 106174,
+     "recPtr": "0x21324"
+    },
+    {
+     "name": "SCHEINWERFER_LED",
+     "rowOffset": 106196,
+     "recPtr": "0x214A3"
+    },
+    {
+     "name": "SWSG",
+     "rowOffset": 106222,
+     "recPtr": "0x2228A"
+    },
+    {
+     "name": "SWSG",
+     "rowOffset": 106236,
+     "recPtr": "0x2228A"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 106250,
+     "recPtr": "0x2174B"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 106276,
+     "recPtr": "0x2174B"
+    },
+    {
+     "name": "Steering_Control_Unit",
+     "rowOffset": 106302,
+     "recPtr": "0x21FC3"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 106333,
+     "recPtr": "0x22772"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 106354,
+     "recPtr": "0x22772"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 106375,
+     "recPtr": "0x22B06"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 106395,
+     "recPtr": "0x22B06"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 106415,
+     "recPtr": "0x22CEF"
+    },
+    {
+     "name": "Verdeck_Synchronisation",
+     "rowOffset": 106432,
+     "recPtr": "0x22E02"
+    },
+    {
+     "name": "Verdeck_Targa",
+     "rowOffset": 106465,
+     "recPtr": "0x22EAF"
+    },
+    {
+     "name": "Verstaerker",
+     "rowOffset": 106488,
+     "recPtr": "0x230BF"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 106509,
+     "recPtr": "0x23223"
+    },
+    {
+     "name": "Zusatzinstrument",
+     "rowOffset": 106529,
+     "recPtr": "0x2331F"
+    },
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 106555,
+     "recPtr": "0x23828"
+    },
+    {
+     "name": "BV_BatteEnergContrModulOBD",
+     "rowOffset": 106587,
+     "recPtr": "0x27F60"
+    },
+    {
+     "name": "BV_BrakeBoostOBD",
+     "rowOffset": 106623,
+     "recPtr": "0x27F61"
+    },
+    {
+     "name": "BV_BrakeOBD",
+     "rowOffset": 106649,
+     "recPtr": "0x27F62"
+    },
+    {
+     "name": "BV_DriveMotorContrModulOBD",
+     "rowOffset": 106670,
+     "recPtr": "0x27F63"
+    },
+    {
+     "name": "BV_EnginContrModulOBD",
+     "rowOffset": 106706,
+     "recPtr": "0x27F64"
+    },
+    {
+     "name": "BV_ThermManagOBD",
+     "rowOffset": 106737,
+     "recPtr": "0x27F65"
+    },
+    {
+     "name": "BV_TransContrModulOBD",
+     "rowOffset": 106763,
+     "recPtr": "0x27F66"
+    },
+    {
+     "name": "ERA_GLONASS_VFA",
+     "rowOffset": 106794,
+     "recPtr": "0x27DD6"
+    },
+    {
+     "name": "BV_InforContrUnit1UDSDesay",
+     "rowOffset": 106819,
+     "recPtr": "0x27E98"
+    }
+   ]
+  },
+  "CAJUN": {
+   "moduleOrder": [
+    "ACC3",
+    "Airbag",
+    "Allrad",
+    "BCM_hinten",
+    "BCM_vorne",
+    "BKE",
+    "BV_BKE",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ECM20_FSI",
+    "BV_ECM30_GEN2_TNF",
+    "BV_ECM_UDS",
+    "BV_InforContrUnit1UDS",
+    "BV_MediaPlayePosit1UDS",
+    "BV_RealTopView2",
+    "BV_ReducContrModulUDS",
+    "BV_SoundSysteUDS",
+    "BV_TVTunerUDS",
+    "BV_TrailFunctUDS",
+    "BV_TransContrModulUDS",
+    "CAN_CAN_Gateway",
+    "DME_BDE_Continental",
+    "EPB",
+    "EPS",
+    "ERA_GLONASS",
+    "ESP_Colorado",
+    "Frontkamera",
+    "Head_Unit",
+    "Heckklappe",
+    "Kombiinstrument_MM",
+    "Kompass",
+    "Lenkstockschalter",
+    "PASM",
+    "PDC",
+    "Quersperre",
+    "RDK3",
+    "Rueckfahrkamera_II",
+    "SCHEINWERFER",
+    "SCHEINWERFER_LED",
+    "SWA2",
+    "Sitzsteuergeraet",
+    "Sitzsteuergeraet",
+    "TUER_HINTEN",
+    "TUER_HINTEN",
+    "TUER_VORNE",
+    "TUER_VORNE",
+    "TVTuner",
+    "Verstaerker",
+    "Zusatzheizung",
+    "Zusatzinstrument",
+    "BV_EnginContrModul1UDS",
+    "BV_FrontSensoDriveAssisSysteUDS",
+    "BV_InforContrUnit1PAGUDS",
+    "BV_ReducContrModulPAGUDS",
+    "BV_Charg1MobilDevicUDS",
+    "BV_ParkiAssisUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_EnginContrModulMacanIII",
+    "BV_R4Evo4",
+    "ERA_GLONASS_VFA",
+    "BV_InforContrUnit1UDSDesay"
+   ],
+   "moduleRows": [
+    {
+     "name": "ACC3",
+     "rowOffset": 163689,
+     "recPtr": "0x28525"
+    },
+    {
+     "name": "Airbag",
+     "rowOffset": 163703,
+     "recPtr": "0x287ED"
+    },
+    {
+     "name": "Allrad",
+     "rowOffset": 163719,
+     "recPtr": "0x289C3"
+    },
+    {
+     "name": "BCM_hinten",
+     "rowOffset": 163735,
+     "recPtr": "0x28BFB"
+    },
+    {
+     "name": "BCM_vorne",
+     "rowOffset": 163755,
+     "recPtr": "0x28E62"
+    },
+    {
+     "name": "BKE",
+     "rowOffset": 163774,
+     "recPtr": "0x29310"
+    },
+    {
+     "name": "BV_BKE",
+     "rowOffset": 163787,
+     "recPtr": "0x2960D"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 163803,
+     "recPtr": "0x296E1"
+    },
+    {
+     "name": "BV_ECM20_FSI",
+     "rowOffset": 163842,
+     "recPtr": "0x297F4"
+    },
+    {
+     "name": "BV_ECM30_GEN2_TNF",
+     "rowOffset": 163864,
+     "recPtr": "0x29D18"
+    },
+    {
+     "name": "BV_ECM_UDS",
+     "rowOffset": 163891,
+     "recPtr": "0x2A6F1"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 163911,
+     "recPtr": "0x2ABF4"
+    },
+    {
+     "name": "BV_MediaPlayePosit1UDS",
+     "rowOffset": 163942,
+     "recPtr": "0x2ADEB"
+    },
+    {
+     "name": "BV_RealTopView2",
+     "rowOffset": 163974,
+     "recPtr": "0x2AE96"
+    },
+    {
+     "name": "BV_ReducContrModulUDS",
+     "rowOffset": 163999,
+     "recPtr": "0x2B103"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 164030,
+     "recPtr": "0x2B1FF"
+    },
+    {
+     "name": "BV_TVTunerUDS",
+     "rowOffset": 164056,
+     "recPtr": "0x2B51B"
+    },
+    {
+     "name": "BV_TrailFunctUDS",
+     "rowOffset": 164079,
+     "recPtr": "0x2B361"
+    },
+    {
+     "name": "BV_TransContrModulUDS",
+     "rowOffset": 164105,
+     "recPtr": "0x2B3EB"
+    },
+    {
+     "name": "CAN_CAN_Gateway",
+     "rowOffset": 164136,
+     "recPtr": "0x2B5C4"
+    },
+    {
+     "name": "DME_BDE_Continental",
+     "rowOffset": 164161,
+     "recPtr": "0x2BC20"
+    },
+    {
+     "name": "EPB",
+     "rowOffset": 164190,
+     "recPtr": "0x2BE26"
+    },
+    {
+     "name": "EPS",
+     "rowOffset": 164203,
+     "recPtr": "0x2BF21"
+    },
+    {
+     "name": "ERA_GLONASS",
+     "rowOffset": 164216,
+     "recPtr": "0x2C28D"
+    },
+    {
+     "name": "ESP_Colorado",
+     "rowOffset": 164237,
+     "recPtr": "0x2C33D"
+    },
+    {
+     "name": "Frontkamera",
+     "rowOffset": 164259,
+     "recPtr": "0x2C677"
+    },
+    {
+     "name": "Head_Unit",
+     "rowOffset": 164280,
+     "recPtr": "0x2CEEC"
+    },
+    {
+     "name": "Heckklappe",
+     "rowOffset": 164299,
+     "recPtr": "0x2D0D0"
+    },
+    {
+     "name": "Kombiinstrument_MM",
+     "rowOffset": 164319,
+     "recPtr": "0x2D2E4"
+    },
+    {
+     "name": "Kompass",
+     "rowOffset": 164347,
+     "recPtr": "0x2D6E8"
+    },
+    {
+     "name": "Lenkstockschalter",
+     "rowOffset": 164364,
+     "recPtr": "0x2D864"
+    },
+    {
+     "name": "PASM",
+     "rowOffset": 164391,
+     "recPtr": "0x2D9E0"
+    },
+    {
+     "name": "PDC",
+     "rowOffset": 164405,
+     "recPtr": "0x2DB80"
+    },
+    {
+     "name": "Quersperre",
+     "rowOffset": 164418,
+     "recPtr": "0x2DCDC"
+    },
+    {
+     "name": "RDK3",
+     "rowOffset": 164438,
+     "recPtr": "0x2DDEE"
+    },
+    {
+     "name": "Rueckfahrkamera_II",
+     "rowOffset": 164452,
+     "recPtr": "0x2E006"
+    },
+    {
+     "name": "SCHEINWERFER",
+     "rowOffset": 164480,
+     "recPtr": "0x2E14A"
+    },
+    {
+     "name": "SCHEINWERFER_LED",
+     "rowOffset": 164502,
+     "recPtr": "0x2E2C9"
+    },
+    {
+     "name": "SWA2",
+     "rowOffset": 164528,
+     "recPtr": "0x2EF25"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 164542,
+     "recPtr": "0x2E571"
+    },
+    {
+     "name": "Sitzsteuergeraet",
+     "rowOffset": 164568,
+     "recPtr": "0x2E571"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 164594,
+     "recPtr": "0x2EFCA"
+    },
+    {
+     "name": "TUER_HINTEN",
+     "rowOffset": 164615,
+     "recPtr": "0x2EFCA"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 164636,
+     "recPtr": "0x2F487"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 164656,
+     "recPtr": "0x2F487"
+    },
+    {
+     "name": "TVTuner",
+     "rowOffset": 164676,
+     "recPtr": "0x2F799"
+    },
+    {
+     "name": "Verstaerker",
+     "rowOffset": 164693,
+     "recPtr": "0x2F8AC"
+    },
+    {
+     "name": "Zusatzheizung",
+     "rowOffset": 164714,
+     "recPtr": "0x2FA10"
+    },
+    {
+     "name": "Zusatzinstrument",
+     "rowOffset": 164737,
+     "recPtr": "0x2FB86"
+    },
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 164763,
+     "recPtr": "0x3008F"
+    },
+    {
+     "name": "BV_FrontSensoDriveAssisSysteUDS",
+     "rowOffset": 164795,
+     "recPtr": "0x30AAC"
+    },
+    {
+     "name": "BV_InforContrUnit1PAGUDS",
+     "rowOffset": 164836,
+     "recPtr": "0x30B97"
+    },
+    {
+     "name": "BV_ReducContrModulPAGUDS",
+     "rowOffset": 164870,
+     "recPtr": "0x30C32"
+    },
+    {
+     "name": "BV_Charg1MobilDevicUDS",
+     "rowOffset": 164904,
+     "recPtr": "0x30CCD"
+    },
+    {
+     "name": "BV_ParkiAssisUDS",
+     "rowOffset": 164936,
+     "recPtr": "0x32634"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 164962,
+     "recPtr": "0x30D99"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 165002,
+     "recPtr": "0x30D99"
+    },
+    {
+     "name": "BV_EnginContrModulMacanIII",
+     "rowOffset": 165042,
+     "recPtr": "0x30F49"
+    },
+    {
+     "name": "BV_R4Evo4",
+     "rowOffset": 165078,
+     "recPtr": "0x31C2F"
+    },
+    {
+     "name": "ERA_GLONASS_VFA",
+     "rowOffset": 165097,
+     "recPtr": "0x32572"
+    },
+    {
+     "name": "BV_InforContrUnit1UDSDesay",
+     "rowOffset": 165122,
+     "recPtr": "0x32824"
+    }
+   ]
+  },
+  "918S": {
+   "moduleOrder": [
+    "Aero",
+    "Airbag",
+    "AnzeigenDomaenenRechner",
+    "BCM_hinten",
+    "BCM_vorne",
+    "BKE",
+    "BKV",
+    "BMS2",
+    "BV_AirCondiComprUDS",
+    "BV_BatteChargContrModulUDS",
+    "BV_DriveMotorContrModulUDS_A01",
+    "BV_DriveMotorContrModulUDS_A01",
+    "CAN_CAN_Gateway",
+    "EPB",
+    "Getriebesteuerung_PDK",
+    "Hinterachslenkung",
+    "Hinterachslenkung",
+    "Kombiinstrument",
+    "Lenkstockschalter",
+    "Lenkstockschalter2",
+    "Lift_VA",
+    "MED17_1_11",
+    "PASM_PADM",
+    "PSM",
+    "RDK",
+    "SCHEINWERFER",
+    "SCHEINWERFER_LED",
+    "Steering_Control_Unit",
+    "TUER_VORNE",
+    "TUER_VORNE",
+    "Touchbedienfeld",
+    "Waehlhebel"
+   ],
+   "moduleRows": [
+    {
+     "name": "Aero",
+     "rowOffset": 281642,
+     "recPtr": "0x44F09"
+    },
+    {
+     "name": "Airbag",
+     "rowOffset": 281656,
+     "recPtr": "0x44FE6"
+    },
+    {
+     "name": "AnzeigenDomaenenRechner",
+     "rowOffset": 281672,
+     "recPtr": "0x4524B"
+    },
+    {
+     "name": "BCM_hinten",
+     "rowOffset": 281705,
+     "recPtr": "0x4531A"
+    },
+    {
+     "name": "BCM_vorne",
+     "rowOffset": 281725,
+     "recPtr": "0x45907"
+    },
+    {
+     "name": "BKE",
+     "rowOffset": 281744,
+     "recPtr": "0x46511"
+    },
+    {
+     "name": "BKV",
+     "rowOffset": 281757,
+     "recPtr": "0x469BC"
+    },
+    {
+     "name": "BMS2",
+     "rowOffset": 281770,
+     "recPtr": "0x46AE6"
+    },
+    {
+     "name": "BV_AirCondiComprUDS",
+     "rowOffset": 281784,
+     "recPtr": "0x46BD2"
+    },
+    {
+     "name": "BV_BatteChargContrModulUDS",
+     "rowOffset": 281813,
+     "recPtr": "0x46C86"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS_A01",
+     "rowOffset": 281849,
+     "recPtr": "0x46F39"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS_A01",
+     "rowOffset": 281889,
+     "recPtr": "0x46F39"
+    },
+    {
+     "name": "CAN_CAN_Gateway",
+     "rowOffset": 281929,
+     "recPtr": "0x47D4C"
+    },
+    {
+     "name": "EPB",
+     "rowOffset": 281954,
+     "recPtr": "0x48350"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 281967,
+     "recPtr": "0x4845E"
+    },
+    {
+     "name": "Hinterachslenkung",
+     "rowOffset": 281998,
+     "recPtr": "0x486DE"
+    },
+    {
+     "name": "Hinterachslenkung",
+     "rowOffset": 282025,
+     "recPtr": "0x486DE"
+    },
+    {
+     "name": "Kombiinstrument",
+     "rowOffset": 282052,
+     "recPtr": "0x48850"
+    },
+    {
+     "name": "Lenkstockschalter",
+     "rowOffset": 282077,
+     "recPtr": "0x48DA4"
+    },
+    {
+     "name": "Lenkstockschalter2",
+     "rowOffset": 282104,
+     "recPtr": "0x48F20"
+    },
+    {
+     "name": "Lift_VA",
+     "rowOffset": 282132,
+     "recPtr": "0x48FA8"
+    },
+    {
+     "name": "MED17_1_11",
+     "rowOffset": 282149,
+     "recPtr": "0x490E5"
+    },
+    {
+     "name": "PASM_PADM",
+     "rowOffset": 282169,
+     "recPtr": "0x49248"
+    },
+    {
+     "name": "PSM",
+     "rowOffset": 282188,
+     "recPtr": "0x494FB"
+    },
+    {
+     "name": "RDK",
+     "rowOffset": 282201,
+     "recPtr": "0x4967D"
+    },
+    {
+     "name": "SCHEINWERFER",
+     "rowOffset": 282214,
+     "recPtr": "0x49778"
+    },
+    {
+     "name": "SCHEINWERFER_LED",
+     "rowOffset": 282236,
+     "recPtr": "0x498F7"
+    },
+    {
+     "name": "Steering_Control_Unit",
+     "rowOffset": 282262,
+     "recPtr": "0x49B9F"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 282293,
+     "recPtr": "0x49EA0"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 282313,
+     "recPtr": "0x49EA0"
+    },
+    {
+     "name": "Touchbedienfeld",
+     "rowOffset": 282333,
+     "recPtr": "0x49DD9"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 282358,
+     "recPtr": "0x4A089"
+    }
+   ]
+  },
+  "E3": {
+   "moduleOrder": [
+    "BV_AirbaUDS",
+    "BV_GatewUDS",
+    "BV_EnginContrModul1UDS",
+    "BV_TransContrModulUDS",
+    "BV_AutomTransFluidPumpUDS",
+    "BV_BatteEnergContrModulUDS",
+    "BV_BatteEnergContrModul2UDS",
+    "BV_BatteMonitContrModulUDS",
+    "BV_DriveMotorContrModulUDS",
+    "BV_BatteChargContrModulUDS",
+    "BV_DashBoardUDS",
+    "BV_SteerColumElectUDS",
+    "BV_LaneChangAssisUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_AnaloClockUDS",
+    "BV_InforContrUnit1UDS",
+    "BV_ContrHeadRearLeftUDS",
+    "BV_ContrHeadRearRightUDS",
+    "BV_SoundSysteUDS",
+    "BV_AirCondiUDS",
+    "BV_AirCondiComprSubUDS",
+    "BV_CamerSysteRearViewUDS",
+    "BV_AntenContrModulUDS",
+    "BV_TirePressMonit1UDS",
+    "BV_ChassContrUDS",
+    "BV_RollContrSysteUDS",
+    "BV_RollContrSysteUDS",
+    "BV_SteerAssisUDS",
+    "BV_Brake1UDS",
+    "BV_CentrElectUDS",
+    "BV_CentrModulComfoSysteUDS",
+    "BV_BedienSG_vo_MSB",
+    "BV_BedienSG_hi_MSB",
+    "BV_LightContrLeftUDS",
+    "BV_LightContrRightUDS",
+    "BV_LightContrLeft2UDS",
+    "BV_LightContrRight2UDS",
+    "BV_SeatAdjusDriveSideUDS",
+    "BV_SeatAdjusPasseSideUDS",
+    "BV_ValveBlock1InDriveSideFrontSeatUDS",
+    "BV_ValveBlock1InPasseSideFrontSeatUDS",
+    "BV_ValveBlock2InDriveSideFrontSeatUDS",
+    "BV_ValveBlock2InPasseSideFrontSeatUDS",
+    "BV_DoorElectDriveSideUDS",
+    "BV_DoorElectPasseSideUDS",
+    "BV_DoorElectRearDriveSideUDS",
+    "BV_DoorElectRearPasseSideUDS",
+    "BV_AdaptCruisContrUDS",
+    "BV_AllWheelContrUDS",
+    "BV_LockElectUDS",
+    "BV_DeckLidContrUnitUDS",
+    "BV_TrailFunctUDS",
+    "BV_AuxilParkiHeateUDS",
+    "BV_FrontCorneRadar2UDS",
+    "BV_FrontCorneRadar1UDS",
+    "BV_DCDCConveContrModulUDS",
+    "BV_MediaPlayePosit1UDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ActuaForExterNoiseUDS",
+    "BV_ContrModulForSunroUDS",
+    "BV_CeiliLightModulUDS",
+    "BV_DisplUnit4ForMultiSysteUDS",
+    "BV_DisplUnit3ForMultiSysteUDS",
+    "BV_GearShiftContrModulUDS",
+    "BV_BrakeBoostUDS",
+    "BV_AssemMountUDS",
+    "BV_ThermManagUDS",
+    "BV_FreshAirBloweFrontUDS",
+    "BV_ActivAccelPedalUDS",
+    "BV_SteerColumLockiUDS",
+    "BV_ElectAdjusSteerColumUDS",
+    "BV_NightVisioUDS",
+    "BV_AdaptCruisContrInnoDriveUDS",
+    "BV_FrontSensoDriveAssisSysteUDS",
+    "BV_RearAxleSteerUDS",
+    "BV_GaragDoorOpeneContrModulUDS",
+    "BV_ContrUnitForWiperMotorUDS",
+    "BV_AerodContrUnitUDS",
+    "BV_VehicTrackSysteUDS",
+    "BV_CellModulContr1UDS",
+    "BV_CellModulContr2UDS",
+    "BV_CellModulContr3UDS",
+    "BV_CellModulContr4UDS",
+    "BV_CellModulContr5UDS",
+    "BV_CellModulContr6UDS",
+    "BV_CellModulContr7UDS",
+    "BV_CellModulContr8UDS",
+    "BV_HeadUpDisplUDS",
+    "BV_BatteJunctBoxUDS",
+    "BV_ClutcContrUnitSubUDS",
+    "BV_SeatAdjusRearDriveSideUDS",
+    "BV_SeatAdjusRearPasseSideUDS",
+    "BV_TelemCommuUnitUDS",
+    "BV_ReducContrModulUDS",
+    "BV_IncabContrProteDevicUDS",
+    "BV_Charg1MobilDevicUDS",
+    "BV_InfotInterUDS",
+    "BV_BeameModulMatriHeadlLeftUDS",
+    "BV_BeameModulMatriHeadlRightUDS",
+    "BV_ContrUnitDigitMatriLightUDS",
+    "BV_ContrUnitHandsOnDetecSteerWheelUDS",
+    "BV_DCDCConveContrModulHVUDS",
+    "BV_TelemDiagnContrUnitUDS",
+    "BV_WaterContrUnitUDS",
+    "BV_RainLightRecogSensoUDS",
+    "DiagnServi_ReadDataByIdentASAMODXFileIdent"
+   ],
+   "moduleRows": [
+    {
+     "name": "BV_AirbaUDS",
+     "rowOffset": 303495,
+     "recPtr": "0x4BD1F"
+    },
+    {
+     "name": "BV_GatewUDS",
+     "rowOffset": 303516,
+     "recPtr": "0x5844A"
+    },
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 303537,
+     "recPtr": "0x522D4"
+    },
+    {
+     "name": "BV_TransContrModulUDS",
+     "rowOffset": 303569,
+     "recPtr": "0x5BB86"
+    },
+    {
+     "name": "BV_AutomTransFluidPumpUDS",
+     "rowOffset": 303600,
+     "recPtr": "0x4C36A"
+    },
+    {
+     "name": "BV_BatteEnergContrModulUDS",
+     "rowOffset": 303635,
+     "recPtr": "0x4CF50"
+    },
+    {
+     "name": "BV_BatteEnergContrModul2UDS",
+     "rowOffset": 303671,
+     "recPtr": "0x4CDE7"
+    },
+    {
+     "name": "BV_BatteMonitContrModulUDS",
+     "rowOffset": 303708,
+     "recPtr": "0x4D160"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS",
+     "rowOffset": 303744,
+     "recPtr": "0x51C4D"
+    },
+    {
+     "name": "BV_BatteChargContrModulUDS",
+     "rowOffset": 303780,
+     "recPtr": "0x4C438"
+    },
+    {
+     "name": "BV_DashBoardUDS",
+     "rowOffset": 303816,
+     "recPtr": "0x50DD3"
+    },
+    {
+     "name": "BV_SteerColumElectUDS",
+     "rowOffset": 303841,
+     "recPtr": "0x5AFE7"
+    },
+    {
+     "name": "BV_LaneChangAssisUDS",
+     "rowOffset": 303872,
+     "recPtr": "0x590DB"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 303902,
+     "recPtr": "0x50A37"
+    },
+    {
+     "name": "BV_AnaloClockUDS",
+     "rowOffset": 303942,
+     "recPtr": "0x4C12E"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 303968,
+     "recPtr": "0x58B7D"
+    },
+    {
+     "name": "BV_ContrHeadRearLeftUDS",
+     "rowOffset": 303999,
+     "recPtr": "0x50551"
+    },
+    {
+     "name": "BV_ContrHeadRearRightUDS",
+     "rowOffset": 304032,
+     "recPtr": "0x5066D"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 304066,
+     "recPtr": "0x5A7A6"
+    },
+    {
+     "name": "BV_AirCondiUDS",
+     "rowOffset": 304092,
+     "recPtr": "0x4B7F3"
+    },
+    {
+     "name": "BV_AirCondiComprSubUDS",
+     "rowOffset": 304116,
+     "recPtr": "0x4B7F2"
+    },
+    {
+     "name": "BV_CamerSysteRearViewUDS",
+     "rowOffset": 304148,
+     "recPtr": "0x4E613"
+    },
+    {
+     "name": "BV_AntenContrModulUDS",
+     "rowOffset": 304182,
+     "recPtr": "0x4C12F"
+    },
+    {
+     "name": "BV_TirePressMonit1UDS",
+     "rowOffset": 304213,
+     "recPtr": "0x5B833"
+    },
+    {
+     "name": "BV_ChassContrUDS",
+     "rowOffset": 304244,
+     "recPtr": "0x4FB9C"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 304270,
+     "recPtr": "0x5A2F0"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 304300,
+     "recPtr": "0x5A2F0"
+    },
+    {
+     "name": "BV_SteerAssisUDS",
+     "rowOffset": 304330,
+     "recPtr": "0x5A9FD"
+    },
+    {
+     "name": "BV_Brake1UDS",
+     "rowOffset": 304356,
+     "recPtr": "0x4D722"
+    },
+    {
+     "name": "BV_CentrElectUDS",
+     "rowOffset": 304378,
+     "recPtr": "0x4EE58"
+    },
+    {
+     "name": "BV_CentrModulComfoSysteUDS",
+     "rowOffset": 304404,
+     "recPtr": "0x4F389"
+    },
+    {
+     "name": "BV_BedienSG_vo_MSB",
+     "rowOffset": 304440,
+     "recPtr": "0x4D4DC"
+    },
+    {
+     "name": "BV_BedienSG_hi_MSB",
+     "rowOffset": 304468,
+     "recPtr": "0x4D289"
+    },
+    {
+     "name": "BV_LightContrLeftUDS",
+     "rowOffset": 304496,
+     "recPtr": "0x59525"
+    },
+    {
+     "name": "BV_LightContrRightUDS",
+     "rowOffset": 304526,
+     "recPtr": "0x598CB"
+    },
+    {
+     "name": "BV_LightContrLeft2UDS",
+     "rowOffset": 304557,
+     "recPtr": "0x59201"
+    },
+    {
+     "name": "BV_LightContrRight2UDS",
+     "rowOffset": 304588,
+     "recPtr": "0x59643"
+    },
+    {
+     "name": "BV_SeatAdjusDriveSideUDS",
+     "rowOffset": 304620,
+     "recPtr": "0x5A472"
+    },
+    {
+     "name": "BV_SeatAdjusPasseSideUDS",
+     "rowOffset": 304654,
+     "recPtr": "0x5A53F"
+    },
+    {
+     "name": "BV_ValveBlock1InDriveSideFrontSeatUDS",
+     "rowOffset": 304688,
+     "recPtr": "0x5BC48"
+    },
+    {
+     "name": "BV_ValveBlock1InPasseSideFrontSeatUDS",
+     "rowOffset": 304735,
+     "recPtr": "0x5BC49"
+    },
+    {
+     "name": "BV_ValveBlock2InDriveSideFrontSeatUDS",
+     "rowOffset": 304782,
+     "recPtr": "0x5BD6C"
+    },
+    {
+     "name": "BV_ValveBlock2InPasseSideFrontSeatUDS",
+     "rowOffset": 304829,
+     "recPtr": "0x5BD6D"
+    },
+    {
+     "name": "BV_DoorElectDriveSideUDS",
+     "rowOffset": 304876,
+     "recPtr": "0x5166A"
+    },
+    {
+     "name": "BV_DoorElectPasseSideUDS",
+     "rowOffset": 304910,
+     "recPtr": "0x5178F"
+    },
+    {
+     "name": "BV_DoorElectRearDriveSideUDS",
+     "rowOffset": 304944,
+     "recPtr": "0x518B4"
+    },
+    {
+     "name": "BV_DoorElectRearPasseSideUDS",
+     "rowOffset": 304982,
+     "recPtr": "0x519D9"
+    },
+    {
+     "name": "BV_AdaptCruisContrUDS",
+     "rowOffset": 305020,
+     "recPtr": "0x4B426"
+    },
+    {
+     "name": "BV_AllWheelContrUDS",
+     "rowOffset": 305051,
+     "recPtr": "0x4BF76"
+    },
+    {
+     "name": "BV_LockElectUDS",
+     "rowOffset": 305080,
+     "recPtr": "0x599EB"
+    },
+    {
+     "name": "BV_DeckLidContrUnitUDS",
+     "rowOffset": 305105,
+     "recPtr": "0x513BA"
+    },
+    {
+     "name": "BV_TrailFunctUDS",
+     "rowOffset": 305137,
+     "recPtr": "0x5BA06"
+    },
+    {
+     "name": "BV_AuxilParkiHeateUDS",
+     "rowOffset": 305163,
+     "recPtr": "0x4C36B"
+    },
+    {
+     "name": "BV_FrontCorneRadar2UDS",
+     "rowOffset": 305194,
+     "recPtr": "0x57F15"
+    },
+    {
+     "name": "BV_FrontCorneRadar1UDS",
+     "rowOffset": 305226,
+     "recPtr": "0x57E48"
+    },
+    {
+     "name": "BV_DCDCConveContrModulUDS",
+     "rowOffset": 305258,
+     "recPtr": "0x50CB2"
+    },
+    {
+     "name": "BV_MediaPlayePosit1UDS",
+     "rowOffset": 305293,
+     "recPtr": "0x59B4A"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 305325,
+     "recPtr": "0x4B182"
+    },
+    {
+     "name": "BV_ActuaForExterNoiseUDS",
+     "rowOffset": 305364,
+     "recPtr": "0x4AEF6"
+    },
+    {
+     "name": "BV_ContrModulForSunroUDS",
+     "rowOffset": 305398,
+     "recPtr": "0x5078B"
+    },
+    {
+     "name": "BV_CeiliLightModulUDS",
+     "rowOffset": 305432,
+     "recPtr": "0x4E736"
+    },
+    {
+     "name": "BV_DisplUnit4ForMultiSysteUDS",
+     "rowOffset": 305463,
+     "recPtr": "0x515A1"
+    },
+    {
+     "name": "BV_DisplUnit3ForMultiSysteUDS",
+     "rowOffset": 305502,
+     "recPtr": "0x514D8"
+    },
+    {
+     "name": "BV_GearShiftContrModulUDS",
+     "rowOffset": 305541,
+     "recPtr": "0x58881"
+    },
+    {
+     "name": "BV_BrakeBoostUDS",
+     "rowOffset": 305576,
+     "recPtr": "0x4DED7"
+    },
+    {
+     "name": "BV_AssemMountUDS",
+     "rowOffset": 305602,
+     "recPtr": "0x4C2A9"
+    },
+    {
+     "name": "BV_ThermManagUDS",
+     "rowOffset": 305628,
+     "recPtr": "0x5B4DF"
+    },
+    {
+     "name": "BV_FreshAirBloweFrontUDS",
+     "rowOffset": 305654,
+     "recPtr": "0x57D7B"
+    },
+    {
+     "name": "BV_ActivAccelPedalUDS",
+     "rowOffset": 305688,
+     "recPtr": "0x4AEF5"
+    },
+    {
+     "name": "BV_SteerColumLockiUDS",
+     "rowOffset": 305719,
+     "recPtr": "0x5B14C"
+    },
+    {
+     "name": "BV_ElectAdjusSteerColumUDS",
+     "rowOffset": 305750,
+     "recPtr": "0x52209"
+    },
+    {
+     "name": "BV_NightVisioUDS",
+     "rowOffset": 305786,
+     "recPtr": "0x59C09"
+    },
+    {
+     "name": "BV_AdaptCruisContrInnoDriveUDS",
+     "rowOffset": 305812,
+     "recPtr": "0x4B32B"
+    },
+    {
+     "name": "BV_FrontSensoDriveAssisSysteUDS",
+     "rowOffset": 305852,
+     "recPtr": "0x57FE2"
+    },
+    {
+     "name": "BV_RearAxleSteerUDS",
+     "rowOffset": 305893,
+     "recPtr": "0x59EF8"
+    },
+    {
+     "name": "BV_GaragDoorOpeneContrModulUDS",
+     "rowOffset": 305922,
+     "recPtr": "0x58382"
+    },
+    {
+     "name": "BV_ContrUnitForWiperMotorUDS",
+     "rowOffset": 305962,
+     "recPtr": "0x50A36"
+    },
+    {
+     "name": "BV_AerodContrUnitUDS",
+     "rowOffset": 306000,
+     "recPtr": "0x4B5E0"
+    },
+    {
+     "name": "BV_VehicTrackSysteUDS",
+     "rowOffset": 306030,
+     "recPtr": "0x5BD6E"
+    },
+    {
+     "name": "BV_CellModulContr1UDS",
+     "rowOffset": 306061,
+     "recPtr": "0x4E800"
+    },
+    {
+     "name": "BV_CellModulContr2UDS",
+     "rowOffset": 306092,
+     "recPtr": "0x4E8CB"
+    },
+    {
+     "name": "BV_CellModulContr3UDS",
+     "rowOffset": 306123,
+     "recPtr": "0x4E996"
+    },
+    {
+     "name": "BV_CellModulContr4UDS",
+     "rowOffset": 306154,
+     "recPtr": "0x4EA61"
+    },
+    {
+     "name": "BV_CellModulContr5UDS",
+     "rowOffset": 306185,
+     "recPtr": "0x4EB2C"
+    },
+    {
+     "name": "BV_CellModulContr6UDS",
+     "rowOffset": 306216,
+     "recPtr": "0x4EBF7"
+    },
+    {
+     "name": "BV_CellModulContr7UDS",
+     "rowOffset": 306247,
+     "recPtr": "0x4ECC2"
+    },
+    {
+     "name": "BV_CellModulContr8UDS",
+     "rowOffset": 306278,
+     "recPtr": "0x4ED8D"
+    },
+    {
+     "name": "BV_HeadUpDisplUDS",
+     "rowOffset": 306309,
+     "recPtr": "0x5899D"
+    },
+    {
+     "name": "BV_BatteJunctBoxUDS",
+     "rowOffset": 306336,
+     "recPtr": "0x4D097"
+    },
+    {
+     "name": "BV_ClutcContrUnitSubUDS",
+     "rowOffset": 306365,
+     "recPtr": "0x5048D"
+    },
+    {
+     "name": "BV_SeatAdjusRearDriveSideUDS",
+     "rowOffset": 306398,
+     "recPtr": "0x5A60C"
+    },
+    {
+     "name": "BV_SeatAdjusRearPasseSideUDS",
+     "rowOffset": 306436,
+     "recPtr": "0x5A6D9"
+    },
+    {
+     "name": "BV_TelemCommuUnitUDS",
+     "rowOffset": 306474,
+     "recPtr": "0x5B2B4"
+    },
+    {
+     "name": "BV_ReducContrModulUDS",
+     "rowOffset": 306504,
+     "recPtr": "0x5A22B"
+    },
+    {
+     "name": "BV_IncabContrProteDevicUDS",
+     "rowOffset": 306535,
+     "recPtr": "0x58A64"
+    },
+    {
+     "name": "BV_Charg1MobilDevicUDS",
+     "rowOffset": 306571,
+     "recPtr": "0x5C03F"
+    },
+    {
+     "name": "BV_InfotInterUDS",
+     "rowOffset": 306603,
+     "recPtr": "0x5C160"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlLeftUDS",
+     "rowOffset": 306629,
+     "recPtr": "0x5BEAE"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlRightUDS",
+     "rowOffset": 306669,
+     "recPtr": "0x5BF76"
+    },
+    {
+     "name": "BV_ContrUnitDigitMatriLightUDS",
+     "rowOffset": 306710,
+     "recPtr": "0x50B49"
+    },
+    {
+     "name": "BV_ContrUnitHandsOnDetecSteerWheelUDS",
+     "rowOffset": 306750,
+     "recPtr": "0x51669"
+    },
+    {
+     "name": "BV_DCDCConveContrModulHVUDS",
+     "rowOffset": 306797,
+     "recPtr": "0x51AFE"
+    },
+    {
+     "name": "BV_TelemDiagnContrUnitUDS",
+     "rowOffset": 306834,
+     "recPtr": "0x5B69A"
+    },
+    {
+     "name": "BV_WaterContrUnitUDS",
+     "rowOffset": 306869,
+     "recPtr": "0x5BC4A"
+    },
+    {
+     "name": "BV_RainLightRecogSensoUDS",
+     "rowOffset": 306899,
+     "recPtr": "0x5C2C6"
+    },
+    {
+     "name": "DiagnServi_ReadDataByIdentASAMODXFileIdent",
+     "rowOffset": 306934,
+     "recPtr": "0xF19E0022"
+    }
+   ]
+  },
+  "G2": {
+   "moduleOrder": [
+    "BV_AirbaUDS",
+    "BV_GatewUDS",
+    "BV_EnginContrModul1UDS",
+    "BV_TransContrModulUDS",
+    "BV_BatteEnergContrModulUDS",
+    "BV_BatteEnergContrModul2UDS",
+    "BV_BatteMonitContrModulUDS",
+    "BV_DriveMotorContrModulUDS",
+    "BV_BatteChargContrModulUDS",
+    "BV_DashBoardUDS",
+    "BV_SteerColumElectUDS",
+    "BV_LaneChangAssisUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_AnaloClockUDS",
+    "BV_InforContrUnit1UDS",
+    "BV_ContrHeadRearLeftUDS",
+    "BV_ContrHeadRearRightUDS",
+    "BV_TVTunerUDS",
+    "BV_SoundSysteUDS",
+    "BV_AirCondiUDS",
+    "BV_AirCondiComprSubUDS",
+    "BV_CamerSysteRearViewUDS",
+    "BV_FrontSensoDriveAssisSysteUDS",
+    "BV_TirePressMonit1UDS",
+    "BV_ChassContrUDS",
+    "BV_RollContrSysteUDS",
+    "BV_RollContrSysteUDS",
+    "BV_SteerAssisUDS",
+    "BV_Brake1UDS",
+    "BV_CentrElectUDS",
+    "BV_CentrModulComfoSysteUDS",
+    "BV_BedienSG_vo_MSB",
+    "BV_BedienSG_hi_MSB",
+    "BV_LightContrLeftUDS",
+    "BV_LightContrRightUDS",
+    "BV_LightContrLeft2UDS",
+    "BV_LightContrRight2UDS",
+    "BV_SeatAdjusDriveSideUDS",
+    "BV_SeatAdjusPasseSideUDS",
+    "BV_DoorElectDriveSideUDS",
+    "BV_DoorElectPasseSideUDS",
+    "BV_DoorElectRearDriveSideUDS",
+    "BV_DoorElectRearPasseSideUDS",
+    "BV_AdaptCruisContr2UDS",
+    "BV_AdaptCruisContrUDS",
+    "BV_LockElectUDS",
+    "BV_DeckLidContrUnitUDS",
+    "BV_TrailFunctUDS",
+    "BV_AuxilParkiHeateUDS",
+    "BV_DCDCConveContrModulUDS",
+    "BV_MediaPlayePosit1UDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ActuaForExterNoiseUDS",
+    "BV_ContrModulForSunroUDS",
+    "BV_ContrModul2ForSunroUDS",
+    "BV_CeiliLightModulUDS",
+    "BV_DisplUnit4ForMultiSysteUDS",
+    "BV_DisplUnit3ForMultiSysteUDS",
+    "BV_GearShiftContrModulUDS",
+    "BV_BrakeBoostUDS",
+    "BV_ThermManagUDS",
+    "BV_FreshAirBloweFrontUDS",
+    "BV_ActivAccelPedalUDS",
+    "BV_SteerColumLockiUDS",
+    "BV_ElectAdjusSteerColumUDS",
+    "BV_NightVisioUDS",
+    "BV_AdaptCruisContrInnoDriveUDS",
+    "BV_RearAxleSteerUDS",
+    "BV_GaragDoorOpeneContrModulUDS",
+    "BV_ContrUnitForWiperMotorUDS",
+    "BV_AerodContrUnitUDS",
+    "BV_VehicTrackSysteUDS",
+    "BV_CellModulContr1UDS",
+    "BV_CellModulContr2UDS",
+    "BV_CellModulContr3UDS",
+    "BV_CellModulContr4UDS",
+    "BV_CellModulContr5UDS",
+    "BV_CellModulContr6UDS",
+    "BV_CellModulContr7UDS",
+    "BV_CellModulContr8UDS",
+    "BV_HeadUpDisplUDS",
+    "BV_BatteJunctBoxUDS",
+    "BV_ClutcContrUnitSubUDS",
+    "BV_SeatAdjusRearDriveSideUDS",
+    "BV_SeatAdjusRearPasseSideUDS",
+    "BV_ReducContrModulUDS",
+    "BV_ERA_GLONASS",
+    "BV_Charg1MobilDevicUDS",
+    "BV_InfotInterUDS",
+    "BV_TelemCommuUnitUDS",
+    "BV_TelemDiagnContrUnitUDS"
+   ],
+   "moduleRows": [
+    {
+     "name": "BV_AirbaUDS",
+     "rowOffset": 378101,
+     "recPtr": "0x627EE"
+    },
+    {
+     "name": "BV_GatewUDS",
+     "rowOffset": 378122,
+     "recPtr": "0x68677"
+    },
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 378143,
+     "recPtr": "0x5D02E"
+    },
+    {
+     "name": "BV_TransContrModulUDS",
+     "rowOffset": 378175,
+     "recPtr": "0x6B8C9"
+    },
+    {
+     "name": "BV_BatteEnergContrModulUDS",
+     "rowOffset": 378206,
+     "recPtr": "0x63545"
+    },
+    {
+     "name": "BV_BatteEnergContrModul2UDS",
+     "rowOffset": 378242,
+     "recPtr": "0x633DC"
+    },
+    {
+     "name": "BV_BatteMonitContrModulUDS",
+     "rowOffset": 378279,
+     "recPtr": "0x63755"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS",
+     "rowOffset": 378315,
+     "recPtr": "0x67CE2"
+    },
+    {
+     "name": "BV_BatteChargContrModulUDS",
+     "rowOffset": 378351,
+     "recPtr": "0x62A86"
+    },
+    {
+     "name": "BV_DashBoardUDS",
+     "rowOffset": 378387,
+     "recPtr": "0x67268"
+    },
+    {
+     "name": "BV_SteerColumElectUDS",
+     "rowOffset": 378412,
+     "recPtr": "0x6B05D"
+    },
+    {
+     "name": "BV_LaneChangAssisUDS",
+     "rowOffset": 378443,
+     "recPtr": "0x69150"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 378473,
+     "recPtr": "0x67021"
+    },
+    {
+     "name": "BV_AnaloClockUDS",
+     "rowOffset": 378513,
+     "recPtr": "0x629B8"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 378539,
+     "recPtr": "0x68C27"
+    },
+    {
+     "name": "BV_ContrHeadRearLeftUDS",
+     "rowOffset": 378570,
+     "recPtr": "0x669C4"
+    },
+    {
+     "name": "BV_ContrHeadRearRightUDS",
+     "rowOffset": 378603,
+     "recPtr": "0x66AE0"
+    },
+    {
+     "name": "BV_TVTunerUDS",
+     "rowOffset": 378637,
+     "recPtr": "0x6B32A"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 378660,
+     "recPtr": "0x6A8D1"
+    },
+    {
+     "name": "BV_AirCondiUDS",
+     "rowOffset": 378686,
+     "recPtr": "0x622E3"
+    },
+    {
+     "name": "BV_AirCondiComprSubUDS",
+     "rowOffset": 378710,
+     "recPtr": "0x622E2"
+    },
+    {
+     "name": "BV_CamerSysteRearViewUDS",
+     "rowOffset": 378742,
+     "recPtr": "0x64AA7"
+    },
+    {
+     "name": "BV_FrontSensoDriveAssisSysteUDS",
+     "rowOffset": 378776,
+     "recPtr": "0x684E6"
+    },
+    {
+     "name": "BV_TirePressMonit1UDS",
+     "rowOffset": 378817,
+     "recPtr": "0x6B5B2"
+    },
+    {
+     "name": "BV_ChassContrUDS",
+     "rowOffset": 378848,
+     "recPtr": "0x6600F"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 378874,
+     "recPtr": "0x6A2C6"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 378904,
+     "recPtr": "0x6A2C6"
+    },
+    {
+     "name": "BV_SteerAssisUDS",
+     "rowOffset": 378934,
+     "recPtr": "0x6AB28"
+    },
+    {
+     "name": "BV_Brake1UDS",
+     "rowOffset": 378960,
+     "recPtr": "0x63CAF"
+    },
+    {
+     "name": "BV_CentrElectUDS",
+     "rowOffset": 378982,
+     "recPtr": "0x652EC"
+    },
+    {
+     "name": "BV_CentrModulComfoSysteUDS",
+     "rowOffset": 379008,
+     "recPtr": "0x6581D"
+    },
+    {
+     "name": "BV_BedienSG_vo_MSB",
+     "rowOffset": 379044,
+     "recPtr": "0x63A34"
+    },
+    {
+     "name": "BV_BedienSG_hi_MSB",
+     "rowOffset": 379072,
+     "recPtr": "0x637E1"
+    },
+    {
+     "name": "BV_LightContrLeftUDS",
+     "rowOffset": 379100,
+     "recPtr": "0x694FB"
+    },
+    {
+     "name": "BV_LightContrRightUDS",
+     "rowOffset": 379130,
+     "recPtr": "0x698A1"
+    },
+    {
+     "name": "BV_LightContrLeft2UDS",
+     "rowOffset": 379161,
+     "recPtr": "0x69276"
+    },
+    {
+     "name": "BV_LightContrRight2UDS",
+     "rowOffset": 379192,
+     "recPtr": "0x69619"
+    },
+    {
+     "name": "BV_SeatAdjusDriveSideUDS",
+     "rowOffset": 379224,
+     "recPtr": "0x6A448"
+    },
+    {
+     "name": "BV_SeatAdjusPasseSideUDS",
+     "rowOffset": 379258,
+     "recPtr": "0x6A515"
+    },
+    {
+     "name": "BV_DoorElectDriveSideUDS",
+     "rowOffset": 379292,
+     "recPtr": "0x6784E"
+    },
+    {
+     "name": "BV_DoorElectPasseSideUDS",
+     "rowOffset": 379326,
+     "recPtr": "0x67973"
+    },
+    {
+     "name": "BV_DoorElectRearDriveSideUDS",
+     "rowOffset": 379360,
+     "recPtr": "0x67A98"
+    },
+    {
+     "name": "BV_DoorElectRearPasseSideUDS",
+     "rowOffset": 379398,
+     "recPtr": "0x67BBD"
+    },
+    {
+     "name": "BV_AdaptCruisContr2UDS",
+     "rowOffset": 379436,
+     "recPtr": "0x61D03"
+    },
+    {
+     "name": "BV_AdaptCruisContrUDS",
+     "rowOffset": 379468,
+     "recPtr": "0x61F16"
+    },
+    {
+     "name": "BV_LockElectUDS",
+     "rowOffset": 379499,
+     "recPtr": "0x699C1"
+    },
+    {
+     "name": "BV_DeckLidContrUnitUDS",
+     "rowOffset": 379524,
+     "recPtr": "0x6759F"
+    },
+    {
+     "name": "BV_TrailFunctUDS",
+     "rowOffset": 379556,
+     "recPtr": "0x6B749"
+    },
+    {
+     "name": "BV_AuxilParkiHeateUDS",
+     "rowOffset": 379582,
+     "recPtr": "0x629B9"
+    },
+    {
+     "name": "BV_DCDCConveContrModulUDS",
+     "rowOffset": 379613,
+     "recPtr": "0x67147"
+    },
+    {
+     "name": "BV_MediaPlayePosit1UDS",
+     "rowOffset": 379648,
+     "recPtr": "0x69B20"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 379680,
+     "recPtr": "0x61B5A"
+    },
+    {
+     "name": "BV_ActuaForExterNoiseUDS",
+     "rowOffset": 379719,
+     "recPtr": "0x618CE"
+    },
+    {
+     "name": "BV_ContrModulForSunroUDS",
+     "rowOffset": 379753,
+     "recPtr": "0x66D75"
+    },
+    {
+     "name": "BV_ContrModul2ForSunroUDS",
+     "rowOffset": 379787,
+     "recPtr": "0x66BFE"
+    },
+    {
+     "name": "BV_CeiliLightModulUDS",
+     "rowOffset": 379822,
+     "recPtr": "0x64BCA"
+    },
+    {
+     "name": "BV_DisplUnit4ForMultiSysteUDS",
+     "rowOffset": 379853,
+     "recPtr": "0x67786"
+    },
+    {
+     "name": "BV_DisplUnit3ForMultiSysteUDS",
+     "rowOffset": 379892,
+     "recPtr": "0x676BD"
+    },
+    {
+     "name": "BV_GearShiftContrModulUDS",
+     "rowOffset": 379931,
+     "recPtr": "0x68A44"
+    },
+    {
+     "name": "BV_BrakeBoostUDS",
+     "rowOffset": 379966,
+     "recPtr": "0x6436B"
+    },
+    {
+     "name": "BV_ThermManagUDS",
+     "rowOffset": 379992,
+     "recPtr": "0x6B43B"
+    },
+    {
+     "name": "BV_FreshAirBloweFrontUDS",
+     "rowOffset": 380018,
+     "recPtr": "0x68419"
+    },
+    {
+     "name": "BV_ActivAccelPedalUDS",
+     "rowOffset": 380052,
+     "recPtr": "0x618CD"
+    },
+    {
+     "name": "BV_SteerColumLockiUDS",
+     "rowOffset": 380083,
+     "recPtr": "0x6B1C2"
+    },
+    {
+     "name": "BV_ElectAdjusSteerColumUDS",
+     "rowOffset": 380114,
+     "recPtr": "0x6834E"
+    },
+    {
+     "name": "BV_NightVisioUDS",
+     "rowOffset": 380150,
+     "recPtr": "0x69BDF"
+    },
+    {
+     "name": "BV_AdaptCruisContrInnoDriveUDS",
+     "rowOffset": 380176,
+     "recPtr": "0x61E1B"
+    },
+    {
+     "name": "BV_RearAxleSteerUDS",
+     "rowOffset": 380216,
+     "recPtr": "0x69ECE"
+    },
+    {
+     "name": "BV_GaragDoorOpeneContrModulUDS",
+     "rowOffset": 380245,
+     "recPtr": "0x685AF"
+    },
+    {
+     "name": "BV_ContrUnitForWiperMotorUDS",
+     "rowOffset": 380285,
+     "recPtr": "0x67020"
+    },
+    {
+     "name": "BV_AerodContrUnitUDS",
+     "rowOffset": 380323,
+     "recPtr": "0x620D0"
+    },
+    {
+     "name": "BV_VehicTrackSysteUDS",
+     "rowOffset": 380353,
+     "recPtr": "0x6BDF2"
+    },
+    {
+     "name": "BV_CellModulContr1UDS",
+     "rowOffset": 380384,
+     "recPtr": "0x64C94"
+    },
+    {
+     "name": "BV_CellModulContr2UDS",
+     "rowOffset": 380415,
+     "recPtr": "0x64D5F"
+    },
+    {
+     "name": "BV_CellModulContr3UDS",
+     "rowOffset": 380446,
+     "recPtr": "0x64E2A"
+    },
+    {
+     "name": "BV_CellModulContr4UDS",
+     "rowOffset": 380477,
+     "recPtr": "0x64EF5"
+    },
+    {
+     "name": "BV_CellModulContr5UDS",
+     "rowOffset": 380508,
+     "recPtr": "0x64FC0"
+    },
+    {
+     "name": "BV_CellModulContr6UDS",
+     "rowOffset": 380539,
+     "recPtr": "0x6508B"
+    },
+    {
+     "name": "BV_CellModulContr7UDS",
+     "rowOffset": 380570,
+     "recPtr": "0x65156"
+    },
+    {
+     "name": "BV_CellModulContr8UDS",
+     "rowOffset": 380601,
+     "recPtr": "0x65221"
+    },
+    {
+     "name": "BV_HeadUpDisplUDS",
+     "rowOffset": 380632,
+     "recPtr": "0x68B60"
+    },
+    {
+     "name": "BV_BatteJunctBoxUDS",
+     "rowOffset": 380659,
+     "recPtr": "0x6368C"
+    },
+    {
+     "name": "BV_ClutcContrUnitSubUDS",
+     "rowOffset": 380688,
+     "recPtr": "0x66900"
+    },
+    {
+     "name": "BV_SeatAdjusRearDriveSideUDS",
+     "rowOffset": 380721,
+     "recPtr": "0x6A5E2"
+    },
+    {
+     "name": "BV_SeatAdjusRearPasseSideUDS",
+     "rowOffset": 380759,
+     "recPtr": "0x6A804"
+    },
+    {
+     "name": "BV_ReducContrModulUDS",
+     "rowOffset": 380797,
+     "recPtr": "0x6A201"
+    },
+    {
+     "name": "BV_ERA_GLONASS",
+     "rowOffset": 380828,
+     "recPtr": "0x6828A"
+    },
+    {
+     "name": "BV_Charg1MobilDevicUDS",
+     "rowOffset": 380852,
+     "recPtr": "0x6BF32"
+    },
+    {
+     "name": "BV_InfotInterUDS",
+     "rowOffset": 380884,
+     "recPtr": "0x6C053"
+    },
+    {
+     "name": "BV_TelemCommuUnitUDS",
+     "rowOffset": 380910,
+     "recPtr": "0x6C175"
+    },
+    {
+     "name": "BV_TelemDiagnContrUnitUDS",
+     "rowOffset": 380940,
+     "recPtr": "0x6A6AF"
+    }
+   ]
+  },
+  "CS1": {
+   "moduleOrder": [
+    "Airbag",
+    "BCM_hinten",
+    "BCM_vorne",
+    "BKE",
+    "CAN_CAN_Gateway",
+    "DME_BDE_Continental",
+    "Getriebesteuerung_PDK",
+    "Kombiinstrument_MM",
+    "Lenkstockschalter",
+    "PSM",
+    "RDK",
+    "Steering_Control_Unit",
+    "TUER_VORNE",
+    "TUER_VORNE",
+    "Waehlhebel",
+    "BV_EnginContrModul1UDS"
+   ],
+   "moduleRows": [
+    {
+     "name": "Airbag",
+     "rowOffset": 443298,
+     "recPtr": "0x6C506"
+    },
+    {
+     "name": "BCM_hinten",
+     "rowOffset": 443314,
+     "recPtr": "0x6C76B"
+    },
+    {
+     "name": "BCM_vorne",
+     "rowOffset": 443334,
+     "recPtr": "0x6CD58"
+    },
+    {
+     "name": "BKE",
+     "rowOffset": 443353,
+     "recPtr": "0x6D962"
+    },
+    {
+     "name": "CAN_CAN_Gateway",
+     "rowOffset": 443366,
+     "recPtr": "0x6DE0D"
+    },
+    {
+     "name": "DME_BDE_Continental",
+     "rowOffset": 443391,
+     "recPtr": "0x6E411"
+    },
+    {
+     "name": "Getriebesteuerung_PDK",
+     "rowOffset": 443420,
+     "recPtr": "0x6EED5"
+    },
+    {
+     "name": "Kombiinstrument_MM",
+     "rowOffset": 443451,
+     "recPtr": "0x6F1E0"
+    },
+    {
+     "name": "Lenkstockschalter",
+     "rowOffset": 443479,
+     "recPtr": "0x6F751"
+    },
+    {
+     "name": "PSM",
+     "rowOffset": 443506,
+     "recPtr": "0x6F923"
+    },
+    {
+     "name": "RDK",
+     "rowOffset": 443519,
+     "recPtr": "0x6FB7A"
+    },
+    {
+     "name": "Steering_Control_Unit",
+     "rowOffset": 443532,
+     "recPtr": "0x6FC75"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 443563,
+     "recPtr": "0x6FF3C"
+    },
+    {
+     "name": "TUER_VORNE",
+     "rowOffset": 443583,
+     "recPtr": "0x6FF3C"
+    },
+    {
+     "name": "Waehlhebel",
+     "rowOffset": 443603,
+     "recPtr": "0x70125"
+    },
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 443623,
+     "recPtr": "0x70221"
+    }
+   ]
+  },
+  "992": {
+   "moduleOrder": [
+    "BV_EnginContrModul1UDS",
+    "BV_TransContrModulUDS",
+    "BV_AirbaUDS",
+    "BV_Brake1UDS",
+    "BV_DashBoardUDS",
+    "BV_GatewUDS",
+    "BV_ChassContrUDS",
+    "BV_CentrElectUDS",
+    "BV_CentrModulComfoSysteUDS",
+    "BV_ContrModulForSunroUDS",
+    "BV_AllWheelContrUDS",
+    "BV_SteerColumElectUDS",
+    "BV_TirePressMonit1UDS",
+    "BV_AdaptCruisContrUDS",
+    "BV_SoundSysteUDS",
+    "BV_GearShiftContrModulUDS",
+    "BV_SteerAssisUDS",
+    "BV_InforContrUnit1UDS",
+    "BV_AnaloClockUDS",
+    "BV_CamerSysteRearViewUDS",
+    "BV_BatteMonitContrModulUDS",
+    "BV_LaneChangAssisUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_BedienSG_vo_MSB",
+    "BV_LightContrLeft2UDS",
+    "BV_LightContrRight2UDS",
+    "BV_SeatAdjusDriveSideUDS",
+    "BV_SeatAdjusPasseSideUDS",
+    "BV_DoorElectDriveSideUDS",
+    "BV_DoorElectPasseSideUDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_CeiliLightModulUDS",
+    "BV_BrakeBoostUDS",
+    "BV_FreshAirBloweFrontUDS",
+    "BV_SteerColumLockiUDS",
+    "BV_ElectAdjusSteerColumUDS",
+    "BV_NightVisioUDS",
+    "BV_FrontSensoDriveAssisSysteUDS",
+    "BV_GaragDoorOpeneContrModulUDS",
+    "BV_ContrUnitForWiperMotorUDS",
+    "BV_AerodContrUnitUDS",
+    "BV_VehicTrackSysteUDS",
+    "BV_TelemCommuUnitUDS",
+    "BV_ElectRoofContrUDS",
+    "BV_FrontAxleLiftSysteUDS",
+    "BV_DynamAssemMountUDS",
+    "BV_RearAxleSteerUDS",
+    "BV_RearAxleSteerUDS",
+    "BV_MultiFunctSteerWheelContrModulUDS",
+    "BV_Senso1WetDetecUDS",
+    "BV_Senso2WetDetecUDS",
+    "BV_AntenContrModulUDS",
+    "BV_ValveBlock1InPasseSideFrontSeatUDS",
+    "BV_Charg1MobilDevicUDS",
+    "BV_ValveBlock1InDriveSideFrontSeatUDS",
+    "BV_ActuaForExterNoiseUDS",
+    "BV_AirCondiComprSubUDS",
+    "BV_BatteEnergContrModulUDS",
+    "BV_BatteJunctBoxUDS",
+    "BV_BeameModulMatriHeadlLeftUDS",
+    "BV_BeameModulMatriHeadlRightUDS",
+    "BV_CatalHeatiUDS",
+    "BV_ContrUnitDigitMatriLightUDS",
+    "BV_ContrUnitHandsOnDetecSteerWheelUDS",
+    "BV_DCDCConveContrModulHVUDS",
+    "BV_DriveMotorContrModulUDS",
+    "BV_ElectCharg2UDS",
+    "BV_ElectChargUDS",
+    "BV_InfotInterUDS",
+    "BV_RollContrSysteUDS",
+    "BV_RollContrSysteUDS",
+    "BV_TelemDiagnContrUnitUDS",
+    "BV_ThermManagUDS",
+    "BV_WaterContrUnitUDS"
+   ],
+   "moduleRows": [
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 472524,
+     "recPtr": "0x73F1B"
+    },
+    {
+     "name": "BV_TransContrModulUDS",
+     "rowOffset": 472556,
+     "recPtr": "0x87FBA"
+    },
+    {
+     "name": "BV_AirbaUDS",
+     "rowOffset": 472587,
+     "recPtr": "0x81131"
+    },
+    {
+     "name": "BV_Brake1UDS",
+     "rowOffset": 472608,
+     "recPtr": "0x81A28"
+    },
+    {
+     "name": "BV_DashBoardUDS",
+     "rowOffset": 472630,
+     "recPtr": "0x8462E"
+    },
+    {
+     "name": "BV_GatewUDS",
+     "rowOffset": 472655,
+     "recPtr": "0x85903"
+    },
+    {
+     "name": "BV_ChassContrUDS",
+     "rowOffset": 472676,
+     "recPtr": "0x8396B"
+    },
+    {
+     "name": "BV_CentrElectUDS",
+     "rowOffset": 472702,
+     "recPtr": "0x82B06"
+    },
+    {
+     "name": "BV_CentrModulComfoSysteUDS",
+     "rowOffset": 472728,
+     "recPtr": "0x83023"
+    },
+    {
+     "name": "BV_ContrModulForSunroUDS",
+     "rowOffset": 472764,
+     "recPtr": "0x8425C"
+    },
+    {
+     "name": "BV_AllWheelContrUDS",
+     "rowOffset": 472798,
+     "recPtr": "0x81351"
+    },
+    {
+     "name": "BV_SteerColumElectUDS",
+     "rowOffset": 472827,
+     "recPtr": "0x87742"
+    },
+    {
+     "name": "BV_TirePressMonit1UDS",
+     "rowOffset": 472858,
+     "recPtr": "0x87DE7"
+    },
+    {
+     "name": "BV_AdaptCruisContrUDS",
+     "rowOffset": 472889,
+     "recPtr": "0x80D65"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 472920,
+     "recPtr": "0x86F01"
+    },
+    {
+     "name": "BV_GearShiftContrModulUDS",
+     "rowOffset": 472946,
+     "recPtr": "0x85B2C"
+    },
+    {
+     "name": "BV_SteerAssisUDS",
+     "rowOffset": 472981,
+     "recPtr": "0x87158"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 473007,
+     "recPtr": "0x85C48"
+    },
+    {
+     "name": "BV_AnaloClockUDS",
+     "rowOffset": 473038,
+     "recPtr": "0x81509"
+    },
+    {
+     "name": "BV_CamerSysteRearViewUDS",
+     "rowOffset": 473064,
+     "recPtr": "0x82919"
+    },
+    {
+     "name": "BV_BatteMonitContrModulUDS",
+     "rowOffset": 473098,
+     "recPtr": "0x81684"
+    },
+    {
+     "name": "BV_LaneChangAssisUDS",
+     "rowOffset": 473134,
+     "recPtr": "0x86210"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 473164,
+     "recPtr": "0x84508"
+    },
+    {
+     "name": "BV_BedienSG_vo_MSB",
+     "rowOffset": 473204,
+     "recPtr": "0x817AD"
+    },
+    {
+     "name": "BV_LightContrLeft2UDS",
+     "rowOffset": 473232,
+     "recPtr": "0x86336"
+    },
+    {
+     "name": "BV_LightContrRight2UDS",
+     "rowOffset": 473263,
+     "recPtr": "0x865BB"
+    },
+    {
+     "name": "BV_SeatAdjusDriveSideUDS",
+     "rowOffset": 473295,
+     "recPtr": "0x86D65"
+    },
+    {
+     "name": "BV_SeatAdjusPasseSideUDS",
+     "rowOffset": 473329,
+     "recPtr": "0x86E32"
+    },
+    {
+     "name": "BV_DoorElectDriveSideUDS",
+     "rowOffset": 473363,
+     "recPtr": "0x84CC5"
+    },
+    {
+     "name": "BV_DoorElectPasseSideUDS",
+     "rowOffset": 473397,
+     "recPtr": "0x84DEA"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 473431,
+     "recPtr": "0x80BBC"
+    },
+    {
+     "name": "BV_CeiliLightModulUDS",
+     "rowOffset": 473470,
+     "recPtr": "0x82A3C"
+    },
+    {
+     "name": "BV_BrakeBoostUDS",
+     "rowOffset": 473501,
+     "recPtr": "0x821DD"
+    },
+    {
+     "name": "BV_FreshAirBloweFrontUDS",
+     "rowOffset": 473527,
+     "recPtr": "0x851B5"
+    },
+    {
+     "name": "BV_SteerColumLockiUDS",
+     "rowOffset": 473561,
+     "recPtr": "0x87A54"
+    },
+    {
+     "name": "BV_ElectAdjusSteerColumUDS",
+     "rowOffset": 473592,
+     "recPtr": "0x84FD4"
+    },
+    {
+     "name": "BV_NightVisioUDS",
+     "rowOffset": 473628,
+     "recPtr": "0x86844"
+    },
+    {
+     "name": "BV_FrontSensoDriveAssisSysteUDS",
+     "rowOffset": 473654,
+     "recPtr": "0x85448"
+    },
+    {
+     "name": "BV_GaragDoorOpeneContrModulUDS",
+     "rowOffset": 473695,
+     "recPtr": "0x857E8"
+    },
+    {
+     "name": "BV_ContrUnitForWiperMotorUDS",
+     "rowOffset": 473735,
+     "recPtr": "0x84507"
+    },
+    {
+     "name": "BV_AerodContrUnitUDS",
+     "rowOffset": 473773,
+     "recPtr": "0x80F1F"
+    },
+    {
+     "name": "BV_VehicTrackSysteUDS",
+     "rowOffset": 473803,
+     "recPtr": "0x8859F"
+    },
+    {
+     "name": "BV_TelemCommuUnitUDS",
+     "rowOffset": 473834,
+     "recPtr": "0x87BBC"
+    },
+    {
+     "name": "BV_ElectRoofContrUDS",
+     "rowOffset": 473864,
+     "recPtr": "0x8509F"
+    },
+    {
+     "name": "BV_FrontAxleLiftSysteUDS",
+     "rowOffset": 473894,
+     "recPtr": "0x85282"
+    },
+    {
+     "name": "BV_DynamAssemMountUDS",
+     "rowOffset": 473928,
+     "recPtr": "0x84F0F"
+    },
+    {
+     "name": "BV_RearAxleSteerUDS",
+     "rowOffset": 473959,
+     "recPtr": "0x86B33"
+    },
+    {
+     "name": "BV_RearAxleSteerUDS",
+     "rowOffset": 473988,
+     "recPtr": "0x86B33"
+    },
+    {
+     "name": "BV_MultiFunctSteerWheelContrModulUDS",
+     "rowOffset": 474017,
+     "recPtr": "0x86843"
+    },
+    {
+     "name": "BV_Senso1WetDetecUDS",
+     "rowOffset": 474063,
+     "recPtr": "0x86EFF"
+    },
+    {
+     "name": "BV_Senso2WetDetecUDS",
+     "rowOffset": 474093,
+     "recPtr": "0x86F00"
+    },
+    {
+     "name": "BV_AntenContrModulUDS",
+     "rowOffset": 474123,
+     "recPtr": "0x8150A"
+    },
+    {
+     "name": "BV_ValveBlock1InPasseSideFrontSeatUDS",
+     "rowOffset": 474154,
+     "recPtr": "0x8859E"
+    },
+    {
+     "name": "BV_Charg1MobilDevicUDS",
+     "rowOffset": 474201,
+     "recPtr": "0x8384A"
+    },
+    {
+     "name": "BV_ValveBlock1InDriveSideFrontSeatUDS",
+     "rowOffset": 474233,
+     "recPtr": "0x8859D"
+    },
+    {
+     "name": "BV_ActuaForExterNoiseUDS",
+     "rowOffset": 474280,
+     "recPtr": "0x886DF"
+    },
+    {
+     "name": "BV_AirCondiComprSubUDS",
+     "rowOffset": 474314,
+     "recPtr": "0x8896B"
+    },
+    {
+     "name": "BV_BatteEnergContrModulUDS",
+     "rowOffset": 474346,
+     "recPtr": "0x8896C"
+    },
+    {
+     "name": "BV_BatteJunctBoxUDS",
+     "rowOffset": 474382,
+     "recPtr": "0x88AB3"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlLeftUDS",
+     "rowOffset": 474411,
+     "recPtr": "0x88B7C"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlRightUDS",
+     "rowOffset": 474451,
+     "recPtr": "0x88C44"
+    },
+    {
+     "name": "BV_CatalHeatiUDS",
+     "rowOffset": 474492,
+     "recPtr": "0x88D0D"
+    },
+    {
+     "name": "BV_ContrUnitDigitMatriLightUDS",
+     "rowOffset": 474518,
+     "recPtr": "0x88DCD"
+    },
+    {
+     "name": "BV_ContrUnitHandsOnDetecSteerWheelUDS",
+     "rowOffset": 474558,
+     "recPtr": "0x88F36"
+    },
+    {
+     "name": "BV_DCDCConveContrModulHVUDS",
+     "rowOffset": 474605,
+     "recPtr": "0x88F37"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS",
+     "rowOffset": 474642,
+     "recPtr": "0x89086"
+    },
+    {
+     "name": "BV_ElectCharg2UDS",
+     "rowOffset": 474678,
+     "recPtr": "0x896F0"
+    },
+    {
+     "name": "BV_ElectChargUDS",
+     "rowOffset": 474705,
+     "recPtr": "0x897B6"
+    },
+    {
+     "name": "BV_InfotInterUDS",
+     "rowOffset": 474731,
+     "recPtr": "0x898B1"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 474757,
+     "recPtr": "0x8997B"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 474787,
+     "recPtr": "0x8997B"
+    },
+    {
+     "name": "BV_TelemDiagnContrUnitUDS",
+     "rowOffset": 474817,
+     "recPtr": "0x89A3E"
+    },
+    {
+     "name": "BV_ThermManagUDS",
+     "rowOffset": 474852,
+     "recPtr": "0x89B3D"
+    },
+    {
+     "name": "BV_WaterContrUnitUDS",
+     "rowOffset": 474878,
+     "recPtr": "0x89CF8"
+    }
+   ]
+  },
+  "J1": {
+   "moduleOrder": [
+    "BV_EnginContrModul1UDS",
+    "BV_AirbaUDS",
+    "BV_Brake1UDS",
+    "BV_AirCondiUDS",
+    "BV_DashBoardUDS",
+    "BV_GatewUDS",
+    "BV_ChassContrUDS",
+    "BV_CentrElectUDS",
+    "BV_CentrModulComfoSysteUDS",
+    "BV_DeckLidContrUnitUDS",
+    "BV_SteerColumElectUDS",
+    "BV_TirePressMonit1UDS",
+    "BV_AdaptCruisContrUDS",
+    "BV_SoundSysteUDS",
+    "BV_BatteEnergContrModulUDS",
+    "BV_DriveMotorContrModulUDS",
+    "BV_DriveMotorContrModulUDS",
+    "BV_GearShiftContrModulUDS",
+    "BV_SteerAssisUDS",
+    "BV_InforContrUnit1UDS",
+    "BV_AirCondiComprSubUDS",
+    "BV_AnaloClockUDS",
+    "BV_CamerSysteRearViewUDS",
+    "BV_LockElectUDS",
+    "BV_TrailFunctUDS",
+    "BV_BatteMonitContrModulUDS",
+    "BV_LaneChangAssisUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_AntenContrModulUDS",
+    "BV_RollContrSysteUDS",
+    "BV_RollContrSysteUDS",
+    "BV_BedienSG_hi_MSB",
+    "BV_LightContrLeft2UDS",
+    "BV_LightContrRight2UDS",
+    "BV_SeatAdjusDriveSideUDS",
+    "BV_SeatAdjusPasseSideUDS",
+    "BV_ValveBlock1InDriveSideFrontSeatUDS",
+    "BV_ValveBlock1InPasseSideFrontSeatUDS",
+    "BV_BatteChargContrModulUDS",
+    "BV_ValveBlock2InDriveSideFrontSeatUDS",
+    "BV_ValveBlock2InPasseSideFrontSeatUDS",
+    "BV_DoorElectDriveSideUDS",
+    "BV_DoorElectPasseSideUDS",
+    "BV_DoorElectRearDriveSideUDS",
+    "BV_DoorElectRearPasseSideUDS",
+    "BV_FrontCorneRadar2UDS",
+    "BV_FrontCorneRadar1UDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ActuaForExterNoiseUDS",
+    "BV_CeiliLightModulUDS",
+    "BV_BrakeBoostUDS",
+    "BV_ThermManagUDS",
+    "BV_SteerColumLockiUDS",
+    "BV_ElectAdjusSteerColumUDS",
+    "BV_NightVisioUDS",
+    "BV_FrontSensoDriveAssisSysteUDS",
+    "BV_RearAxleSteerUDS",
+    "BV_GaragDoorOpeneContrModulUDS",
+    "BV_ContrUnitForWiperMotorUDS",
+    "BV_AerodContrUnitUDS",
+    "BV_HeadUpDisplUDS",
+    "BV_TelemCommuUnitUDS",
+    "BV_Charg1MobilDevicUDS",
+    "BV_ContrModulForAuxilAirHeateUDS",
+    "BV_ContrUnitHandsOnDetecSteerWheelUDS",
+    "BV_ContrUnitWirelChargUDS",
+    "BV_DCDCConveContrModulHV2UDS",
+    "BV_DCDCConveContrModulHVUDS",
+    "BV_GearSelecContrModulUDS",
+    "BV_InfotInterUDS",
+    "BV_LaserScannUDS",
+    "BV_MultiFunctSteerWheelContrModulUDS",
+    "BV_OTASoftwParti1UDS",
+    "BV_OverTheAirFunctContrUnitUDS",
+    "BV_ContrModulForSunroUDS",
+    "BV_TelemDiagnContrUnitUDS",
+    "BV_BeameModulMatriHeadlLeftUDS",
+    "BV_BeameModulMatriHeadlRightUDS",
+    "BV_ContrUnitDigitMatriLightUDS"
+   ],
+   "moduleRows": [
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 565113,
+     "recPtr": "0x91D97"
+    },
+    {
+     "name": "BV_AirbaUDS",
+     "rowOffset": 565145,
+     "recPtr": "0x8EED5"
+    },
+    {
+     "name": "BV_Brake1UDS",
+     "rowOffset": 565166,
+     "recPtr": "0x8F471"
+    },
+    {
+     "name": "BV_AirCondiUDS",
+     "rowOffset": 565188,
+     "recPtr": "0x8E9A9"
+    },
+    {
+     "name": "BV_DashBoardUDS",
+     "rowOffset": 565212,
+     "recPtr": "0x916B6"
+    },
+    {
+     "name": "BV_GatewUDS",
+     "rowOffset": 565237,
+     "recPtr": "0x90CB2"
+    },
+    {
+     "name": "BV_ChassContrUDS",
+     "rowOffset": 565258,
+     "recPtr": "0x93E06"
+    },
+    {
+     "name": "BV_CentrElectUDS",
+     "rowOffset": 565284,
+     "recPtr": "0x8E2FC"
+    },
+    {
+     "name": "BV_CentrModulComfoSysteUDS",
+     "rowOffset": 565310,
+     "recPtr": "0x935F3"
+    },
+    {
+     "name": "BV_DeckLidContrUnitUDS",
+     "rowOffset": 565346,
+     "recPtr": "0x8DFED"
+    },
+    {
+     "name": "BV_SteerColumElectUDS",
+     "rowOffset": 565378,
+     "recPtr": "0x8C77C"
+    },
+    {
+     "name": "BV_TirePressMonit1UDS",
+     "rowOffset": 565409,
+     "recPtr": "0x8D546"
+    },
+    {
+     "name": "BV_AdaptCruisContrUDS",
+     "rowOffset": 565440,
+     "recPtr": "0x8BC37"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 565471,
+     "recPtr": "0x8FEB5"
+    },
+    {
+     "name": "BV_BatteEnergContrModulUDS",
+     "rowOffset": 565497,
+     "recPtr": "0x8A9B7"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS",
+     "rowOffset": 565533,
+     "recPtr": "0x92801"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS",
+     "rowOffset": 565569,
+     "recPtr": "0x92801"
+    },
+    {
+     "name": "BV_GearShiftContrModulUDS",
+     "rowOffset": 565605,
+     "recPtr": "0x9159A"
+    },
+    {
+     "name": "BV_SteerAssisUDS",
+     "rowOffset": 565640,
+     "recPtr": "0x8CE48"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 565666,
+     "recPtr": "0x91103"
+    },
+    {
+     "name": "BV_AirCondiComprSubUDS",
+     "rowOffset": 565697,
+     "recPtr": "0x8E9A8"
+    },
+    {
+     "name": "BV_AnaloClockUDS",
+     "rowOffset": 565729,
+     "recPtr": "0x8E82D"
+    },
+    {
+     "name": "BV_CamerSysteRearViewUDS",
+     "rowOffset": 565755,
+     "recPtr": "0x92CCC"
+    },
+    {
+     "name": "BV_LockElectUDS",
+     "rowOffset": 565789,
+     "recPtr": "0x8C4F6"
+    },
+    {
+     "name": "BV_TrailFunctUDS",
+     "rowOffset": 565814,
+     "recPtr": "0x8CCC8"
+    },
+    {
+     "name": "BV_BatteMonitContrModulUDS",
+     "rowOffset": 565840,
+     "recPtr": "0x8F348"
+    },
+    {
+     "name": "BV_LaneChangAssisUDS",
+     "rowOffset": 565876,
+     "recPtr": "0x8C655"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 565906,
+     "recPtr": "0x91B4C"
+    },
+    {
+     "name": "BV_AntenContrModulUDS",
+     "rowOffset": 565946,
+     "recPtr": "0x8E82E"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 565977,
+     "recPtr": "0x90757"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 566007,
+     "recPtr": "0x90757"
+    },
+    {
+     "name": "BV_BedienSG_hi_MSB",
+     "rowOffset": 566037,
+     "recPtr": "0x8F0F5"
+    },
+    {
+     "name": "BV_LightContrLeft2UDS",
+     "rowOffset": 566065,
+     "recPtr": "0x8BDF2"
+    },
+    {
+     "name": "BV_LightContrRight2UDS",
+     "rowOffset": 566096,
+     "recPtr": "0x8C26E"
+    },
+    {
+     "name": "BV_SeatAdjusDriveSideUDS",
+     "rowOffset": 566128,
+     "recPtr": "0x905BD"
+    },
+    {
+     "name": "BV_SeatAdjusPasseSideUDS",
+     "rowOffset": 566162,
+     "recPtr": "0x9068A"
+    },
+    {
+     "name": "BV_ValveBlock1InDriveSideFrontSeatUDS",
+     "rowOffset": 566196,
+     "recPtr": "0x8C77B"
+    },
+    {
+     "name": "BV_ValveBlock1InPasseSideFrontSeatUDS",
+     "rowOffset": 566243,
+     "recPtr": "0x8C8E1"
+    },
+    {
+     "name": "BV_BatteChargContrModulUDS",
+     "rowOffset": 566290,
+     "recPtr": "0x8B079"
+    },
+    {
+     "name": "BV_ValveBlock2InDriveSideFrontSeatUDS",
+     "rowOffset": 566326,
+     "recPtr": "0x8FEB2"
+    },
+    {
+     "name": "BV_ValveBlock2InPasseSideFrontSeatUDS",
+     "rowOffset": 566373,
+     "recPtr": "0x8FEB3"
+    },
+    {
+     "name": "BV_DoorElectDriveSideUDS",
+     "rowOffset": 566420,
+     "recPtr": "0x8E1D7"
+    },
+    {
+     "name": "BV_DoorElectPasseSideUDS",
+     "rowOffset": 566454,
+     "recPtr": "0x8DEC8"
+    },
+    {
+     "name": "BV_DoorElectRearDriveSideUDS",
+     "rowOffset": 566488,
+     "recPtr": "0x91C72"
+    },
+    {
+     "name": "BV_DoorElectRearPasseSideUDS",
+     "rowOffset": 566526,
+     "recPtr": "0x92A12"
+    },
+    {
+     "name": "BV_FrontCorneRadar2UDS",
+     "rowOffset": 566564,
+     "recPtr": "0x8D7E6"
+    },
+    {
+     "name": "BV_FrontCorneRadar1UDS",
+     "rowOffset": 566596,
+     "recPtr": "0x8D719"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 566628,
+     "recPtr": "0x8B87C"
+    },
+    {
+     "name": "BV_ActuaForExterNoiseUDS",
+     "rowOffset": 566667,
+     "recPtr": "0x8FC26"
+    },
+    {
+     "name": "BV_CeiliLightModulUDS",
+     "rowOffset": 566701,
+     "recPtr": "0x92C02"
+    },
+    {
+     "name": "BV_BrakeBoostUDS",
+     "rowOffset": 566732,
+     "recPtr": "0x92DEF"
+    },
+    {
+     "name": "BV_ThermManagUDS",
+     "rowOffset": 566758,
+     "recPtr": "0x8C8E2"
+    },
+    {
+     "name": "BV_SteerColumLockiUDS",
+     "rowOffset": 566784,
+     "recPtr": "0x8D432"
+    },
+    {
+     "name": "BV_ElectAdjusSteerColumUDS",
+     "rowOffset": 566815,
+     "recPtr": "0x92B37"
+    },
+    {
+     "name": "BV_NightVisioUDS",
+     "rowOffset": 566851,
+     "recPtr": "0x9010C"
+    },
+    {
+     "name": "BV_FrontSensoDriveAssisSysteUDS",
+     "rowOffset": 566877,
+     "recPtr": "0x8D97B"
+    },
+    {
+     "name": "BV_RearAxleSteerUDS",
+     "rowOffset": 566918,
+     "recPtr": "0x9097F"
+    },
+    {
+     "name": "BV_GaragDoorOpeneContrModulUDS",
+     "rowOffset": 566947,
+     "recPtr": "0x8D8B3"
+    },
+    {
+     "name": "BV_ContrUnitForWiperMotorUDS",
+     "rowOffset": 566987,
+     "recPtr": "0x91B4A"
+    },
+    {
+     "name": "BV_AerodContrUnitUDS",
+     "rowOffset": 567025,
+     "recPtr": "0x8BA25"
+    },
+    {
+     "name": "BV_HeadUpDisplUDS",
+     "rowOffset": 567055,
+     "recPtr": "0x91041"
+    },
+    {
+     "name": "BV_TelemCommuUnitUDS",
+     "rowOffset": 567082,
+     "recPtr": "0x8CA9D"
+    },
+    {
+     "name": "BV_Charg1MobilDevicUDS",
+     "rowOffset": 567112,
+     "recPtr": "0x934D2"
+    },
+    {
+     "name": "BV_ContrModulForAuxilAirHeateUDS",
+     "rowOffset": 567144,
+     "recPtr": "0x919D8"
+    },
+    {
+     "name": "BV_ContrUnitHandsOnDetecSteerWheelUDS",
+     "rowOffset": 567186,
+     "recPtr": "0x91B4B"
+    },
+    {
+     "name": "BV_ContrUnitWirelChargUDS",
+     "rowOffset": 567233,
+     "recPtr": "0x919D9"
+    },
+    {
+     "name": "BV_DCDCConveContrModulHV2UDS",
+     "rowOffset": 567268,
+     "recPtr": "0x8E10B"
+    },
+    {
+     "name": "BV_DCDCConveContrModulHVUDS",
+     "rowOffset": 567306,
+     "recPtr": "0x8DD1B"
+    },
+    {
+     "name": "BV_GearSelecContrModulUDS",
+     "rowOffset": 567343,
+     "recPtr": "0x91102"
+    },
+    {
+     "name": "BV_InfotInterUDS",
+     "rowOffset": 567378,
+     "recPtr": "0x90EDB"
+    },
+    {
+     "name": "BV_LaserScannUDS",
+     "rowOffset": 567404,
+     "recPtr": "0x8C077"
+    },
+    {
+     "name": "BV_MultiFunctSteerWheelContrModulUDS",
+     "rowOffset": 567430,
+     "recPtr": "0x8BDF1"
+    },
+    {
+     "name": "BV_OTASoftwParti1UDS",
+     "rowOffset": 567476,
+     "recPtr": "0x8FEB4"
+    },
+    {
+     "name": "BV_OverTheAirFunctContrUnitUDS",
+     "rowOffset": 567506,
+     "recPtr": "0x903FB"
+    },
+    {
+     "name": "BV_ContrModulForSunroUDS",
+     "rowOffset": 567546,
+     "recPtr": "0x946F7"
+    },
+    {
+     "name": "BV_TelemDiagnContrUnitUDS",
+     "rowOffset": 567580,
+     "recPtr": "0x949A2"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlLeftUDS",
+     "rowOffset": 567615,
+     "recPtr": "0x94B3B"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlRightUDS",
+     "rowOffset": 567655,
+     "recPtr": "0x94C03"
+    },
+    {
+     "name": "BV_ContrUnitDigitMatriLightUDS",
+     "rowOffset": 567696,
+     "recPtr": "0x94CCC"
+    }
+   ]
+  },
+  "G3": {
+   "moduleOrder": [
+    "BV_EnginContrModul1UDS",
+    "BV_TransContrModulUDS",
+    "BV_AirbaUDS",
+    "BV_Brake1UDS",
+    "BV_AirCondiUDS",
+    "BV_DashBoardUDS",
+    "BV_GatewUDS",
+    "BV_ChassContrUDS",
+    "BV_CentrElectUDS",
+    "BV_CentrModulComfoSysteUDS",
+    "BV_ContrModulForSunroUDS",
+    "BV_DeckLidContrUnitUDS",
+    "BV_SteerColumElectUDS",
+    "BV_TirePressMonit1UDS",
+    "BV_AdaptCruisContrUDS",
+    "BV_SoundSysteUDS",
+    "BV_BatteEnergContrModulUDS",
+    "BV_DriveMotorContrModulUDS",
+    "BV_GearShiftContrModulUDS",
+    "BV_SteerAssisUDS",
+    "BV_InforContrUnit1UDS",
+    "BV_CamerSysteRearViewUDS",
+    "BV_LockElectUDS",
+    "BV_TrailFunctUDS",
+    "BV_AuxilParkiHeateUDS",
+    "BV_ContrUnitDigitMatriLightUDS",
+    "BV_LaneChangAssisUDS",
+    "BV_ContrUnitLaneChangAssis2UDS",
+    "BV_AntenContrModulUDS",
+    "BV_RollContrSysteUDS",
+    "BV_RollContrSysteUDS",
+    "BV_BedienSG_vo_MSB",
+    "BV_BedienSG_hi_MSB",
+    "BV_LightContrLeft2UDS",
+    "BV_LightContrRight2UDS",
+    "BV_SeatAdjusDriveSideUDS",
+    "BV_SeatAdjusPasseSideUDS",
+    "BV_BatteChargContrModulUDS",
+    "BV_DoorElectDriveSideUDS",
+    "BV_DoorElectPasseSideUDS",
+    "BV_DoorElectRearDriveSideUDS",
+    "BV_DoorElectRearPasseSideUDS",
+    "BV_FrontCorneRadar2UDS",
+    "BV_FrontCorneRadar1UDS",
+    "BV_ActuaForStrucBorneSoundUDS",
+    "BV_ActuaForExterNoiseUDS",
+    "BV_BrakeBoostUDS",
+    "BV_ThermManagUDS",
+    "BV_SteerColumLockiUDS",
+    "BV_NightVisioUDS",
+    "BV_FrontSensoDriveAssisSysteUDS",
+    "BV_RearAxleSteerUDS",
+    "BV_AerodContrUnitUDS",
+    "BV_HeadUpDisplUDS",
+    "BV_SeatAdjusRearDriveSideUDS",
+    "BV_SeatAdjusRearPasseSideUDS",
+    "BV_TelemCommuUnitUDS",
+    "BV_ContrModul2ForSunroUDS",
+    "BV_Charg1MobilDevicUDS",
+    "BV_InfotInterUDS",
+    "BV_TelemDiagnContrUnitUDS",
+    "BV_DCDCConveContrModulHVUDS",
+    "BV_BeameModulMatriHeadlRightUDS",
+    "BV_BeameModulMatriHeadlLeftUDS",
+    "BV_Charg2MobilDevicUDS"
+   ],
+   "moduleRows": [
+    {
+     "name": "BV_EnginContrModul1UDS",
+     "rowOffset": 610276,
+     "recPtr": "0x95E18"
+    },
+    {
+     "name": "BV_TransContrModulUDS",
+     "rowOffset": 610308,
+     "recPtr": "0xA4451"
+    },
+    {
+     "name": "BV_AirbaUDS",
+     "rowOffset": 610339,
+     "recPtr": "0x9CF62"
+    },
+    {
+     "name": "BV_Brake1UDS",
+     "rowOffset": 610360,
+     "recPtr": "0x9B791"
+    },
+    {
+     "name": "BV_AirCondiUDS",
+     "rowOffset": 610382,
+     "recPtr": "0x9D722"
+    },
+    {
+     "name": "BV_DashBoardUDS",
+     "rowOffset": 610406,
+     "recPtr": "0xA3524"
+    },
+    {
+     "name": "BV_GatewUDS",
+     "rowOffset": 610431,
+     "recPtr": "0x9EE96"
+    },
+    {
+     "name": "BV_ChassContrUDS",
+     "rowOffset": 610452,
+     "recPtr": "0x9C574"
+    },
+    {
+     "name": "BV_CentrElectUDS",
+     "rowOffset": 610478,
+     "recPtr": "0xA0A20"
+    },
+    {
+     "name": "BV_CentrModulComfoSysteUDS",
+     "rowOffset": 610504,
+     "recPtr": "0xA2D11"
+    },
+    {
+     "name": "BV_ContrModulForSunroUDS",
+     "rowOffset": 610540,
+     "recPtr": "0xA01A5"
+    },
+    {
+     "name": "BV_DeckLidContrUnitUDS",
+     "rowOffset": 610574,
+     "recPtr": "0x95B77"
+    },
+    {
+     "name": "BV_SteerColumElectUDS",
+     "rowOffset": 610606,
+     "recPtr": "0x9F851"
+    },
+    {
+     "name": "BV_TirePressMonit1UDS",
+     "rowOffset": 610637,
+     "recPtr": "0xA284A"
+    },
+    {
+     "name": "BV_AdaptCruisContrUDS",
+     "rowOffset": 610668,
+     "recPtr": "0x9B41B"
+    },
+    {
+     "name": "BV_SoundSysteUDS",
+     "rowOffset": 610699,
+     "recPtr": "0x9E982"
+    },
+    {
+     "name": "BV_BatteEnergContrModulUDS",
+     "rowOffset": 610725,
+     "recPtr": "0xA1A7E"
+    },
+    {
+     "name": "BV_DriveMotorContrModulUDS",
+     "rowOffset": 610761,
+     "recPtr": "0xA10A8"
+    },
+    {
+     "name": "BV_GearShiftContrModulUDS",
+     "rowOffset": 610797,
+     "recPtr": "0xA043C"
+    },
+    {
+     "name": "BV_SteerAssisUDS",
+     "rowOffset": 610832,
+     "recPtr": "0x9F1BA"
+    },
+    {
+     "name": "BV_InforContrUnit1UDS",
+     "rowOffset": 610858,
+     "recPtr": "0xA1650"
+    },
+    {
+     "name": "BV_CamerSysteRearViewUDS",
+     "rowOffset": 610889,
+     "recPtr": "0x9F0AB"
+    },
+    {
+     "name": "BV_LockElectUDS",
+     "rowOffset": 610923,
+     "recPtr": "0xA3C13"
+    },
+    {
+     "name": "BV_TrailFunctUDS",
+     "rowOffset": 610948,
+     "recPtr": "0xA3832"
+    },
+    {
+     "name": "BV_AuxilParkiHeateUDS",
+     "rowOffset": 610974,
+     "recPtr": "0x9EBC5"
+    },
+    {
+     "name": "BV_ContrUnitDigitMatriLightUDS",
+     "rowOffset": 611005,
+     "recPtr": "0xA0F3F"
+    },
+    {
+     "name": "BV_LaneChangAssisUDS",
+     "rowOffset": 611045,
+     "recPtr": "0xA2078"
+    },
+    {
+     "name": "BV_ContrUnitLaneChangAssis2UDS",
+     "rowOffset": 611075,
+     "recPtr": "0xA1F66"
+    },
+    {
+     "name": "BV_AntenContrModulUDS",
+     "rowOffset": 611115,
+     "recPtr": "0x9E490"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 611146,
+     "recPtr": "0x9D228"
+    },
+    {
+     "name": "BV_RollContrSysteUDS",
+     "rowOffset": 611176,
+     "recPtr": "0x9D228"
+    },
+    {
+     "name": "BV_BedienSG_vo_MSB",
+     "rowOffset": 611206,
+     "recPtr": "0xA3D5E"
+    },
+    {
+     "name": "BV_BedienSG_hi_MSB",
+     "rowOffset": 611234,
+     "recPtr": "0xA2AD2"
+    },
+    {
+     "name": "BV_LightContrLeft2UDS",
+     "rowOffset": 611262,
+     "recPtr": "0xA25D9"
+    },
+    {
+     "name": "BV_LightContrRight2UDS",
+     "rowOffset": 611293,
+     "recPtr": "0xA399E"
+    },
+    {
+     "name": "BV_SeatAdjusDriveSideUDS",
+     "rowOffset": 611325,
+     "recPtr": "0x9D16F"
+    },
+    {
+     "name": "BV_SeatAdjusPasseSideUDS",
+     "rowOffset": 611359,
+     "recPtr": "0x9D5B0"
+    },
+    {
+     "name": "BV_BatteChargContrModulUDS",
+     "rowOffset": 611393,
+     "recPtr": "0x9F9A2"
+    },
+    {
+     "name": "BV_DoorElectDriveSideUDS",
+     "rowOffset": 611429,
+     "recPtr": "0x9B307"
+    },
+    {
+     "name": "BV_DoorElectPasseSideUDS",
+     "rowOffset": 611463,
+     "recPtr": "0x9BF46"
+    },
+    {
+     "name": "BV_DoorElectRearDriveSideUDS",
+     "rowOffset": 611497,
+     "recPtr": "0x9CE51"
+    },
+    {
+     "name": "BV_DoorElectRearPasseSideUDS",
+     "rowOffset": 611535,
+     "recPtr": "0x9D32F"
+    },
+    {
+     "name": "BV_FrontCorneRadar2UDS",
+     "rowOffset": 611573,
+     "recPtr": "0x9DC4E"
+    },
+    {
+     "name": "BV_FrontCorneRadar1UDS",
+     "rowOffset": 611605,
+     "recPtr": "0x9D4F7"
+    },
+    {
+     "name": "BV_ActuaForStrucBorneSoundUDS",
+     "rowOffset": 611637,
+     "recPtr": "0x95C83"
+    },
+    {
+     "name": "BV_ActuaForExterNoiseUDS",
+     "rowOffset": 611676,
+     "recPtr": "0xA40CC"
+    },
+    {
+     "name": "BV_BrakeBoostUDS",
+     "rowOffset": 611710,
+     "recPtr": "0x9DDC1"
+    },
+    {
+     "name": "BV_ThermManagUDS",
+     "rowOffset": 611736,
+     "recPtr": "0xA218A"
+    },
+    {
+     "name": "BV_SteerColumLockiUDS",
+     "rowOffset": 611762,
+     "recPtr": "0xA0544"
+    },
+    {
+     "name": "BV_NightVisioUDS",
+     "rowOffset": 611793,
+     "recPtr": "0x9589C"
+    },
+    {
+     "name": "BV_FrontSensoDriveAssisSysteUDS",
+     "rowOffset": 611819,
+     "recPtr": "0x9E5F6"
+    },
+    {
+     "name": "BV_RearAxleSteerUDS",
+     "rowOffset": 611860,
+     "recPtr": "0x9C255"
+    },
+    {
+     "name": "BV_AerodContrUnitUDS",
+     "rowOffset": 611889,
+     "recPtr": "0x9C057"
+    },
+    {
+     "name": "BV_HeadUpDisplUDS",
+     "rowOffset": 611919,
+     "recPtr": "0xA0698"
+    },
+    {
+     "name": "BV_SeatAdjusRearDriveSideUDS",
+     "rowOffset": 611946,
+     "recPtr": "0x9D669"
+    },
+    {
+     "name": "BV_SeatAdjusRearPasseSideUDS",
+     "rowOffset": 611984,
+     "recPtr": "0x9DD07"
+    },
+    {
+     "name": "BV_TelemCommuUnitUDS",
+     "rowOffset": 612022,
+     "recPtr": "0xA07F5"
+    },
+    {
+     "name": "BV_ContrModul2ForSunroUDS",
+     "rowOffset": 612052,
+     "recPtr": "0x9ED33"
+    },
+    {
+     "name": "BV_Charg1MobilDevicUDS",
+     "rowOffset": 612087,
+     "recPtr": "0xA4344"
+    },
+    {
+     "name": "BV_InfotInterUDS",
+     "rowOffset": 612119,
+     "recPtr": "0xA1BB1"
+    },
+    {
+     "name": "BV_TelemDiagnContrUnitUDS",
+     "rowOffset": 612145,
+     "recPtr": "0xA1D18"
+    },
+    {
+     "name": "BV_DCDCConveContrModulHVUDS",
+     "rowOffset": 612180,
+     "recPtr": "0xA3F90"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlRightUDS",
+     "rowOffset": 612217,
+     "recPtr": "0xA2A1D"
+    },
+    {
+     "name": "BV_BeameModulMatriHeadlLeftUDS",
+     "rowOffset": 612258,
+     "recPtr": "0xA2525"
+    },
+    {
+     "name": "BV_Charg2MobilDevicUDS",
+     "rowOffset": 612298,
+     "recPtr": "0x957E9"
+    }
    ]
   }
  }

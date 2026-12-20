@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import hashlib
 import struct
 import sys
 from collections import Counter, defaultdict
@@ -105,6 +106,7 @@ def parse_module_table(blob: bytes, off: int) -> list[dict]:
         if raw[-1] != 0 or not _printable(raw[:-1]):
             break
         rows.append({
+            "rowOffset": i,
             "low": blob[i],
             "name": raw[:-1].decode("latin1"),
             "recPtr": struct.unpack_from("<I", blob, i + 3 + name_len)[0],
@@ -232,6 +234,7 @@ def parse_value_set(blob: bytes, ptr: int) -> tuple[list[str] | None, dict | Non
 def collect(blob: bytes) -> dict:
     index = parse_platform_index(blob)
     platforms: dict[str, dict[str, list[str]]] = {}
+    module_tables: dict[str, dict[str, list]] = {}
     records: dict[str, dict] = {}
     seen_ptrs: set[int] = set()
     all_refs: list[tuple[str, str, str, int]] = []
@@ -243,10 +246,17 @@ def collect(blob: bytes) -> dict:
             continue
         platform = ent["name"].upper()
         mods = platforms.setdefault(platform, {})
+        table = module_tables.setdefault(platform, {"moduleOrder": [], "moduleRows": []})
         for row in parse_module_table(blob, ent["payloadOff"]):
             ptr = row["recPtr"]
             ref = _ref_hex(ptr)
             module = row["name"]
+            table["moduleOrder"].append(module)
+            table["moduleRows"].append({
+                "name": module,
+                "rowOffset": row["rowOffset"],
+                "recPtr": ref,
+            })
             all_refs.append((platform, module, ref, ptr))
             mod_refs = mods.setdefault(module, [])
             if ref not in mod_refs:
@@ -284,6 +294,8 @@ def collect(blob: bytes) -> dict:
 
     return {
         "platforms": platforms,
+        "moduleTables": module_tables,
+        "sourceSha256": hashlib.sha256(blob).hexdigest(),
         "records": records,
         "seen_ptrs": seen_ptrs,
         "all_refs": all_refs,
@@ -351,6 +363,11 @@ def summarize(data: dict, formulas: dict[str, dict]) -> dict:
             formula_status["missingOrUnsupported"] += 1
 
     return {
+        "sourceSha256": data["sourceSha256"],
+        "platforms": len(data["platforms"]),
+        "moduleTableRows": sum(
+            len(table["moduleOrder"]) for table in data["moduleTables"].values()
+        ),
         "moduleTableReferences": len(data["all_refs"]),
         "uniqueRecords": len(data["seen_ptrs"]),
         "recordsParsed": len(records),
@@ -492,18 +509,26 @@ def main(argv: list[str] | None = None) -> int:
                 for formula_id in formula_ids}
     stats = summarize(data, formulas)
 
-    platforms = {
-        platform: {module: mods[module] for module in sorted(mods)}
-        for platform, mods in sorted(data["platforms"].items())
+    # Python dict insertion order is the DSN physical order.  Keep modules in
+    # their first physical row position, and leave the full (including repeated)
+    # table provenance in moduleTables below.
+    platforms = {}
+    for platform, mods in data["platforms"].items():
+        ordered_modules = dict.fromkeys(data["moduleTables"][platform]["moduleOrder"])
+        platforms[platform] = {module: mods[module] for module in ordered_modules}
+    module_tables = {
+        platform: data["moduleTables"][platform]
+        for platform in data["platforms"]
     }
     sorted_records = {
         ref: records[ref]
         for ref in sorted(records, key=lambda value: int(value, 16))
     }
     out = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "kind": "ident-rules",
         "source": "DSN.BIN（顶层索引→平台模块表→唯一物理记录→值集规则）",
+        "sourceSha256": data["sourceSha256"],
         "selectorLayout": {
             "leadingPadding": "0..3 bytes, each 0x00",
             "selectorCount": "u8",
@@ -522,6 +547,7 @@ def main(argv: list[str] | None = None) -> int:
         "formulas": formulas,
         "records": sorted_records,
         "platforms": platforms,
+        "moduleTables": module_tables,
     }
     OUT.write_text(json.dumps(jsonable(out), ensure_ascii=False, indent=1) + "\n")
     STATS.write_text(json.dumps(jsonable(stats), ensure_ascii=False, indent=1) + "\n")
