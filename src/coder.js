@@ -40,7 +40,6 @@ import {
 import { timeoutFor, KEEPALIVE_MS, MAX_PENDING_MS } from './comm-timeouts.js';
 import { needsSegmentation } from './isotp-tx.js';
 import { assertDrivableRoutine } from './routine-gate.js';
-import { createCoderProtocolResolver } from './protocol-resolver.js';
 
 // ═══════════════════════════════════════════════════════════════
 //  7F <sid> 78（responsePending）的默认边界与实验续等参数
@@ -693,7 +692,6 @@ export class Coder {
     //   UDS 流=10 03。分派键=编码记录 SID 对/ECU 模板（非识别串）。null=家族未证（按规格未覆盖）。
     this.family = family;         // 'kwp' | 'uds' | null
     this.identityBootstrap = null;
-    this.protocolResolver = null;
     // ★ 2026-11-13 T03-f：删除 `mock ? {verified:true} : ...` 无条件放行。
     //   构造期一律 `verified:false`；模拟与真车同走 app.writeProfileFor 授予。
     //   用同一对象引用作「未被显式赋值」哨兵：任何 `c.diagProfile = {...}` 显式
@@ -876,14 +874,6 @@ export class Coder {
     return r;
   }
 
-  /** One scoped online protocol resolver per live Coder connection. */
-  getProtocolResolver() {
-    if (!this.protocolResolver) {
-      this.protocolResolver = createCoderProtocolResolver(this);
-    }
-    return this.protocolResolver;
-  }
-
   /**
    * 进诊断会话 —— 按 参考诊断仪对保时捷的标准序列，不照搬其他车系。
    *
@@ -1027,30 +1017,6 @@ export class Coder {
     if (sawUdsIdent) this.lastReadSid = 0x22;
     else if (identParts.length) this.lastReadSid = 0x1A;
 
-    // 序列内识别帧全部无应答时补两条最小识别，保证变体选择仍有证据（不影响有应答时的帧序）。
-    if (!opts.skipIdent && !this.lastIdent) {
-      this._say('  (原厂序列未取到识别文本 —— 补采 1A9F / 22F1A2)');
-      for (const cmd of ['1A9F', '22F1A2']) {
-        try {
-          const r = await this.uds(cmd, timeoutFor('SHORT'), { allowEmpty: true });
-          let b = Array.from(r?.body || []);
-          if (b[0] === 0x5a) b = b.slice(2);
-          else if (b[0] === 0x62) { b = b.slice(3); sawUdsIdent = true; }
-          const txt = b.filter((c) => c >= 0x20 && c < 0x7f)
-            .map((c) => String.fromCharCode(c)).join('').trim();
-          if (txt) {
-            identParts.push(txt);
-            this.identByCmd[cmd] = txt;
-            for (const tok of txt.split(/ +/).filter((x) => x.length >= 6)) {
-              if (!this.lastPartTokens.includes(tok)) this.lastPartTokens.push(tok);
-            }
-          }
-        } catch (e) { this._say(`  (补采 ${cmd}：${e.message})`); }
-      }
-      this.lastIdent = identParts.join(' ').trim();
-      if (sawUdsIdent) this.lastReadSid = 0x22;
-      else if (identParts.length) this.lastReadSid = 0x1A;
-    }
     this._say(`  ✅ 原厂序列执行完毕：发送 ${sent} 帧 / 跳过 ${skipped} 帧`
       + `${this.lastIdent ? ` / 识别「${this.lastIdent}」` : ' / 无识别文本'}`);
     return true;
@@ -1264,37 +1230,6 @@ export class Coder {
    *      这属于明确标注的适配层保守路径，不宣称覆盖原厂全部分支。
    *   ⚠️ `22 14 0A` 支链触发条件按规格未覆盖 —— 不发。
    */
-  /** Compatibility wrapper: family comes only from the shared resolver. */
-  async detectIdentityFamily() {
-    const resolved = await this.getProtocolResolver().resolve({
-      tx: this.tx,
-      rx: this.rx,
-      canProtocol: Number(this.protocol),
-      hints: null,
-      timeoutMs: timeoutFor('SHORT'),
-    });
-    const identityComplete = resolved.family
-      && resolved.identity?.status === 'ok'
-      && !!resolved.identity?.dsn;
-    const out = {
-      family: identityComplete ? resolved.family : null,
-      vin: '',
-      vinSrc: '',
-      steps: [...(resolved.logs || [])],
-    };
-    if (!identityComplete) {
-      out.steps.push('协议族或当前身份不完整，停止后续车辆识别');
-      return out;
-    }
-    const identity = await this.readVehicleIdentity(resolved.family);
-    return {
-      ...out,
-      vin: identity.vin || '',
-      vinSrc: identity.vinSrc || '',
-      steps: [...out.steps, ...(identity.steps || [])],
-    };
-  }
-
   async readVehicleIdentity(family = this.family, preflight = null) {
     const out = { name: '', vin: preflight?.vin || '', nameSrc: '', vinSrc: preflight?.vinSrc || '', steps: [...(preflight?.steps || [])] };
     const asciiOf = (body, skip) => Array.from(body || [])

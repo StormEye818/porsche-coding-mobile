@@ -14,8 +14,7 @@
  */
 import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
-import { readModuleIdentity, identityReadFailureMessage } from './module-identity-read.js';
-import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk } from './coder.js';
+import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
 import { decodePhysical, rawFieldBytes } from './value-codec.js';
@@ -44,7 +43,6 @@ import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEviden
 import { evaluateIdentityRules } from './identity-rules.js';
 import { MODULE_TO_ECUID as MODULE_TO_ECUID_MAP, MODULE_TO_ECUID_LEGACY, SYSTEM_TO_ECUID } from './module-ecu-map.js';
 import { sysIdForModule, modulesForSysId, planSysIdFor, platformInfoFor } from './model-sysid-map.js';
-import { OEM_SESSION_BY_SYSID } from './oem-session-table.js';
 import { WRITE_ALIGNMENT, WRITE_GATE, writeProfileFromAlignment, setWriteGateMode, setRuntimeWriteProof } from './write-alignment.js';
 import { verifyWriteBehaviorRuntime } from './write-runtime-proof.js';
 import { setRoutineGateItems, assertDrivableRoutine } from './routine-gate.js';
@@ -52,7 +50,6 @@ import {
   addressNeedsProbe,
   tableUniqueAddress,
 } from './routing-evidence.js';
-import { protocolHints } from './protocol-resolver.js';
 
 // 地址探测指令（已逆，见 ECU-ADDRESSING-20261019.md §8）
 // sel=blockKey → 探测命令，用响应 flags 消歧候选地址
@@ -341,13 +338,6 @@ const sysIdForModules = (modules) => {
   // 多候选模块映射到不同 sysId 时身份未定，不能取首模块冒充当前 ECU。
   return sids.length === 1 ? sids[0] : null;
 };
-const modsForSysId = (sysId) => {
-  const hit = modulesForSysId(sysId, currentModel);
-  if (hit.length || platformInfoFor(currentModel)) return hit;
-  return [...new Set([...Object.keys(MODULE_TO_ECUID), ...Object.keys(MODULE_TO_ECUID_LEGACY)])]
-    .filter((m) => moduleFallbackSysId(m) === sysId);
-};
-
 import { LinkDoctor } from './link-doctor.js';
 import { forgetBtDevice } from './bt-port.js';
 import { parseDtcPayload } from './dtc.js';
@@ -431,46 +421,6 @@ const ECU_ADDR = {
   '右前照灯':                { tx: 0x71A, rx: 0x722, state: 'candidate', note: 'CAN 表 110 候选 71A' },
   'TPMS/TPM(胎压监控系统)':  { tx: 0x7E7, rx: 0x7EF, state: 'candidate', note: '标准 7E7；可进入' },
 };
-
-/**
- * Static record/module signals are probe-order hints only. The final family is
- * assigned exclusively after ProtocolResolver receives an exact online
- * positive response for the current connection/protocol/tx/rx scope.
- */
-function protocolHintsFor(label, tx = null, {
-  rx = null,
-  readSid = null,
-  items = null,
-  modules = null,
-  moduleFamily: familyStats = null,
-} = {}) {
-  // ② 模块记录统计：优先显式模块集（进模块流），无则按 label→sysId→模块反查
-  // ★ 2026-11-11 原厂对齐（CODE-AUDIT §4.2 偏离④）：删除 `N.includes(k)||k.includes(N)` 的
-  //   模糊键查找（与「禁止近似 join / 不猜」纪律冲突，且模糊结果会决定发不发 10 03）。
-  //   现在只做**精确键**：label 精确命中 SYSTEM_TO_ECUID / MODULE_TO_ECUID / 平台映射。
-  let mods = (modules || []).filter(Boolean);
-  if (!mods.length && label) {
-    let sysId = sysIdForLabel(label);
-    if (!sysId) sysId = sysIdForMod(label);
-    if (sysId) {
-      mods = modsForSysId(sysId);
-    }
-  }
-  // ③ 【2026-11-10 删除】原「按 tx 查寻址表行的 proto」信号。
-  //    证据：真车日志里连接阶段对 DME(0x7E0) 发了 `1003`（=判成 uds），
-  //    但 DME 是 KWP —— coding-v2 里 DME_BDE_Continental 39 条全是 readSid=0x21/0x3B，
-  //    module-family.json 也是 kwp 4104 : uds 324。说明表 A 行的 proto 字段不可靠：
-  //    同一 tx 会命中多行、proto 混杂，先命中的那条就决定了结果。
-  //    此类信息只能给探测顺序提示，不能产生最终 family。
-  void tx;
-  void rx;
-  return protocolHints({
-    readSid,
-    items,
-    modules: mods,
-    moduleFamily: familyStats || (typeof moduleFamily !== 'undefined' ? moduleFamily : null),
-  });
-}
 
 // ★ 2026-11-05 终审③：地址缓存/手工兜底退役 —— 参考诊断仪 每次进模块新鲜解析
 //   （表+运行时绑定），解析失败=物理下限终态，不再手工救。
@@ -1572,11 +1522,7 @@ async function autoSearch(opts = {}) {
     return;
   }
   try {
-    // 自动搜索 = 主/备车名请求（0xff001102/0xff001101）+ VIN 路径。
-    // 原厂主备对先于 PorscheReadVehicleVin；模板不是八帧顺跑。
-    // fresh 未知族只能由适配层有界探测确定，不能把 null 默认当 KWP；
-    // 地址使用自检保存的身份证据，不能沿用进过的任意模块地址。
-    // 身份读取地址必须来自自检证据；进过其它模块后不能沿用其地址。
+    // 自动搜索复用参考诊断仪的 DME 原厂进模块序列，不再先发自创协议探测。
     const bootstrap = coder.identityBootstrap;
     if (bootstrap && Number.isInteger(bootstrap.tx) && Number.isInteger(bootstrap.rx)) {
       await coder.setAddress(bootstrap.tx, bootstrap.rx, 'DME', { family: null });
@@ -1588,23 +1534,9 @@ async function autoSearch(opts = {}) {
       // fresh 默认候选仅是适配层起点，不是“原厂固定 DME”规则。
       await coder.address();
     }
-    const resolver = coder.getProtocolResolver();
-    if (bootstrap) resolver.seed(bootstrap);
-    const identityRead = await readModuleIdentity(coder, null, timeoutFor('SHORT'));
-    for (const line of identityRead.logs || []) log(`  · ${line}`, 'info');
-    for (const step of identityRead.attempts || []) {
-      if (!step.matched) log(`  · 身份探测 ${step.command} → ${step.status}`, 'warn');
-    }
-    if (!identityRead.family || identityRead.identity?.status !== 'ok') {
-      toast('warn', '无法确定诊断协议族',
-        identityRead.family
-          ? '协议正响应已命中，但当前身份文本不完整；请手动选择车型'
-          : '1A9F 与 22F1A2 均未得到匹配正响应；请手动选择车型');
-      return;
-    }
-    const family = identityRead.family;
-    coder.family = family;
-    const idn = await coder.readVehicleIdentity(family);
+    coder.setOemContext('0x0e01', coder.tx);
+    await coder.enterSession(undefined, { family: null, oemSequence: true });
+    const idn = await coder.readVehicleIdentity(null);
     for (const s of idn.steps) log('  ' + s, 'info');
     let vin = idn.vin || '';
     // 主链读不到 VIN 时，补一条 OBD 广播读（21 09 05 → 09 02）。
@@ -3142,79 +3074,47 @@ async function enterSystem(sys) {
   }
   // ★ 2026-10-29 审计 P0-2：setAddress 内部已下发 ATSP/ATSH/ATCRA，必须 await。
   //   此前只改属性，紧接着的 1A9F 还打在上一个模块/探测遗留地址上。
-  // ★ 会话流家族（任务清单⑤）：KWP=10 89 直接建会话（不发 10 03）；UDS=10 03 流。
-  //   ⚠️ 2026-11-10：先确保模块记录统计已加载 —— 否则首次进模块 family 恒 null，
-  //   UDS 模块会被当成「族未证」直接发 10 89（跳过 10 03），会话可能建不上。
-  await ensureModuleFamily();
-  const protocolHint = protocolHintsFor(sys.label, addr.tx, {
-    rx: addr.rx,
-    modules: sys.modules,
-  });
-  if (protocolHint.mixed) {
-    log('  · 候选模块同时含 KWP/UDS，静态统计只提示探测顺序，不产生最终协议族', 'info');
-  } else if (protocolHint.hints.length) {
-    log(`  · 静态协议提示：先试 ${protocolHint.hints[0].family.toUpperCase()}（仅排序，不作裁决）`, 'info');
-  }
   await coder.setAddress(addr.tx, addr.rx, sys.label, { family: null });
   coder.hasModuleAddress = true;  // 自动搜索不得把此地址误当成车辆身份读取地址
   coder.modelLabel = currentModel || null;   // 备份归属：防止跨车型恢复
-  // ★ 身份应答必须完整。空应答、传输失败或多帧截断都中止进入，不能用半包
-  //   继续猜变体；真实错误保留给 UI/Logcat，禁止退化成变量引用错误。
-  const identityRead = await readModuleIdentity(coder, protocolHint, timeoutFor('SHORT'));
-  for (const line of identityRead.logs || []) log(`  · ${line}`, 'info');
-  if (Array.isArray(identityRead.attempts)) {
-    for (const step of identityRead.attempts) {
-      log(`  · 协议族探测 ${step.command} → ${step.status}${step.matched ? '（匹配正响应）' : ''}`,
-        step.matched ? 'info' : 'warn');
-    }
+  // 参考诊断仪按 sysId 的 comm 记录直接决定本操作的会话和身份帧序。
+  // 不创建独立的协议预探测，也不以静态记录统计决定进入路径。
+  const oemSid = sysIdForLabel(sys.label) || sysIdForMod(sys.label) || sysIdForModules(sys.modules);
+  const oem = coder.setOemContext(oemSid, coder.tx);
+  if (coder.oemSessionless) {
+    log(`  ✅ 原厂不建 UDS 会话（${sys.label} · sysId ${oemSid} · 老代 KWP 81 快初始化 + 1A 识别）`, 'ok');
+  } else if (oem) {
+    log(`  ✅ 原厂会话=10 ${oem.session.toString(16).toUpperCase().padStart(2, '0')}`
+      + `（${sys.label} · sysId ${oemSid} · 代际 ${oem.gen} · ${oem.requireResponse ? '要求正响应' : '尽力而为'}）`, 'ok');
+    if (oem.seq) log(`     原厂进模块序列(flag:HEX): ${oem.seq}`, 'info');
+  } else {
+    log(`  ⚠️ ${sys.label}（sysId=${oemSid ?? '—'}）在 comm 表无会话证据，保持 fail-closed`, 'warn');
   }
-  if (!identityRead.family || identityRead.identity?.status !== 'ok') {
-    state.identityUnresolved = true;
-    state.identityVerdict = {
-      verdict: identityRead.status,
-      text: '',
-      error: identityRead.identity?.error || {
-        kind: identityRead.status,
-        message: identityRead.family ? '身份文本为空' : '无法确定协议族',
-      },
-    };
-    state.currentAddr = null;
-    coder.hasModuleAddress = false;
-    coder.family = null;
-    const why = identityRead.family
-      ? identityReadFailureMessage(identityRead.identity)
-      : identityReadFailureMessage(identityRead);
-    log(`  ❌ ${why}`, 'err');
-    if (identityRead.identity?.error?.raw) {
-      log(`  · 身份原始应答：${identityRead.identity.error.raw}`, 'warn');
-    }
+  if (!coder.oemSequences?.length) {
     hideLoading();
-    toast('err', `${sys.label} 身份读取失败`, why);
+    toast('err', `${sys.label} 无原厂进模块序列`, '缺少该 sysId 的参考诊断仪原始序列证据，拒绝退回协议族猜测');
     return false;
   }
-  const enterFamily = identityRead.family;
-  coder.family = enterFamily;
-  // ★ 2026-11-13 T03-f seed/key 生产链：模拟与真车同走 writeProfileFor。
-  await ensureRuntimeWriteProof();
-  coder.diagProfile = writeProfileFor(sys, currentModel, addr, enterFamily);
-  log(`  ✅ 在线正响应确定 ${enterFamily.toUpperCase()}`
-    + `（${identityRead.identity.identCmd}，来源 ${identityRead.evidenceType}`
-    + `${identityRead.cacheHit ? ' / 作用域缓存命中' : ''}）`, 'ok');
-  {
-    const dsn = identityRead.identity.dsn;
-    if (dsn && identTextMatch(dsn, sys.label, varNames, modRecs, sys.modules)) {
-      log(`  ✅ 身份文本匹配（识别串「${dsn.slice(0, 24)}」）`, 'ok');
-      // 阶段 B：模拟车的身份文本匹配只升证据说明，不改 state/provable —— 不冒充真车 R 级。
-      // 真车分支保持原字面写法（smoke-fixes 源码级门禁钉住）。
-      if (simActive) {
-        state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车身份文本匹配（演示）' };
-      } else {
-        state.currentAddr = { ...addr, state: 'verified', note: '身份文本匹配' };
-      }
-    } else if (dsn) {
-      log(`  · 识别串「${dsn.slice(0, 24)}」未匹配名字注册表，地址证据保持 ${addr.state || 'candidate'}`, 'warn');
-    }
+  let sessFail = null;
+  try {
+    await coder.enterSession(undefined, { family: null, oemSequence: true });
+  } catch (e) {
+    sessFail = e;
+    const nrc = e instanceof CodingError ? e.nrc : null;
+    log(`  (会话未建成：${e.message} —— `
+      + `${nrc == null ? '通讯失败·无应答/超时' : `NRC 0x${nrc.toString(16)}·备选已用尽`}，`
+      + '按原厂三态判据中止，不吞掉失败继续)', 'warn');
   }
+  if (sessFail) {
+    hideLoading();
+    const nrc = sessFail instanceof CodingError ? sessFail.nrc : null;
+    toast('err', `${sys.label} ${nrc == null ? '通讯失败' : '会话被拒'}`,
+      nrc == null
+        ? '1.车辆电压 2.VCI连接 3.固件/线路'
+        : `ECU 回 NRC 0x${nrc.toString(16)}；原厂每步最多一次备选，备选用尽即中止`);
+    return false;
+  }
+  const enterFamily = null;
   // ⚠️ 换模块必须重选 seed/key 变体（2026-10-17 审计 D1）：
   //    此前只在连接时选一次，换 ECU 后仍是旧变体 → 算错 key → NRC 0x35 → 可能锁死。
   try {
@@ -3236,8 +3136,6 @@ async function enterSystem(sys) {
         drivelinks = null;   // 拿不到就退回旧路径，绝不卡住
       }
     }
-    // 模块记录家族统计（任务清单⑤ 信号②），限时加载，失败不阻塞
-    await ensureModuleFamily();
     // 2026-10-19：RE 实证 ECU 寻址表（sysId → tx/rx），限时加载，失败不阻塞
     if (ecuAddrTable === undefined) ecuAddrTable = null;
     if (!ecuAddrTable) {
@@ -3395,76 +3293,6 @@ async function enterSystem(sys) {
     coder.seedKeyProvider = null;
     log(`  ⚠ seed/key 选择异常，已回落到无算法（只读可用）：${e.message}`, 'warn');
   }
-  // ★ 2026-11-05 会话定案（有据）。★ 2026-11-11 注释收口：
-  //   原厂序列 = 10 03 → 3E/识别 → 10 89 → 读写（GAG 真机序列取证）。
-  //   **2026-11-12 起会话号不再固定 0x89**：按 sysId 取 comm 表原厂值（981 有 32 个模块
-  //   是 10 03），无证据才回退主会话 0x89。KWP 流直接建、UDS 流在 10 03/识别后建。
-  //   ★ 2026-11-11 逆取收口（推翻旧「ODX SESSIONS 不在包内」结论）：原厂**逐 ECU 会话**
-  //     就在 SYS_DATA comm 记录里（data/sysdata-comm.json，命令经 原厂请求模板库 解帧）。
-  //     981 实测分布：16 个模块 `10 89`、32 个模块 `10 03` —— **并非一律 10 89**。
-  //   ★ 2026-11-12 全量收口：会话号由 coder.setOemContext(sysId) 按证据取值，
-  //     且进模块改走 `_enterByOemFrames` —— 逐帧按 SYS_DATA comm 记录的原厂序列发送
-  //     （803 sysId / 1005 条序列 / 3350 帧），不再是日志提示「未对齐」。
-  //     GAG flag=0 的会话按原厂「尽力而为」（不硬等 50 xx）；非 UDS 帧与 flag=3 复合脚本
-  //     跳过留痕；68 个老代 KWP sysId 原厂不建 UDS 会话。族流仅作无证据时的回退。
-  //   构帧/发送方逐指令零「失败换会话」分支（PorscheSetEnterFrameInit 模板单发）——
-  //   原「10 89 失败回退 10 03」是自创恢复，已删。
-  //   两步是**序列步**（非重试）：各自尽力而为（NRC 容忍=序列取证行为）；写路径
-  //   applyChange 仍硬要求 10 89（失败即报错）；两步都无应答=物理下限报错。
-  // ★ 会话流（任务清单⑤ / RE-FLOWSPEC §1.3·§7）：一次 enterSession 完成整条流 ——
-  //   KWP 流 = `10 89` 直接建会话（不发 10 03 —— 实车 `7F 10 12` 断点修）；
-  //   UDS 流 = `10 03`→保活→识别→`10 89`（序列步，非重试）；家族未证=抓包序容错。
-  {
-    const oemSid = sysIdForLabel(sys.label) || sysIdForMod(sys.label) || sysIdForModules(sys.modules);
-    // ★ 2026-11-12 全量收口：绑定当前地址，让多序列 ECU 挑与地址/会话号吻合的那条。
-    const oem = coder.setOemContext(oemSid, coder.tx);
-    if (coder.oemSessionless) {
-      log(`  ✅ 原厂不建 UDS 会话（${sys.label} · sysId ${oemSid} · 老代 KWP 81 快初始化 + 1A 识别）`, 'ok');
-      if (coder.oemSequenceUsed === '') {
-        log('     原厂序列: ' + coder.oemSequences.map((s) => s.frames.map((f) => f.flag + ':' + f.hex).join(' ')).join(' | '), 'info');
-      }
-    } else if (oem) {
-      log(`  ✅ 原厂会话=10 ${oem.session.toString(16).toUpperCase().padStart(2, '0')}`
-        + `（${sys.label} · sysId ${oemSid} · 代际 ${oem.gen} · ${oem.requireResponse ? '要求正响应' : '尽力而为'}）`, 'ok');
-      if (oem.seq) log(`     原厂进模块序列(flag:HEX): ${oem.seq}`, 'info');
-    } else {
-      log(`  ⚠️ ${sys.label}（sysId=${oemSid ?? '—'}）在 comm 表无会话证据`
-        + ` → 回退主会话 10 89（证据表 ${Object.keys(OEM_SESSION_BY_SYSID).length} 条），不猜`, 'warn');
-    }
-  }
-  let sessFail = null;
-  try {
-    // 不显式传 session → 按证据逐帧执行原厂进模块序列（无序列证据时自动保持既有族流）。
-    await coder.enterSession(undefined, { family: enterFamily, oemSequence: true });
-  } catch (e) {
-    // ★ 2026-12-09 按原厂三态判据收紧（取证已证）：
-    //   原厂把发送结果分三态 —— 负（通讯失败/无应答/超时）→ 中止返回 -1；
-    //   0（NRC，首字节 0x7f）→ 单次备选或跳下一候选，每步最多一次备选；
-    //   1（正响应）→ 续跑。**没有「吞掉失败继续下发」这条路**。
-    //   机器码：MptSystemEnter@0x3309a（原厂系统模块）cmp.w sl,#0 → 0x3309e blt
-    //   0x3317e → 0x3317e mov.w r0,#-1；零态 0x330a0 beq 0x33166 → 0x3316e adds r6,#1
-    //   → 0x33174 cmp r6,r0 → 0x33176 blt.w 0x33000（跳候选，候选切换在绑定层）。
-    //   原实现用 /无应答|NO DATA/ 正则匹配**错误文案**二分：NRC 与超时落进「序列继续」，
-    //   既吞掉失败、又依赖文案（脆弱）。coder 层已实现 0x12 单次备选
-    //   （_switchSessionOnNrc12，无下一模板号即 fail-closed），能到此层的异常即备选用尽。
-    //   边界：MptSystemEnter 发帧走 vtable/GOT，其帧体是否含会话帧属**函数级**证据
-    //   （帧级待静态管线闭合），故此处不声称帧级对齐。
-    sessFail = e;
-    const nrc = e instanceof CodingError ? e.nrc : null;
-    log(`  (会话未建成：${e.message} —— `
-      + `${nrc == null ? '通讯失败·无应答/超时' : `NRC 0x${nrc.toString(16)}·备选已用尽`}，`
-      + '按原厂三态判据中止，不吞掉失败继续)', 'warn');
-  }
-  if (sessFail) {
-    hideLoading();
-    const nrc = sessFail instanceof CodingError ? sessFail.nrc : null;
-    toast('err', `${sys.label} ${nrc == null ? '通讯失败' : '会话被拒'}`,
-      nrc == null
-        ? '1.车辆电压 2.VCI连接 3.固件/线路'
-        : `ECU 回 NRC 0x${nrc.toString(16)}；原厂每步最多一次备选，备选用尽即中止（不无会话继续）`);
-    return false;
-  }
-
   // ★ 2026-11-13 T03-b：身份裁决阶段移到进模块后（R4 逐帧对齐）。
   //   探针阶段（tryAddr.finish）只「应答即绑」，每候选 1 帧，不再发 ATSTFF/身份帧/ATST0F。
   //   判据 = coder._enterByOemFrames 实发的 SYS_DATA comm cat=0x60 四帧
@@ -3509,6 +3337,19 @@ async function enterSystem(sys) {
         + ` · 件号 ${partNumber || '—'} · 规则 ${idv.identityRule || fourTuple.note || '—'}`
         + (idv.variant ? ` · DSN ${idv.matchedModule}/${idv.variant}` : ''),
       idv.verdict === 'mismatch' || idv.verdict === 'truncated' ? 'warn' : 'ok');
+      const identityMatched = idv.verdict === 'match' || idv.verdict === 'twin-match'
+        || !!idv.variant
+        || identTextMatch(idv.text, sys.label, varNames, modRecs, sys.modules);
+      if (identityMatched) {
+        log(`  ✅ 身份文本匹配（识别串「${String(idv.text).slice(0, 24)}」）`, 'ok');
+        if (simActive) {
+          state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车身份文本匹配（演示）' };
+        } else {
+          state.currentAddr = { ...addr, state: 'verified', note: '身份文本匹配' };
+        }
+      } else if (idv.text) {
+        log(`  · 识别串「${String(idv.text).slice(0, 24)}」未命中当前模块，地址证据保持 ${addr.state || 'candidate'}`, 'warn');
+      }
       if (idv.truncatedFrames && idv.truncatedFrames.length) {
         log(`  · 身份识别串截断：${idv.truncatedFrames.map((f) => `${f.hex} 声明${f.expected}B/实收${f.received}B`).join('；')}`
           + ' —— 判 truncated 而非笼统 unknown，不拿半包当身份串', 'warn');
@@ -3729,6 +3570,10 @@ async function enterSystem(sys) {
   identityRecords = (identityRecords || []).map((r) => ({ ...r, writable: false }));
   items = items.filter((p) => validateParam(p).length === 0 && p.lid != null);
   coding = items;
+  // 规则已决定模块/变体后再评价写流。这里只取选中变体的逐记录 readSid/writeSid，
+  // 不把静态模块统计或进入前探测结果写成 coder.family。
+  await ensureRuntimeWriteProof();
+  coder.diagProfile = writeProfileFor(sys, currentModel, addr, familyOfItems(items));
 
   // readBlocks 是当前唯一读块清单；旧数据没有清单时，plan 保持原 codingItem
   // 读取集合，不从身份记录临时增加 ECU 请求。

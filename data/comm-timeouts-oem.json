@@ -330,22 +330,12 @@
       {
         "file": "src/coder.js",
         "role": "SHORT",
-        "anchor": "const r = await this.uds(cmd, timeoutFor('SHORT'), { allowEmpty: true });"
-      },
-      {
-        "file": "src/coder.js",
-        "role": "SHORT",
         "anchor": "await this.uds('3E00', timeoutFor('SHORT'), { allowEmpty: true }).catch(() => {});"
       },
       {
         "file": "src/coder.js",
         "role": "SHORT",
         "anchor": "const id = await this.uds(cmd, timeoutFor('SHORT'), { allowEmpty: true });"
-      },
-      {
-        "file": "src/coder.js",
-        "role": "SHORT",
-        "anchor": "timeoutMs: timeoutFor('SHORT'),"
       },
       {
         "file": "src/coder.js",
@@ -426,21 +416,11 @@
         "file": "src/app.js",
         "role": "REQUEST",
         "anchor": "await coder.uds(`${sidHex}${lidHex}${backupHex.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });"
-      },
-      {
-        "file": "src/app.js",
-        "role": "SHORT",
-        "anchor": "const identityRead = await readModuleIdentity(coder, null, timeoutFor('SHORT'));"
-      },
-      {
-        "file": "src/app.js",
-        "role": "SHORT",
-        "anchor": "const identityRead = await readModuleIdentity(coder, protocolHint, timeoutFor('SHORT'));"
       }
     ],
     "counts": {
-      "src/coder.js": 17,
-      "src/app.js": 6
+      "src/coder.js": 15,
+      "src/app.js": 4
     },
     "notMigrated": [
       {

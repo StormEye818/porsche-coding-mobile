@@ -233,11 +233,11 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
   //   点名清单只证明「这几个文件干净」，证明不了「要发布的代码干净」。
   //   原注释担心的「长 hex 串被误判」（如 0x4310 含目标字面量）在 ⑤ 里用「先剥 0x 字面量再扫」解决，
   //   不需要退回点名。commTimeouts 变量本身也不再单独保留（⑤ 扫全目录已覆盖它）。
-  // ① 读 VIN：去掉自创形态校验；autoSearch 不预建 10 89
+  // ① 读 VIN：去掉自创形态校验；autoSearch 直接执行 DME 原厂序列
   ok('读 VIN 无 looksVin/looksLikePartNo 自创防御层',
     !/const looksVin\s*=/.test(coder) && !/looksLikePartNo\(/.test(coder));
-  ok('autoSearch 不再预跑 enterSession(0x89)',
-    !/async function autoSearch[\s\S]{0,4000}await coder\.enterSession\(/.test(app));
+  ok('autoSearch 使用 DME 原厂序列，不再自创协议预探测',
+    /async function autoSearch[\s\S]{0,4000}setOemContext\('0x0e01',\s*coder\.tx\)[\s\S]{0,300}enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(app));
   ok('VIN 只按长度判完整/前缀（无 ISO 正则校验代码）',
     !/\.test\(vin\)[\s\S]{0,40}WP\[01\]/.test(app));
   // ② 年款三档 + 显示串全等 + 平台参数
@@ -261,7 +261,9 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
       nFrames.length === 0 && mN.txLog.some((x) => x.startsWith('ATSH')),
       `业务帧=${nFrames.join(',') || '(空)'}`);
   }
-  ok('族探针链每族单帧', /family === 'kwp'\) return \['1A9F'\]/.test(app) && /return \['221409'\]/.test(app));
+  ok('地址发现固定为原厂 221409 单帧',
+    /function probeChainFor\(\)\s*\{\s*return \['221409'\];/.test(app)
+      && !/family === 'kwp'\) return \['1A9F'\]/.test(app));
   ok('aliasEntryFor 已删除', !/function aliasEntryFor/.test(app));
   ok('familyFor 无模糊 includes 键查找', !/N\.includes\(k\) && k\.length/.test(app));
   ok('identTextMatch 走原厂原语（identMatch）', /identMatch\(text, keys\)/.test(app));
