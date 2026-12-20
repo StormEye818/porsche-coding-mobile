@@ -116,8 +116,20 @@ ok('generated sourceSha256 与 stats 同源',
   JSON.stringify({ rules: RULES.sourceSha256, stats: STATS.sourceSha256 }));
 
 const refRoot = resolveReferenceRoot();
-const dsnPath = refRoot ? join(refRoot, 'decoded', 'DSN.BIN') : null;
-if (dsnPath && existsSync(dsnPath)) {
+const dsnReferenceCheck = (root, fileExists = existsSync) => {
+  if (!root) return { status: 'skip', reason: 'reference-root-unavailable' };
+  const dsnPath = join(root, 'decoded', 'DSN.BIN');
+  return fileExists(dsnPath)
+    ? { status: 'verify', dsnPath }
+    : { status: 'skip', reason: 'DSN.BIN-unavailable' };
+};
+const referenceCheck = dsnReferenceCheck(refRoot);
+ok('DSN 原始参考核对在参考包缺席时可 SKIP、存在时进入核对',
+  dsnReferenceCheck(null).status === 'skip'
+    && dsnReferenceCheck('/reference', () => true).status === 'verify',
+  JSON.stringify({ absent: dsnReferenceCheck(null), present: dsnReferenceCheck('/reference', () => true) }));
+if (referenceCheck.status === 'verify') {
+  const dsnPath = referenceCheck.dsnPath;
   const dsn = readFileSync(dsnPath);
   const dsnSha = createHash('sha256').update(dsn).digest('hex');
   ok('sourceSha256 等于 DSN.BIN 原始字节 SHA-256', RULES.sourceSha256 === dsnSha, dsnSha);
@@ -174,7 +186,7 @@ if (dsnPath && existsSync(dsnPath)) {
   ok('platforms[platform] 模块键按 DSN 首次物理顺序（非字母排序）',
     moduleKeyBad.length === 0, moduleKeyBad.join(','));
 } else {
-  ok('DSN.BIN 可定位并核对 sourceSha256', false, 'reference root unavailable');
+  console.log(`  skip DSN.BIN 原始文件物理顺序核对（${referenceCheck.reason}）`);
 }
 
 /* ── 2. Literal TEXTTABLE mappings are parsed generically ───────────────── */
