@@ -5,7 +5,9 @@ The extractor keeps one copy of every physical record and stores all platform/
 module references separately.  Parsing is deliberately strict: malformed
 records remain visible in the integrity summary instead of being skipped.
 
-Usage: python3 tools/build-ident-rules.py
+Usage:
+  python3 tools/build-ident-rules.py
+  python3 tools/build-ident-rules.py --verify-anchor-only   # read-only
 """
 from __future__ import annotations
 
@@ -26,6 +28,37 @@ STATS = ROOT / "tools" / "ident-rules-stats.json"
 VALUE_ITEM_LEN = 0x33
 VALUE_ITEM_STRIDE = 2 + VALUE_ITEM_LEN
 RUNTIME_SELECTOR_SIDS = (0x22, 0x1A, 0x21)
+
+ANCHORS = (
+    {
+        "platform": "9X1",
+        "module": "Steering_Control_Unit",
+        "recPtr": 0x21FC3,
+        "variant": "EPS_A2_3",
+        "setPtr": 0x22177,
+        "rule": "_EPS_#000005#nein",
+    },
+    {
+        "platform": "9X1",
+        "module": "PASM_PADM",
+        "recPtr": 0x2049D,
+        "variant": "PASM_9x1_a2_1",
+        "setPtr": 0x2072C,
+        "rule": "000003#PASM",
+    },
+    {
+        "platform": "9X1",
+        "module": "DME_BDE_Continental",
+        "recPtr": 0x1D77E,
+        "variant": "SDI9_1_981_3_4L_EU5",
+        "setPtr": 0x1DC11,
+        "rule": "P200",
+    },
+)
+
+
+class AnchorCheckError(ValueError):
+    """Raised when a DSN identity-rule anchor no longer matches raw bytes."""
 
 
 def _printable(raw: bytes) -> bool:
@@ -336,7 +369,117 @@ def summarize(data: dict, formulas: dict[str, dict]) -> dict:
     }
 
 
-def main() -> int:
+def _anchor_rule_item(blob: bytes, set_ptr: int, rule: str) -> int | None:
+    """Return the file offset of the exact 0x33-byte raw rule item, if present."""
+    raw_rule = rule.encode("latin1")
+    if len(raw_rule) >= VALUE_ITEM_LEN:
+        return None
+    expected = raw_rule + b"\x00" * (VALUE_ITEM_LEN - len(raw_rule))
+    count = struct.unpack_from("<H", blob, set_ptr)[0]
+    for index in range(count):
+        item_off = set_ptr + 2 + index * VALUE_ITEM_STRIDE + 2
+        if blob[item_off:item_off + VALUE_ITEM_LEN] == expected:
+            return item_off
+    return None
+
+
+def verify_anchors(blob: bytes) -> list[str]:
+    """Verify the three raw-DSN anchors without writing generated artifacts."""
+    index = parse_platform_index(blob)
+    results = []
+    for spec in ANCHORS:
+        platform = spec["platform"].upper()
+        platform_entries = [
+            entry for entry in index if entry["name"].upper() == platform
+        ]
+        if not platform_entries:
+            raise AnchorCheckError(f"{platform}: platform index row missing")
+
+        module_rows = []
+        for entry in platform_entries:
+            if not entry["payloadOff"]:
+                continue
+            for row in parse_module_table(blob, entry["payloadOff"]):
+                if row["name"] == spec["module"]:
+                    module_rows.append(row)
+        if not module_rows:
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']}: module table row missing"
+            )
+        rec_ptrs = {row["recPtr"] for row in module_rows}
+        if rec_ptrs != {spec["recPtr"]}:
+            found = ", ".join(_ref_hex(ptr) for ptr in sorted(rec_ptrs))
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']}: recPtr {found} != "
+                f"{_ref_hex(spec['recPtr'])}"
+            )
+
+        record, reason = parse_record(blob, spec["recPtr"])
+        if record is None:
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']} @ {_ref_hex(spec['recPtr'])}: {reason}"
+            )
+        variants = [
+            variant for variant in record["variants"]
+            if variant["name"] == spec["variant"]
+        ]
+        if not variants:
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']}: variant {spec['variant']} missing"
+            )
+        set_ptrs = {int(variant["setPtr"], 16) for variant in variants}
+        if set_ptrs != {spec["setPtr"]}:
+            found = ", ".join(_ref_hex(ptr) for ptr in sorted(set_ptrs))
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']}/{spec['variant']}: setPtr {found} != "
+                f"{_ref_hex(spec['setPtr'])}"
+            )
+
+        rules, error = parse_value_set(blob, spec["setPtr"])
+        if error:
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']}/{spec['variant']}: "
+                f"value set error {error['reason']}"
+            )
+        if spec["rule"] not in rules:
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']}/{spec['variant']}: rule "
+                f"{spec['rule']!r} missing from {rules!r}"
+            )
+        item_off = _anchor_rule_item(blob, spec["setPtr"], spec["rule"])
+        if item_off is None:
+            raise AnchorCheckError(
+                f"{platform}/{spec['module']}/{spec['variant']}: raw rule item "
+                f"for {spec['rule']!r} differs byte-for-byte"
+            )
+
+        results.append(
+            f"PASS {platform}/{spec['module']} -> {_ref_hex(spec['recPtr'])} / "
+            f"{spec['variant']} -> {_ref_hex(spec['setPtr'])} -> "
+            f"{spec['rule']!r} (item @{_ref_hex(item_off)})"
+        )
+    return results
+
+
+def verify_anchor_files() -> int:
+    try:
+        results = verify_anchors(DSN.read_bytes())
+    except AnchorCheckError as exc:
+        print(f"FAIL anchor: {exc}", file=sys.stderr)
+        return 1
+    for line in results:
+        print(line)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args == ["--verify-anchor-only"]:
+        return verify_anchor_files()
+    if args:
+        print("usage: build-ident-rules.py [--verify-anchor-only]", file=sys.stderr)
+        return 2
+
     blob = DSN.read_bytes()
     data = collect(blob)
     records = data["records"]
