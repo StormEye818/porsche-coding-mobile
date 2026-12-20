@@ -57,19 +57,17 @@ function ok(name, condition, detail = '') {
   ok('#13 唯一表候选不会绕过 bindDirect=false',
     tableUniqueAddress({ tx: 0x0712, rx: 0x077C }, plan) === null);
 
-  const epsModules = ['Hinterachslenkung', 'Steering_Control_Unit'];
-  const epsHints = protocolHints({
-    modules: epsModules,
-    moduleFamily: readJson('data/module-family.json'),
-  });
   const probeFnAt = appSource.indexOf('function probeChainFor');
   const probeFn = probeFnAt >= 0 ? appSource.slice(probeFnAt, probeFnAt + 320) : '';
   const probeFrame = (/return \['([0-9A-F]+)'\]/.exec(probeFn) || [])[1] || '';
-  ok('#13 0x0e45 静态提示 UDS 优先，但地址发现帧与协议族无关且固定为原厂 221409',
-    epsHints.order[0] === 'uds' && epsHints.hints[0]?.confidence === 'hint'
-      && /function probeChainFor\s*\(\s*\)/.test(probeFn)
-      && probeFrame === '221409' && !/family/.test(probeFn),
-    JSON.stringify({ order: epsHints.order, hints: epsHints.hints, frame: probeFrame }));
+  const probeCallAt = appSource.indexOf('await probeAddressFor(');
+  const probeCall = probeCallAt >= 0 ? appSource.slice(probeCallAt, probeCallAt + 420) : '';
+  ok('#13 地址发现固定为原厂 221409，调用方不再计算或传入静态协议提示',
+    /function probeChainFor\s*\(\s*\)/.test(probeFn)
+      && probeFrame === '221409' && !/family/.test(probeFn)
+      && !/hints\s*:/.test(probeCall)
+      && !/enterHints0/.test(appSource),
+    JSON.stringify({ frame: probeFrame, probeCall }));
 
   const directPlan = { bindDirect: true, pairs: [{ tx: '0x0712', rx: '0x077C' }] };
   const directCandidate = { tx: 0x0712, rx: 0x077C, state: 'candidate' };

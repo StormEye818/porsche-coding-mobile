@@ -3109,15 +3109,8 @@ async function enterSystem(sys) {
       // ★ 阶段 B：本分支现在**只在真车模式**执行（模拟已在上方短路）。
       //   保留原探测/绑定/fail-closed 链不动，真车 gate 不放宽。
       log(`  ${sys.label} 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…`, 'info');
-      // 首次进模块也要先加载家族统计，再决定探针族，不能首趟 null、次趟才正确。
-      await ensureModuleFamily();
-      const enterHints0 = protocolHintsFor(sys.label, addr?.tx ?? null, {
-        rx: addr?.rx ?? null,
-        modules: sys.modules,
-      });
       const probed = await probeAddressFor(sys.label, addr?.probeCmd, {
         variantNames: varNames, modRecords: modRecs, modules: sys.modules, sys,
-        hints: enterHints0,
         otherLabels: (modelsCatalog?.models?.[currentModel]?.modules || []).map((m) => m.module),
       });
       if (probed) {
