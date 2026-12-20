@@ -3303,6 +3303,7 @@ async function enterSystem(sys) {
   let dsnModule = '';
   let dsnVariant = '';
   let positiveBodiesByCmd = {};
+  let identityContext = null;
   state.identityUnresolved = false;   // 每次进模块重算，不继承上一次的 fail-closed 标记
   state.identityVerdict = null;       // ★ 同上：裁决结果同样不继承——否则上一模块的 mismatch 会误拒本模块
   {
@@ -3317,65 +3318,23 @@ async function enterSystem(sys) {
     //   未走 oemSequence 路径（oemIdentityFrames 为空）时回退 identityPhaseFrames，保持健壮。
     const frames = (Array.isArray(coder.oemIdentityFrames) && coder.oemIdentityFrames.length ? coder.oemIdentityFrames : identityPhaseFrames(enterFamily)).slice();
     const replay = coder.oemIdentityResponses || {};
-    const cmdFn = async (hex) => String(replay[String(hex).toUpperCase()] ?? '');
     // E-14：身份靠名字串 + 件号（JOB.BIN memcmp 语义），不按 sysId 数值或 CAN raw 单一裁决。
     const partNumber = String(coder.lastPartNo || (coder.lastPartTokens || [])[0] || '').trim();
-    try {
-      // mismatch → 换下一候选；twin-match → 接受并显式标注「不承诺左右」。
-      // ★ E0 缺陷1：DSN 数字串必须按 identToVariant 精确查表裁决，不能拿 moduleIdent 名字键比。
-      const idv = await identityAdjudicate(cmdFn, { tx: addr.tx, rx: addr.rx },
-        enterFamily, expect, { frames, moduleIdent, partNumber, identToVariant: reg && reg.identToVariant });
-      positiveBodiesByCmd = idv.positiveBodiesByCmd || {};
-      if (idv.variant) { dsnModule = idv.matchedModule || ''; dsnVariant = idv.variant; }
-      const fourTuple = identityFromNameAndPart(idv.text, partNumber, {
-        identToVariant: reg && reg.identToVariant,
-        partToModule: null,   // 件号精确表未随进模块序列加载时，只按名字串裁到模块名
-      });
-      log(`  · 身份裁决（进模块后）：${frames.length} 帧 ${frames.join('→')}`
-        + ` · 身份证据 ${idv.texts.length}/${frames.length} 帧（实发帧集 × 剥头正响应）`
-        + ` · 请求 ${mi.requests.join('/') || '—'} → ${idv.verdict}`
-        + ` · 件号 ${partNumber || '—'} · 规则 ${idv.identityRule || fourTuple.note || '—'}`
-        + (idv.variant ? ` · DSN ${idv.matchedModule}/${idv.variant}` : ''),
-      idv.verdict === 'mismatch' || idv.verdict === 'truncated' ? 'warn' : 'ok');
-      const identityMatched = idv.verdict === 'match' || idv.verdict === 'twin-match'
-        || !!idv.variant
-        || identTextMatch(idv.text, sys.label, varNames, modRecs, sys.modules);
-      if (identityMatched) {
-        log(`  ✅ 身份文本匹配（识别串「${String(idv.text).slice(0, 24)}」）`, 'ok');
-        if (simActive) {
-          state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车身份文本匹配（演示）' };
-        } else {
-          state.currentAddr = { ...addr, state: 'verified', note: '身份文本匹配' };
+    // DSN selector 直接消费本次原厂序列已经收到的正响应体，不另发身份帧。
+    for (const [request, raw] of Object.entries(replay)) {
+      const req = String(request).replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
+      if (!req || !raw) continue;
+      try {
+        const ids = [...new Set(frameIdsOf(String(raw)))];
+        if (ids.length && !ids.includes(addr.rx)) continue;
+        const sid = Number.parseInt(req.slice(0, 2), 16) & 0xff;
+        const parsed = parseRespAuto(String(raw), req, sid);
+        if (parsed?.kind === 'ok' && parsed.body?.length) {
+          positiveBodiesByCmd[req] = Array.from(parsed.body);
         }
-      } else if (idv.text) {
-        log(`  · 识别串「${String(idv.text).slice(0, 24)}」未命中当前模块，地址证据保持 ${addr.state || 'candidate'}`, 'warn');
-      }
-      if (idv.truncatedFrames && idv.truncatedFrames.length) {
-        log(`  · 身份识别串截断：${idv.truncatedFrames.map((f) => `${f.hex} 声明${f.expected}B/实收${f.received}B`).join('；')}`
-          + ' —— 判 truncated 而非笼统 unknown，不拿半包当身份串', 'warn');
-      }
-      if (idv.rawCollision) {
-        log(`  · 身份四元提示：raw ${idv.rawCollision} 同值异名（SWA2 / BV_*），按名字串+件号分列，不合并`, 'info');
-      }
-      if (idv.verdict === 'mismatch' || fourTuple.verdict === 'mismatch') {
-        // ★ 绑定后已在模块内，**不能**换候选——换候选属探测阶段（probeAddressFor
-        //   逐候选发帧 → probeDecision → 采纳/换候选）。此处只如实记录裁决结果；
-        //   变体落定由下方 autoPickVariant / 件号表独立裁决，二者都不中时按
-        //   identityUnresolved fail-closed（不猜变体、不加载编码块、不放行写入）。
-        //   依据：阶段0 §2.3.1「参考诊断仪 包内无通配/默认身份条目」+ §2.5「不应在身份未匹配时
-        //   自创默认变体兜底」；§4.2 Q3-4「参考诊断仪 在不匹配时走 fail-closed/落默认/继续」
-        //   静态不可证，故此处不替 参考诊断仪 假定任何兜底动作。
-        log(`  ⚠ 身份文本「${idv.text.slice(0, 24)}」不匹配 —— 绑定后不换候选（孪生组命中才接受，不承诺左右）`, 'warn');
-        state.identityVerdict = { verdict: 'mismatch', text: idv.text, frames, moduleIdentCount: mi.count, partNumber };
-      } else {
-        state.identityVerdict = { verdict: idv.verdict, text: idv.text, frames, moduleIdentCount: mi.count, partNumber };
-        if (idv.verdict === 'twin-match') log('  · 身份裁决命中孪生组 → 接受（不承诺左右）', 'ok');
-      }
-    } catch (e) {
-      // 身份裁决失败不阻断进模块（只读仍可用）；无证据时按「应答即绑」保留绑定。
-      log(`  · 身份裁决跳过（${e.message || e}）—— 保持已绑定地址，不猜身份`, 'warn');
-      state.identityVerdict = { verdict: 'unknown', text: '', frames, moduleIdentCount: mi.count };
+      } catch { /* 截断/NRC 不进入规则 selector；诊断仍由兼容裁决与日志承担 */ }
     }
+    identityContext = { names, expect, reg, moduleIdent, mi, frames, replay, partNumber };
   }
 
   // ★ 2026-10-31：只加载“当前选中的变体模块”，不再把 sys.modules 里所有候选模块/
@@ -3400,11 +3359,41 @@ async function enterSystem(sys) {
         platform: platformForModel(currentModel),
         modules: entries.map((entry) => entry.mod),
         responses: positiveBodiesByCmd,
-        observedFamily: enterFamily,
-        moduleFamily,
       })
-      : { status: 'metadata-error', reason: 'rules-unavailable', hasHashRules: true, matches: [] };
-    if (outcome.hasHashRules) {
+      : { status: 'metadata-error', reason: 'rules-unavailable', matches: [] };
+    const noDsnScope = outcome.status === 'not-applicable'
+      && outcome.reason === 'no-scope-records';
+    if (noDsnScope) {
+      // 只有当前平台/候选模块在 DSN 中没有任何规则记录时，才保留旧注册表兼容路径。
+      const { expect, reg, moduleIdent, mi, frames, replay, partNumber } = identityContext;
+      const cmdFn = async (hex) => String(replay[String(hex).toUpperCase()] ?? '');
+      try {
+        const idv = await identityAdjudicate(cmdFn, { tx: addr.tx, rx: addr.rx },
+          enterFamily, expect, { frames, moduleIdent, partNumber, identToVariant: reg && reg.identToVariant });
+        if (idv.variant) { dsnModule = idv.matchedModule || ''; dsnVariant = idv.variant; }
+        const fourTuple = identityFromNameAndPart(idv.text, partNumber, {
+          identToVariant: reg && reg.identToVariant,
+          partToModule: null,
+        });
+        log(`  · 身份裁决（无 DSN 规则兼容路径）：${frames.length} 帧 ${frames.join('→')}`
+          + ` · 身份证据 ${idv.texts.length}/${frames.length} 帧 → ${idv.verdict}`
+          + ` · 件号 ${partNumber || '—'} · 规则 ${idv.identityRule || fourTuple.note || '—'}`, 'info');
+        const identityMatched = idv.verdict === 'match' || idv.verdict === 'twin-match'
+          || !!idv.variant
+          || identTextMatch(idv.text, sys.label, varNames, modRecs, sys.modules);
+        if (identityMatched) {
+          if (simActive) {
+            state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车身份文本匹配（演示）' };
+          } else {
+            state.currentAddr = { ...addr, state: 'verified', note: '身份文本匹配' };
+          }
+        }
+        state.identityVerdict = { verdict: idv.verdict, text: idv.text, frames, moduleIdentCount: mi.count, partNumber };
+      } catch (e) {
+        log(`  · 身份裁决跳过（${e.message || e}）—— 保持已绑定地址，不猜身份`, 'warn');
+        state.identityVerdict = { verdict: 'unknown', text: '', frames, moduleIdentCount: mi.count };
+      }
+    } else {
       identityRuleScoped = true;
       if (outcome.status === 'matched') {
         const chosen = entries.find((entry) => entry.mod === outcome.module) || null;
@@ -3415,9 +3404,16 @@ async function enterSystem(sys) {
           state.identityVerdict = {
             ...(state.identityVerdict || {}),
             verdict: 'match',
-            identityRule: `身份规则唯一命中 ${outcome.module}/${outcome.variant}`,
+            identityRule: `DSN 规则首命中 ${outcome.module}/${outcome.variant} · ${outcome.rule}`,
+            recordRef: outcome.recordRef,
           };
-          log(`  · 模块身份规则唯一命中 → ${outcome.module} · ${outcome.variant}`, 'ok');
+          if (simActive) {
+            state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车身份规则命中（演示）' };
+          } else {
+            state.currentAddr = { ...addr, state: 'verified', note: 'DSN 身份规则首命中' };
+          }
+          log(`  ✅ 模块身份规则首命中 → ${outcome.module} · ${outcome.variant}`
+            + `（规则 ${outcome.rule} · ${outcome.recordRef}）`, 'ok');
         } else {
           state.identityUnresolved = true;
           state.identityVerdict = {
@@ -3451,7 +3447,6 @@ async function enterSystem(sys) {
   if (!active && entries.length && !identityRuleScoped) {
     const reg = await ensureIdentRegistry();
     const pm = await ensureEcuPartMap();
-    await ensureModuleFamily();
     const identTokens = [];
     for (const t of [coder.identByCmd?.['1A9F'], coder.identByCmd?.['22F1A2'], coder.lastIdent]) {
       for (const w of String(t || '').split(/[^A-Za-z0-9一-龥]+/).filter(Boolean)) {
@@ -3464,8 +3459,6 @@ async function enterSystem(sys) {
       partTokens: coder.lastPartTokens,
       registry: reg,
       byPart: pm?.byPart,
-      moduleFamily,
-      observedFamily: enterFamily,
       // ★ 2026-11-11 审计 P1-5：补传平台 —— 否则 variant.js:228 的平台过滤退化为
       //   `h.platform === h.platform` 恒真，跨平台同件号记录不会被收窄（E3/G2 误用 992 变体）。
       platform: platformForModel(currentModel),

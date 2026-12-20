@@ -14,6 +14,7 @@ import {
   compareExpectedPrefix,
   decodeSelectorValue,
   evaluateIdentityRules,
+  identityRuleRecords,
   ruleMatches,
   splitRuleFields,
 } from '../src/identity-rules.js';
@@ -29,6 +30,7 @@ const RULES = readJson('data/ident-rules.json');
 const STATS = readJson('tools/ident-rules-stats.json');
 const LEGACY = readJson('data/ident-registry.json');
 const APP_SRC = readText('src/app.js');
+const IDENTITY_RULE_SRC = readText('src/identity-rules.js');
 const SYNC_SRC = readText('scripts/sync.mjs');
 
 let passed = 0;
@@ -264,11 +266,12 @@ ok('maps 与 ic 同码异标签时编码拒绝',
   JSON.stringify(conflictingEncoded));
 
 /* ── 3. Strict # / CmpVeInfo semantics ─────────────────────────────────── */
-ok('# 拆分保留前导/尾随/连续空段',
+ok('MinStr 拆分保留前导/连续空段，尾随 # 不产生空段',
   JSON.stringify(splitRuleFields('#900000')) === '["","900000"]'
-    && JSON.stringify(splitRuleFields('43#Anhaenger    #')) === '["43","Anhaenger    ",""]'
+    && JSON.stringify(splitRuleFields('43#Anhaenger    #')) === '["43","Anhaenger    "]'
     && JSON.stringify(splitRuleFields('##ja#ja')) === '["","","ja","ja"]'
-    && JSON.stringify(splitRuleFields('A##B')) === '["A","","B"]');
+    && JSON.stringify(splitRuleFields('A##B')) === '["A","","B"]'
+    && JSON.stringify(splitRuleFields('A#B#')) === '["A","B"]');
 ok('空规则不产生可匹配期望', splitRuleFields('').length === 0 && ruleMatches('', []) === false);
 ok('CmpVeInfo 拒绝空期望与过长期望',
   compareExpectedPrefix([], ['x']) === false
@@ -281,7 +284,8 @@ ok('# 空字段取同序 selector 值',
     && ruleMatches('#900000', ['ignored', '900001']) === false
     && ruleMatches('##ja#ja', ['x', 'y', 'ja', 'ja']) === true
     && ruleMatches('##ja#ja', ['x', 'y', 'nein', 'ja']) === false
-    && ruleMatches('43#Anhaenger    #', ['43', 'Anhaenger    ', 'anything']) === true);
+    && ruleMatches('43#Anhaenger    #', ['43', 'Anhaenger    ']) === true
+    && ruleMatches('Lenks.Modul  #', ['Lenks.Modul  ']) === true);
 
 /* ── 4. Real 981 EPS evaluation ─────────────────────────────────────────── */
 const EPS_SCOPE = ['Steering_Control_Unit', 'Hinterachslenkung'];
@@ -297,7 +301,6 @@ const evaluateEps = (responses, modules = EPS_SCOPE) => evaluateIdentityRules({
   responses,
 });
 
-const MODULE_FAMILY = readJson('data/module-family.json');
 const epsMatch = evaluateEps(epsResponses('000005', 0x40));
 ok('981 EPS 实车三帧唯一命中 Steering_Control_Unit/EPS_A2_3',
   epsMatch.status === 'matched'
@@ -337,10 +340,57 @@ const epsNoPrefix = evaluateIdentityRules({
 });
 ok('仅 000005 不足以命中 EPS', epsNoPrefix.status !== 'matched');
 
+const pasmSelector = RULES.records['0x2049D'].selectors.find((s) => s.request === '22F19E');
+const minMaxFormula = RULES.formulas['0x80000819'];
+const pasmDecoded = decodeSelectorValue(
+  pasmSelector,
+  udsBody(0xF19E, 'PASM\0'),
+  minMaxFormula,
+);
+ok('MinMax/ZERO 扫描首个 NUL 且不把 NUL 计入长度',
+  pasmDecoded.ok === true && pasmDecoded.value === 'PASM'
+    && JSON.stringify(pasmDecoded.rawValue) === '[80,65,83,77]',
+  JSON.stringify(pasmDecoded));
+const earlyNul = decodeSelectorValue(
+  pasmSelector,
+  udsBody(0xF19E, 'A\0BCDE'),
+  minMaxFormula,
+);
+ok('MinMax/ZERO 只在扫描前检查 MinLength，提前 NUL 不二次拒绝',
+  earlyNul.ok === true && earlyNul.value === 'A', JSON.stringify(earlyNul));
+const missingNul = decodeSelectorValue(
+  pasmSelector,
+  udsBody(0xF19E, 'ABCDE'),
+  minMaxFormula,
+);
+ok('MinMax/ZERO 缺少 NUL 时接受 MaxLength 内全部可用字节',
+  missingNul.ok === true && missingNul.value === 'ABCDE', JSON.stringify(missingNul));
+const longString = decodeSelectorValue(
+  pasmSelector,
+  udsBody(0xF19E, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123'),
+  minMaxFormula,
+);
+ok('MinMax 超过 MaxLength 时截断而非拒绝',
+  longString.ok === true && longString.value === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  JSON.stringify(longString));
+const shortString = decodeSelectorValue(
+  pasmSelector,
+  udsBody(0xF19E, 'ABCD'),
+  minMaxFormula,
+);
+ok('MinMax 可用字节不足 MinLength 时 fail-closed',
+  shortString.ok === false && shortString.reason === 'field-out-of-response',
+  JSON.stringify(shortString));
+
 const epsWrongScope = evaluateEps(epsResponses('000005', 0x40), ['BCM_hinten']);
-ok('000005 仅在目标模块作用域内裁决，不串到 BCM',
-  epsWrongScope.status !== 'matched' || !/^EPS_/.test(String(epsWrongScope.variant || '')),
-  JSON.stringify({ status: epsWrongScope.status, variant: epsWrongScope.variant }));
+ok('同一 000005 在 EPS/BCM 模块作用域分别按各自 DSN 规则裁决',
+  epsMatch.status === 'matched' && epsMatch.module === 'Steering_Control_Unit'
+    && epsWrongScope.status === 'matched' && epsWrongScope.module === 'BCM_hinten'
+    && epsWrongScope.variant === 'BCM_hinten_G1_VR12',
+  JSON.stringify({
+    eps: { module: epsMatch.module, variant: epsMatch.variant },
+    bcm: { module: epsWrongScope.module, variant: epsWrongScope.variant },
+  }));
 
 const dmeScope = [
   'BV_ECM_UDS', 'BV_EnginContrModul1UDS', 'DME_BDE_Continental', 'MED17_1_11',
@@ -350,13 +400,43 @@ const dmeRules = evaluateIdentityRules({
   platform: '9X1',
   modules: dmeScope,
   responses: { '1A9F': [0x5A, 0x9F, 0x50, 0x32, 0x30, 0x30] },
-  observedFamily: 'kwp',
-  moduleFamily: MODULE_FAMILY,
 });
-ok('981 DME 在线 KWP 后只评估 KWP 兼容候选，不被 UDS 候选缺失响应阻断',
-  dmeRules.status === 'not-applicable' && dmeRules.hasHashRules === false
-    && !dmeRules.missingResponses?.length,
-  JSON.stringify({ status: dmeRules.status, reason: dmeRules.reason }));
+ok('981 DME P200 由 DSN 简单规则命中 SDI9_1_981_3_4L_EU5',
+  dmeRules.status === 'matched'
+    && dmeRules.module === 'DME_BDE_Continental'
+    && dmeRules.variant === 'SDI9_1_981_3_4L_EU5'
+    && dmeRules.rule === 'P200'
+    && dmeRules.recordRef === '0x1D77E',
+  JSON.stringify({
+    status: dmeRules.status, module: dmeRules.module,
+    variant: dmeRules.variant, rule: dmeRules.rule, recordRef: dmeRules.recordRef,
+  }));
+
+const bcmRules = evaluateIdentityRules({
+  rules: RULES,
+  platform: '9X1',
+  modules: ['BCM_vorne', 'BCM_hinten'],
+  responses: { '22F1A2': udsBody(0xF1A2, '050018') },
+});
+ok('981 BCM 050018 由 DSN 简单规则按物理模块序首命中 BCM_hinten/GT4',
+  bcmRules.status === 'matched'
+    && bcmRules.module === 'BCM_hinten'
+    && bcmRules.variant === 'BCM_hinten_9x1_GT4'
+    && bcmRules.rule === '050018'
+    && bcmRules.recordRef === '0x1A85E',
+  JSON.stringify({ status: bcmRules.status, module: bcmRules.module, variant: bcmRules.variant }));
+
+const nineSixConflictModules = ['9x6_PSM', '9x6_TargaDach', '9x6_Verdeck', '9x6_pdc'];
+const nineSixRecords = identityRuleRecords(RULES, '9X6', nineSixConflictModules);
+const nineSevenRecords = identityRuleRecords(
+  RULES, '9X7', ['Dynamische_Aggregatelagerung'],
+);
+ok('五个原始 selector 与旧 module-family 冲突的模块仍进入候选',
+  nineSixRecords.length === 4 && nineSevenRecords.length === 1,
+  JSON.stringify({
+    nineSixModules: nineSixRecords.map((item) => item.module),
+    nineSevenModules: nineSevenRecords.map((item) => item.module),
+  }));
 
 const pasmOutcome = evaluateIdentityRules({
   rules: RULES,
@@ -371,7 +451,8 @@ const pasmOutcome = evaluateIdentityRules({
 ok('981 PASM 实车变长身份串 PASM 可按 MinMax/ZERO 规则命中',
   pasmOutcome.status === 'matched'
     && pasmOutcome.module === 'PASM_PADM'
-    && pasmOutcome.variant === 'PASM_9x1_a2_1',
+    && pasmOutcome.variant === 'PASM_9x1_a2_1'
+    && pasmOutcome.rule === '000003#PASM',
   JSON.stringify({
     status: pasmOutcome.status,
     reason: pasmOutcome.reason,
@@ -412,8 +493,10 @@ const tinyRules = ({
   selectors = [baseSelector, baseSelector],
   formulas = { '0x1': baseFormula },
   recordExtra = {},
+  platforms = { '9X1': { TestModule: ['0x1'] } },
+  moduleTables = null,
 } = {}) => ({
-  schemaVersion: 2,
+  schemaVersion: 3,
   kind: 'ident-rules',
   formulas,
   records: {
@@ -424,19 +507,80 @@ const tinyRules = ({
       ...recordExtra,
     },
   },
-  platforms: { '9X1': { TestModule: ['0x1'] } },
+  platforms,
+  ...(moduleTables ? { moduleTables } : {}),
 });
 const tinyResponses = { '22F1A2': udsBody(0xF1A2, 'ABCD') };
 
-const ambiguous = evaluateIdentityRules({
+const firstVariantWins = evaluateIdentityRules({
   rules: tinyRules(),
   platform: '9X1',
   modules: ['TestModule'],
   responses: tinyResponses,
 });
-ok('多规则命中多个变体 → unresolved/ambiguous',
-  ambiguous.status === 'unresolved' && ambiguous.reason === 'ambiguous',
-  JSON.stringify({ status: ambiguous.status, reason: ambiguous.reason }));
+ok('同记录多个变体命中时按原始顺序返回首个（431 首命中）',
+  firstVariantWins.status === 'matched' && firstVariantWins.variant === 'V1'
+    && firstVariantWins.orderedMatches?.length === 1,
+  JSON.stringify({ status: firstVariantWins.status, variant: firstVariantWins.variant }));
+
+const reverseVariantWins = evaluateIdentityRules({
+  rules: tinyRules({
+    variants: [
+      { name: 'V2', rules: ['#ABCD'] },
+      { name: 'V1', rules: ['#ABCD'] },
+    ],
+  }),
+  platform: '9X1',
+  modules: ['TestModule'],
+  responses: tinyResponses,
+});
+ok('首命中跟随 DSN 变体原始顺序', reverseVariantWins.status === 'matched'
+  && reverseVariantWins.variant === 'V2', JSON.stringify(reverseVariantWins));
+
+const simpleRule = evaluateIdentityRules({
+  rules: tinyRules({ variants: [{ name: 'SIMPLE', rules: ['ABCD'] }] }),
+  platform: '9X1',
+  modules: ['TestModule'],
+  responses: tinyResponses,
+});
+ok('不含 # 的简单规则与组合规则走同一入口',
+  simpleRule.status === 'matched' && simpleRule.variant === 'SIMPLE',
+  JSON.stringify(simpleRule));
+
+const laterMalformedSkipped = evaluateIdentityRules({
+  rules: tinyRules({ variants: [{ name: 'FIRST', rules: ['ABCD'] }, { name: 'LATER' }] }),
+  platform: '9X1',
+  modules: ['TestModule'],
+  responses: tinyResponses,
+});
+ok('首命中后不再读取后续变体元数据',
+  laterMalformedSkipped.status === 'matched' && laterMalformedSkipped.variant === 'FIRST',
+  JSON.stringify(laterMalformedSkipped));
+
+const moduleOrderRules = tinyRules({
+  variants: [{ name: 'V', rules: ['ABCD'] }],
+  platforms: {
+    '9X1': { ModA: ['0x1'], ModB: ['0x1'] },
+  },
+  moduleTables: {
+    '9X1': {
+      moduleOrder: ['ModB', 'ModA'],
+      moduleRows: [
+        { name: 'ModB', rowOffset: 2, recPtr: '0x1' },
+        { name: 'ModA', rowOffset: 12, recPtr: '0x1' },
+      ],
+    },
+  },
+});
+const orderedModules = evaluateIdentityRules({
+  rules: moduleOrderRules,
+  platform: '9X1',
+  modules: ['ModA', 'ModB'],
+  responses: tinyResponses,
+});
+ok('模块首命中跟随 DSN moduleOrder，不跟随调用方顺序',
+  orderedModules.status === 'matched' && orderedModules.module === 'ModB',
+  JSON.stringify(orderedModules));
 
 const zero = evaluateIdentityRules({
   rules: tinyRules({
@@ -580,9 +724,17 @@ ok('app fetch data/ident-rules.json',
   /fetch\(\s*['"]data\/ident-rules\.json['"]\s*\)/.test(APP_SRC));
 ok('app 调用模块作用域身份规则裁决',
   /evaluateIdentityRules\s*\(/.test(APP_SRC));
-ok('app 把在线协议族与模块记录统计传入身份规则作用域',
-  /observedFamily:\s*enterFamily/.test(APP_SRC)
-    && /moduleFamily/.test(APP_SRC));
+ok('app 以 DSN 规则为主判，且不再向规则引擎传在线协议族/模块统计',
+  /evaluateIdentityRules\s*\(/.test(APP_SRC)
+    && !/observedFamily:\s*enterFamily/.test(APP_SRC)
+    && /outcome\.status\s*===\s*'not-applicable'/.test(APP_SRC)
+    && /outcome\.status\s*!==?\s*'not-applicable'|identityRuleScoped\s*=\s*true/.test(APP_SRC));
+ok('身份规则引擎移除 observedFamily/moduleFamily/hasHashRules 过滤',
+  !/observedFamily|moduleFamily|hasHashRules|no-hash-rules/.test(IDENTITY_RULE_SRC));
+ok('身份规则引擎按 DSN moduleOrder/原始变体顺序首命中',
+  /moduleTables\?\.\[platform\]\?\.moduleOrder/.test(IDENTITY_RULE_SRC)
+    && /for \(const variant of item\.record\.variants\)/.test(IDENTITY_RULE_SRC)
+    && /orderedMatches:\s*\[match\]/.test(IDENTITY_RULE_SRC));
 ok('app 已移除无证据 entries[0] 兜底',
   !/active\s*=\s*recognized\[0\]\s*\|\|\s*entries\[0\]\s*\|\|\s*null/.test(APP_SRC));
 ok('sync 将 ident-rules.json 登记为 app 直接 fetch 数据',

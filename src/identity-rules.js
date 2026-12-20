@@ -1,9 +1,8 @@
 /**
  * Module-scoped DSN identity-rule evaluation (issue #13).
  *
- * Rules are intentionally deterministic and fail closed: every selector,
- * formula and value set in the active scope must be available, and exactly one
- * (module, variant) result may match.
+ * Rules are deterministic and fail closed on missing metadata. Consumption
+ * follows the 431 order and returns the first matching (module, variant).
  */
 import { decodePhysical } from './value-codec.js';
 
@@ -56,16 +55,30 @@ function metadataError(reason, details = {}) {
   return {
     status: 'metadata-error',
     reason,
-    hasHashRules: true,
     matches: [],
     ...details,
   };
 }
 
-/** Split a rule while preserving leading, trailing and repeated empty fields. */
+/**
+ * 431 MinStr tokenization: `#` flushes the current field, leading/repeated
+ * separators preserve empty fields, and a trailing `#` does not add an empty
+ * field because MinStr only appends a non-empty tail buffer.
+ */
 export function splitRuleFields(rule) {
   if (typeof rule !== 'string' || rule.length === 0) return [];
-  return rule.split('#');
+  const fields = [];
+  let current = '';
+  for (const ch of rule) {
+    if (ch === '#') {
+      fields.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (current.length) fields.push(current);
+  return fields;
 }
 
 /** CmpVeInfo-style prefix comparison: exact, case-sensitive and non-empty. */
@@ -104,7 +117,12 @@ export function identityRuleRecords(rules, platform, modules) {
   const seen = new Set();
   const platformTable = rules?.platforms?.[platform];
   if (!platformTable || !Array.isArray(modules)) return out;
-  for (const module of modules) {
+  const requested = new Set(modules);
+  const physicalOrder = rules?.moduleTables?.[platform]?.moduleOrder;
+  const orderedModules = Array.isArray(physicalOrder)
+    ? [...new Set(physicalOrder.filter((module) => requested.has(module)))]
+    : [...requested];
+  for (const module of orderedModules) {
     const refs = platformTable[module];
     if (!Array.isArray(refs)) continue;
     for (const recordRef of refs) {
@@ -163,7 +181,6 @@ export function decodeSelectorValue(selector, responseBody, formula) {
   if (echoed !== expectedEcho) {
     return { ok: false, reason: 'response-echo-mismatch' };
   }
-  let effectiveFormula = formula;
   const storageType = String(
     formula.baseDataType || formula.fields?.BaseDataType || '',
   ).trim().toUpperCase();
@@ -172,26 +189,48 @@ export function decodeSelectorValue(selector, responseBody, formula) {
         || formula.termination)) {
     const tail = body.slice(1 + byteOffset);
     const termination = String(formula.termination || '').trim().toUpperCase();
-    const zeroAt = termination === 'ZERO' ? tail.indexOf(0) : -1;
-    const rawLength = zeroAt >= 0 ? zeroAt + 1 : tail.length;
     const minLength = Number.isFinite(Number(formula.minLength))
       ? Number(formula.minLength) : null;
     const maxLength = Number.isFinite(Number(formula.maxLength))
       ? Number(formula.maxLength) : null;
-    const length = maxLength == null ? rawLength : Math.min(rawLength, maxLength);
-    if (!length || (minLength != null && length < minLength)) {
+    // 431 GetIDENTICAL MinMax: precheck available bytes against MinLength,
+    // truncate to MaxLength, then for Termination=ZERO scan the first NUL and
+    // exclude it from the bit length. No second MinLength check is performed.
+    if (minLength != null && tail.length < minLength) {
       return { ok: false, reason: 'field-out-of-response' };
     }
-    effectiveFormula = {
+    let length = maxLength == null ? tail.length : Math.min(tail.length, maxLength);
+    if (termination === 'ZERO') {
+      const zeroAt = tail.slice(0, length).indexOf(0);
+      if (zeroAt >= 0) length = zeroAt;
+    }
+    if (length === 0) {
+      return { ok: true, value: '', display: '', rawValue: [] };
+    }
+    const effectiveFormula = {
       ...formula,
       bitLength: length * 8,
       effectiveBitLength: length * 8,
+    };
+    const decoded = decodePhysical(body.slice(1), {
+      byte: byteOffset,
+      bit: bitOffset,
+      formulaDef: effectiveFormula,
+    });
+    if (!decoded.ok) {
+      return { ok: false, reason: decoded.reason || 'selector-decode-failed' };
+    }
+    return {
+      ok: true,
+      value: decoded.value,
+      display: decoded.display,
+      rawValue: decoded.rawValue,
     };
   }
   const decoded = decodePhysical(body.slice(1), {
     byte: byteOffset,
     bit: bitOffset,
-    formulaDef: effectiveFormula,
+    formulaDef: formula,
   });
   if (!decoded.ok) {
     return { ok: false, reason: decoded.reason || 'selector-decode-failed' };
@@ -204,85 +243,59 @@ export function decodeSelectorValue(selector, responseBody, formula) {
   };
 }
 
-function moduleCompatibleWithObservedFamily(module, observedFamily, moduleFamily) {
-  if (observedFamily !== 'kwp' && observedFamily !== 'uds') return true;
-  const stat = moduleFamily?.[module];
-  if (!stat) return true;
-  const kwp = Number(stat.kwp) || 0;
-  const uds = Number(stat.uds) || 0;
-  if (!kwp && !uds) return true;
-  return observedFamily === 'kwp' ? kwp > 0 : uds > 0;
-}
-
 /**
- * Evaluate all target modules in the current platform. When no scoped rule
- * contains `#`, the result is `not-applicable` so the legacy simple-token path
- * remains available. Once a `#` rule exists, any incomplete evidence fails
- * closed and prevents that fallback.
+ * Evaluate DSN records in 431 consumption order:
+ *   moduleOrder → record reference order → variant order → rule order.
+ * The first matching variant wins and later candidates are not evaluated.
+ * Missing selector responses make that record non-matching so a later physical
+ * module can still be tried; schema/formula/rule defects fail closed.
  */
 export function evaluateIdentityRules({
   rules,
   platform,
   modules,
   responses,
-  observedFamily = null,
-  moduleFamily = null,
 } = {}) {
   if (!rules || typeof rules !== 'object' || !Array.isArray(modules)) {
     return metadataError('rules-unavailable');
   }
-  const scopedModules = modules.filter((module) =>
-    moduleCompatibleWithObservedFamily(module, observedFamily, moduleFamily));
+  const platformTable = rules?.platforms?.[platform];
+  if (!platformTable || typeof platformTable !== 'object') {
+    return { status: 'not-applicable', reason: 'no-scope-records', matches: [] };
+  }
+  const requested = [...new Set(modules)];
+  const tableMeta = rules?.moduleTables?.[platform];
+  let scopedModules;
+  if (tableMeta != null) {
+    if (!Array.isArray(tableMeta.moduleOrder)) {
+      return metadataError('module-order-missing', { platform });
+    }
+    const orderSet = new Set(tableMeta.moduleOrder);
+    const incomplete = requested.filter((module) => platformTable[module] && !orderSet.has(module));
+    if (incomplete.length) {
+      return metadataError('module-order-incomplete', { platform, modules: incomplete });
+    }
+    scopedModules = [...new Set(tableMeta.moduleOrder.filter((module) => requested.includes(module)))];
+  } else {
+    scopedModules = requested.filter((module) => Array.isArray(platformTable[module]));
+  }
   const scoped = identityRuleRecords(rules, platform, scopedModules);
   if (!scoped.length) {
     return {
       status: 'not-applicable',
       reason: 'no-scope-records',
-      hasHashRules: false,
       matches: [],
     };
   }
-
+  const responsesByCommand = responseMap(responses);
+  const responseProblems = [];
   for (const item of scoped) {
     if (!item.record) return metadataError('record-unparsed', { recordRef: item.recordRef });
-    if (!Array.isArray(item.record.variants)) {
-      return metadataError('variants-missing', { recordRef: item.recordRef });
-    }
-    for (const variant of item.record.variants) {
-      if (!variant || typeof variant.name !== 'string' || !variant.name) {
-        return metadataError('variant-name-missing', { recordRef: item.recordRef });
-      }
-      if (!Array.isArray(variant.rules)) {
-        return metadataError('variant-rules-missing', {
-          recordRef: item.recordRef,
-          variant: variant.name,
-        });
-      }
-      for (const rule of variant.rules) {
-        if (typeof rule !== 'string') {
-          return metadataError('rule-not-string', {
-            recordRef: item.recordRef,
-            variant: variant.name,
-          });
-        }
-      }
-    }
-  }
-
-  const hasHashRules = scoped.some((item) => item.record.variants.some((variant) =>
-    variant.rules.some((rule) => rule.includes('#'))));
-  if (!hasHashRules) {
-    return {
-      status: 'not-applicable',
-      reason: 'no-hash-rules',
-      hasHashRules: false,
-      matches: [],
-    };
-  }
-
-  for (const item of scoped) {
     if (!Array.isArray(item.record.selectors)) {
       return metadataError('selectors-missing', { recordRef: item.recordRef });
+    }
+    if (!Array.isArray(item.record.variants)) {
+      return metadataError('variants-missing', { recordRef: item.recordRef });
     }
     for (const selector of item.record.selectors) {
       const sid = Number(selector?.sid);
@@ -315,12 +328,7 @@ export function evaluateIdentityRules({
         });
       }
     }
-  }
 
-  const responsesByCommand = responseMap(responses);
-  const responseProblems = [];
-  const rawMatches = [];
-  for (const item of scoped) {
     const vector = [];
     let unavailable = false;
     for (const selector of item.record.selectors) {
@@ -361,8 +369,22 @@ export function evaluateIdentityRules({
     if (unavailable) continue;
 
     for (const variant of item.record.variants) {
-      let hit = false;
+      if (!variant || typeof variant.name !== 'string' || !variant.name) {
+        return metadataError('variant-name-missing', { recordRef: item.recordRef });
+      }
+      if (!Array.isArray(variant.rules)) {
+        return metadataError('variant-rules-missing', {
+          recordRef: item.recordRef,
+          variant: variant.name,
+        });
+      }
       for (const rule of variant.rules) {
+        if (typeof rule !== 'string') {
+          return metadataError('rule-not-string', {
+            recordRef: item.recordRef,
+            variant: variant.name,
+          });
+        }
         const fields = splitRuleFields(rule);
         for (let index = 0; index < fields.length; index += 1) {
           if (fields[index] === '' && index >= vector.length) {
@@ -373,14 +395,24 @@ export function evaluateIdentityRules({
             });
           }
         }
-        if (ruleMatches(rule, vector)) hit = true;
-      }
-      if (hit) {
-        rawMatches.push({
-          module: item.module,
-          recordRef: item.recordRef,
-          variant: variant.name,
-        });
+        if (ruleMatches(rule, vector)) {
+          const match = {
+            module: item.module,
+            variant: variant.name,
+            recordRef: item.recordRef,
+            rule,
+          };
+          return {
+            status: 'matched',
+            reason: null,
+            module: match.module,
+            variant: match.variant,
+            recordRef: match.recordRef,
+            rule: match.rule,
+            matches: [match],
+            orderedMatches: [match],
+          };
+        }
       }
     }
   }
@@ -391,45 +423,14 @@ export function evaluateIdentityRules({
       reason: responseProblems.some((item) => item.reason !== 'missing-response')
         ? 'invalid-response'
         : 'missing-response',
-      hasHashRules: true,
       matches: [],
       missingResponses: responseProblems,
     };
   }
-
-  const grouped = new Map();
-  for (const match of rawMatches) {
-    const key = `${match.module}\u0000${match.variant}`;
-    if (!grouped.has(key)) {
-      grouped.set(key, { module: match.module, variant: match.variant, hits: [] });
-    }
-    grouped.get(key).hits.push({
-      recordRef: match.recordRef,
-    });
-  }
-  const matches = [...grouped.values()];
-  if (matches.length === 1) {
-    return {
-      status: 'matched',
-      reason: null,
-      hasHashRules: true,
-      module: matches[0].module,
-      variant: matches[0].variant,
-      matches,
-    };
-  }
-  if (matches.length === 0) {
-    return {
-      status: 'unresolved',
-      reason: 'no-match',
-      hasHashRules: true,
-      matches: [],
-    };
-  }
   return {
     status: 'unresolved',
-    reason: 'ambiguous',
-    hasHashRules: true,
-    matches,
+    reason: 'no-match',
+    matches: [],
+    orderedMatches: [],
   };
 }
