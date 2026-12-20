@@ -2,7 +2,7 @@
 
 ## 环境与边界
 
-- 车辆：2015 981 Boxster/Cayman，VIN `WP0AB********0962`。
+- 车辆：2015 981 Boxster/Cayman，VIN `WP0**********0962`。
 - 接头：OBDLink MX+，ELM327 v1.4b，电瓶电压 12.1V；连接锁定 `ATSP6`
   （CAN 11bit/500k）。
 - 原始业务日志：[`2026-12-20-981-realcar-protocol.txt`](./2026-12-20-981-realcar-protocol.txt)。

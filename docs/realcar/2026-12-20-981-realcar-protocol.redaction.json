@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "targetFile": "docs/realcar/2026-12-20-981-realcar-protocol.txt",
+  "redacted": true,
+  "ruleId": "VIN_MID10_ASCII_STAR_V1",
+  "replacement": {
+    "vinByteIndices": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "textByte": 42,
+    "canFrameByte": 42
+  },
+  "originalSha256": "04c0c3e79bdaf710667055b6780db5833e22eaef1a6601aa0542343a019446f0",
+  "redactedSha256": "9faf2ed2fa6bb257cc87dbe311c86d86465110982eb4519efebb6e035b8dd619"
+}

@@ -51,7 +51,7 @@
 |---|---|---|
 | A | .so 逐指令反汇编（函数名@地址） | `DriveLinksMode_1001 @libPORSCHE_LINK.so:0x18f00`、`PorscheGetYearAndModel @SYSP:0x22ad4` |
 | B | 包内 BIN 字节结构（可复算） | 根表 22 type、路由表 16B 记录、9X*_ALLDATA 目录、COMMAND.GAG 3139 条 |
-| C | 实车抓包/日志 | `7F 10 12`、`5A 9F "P200"`、`0x7F1` 回帧头 `7E8`、`1A90 → WP0AB2983EK190083` |
+| C | 实车抓包/日志 | `7F 10 12`、`5A 9F "P200"`、`0x7F1` 回帧头 `7E8`、`1A90 → WP0**********0083` |
 | D | 项目已有 RE/AUDIT 文档的结论 | RE-FLOWSPEC、RE-TRACEABILITY、RE-MODELID、AUDIT-20261110-IC-CHAIN |
 | E | 代码注释自称（无独立证据） | 「对齐 参考诊断仪」类注释，**不作为对齐证据** |
 
@@ -77,7 +77,7 @@
 |---|---|---|---|
 | `RE-TRACEABILITY-20261109 §车名链` / `RE-MODELADDR-20261108 §1.5④` / `PorscheReadVinAndGetVehicleID @SYSP:0x29fb8`（A） | 三处 `ShowMessageBoxID(0xff001102, 0xff001101, 5)` = 主/备双请求 `22 11 02` / `22 11 01`；应答文本 == trim 车名 | `coder.js:636-637` 主备双请求、仅主未得 name 才发备 | ✅ |
 | `PorscheReadVehicleVin @SYSP:0x2a4b4` 模板表 `@0x56a66`（A） | 序 `10 03 / 22 F1 90 / 1A 90 / 1A 87 / 1A 9B / 21 50 / 21 51 / 1A 9A`；**留存键** `22F190(+2)`、`2151(+3)`、`1A90(+1)`；`10 03`/`1A87`/`1A9B`/`2150`/`1A9A` 应答即清（不进车名） | `coder.js:610 RETAIN`、`640-646` 模板序与 KWP 段 | ✅（含 fire-and-forget 语义） |
-| `RE-TRACEABILITY §OBD 通道` / `AUDIT-20261110-IC-CHAIN §4`（D/C） | 读 VIN 走 **OBD 功能寻址 `21 09 05`（主）/ `21 09 01`（备）**；实车 KWP 车 `1A90 → WP0AB2983EK190083` | 我方**无 `09 02`/`21 09 05` 实现**；`autoSearch` 用 `coder.tx/rx` = 连接自检遗留地址（`link-doctor` L4 固定 0x7E0/0x7E8 DME） | ❌ **未实现 + 地址写死** |
+| `RE-TRACEABILITY §OBD 通道` / `AUDIT-20261110-IC-CHAIN §4`（D/C） | 读 VIN 走 **OBD 功能寻址 `21 09 05`（主）/ `21 09 01`（备）**；实车 KWP 车 `1A90 → WP0**********0083` | 我方**无 `09 02`/`21 09 05` 实现**；`autoSearch` 用 `coder.tx/rx` = 连接自检遗留地址（`link-doctor` L4 固定 0x7E0/0x7E8 DME） | ❌ **未实现 + 地址写死** |
 | `AUDIT-20261110-IC-CHAIN §4`（D，项目自认） | 「我方先发 `221102/221101` 在 KWP 车白等（顺序浪费）+ 固定打 0x7E0/0x7E8」= 未对齐 | 同上 | ❌ 项目文档已承认 |
 | `RE-FLOWSPEC-20261108 §1.3/§2.1`（D） | KWP 车请求集只有 `1A xx/21 xx`，`22 xx` 全拒（`7F 22 12`） | `coder.js:640-642` KWP 段去掉 22 ✓，但**主请求 221102/221101 仍在最前无条件发**（636-637），KWP 车先吃两个 NRC/超时 | ⚠️ 顺序浪费 |
 | `RE-MODELADDR §3.3-3.4`（D） | 件号 `98161864015` 出现在 `1A87/1A94`；`checkPartNumber @ACTF:0x4e00c` 分词全等 | `coder.js:544-553` 采集 ✓ | ✅ |
