@@ -378,12 +378,11 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
     ok('匹配语义=全等命中（零件号精确命中）', !!picked && picked.how === '零件号精确命中', picked && picked.how);
   }
 
-  // 🔴② 数据家族+变体 = 选择层（识别串优先→件号→协议族兜底，pickFamilyByEvidence 真代码路径）：
+  // 🔴② 数据家族+变体 = 选择层（识别串优先→件号，pickFamilyByEvidence 真代码路径）：
   //   候选=菜单 ECM/DME 条目（menu-tree-v3 真数据），识别串 P200 + 件号 98161864015 →
   //   DME_BDE_Continental / SDI9_1_981_3_4L_EU5（事故里落错 BV_ECM_UDS 的对侧）。
   {
     const reg = JSON.parse(readFileSync('./data/ident-registry.json', 'utf8'));
-    const mf = JSON.parse(readFileSync('./data/module-family.json', 'utf8'));
     const mt3 = JSON.parse(readFileSync('./data/menu-tree-v3.json', 'utf8'));
     let menuMods = null;
     for (const g of mt3.groups || []) for (const m of g.models || []) {
@@ -400,17 +399,16 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
       identTokens: ['P200'],
       partNo: '98161864015', partTokens: c7.lastPartTokens,
       registry: reg, byPart: JSON.parse(readFileSync('./data/ecu-part-map.json', 'utf8')).byPart,
-      moduleFamily: mf, observedFamily: 'kwp',
     });
     ok('🔴② 数据家族=DME_BDE_Continental（识别串 P200→件号 98161864015）',
       pick.mod === 'DME_BDE_Continental', pick.how);
     ok('🔴② 变体=SDI9_1_981_3_4L_EU5', pick.variant === 'SDI9_1_981_3_4L_EU5', String(pick.variant));
-    // 识别串单证据也必须把家族收窄到含 DME（协议族 kwp 兜底排掉 BV_ECM_UDS 全 UDS 族）
+    // 431 核心结构没有运行时协议族兜底：只有识别串且仍命中多模块时必须保持未决。
     const pickIdentOnly = pickFamilyByEvidence(entries, {
-      identTokens: ['P200'], registry: reg, moduleFamily: mf, observedFamily: 'kwp',
+      identTokens: ['P200'], registry: reg,
     });
-    ok('🔴② 识别串单证据+协议族兜底 → 仍 DME_BDE_Continental（不落 BV_ECM_UDS）',
-      pickIdentOnly.mod === 'DME_BDE_Continental', pickIdentOnly.how);
+    ok('🔴② 识别串单证据无协议族兜底 → 保持未决（不猜 DME 或 BV_ECM_UDS）',
+      pickIdentOnly.mod === '' && pickIdentOnly.variant === null, pickIdentOnly.how);
   }
 
   // ④ mode 出参=原厂真值（2026-11-09 收口断言）：DME（P200，件号 98161864015，
@@ -642,7 +640,6 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
   //   variantToIdent）、件号=JOB.BIN 会话库（data/ecu-part-map.json）—— 零编造。
   const reg = JSON.parse(readFileSync('./data/ident-registry.json', 'utf8'));
   const pm = JSON.parse(readFileSync('./data/ecu-part-map.json', 'utf8'));
-  const mf = JSON.parse(readFileSync('./data/module-family.json', 'utf8'));
   const mt3 = JSON.parse(readFileSync('./data/menu-tree-v3.json', 'utf8'));
   const m9x1 = platformModuleInfos('9X1');
   const menuModules = (labelRe) => {
@@ -679,7 +676,7 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
     const pickPsm = pickFamilyByEvidence(mixed, {
       identTokens: [c8.identByCmd['22F1A2']],
       partTokens: c8.lastPartTokens,
-      registry: reg, byPart: pm.byPart, moduleFamily: mf, observedFamily: 'uds',
+      registry: reg, byPart: pm.byPart,
     });
     ok('PSM 家族选择=PSM（识别串 003000，混合候选判别）', pickPsm.mod === 'PSM', pickPsm.how);
     ok('PSM 变体=PSM_a2_1（识别串注册表）', pickPsm.variant === 'PSM_a2_1', String(pickPsm.variant));
@@ -713,7 +710,7 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
     // 菜单只给 BCM_vorne 时，唯一候选范围内可按 050018 精确落位。
     const pickBcm = pickFamilyByEvidence(entries, {
       identTokens: [c8b.identByCmd['22F1A2']],
-      registry: reg, byPart: pm.byPart, moduleFamily: mf, observedFamily: 'uds',
+      registry: reg, byPart: pm.byPart,
     });
     ok('BCM 家族选择=BCM_vorne（唯一菜单候选 + 识别串 050018）', pickBcm.mod === 'BCM_vorne', pickBcm.how);
     ok('BCM 变体=BCM_vorne_9x1_Basis_GT4（识别串注册表）', pickBcm.variant === 'BCM_vorne_9x1_Basis_GT4', String(pickBcm.variant));
@@ -722,7 +719,7 @@ console.log('\n[7x] 验收重放·多模块形态（PSM/BCM_vorne UDS 族 ——
       { mod: 'BCM_hinten', mi: m9x1.get('BCM_hinten') }];
     const pickBcmMixed = pickFamilyByEvidence(mixed, {
       identTokens: [c8b.identByCmd['22F1A2']],
-      registry: reg, byPart: pm.byPart, moduleFamily: mf, observedFamily: 'uds',
+      registry: reg, byPart: pm.byPart,
     });
     ok('BCM 双候选只凭 050018 保持未决（不取首项）',
       pickBcmMixed.mod === '' && pickBcmMixed.variant === null, pickBcmMixed.how);

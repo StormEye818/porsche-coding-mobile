@@ -2,7 +2,8 @@
  * Module-scoped DSN identity-rule evaluation (issue #13).
  *
  * Rules are deterministic and fail closed on missing metadata. Consumption
- * follows the 431 order and returns the first matching (module, variant).
+ * follows the original diagnostic order and returns the first matching
+ * (module, variant).
  */
 import { decodePhysical } from './value-codec.js';
 
@@ -61,7 +62,7 @@ function metadataError(reason, details = {}) {
 }
 
 /**
- * 431 MinStr tokenization: `#` flushes the current field, leading/repeated
+ * Original MinStr tokenization: `#` flushes the current field, leading/repeated
  * separators preserve empty fields, and a trailing `#` does not add an empty
  * field because MinStr only appends a non-empty tail buffer.
  */
@@ -193,7 +194,7 @@ export function decodeSelectorValue(selector, responseBody, formula) {
       ? Number(formula.minLength) : null;
     const maxLength = Number.isFinite(Number(formula.maxLength))
       ? Number(formula.maxLength) : null;
-    // 431 GetIDENTICAL MinMax: precheck available bytes against MinLength,
+    // Original GetIDENTICAL MinMax: precheck available bytes against MinLength,
     // truncate to MaxLength, then for Termination=ZERO scan the first NUL and
     // exclude it from the bit length. No second MinLength check is performed.
     if (minLength != null && tail.length < minLength) {
@@ -244,7 +245,7 @@ export function decodeSelectorValue(selector, responseBody, formula) {
 }
 
 /**
- * Evaluate DSN records in 431 consumption order:
+ * Evaluate DSN records in original diagnostic consumption order:
  *   moduleOrder → record reference order → variant order → rule order.
  * The first matching variant wins and later candidates are not evaluated.
  * Missing selector responses make that record non-matching so a later physical

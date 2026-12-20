@@ -1,27 +1,13 @@
 /**
- * Address/protocol routing evidence shared by the browser runtime and gates.
+ * Address-binding evidence shared by the browser runtime and gates.
  *
- * Keep these decisions pure: static bind-plan candidates are not online
- * bindings, and module-family totals never outrank evidence from the exact
- * tx/rx currently being addressed.
+ * Bind-plan candidates remain static until address discovery or measured
+ * evidence proves the exact tx/rx pair.
  */
-const VALID_FAMILIES = new Set(['kwp', 'uds']);
-
 function validAddress(tx, rx) {
   return Number.isInteger(tx) && Number.isInteger(rx)
     && tx >= 0 && tx <= 0x7ff
     && rx >= 0 && rx <= 0x7ff;
-}
-
-/**
- * Return the connection self-test evidence only when it belongs to the exact
- * address pair being entered. Evidence for another ECU must never leak in.
- */
-export function matchingIdentityBootstrap(tx, rx, bootstrap) {
-  if (!bootstrap || !validAddress(tx, rx) || !validAddress(bootstrap.tx, bootstrap.rx)) return null;
-  if (bootstrap.tx !== tx || bootstrap.rx !== rx) return null;
-  if (!VALID_FAMILIES.has(bootstrap.family)) return null;
-  return bootstrap;
 }
 
 /**

@@ -225,7 +225,7 @@ export class Elm327 {
    * 物理寻址的流控配置（ELM327 模式 1）。
    *
    * `ATFCSH` 只对模式 1 生效，`ATFCSM1` 必须在 `ATFCSH` 之后。回执不作硬门槛：
-   * 最终以身份读能否收齐多帧为准（module-identity-read 的流控生效判定）。
+   * 最终以身份读能否收齐多帧为准（多帧流控生效判定）。
    */
   async setFlowControlPhysical(tx, timeoutMs = 1500) {
     // FCSM1 要求先定义 FC 数据；连接期可能被 ATZ/重置清掉，这里按需重发（幂等）。

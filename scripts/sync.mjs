@@ -205,6 +205,7 @@ if (!process.argv.includes('--refill')) {
     'bind-plan-derived.json', // P1-03 工程派生候选，notForRuntime=true；真车路径禁止消费
     'model-bindings.json',    // 构建期模型归属证据；已编译为 src/model-platform-table.js +
                               //   data/model-map.json，运行时零 fetch
+    'module-family.json',     // 旧静态协议统计；不再参与运行时裁决，仅保留给离线验收工具
   ]);
   // ★ T04-c 任务 3：功能全集「零 fetch」数据源的运行时可达清单。
   //   src/special-catalog.js 的 FEATURE_DATA_SOURCES 与本数组同源等长；
@@ -326,7 +327,6 @@ if (!process.argv.includes('--refill')) {
     ['measure.json', '测量值目录'],
     ['menu-tree-v3.json', '菜单树 v3'],
     ['models-catalog.json', '车型/变体目录（含 models/ 子路径）'],
-    ['module-family.json', '模块族'],
     ['special-function-map.json', '特殊功能映射'],
   ]);
   const VIA_CATALOG = Object.freeze([

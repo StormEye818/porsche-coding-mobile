@@ -208,7 +208,7 @@ export function pickModelByName(models, nameText) {
 
 // ═══════════════════════════════════════════════════════════════════════
 // ★ 2026-11-09 车辆证据→数据家族/变体选择层（真车二连败修复，规则级禁特判）
-//   证据优先级（任务口径）：① 识别串 ② 件号 ③ 协议族 KWP/UDS 兜底。
+//   无 DSN 规则记录的模块才使用：① 识别串 ② 件号兼容证据。
 //   识别串注册表 = data/ident-registry.json（DSN.BIN 挖掘：模块索引@105358 →
 //   模块记录[SID/ID 身份记录] → 变体表 → 变体识别串集；DME 族身份记录=1A 9F，
 //   与真车日志 `7E8 06 5A 9F 50 32 30 30`「P200」逐字互证）。
@@ -247,8 +247,6 @@ export function looksLikePartNumber(text) {
  *   partNo        1A 84 件号（优先 token）
  *   registry      data/ident-registry.json
  *   byPart        ecu-part-map.json 的 byPart
- *   moduleFamily  data/module-family.json（模块记录 SID 统计 {kwp,uds}）
- *   observedFamily  实测协议族 'kwp' | 'uds' | null（识别/会话流证据）
  * @returns {{mod:string, variant:string|null, how:string, evidence:string[]}}
  */
 export function pickFamilyByEvidence(entries, ev = {}) {
@@ -257,7 +255,6 @@ export function pickFamilyByEvidence(entries, ev = {}) {
   const reg = ev.registry || {};
   const identToVariant = reg.identToVariant || {};
   const byPart = ev.byPart || {};
-  const moduleFamily = ev.moduleFamily || null;
   let pool = entries.slice();
 
   // ① 识别串（DSN.BIN 注册表，名字注册表 strcmp 同构：精确键查找）
@@ -289,20 +286,6 @@ export function pickFamilyByEvidence(entries, ev = {}) {
       pool = narrowed;
       partHits = hits;
       break;
-    }
-  }
-
-  // ③ 协议族兜底（模块记录 SID 统计 vs 实测协议族）
-  if (pool.length > 1 && moduleFamily && ev.observedFamily) {
-    const dom = (m) => {
-      const st = moduleFamily[m];
-      if (!st) return null;
-      return st.kwp > st.uds ? 'kwp' : st.uds > st.kwp ? 'uds' : null;
-    };
-    const narrowed = pool.filter((e) => dom(e.mod) === ev.observedFamily);
-    if (narrowed.length && narrowed.length < pool.length) {
-      evidence.push(`协议族 ${ev.observedFamily} 兜底 → ${narrowed.map((e) => e.mod).join('/')}`);
-      pool = narrowed;
     }
   }
 

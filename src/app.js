@@ -106,25 +106,6 @@ function bindPlanFor(sysId) {
  */
 
 /**
- * 模块记录家族统计（data/module-family.json）。
- *
- * ⚠️ 2026-11-10：此前三处各自内联加载，且 `familyFor()` 在**加载之前**就被调用 →
- *    首次进模块时 family 恒为 null，UDS 模块被当成「族未证」走 KWP 会话流（不发 10 03）。
- *    统一成一个限时加载器，并在定族之前显式 await。
- */
-async function ensureModuleFamily() {
-  if (moduleFamily !== undefined) return moduleFamily;
-  try {
-    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    const timer = ctl ? setTimeout(() => ctl.abort(), 1500) : null;
-    const r = await fetch('data/module-family.json', ctl ? { signal: ctl.signal } : {});
-    if (timer) clearTimeout(timer);
-    moduleFamily = r.ok ? await r.json() : null;
-  } catch { moduleFamily = null; }
-  return moduleFamily;
-}
-
-/**
  * 连接期 live map（ARCH §9 T03 / E-01·E-05·E-07·E-19·E-20）。
  *
  * ★ 已删除 D 级「0x700–0x7FF 每地址 1 帧全段枚举」。现在候选行只来自
@@ -261,7 +242,6 @@ async function ensureLiveMap(vin, menuModules) {
   liveMap = await sweepAndMap(vin, menuModules);
   return liveMap;
 }
-let moduleFamily = undefined;   // 模块记录家族统计（data/module-family.json，通用规则信号②）
 // ★ 2026-11-05：零件号→(模块,变体) 会话库映射（参考诊断仪 同款变体落定，懒加载）。
 let ecuPartMap = undefined;
 async function ensureEcuPartMap() {
@@ -466,7 +446,7 @@ function ecuAddrFromTable(label, sys) {
  * 探测顺序：先试标准 OBD 范围（7E0-7E7），再试保时捷扩展范围（700-7EF）。
  * 返回 {tx, rx} 或 null。
  */
-// ★ 2026-11-05 终审①：EXT_ADDRS 手工地址表退役 —— 候选序=表行序（cands/candsAux）+探测族序。
+// ★ 2026-11-05 终审①：EXT_ADDRS 手工地址表退役 —— 候选序只取绑定表原始行序。
 
 /**
  * 候选地址的发现帧 —— **每候选 1 帧**，与 原厂 `DriveLinksMode_1001` 一致。
@@ -1333,7 +1313,6 @@ $('btnDoctor').onclick = async () => {;
     elm = doctor.elm;
     if (elm) {
       coder = new Coder(elm, { tx: 0x7E0, rx: 0x7E8, ecuName: 'DME' });
-      coder.identityBootstrap = doctor.identityBootstrap || null;
       coder.onProgress = (m) => log(m, 'info');
       // ★ 2026-11-05：seed/key 在**进模块时**按模块解析（mode 表→名字分发，参考诊断仪 同款），
       //   连接阶段只放 DME 预置，解析不到不做拒写宣称（此前那句「写入会被拒绝」是误报）。
@@ -1522,18 +1501,8 @@ async function autoSearch(opts = {}) {
     return;
   }
   try {
-    // 自动搜索复用参考诊断仪的 DME 原厂进模块序列，不再先发自创协议探测。
-    const bootstrap = coder.identityBootstrap;
-    if (bootstrap && Number.isInteger(bootstrap.tx) && Number.isInteger(bootstrap.rx)) {
-      await coder.setAddress(bootstrap.tx, bootstrap.rx, 'DME', { family: null });
-    } else {
-      if (coder.hasModuleAddress && !simMode) {
-        toast('warn', '请先重新连接自检', '当前没有保存的身份读取地址，不能沿用其它 ECU 的地址读 VIN');
-        return;
-      }
-      // fresh 默认候选仅是适配层起点，不是“原厂固定 DME”规则。
-      await coder.address();
-    }
+    // 自动搜索固定回到已知 DME 物理地址，随后执行 DME 原厂进模块序列。
+    await coder.setAddress(0x7E0, 0x7E8, 'DME', { family: null });
     coder.setOemContext('0x0e01', coder.tx);
     await coder.enterSession(undefined, { family: null, oemSequence: true });
     const idn = await coder.readVehicleIdentity(null);
@@ -3346,9 +3315,7 @@ async function enterSystem(sys) {
   if (!entries.length) {
     log(`  ${sys.label} 没有可加载的模块数据`, 'warn');
   }
-  // 已有用户/自动选择 → 只认这个模块；否则按车辆证据分派（★ 2026-11-09 选择层，
-  // RE-TRACEABILITY-20261109.md）：①识别串（DSN.BIN 注册表）②件号（JOB.BIN 会话库）
-  // ③协议族 KWP/UDS 兜底 —— 家族选错则记录 SID 族错（22 00xx 全灭事故根因），此层优先。
+  // 已有用户/自动选择 → 只认这个模块；DSN 无规则记录时才按名字串、件号兼容选择。
   let active = entries.find((e) => state.selectedVariant[e.mod]) || null;
   let identityRuleScoped = false;
   if (!active && entries.length) {
