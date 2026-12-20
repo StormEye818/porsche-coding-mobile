@@ -4,8 +4,9 @@
 
 2026-12-19：统一 `ProtocolResolver`、作用域缓存、精确正响应匹配、一次流控地址对回落、
 只读命令白名单和 `unknown_family` 失败关闭已实现并通过自动门禁。2026-12-20 已补齐
-KWP 与 UDS 两类 ECU 的现场只读证据，自动与实车验收完成，等待 GitHub 状态关闭；完整
-现场记录见 [`2026-12-20-981-protocol-identity-accept.md`](./2026-12-20-981-protocol-identity-accept.md)。
+KWP 与 UDS 两类 ECU 的现场只读证据，但 431 原始对拍发现固定 `1A9F/22F1A2` 预探测不能
+覆盖全部模块配方，因此 #20 保持 open；完整现场记录见
+[`2026-12-20-981-protocol-identity-accept.md`](./2026-12-20-981-protocol-identity-accept.md)。
 
 ## 自动矩阵证据
 
