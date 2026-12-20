@@ -3574,6 +3574,8 @@ async function enterSystem(sys) {
         platform: platformForModel(currentModel),
         modules: entries.map((entry) => entry.mod),
         responses: positiveBodiesByCmd,
+        observedFamily: enterFamily,
+        moduleFamily,
       })
       : { status: 'metadata-error', reason: 'rules-unavailable', hasHashRules: true, matches: [] };
     if (outcome.hasHashRules) {

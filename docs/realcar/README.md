@@ -18,6 +18,8 @@
 | `docs/realcar/2026-12-15-981-issue3-ignition-retest.txt` | 实车原始日志 | 点火 ON 后重进 BCM_hinten，失败块与熄火状态逐块一致 |
 | `docs/realcar/2026-12-18-981-issue13-14-accept.md` | issue #13/#14 实车验收 | 981 ECM/DME 进入走 KWP `1A9F → 5A9F「P200」`，未发 `22F1A2`，读取 45/45（#14 通过）；EPS 候选 `0x0712/0x077C` 入口通过但变体裁决未识别（#13 保持 open）；全程无写类 SID |
 | `docs/realcar/2026-12-18-981-issue13-14-readonly.txt` | 实车业务日志 | trace=6710cedd，180 行 `[PC]` 业务日志（`>>` 仅 10/1A/21/22/3E） |
+| `docs/realcar/2026-12-20-981-protocol-identity-accept.md` | issue #5/#13/#20 实车验收 | DME KWP 与 PASM UDS 在线定族；EPS `EPS_A2_3` 15/15、DME `SDI9_1_981_3_4L_EU5` 45/45、PASM `PASM_9x1_a2_1` 8/8；全程无写类 SID |
+| `docs/realcar/2026-12-20-981-realcar-protocol.txt` | 实车业务日志 | trace=5b4aa148/0bfe5476，338 行 `[PC]` 业务日志，覆盖 BCM/EPS/DME/PASM |
 | `docs/realcar/2026-12-18-981-issue15-16-accept.md` | issue #15/#16 实车验收 | 981 BCM_hinten 规则编码扰流器参数块只读复核：默认物理值/单位/TEXTTABLE 标签正确；未改动批量写入、下拉往返、触碰后写闸门三项通过；日志无写类 SID |
 | `docs/realcar/2026-12-18-981-issue15-16-readonly.txt` | 实车业务日志 | trace=3156adae，219 行 `[PC]` 业务日志（`>>` 仅 10/1A/21/22/3E） |
 | `docs/realcar/2026-12-17-981-BCM_vorne-coding-backup.json` | 实车备份 | BCM_vorne 编码块 22/25 备份成功（22 份，365 字节）；0x060A 为 NRC 0x22，0x0550/0x0551 为 NRC 0x33，全程只读 |

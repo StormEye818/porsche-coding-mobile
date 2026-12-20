@@ -212,6 +212,7 @@ const evaluateEps = (responses, modules = EPS_SCOPE) => evaluateIdentityRules({
   responses,
 });
 
+const MODULE_FAMILY = readJson('data/module-family.json');
 const epsMatch = evaluateEps(epsResponses('000005', 0x40));
 ok('981 EPS 实车三帧唯一命中 Steering_Control_Unit/EPS_A2_3',
   epsMatch.status === 'matched'
@@ -255,6 +256,43 @@ const epsWrongScope = evaluateEps(epsResponses('000005', 0x40), ['BCM_hinten']);
 ok('000005 仅在目标模块作用域内裁决，不串到 BCM',
   epsWrongScope.status !== 'matched' || !/^EPS_/.test(String(epsWrongScope.variant || '')),
   JSON.stringify({ status: epsWrongScope.status, variant: epsWrongScope.variant }));
+
+const dmeScope = [
+  'BV_ECM_UDS', 'BV_EnginContrModul1UDS', 'DME_BDE_Continental', 'MED17_1_11',
+];
+const dmeRules = evaluateIdentityRules({
+  rules: RULES,
+  platform: '9X1',
+  modules: dmeScope,
+  responses: { '1A9F': [0x5A, 0x9F, 0x50, 0x32, 0x30, 0x30] },
+  observedFamily: 'kwp',
+  moduleFamily: MODULE_FAMILY,
+});
+ok('981 DME 在线 KWP 后只评估 KWP 兼容候选，不被 UDS 候选缺失响应阻断',
+  dmeRules.status === 'not-applicable' && dmeRules.hasHashRules === false
+    && !dmeRules.missingResponses?.length,
+  JSON.stringify({ status: dmeRules.status, reason: dmeRules.reason }));
+
+const pasmOutcome = evaluateIdentityRules({
+  rules: RULES,
+  platform: '9X1',
+  modules: ['PASM_PADM'],
+  responses: {
+    '22F19E': udsBody(0xF19E, 'PASM\0'),
+    '22F1A2': udsBody(0xF1A2, '000003'),
+    '22F1DF': [0x62, 0xF1, 0xDF, 0x40],
+  },
+});
+ok('981 PASM 实车变长身份串 PASM 可按 MinMax/ZERO 规则命中',
+  pasmOutcome.status === 'matched'
+    && pasmOutcome.module === 'PASM_PADM'
+    && pasmOutcome.variant === 'PASM_9x1_a2_1',
+  JSON.stringify({
+    status: pasmOutcome.status,
+    reason: pasmOutcome.reason,
+    module: pasmOutcome.module,
+    variant: pasmOutcome.variant,
+  }));
 
 /* ── 5. Metadata errors, ambiguity, zero match ─────────────────────────── */
 const baseFormula = {
@@ -457,6 +495,9 @@ ok('app fetch data/ident-rules.json',
   /fetch\(\s*['"]data\/ident-rules\.json['"]\s*\)/.test(APP_SRC));
 ok('app 调用模块作用域身份规则裁决',
   /evaluateIdentityRules\s*\(/.test(APP_SRC));
+ok('app 把在线协议族与模块记录统计传入身份规则作用域',
+  /observedFamily:\s*enterFamily/.test(APP_SRC)
+    && /moduleFamily/.test(APP_SRC));
 ok('app 已移除无证据 entries[0] 兜底',
   !/active\s*=\s*recognized\[0\]\s*\|\|\s*entries\[0\]\s*\|\|\s*null/.test(APP_SRC));
 ok('sync 将 ident-rules.json 登记为 app 直接 fetch 数据',

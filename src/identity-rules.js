@@ -163,10 +163,35 @@ export function decodeSelectorValue(selector, responseBody, formula) {
   if (echoed !== expectedEcho) {
     return { ok: false, reason: 'response-echo-mismatch' };
   }
+  let effectiveFormula = formula;
+  const storageType = String(
+    formula.baseDataType || formula.fields?.BaseDataType || '',
+  ).trim().toUpperCase();
+  if (/STRING$/.test(storageType)
+      && (formula.lengthInfo || formula.minLength != null || formula.maxLength != null
+        || formula.termination)) {
+    const tail = body.slice(1 + byteOffset);
+    const termination = String(formula.termination || '').trim().toUpperCase();
+    const zeroAt = termination === 'ZERO' ? tail.indexOf(0) : -1;
+    const rawLength = zeroAt >= 0 ? zeroAt + 1 : tail.length;
+    const minLength = Number.isFinite(Number(formula.minLength))
+      ? Number(formula.minLength) : null;
+    const maxLength = Number.isFinite(Number(formula.maxLength))
+      ? Number(formula.maxLength) : null;
+    const length = maxLength == null ? rawLength : Math.min(rawLength, maxLength);
+    if (!length || (minLength != null && length < minLength)) {
+      return { ok: false, reason: 'field-out-of-response' };
+    }
+    effectiveFormula = {
+      ...formula,
+      bitLength: length * 8,
+      effectiveBitLength: length * 8,
+    };
+  }
   const decoded = decodePhysical(body.slice(1), {
     byte: byteOffset,
     bit: bitOffset,
-    formulaDef: formula,
+    formulaDef: effectiveFormula,
   });
   if (!decoded.ok) {
     return { ok: false, reason: decoded.reason || 'selector-decode-failed' };
@@ -179,17 +204,36 @@ export function decodeSelectorValue(selector, responseBody, formula) {
   };
 }
 
+function moduleCompatibleWithObservedFamily(module, observedFamily, moduleFamily) {
+  if (observedFamily !== 'kwp' && observedFamily !== 'uds') return true;
+  const stat = moduleFamily?.[module];
+  if (!stat) return true;
+  const kwp = Number(stat.kwp) || 0;
+  const uds = Number(stat.uds) || 0;
+  if (!kwp && !uds) return true;
+  return observedFamily === 'kwp' ? kwp > 0 : uds > 0;
+}
+
 /**
  * Evaluate all target modules in the current platform. When no scoped rule
  * contains `#`, the result is `not-applicable` so the legacy simple-token path
  * remains available. Once a `#` rule exists, any incomplete evidence fails
  * closed and prevents that fallback.
  */
-export function evaluateIdentityRules({ rules, platform, modules, responses } = {}) {
+export function evaluateIdentityRules({
+  rules,
+  platform,
+  modules,
+  responses,
+  observedFamily = null,
+  moduleFamily = null,
+} = {}) {
   if (!rules || typeof rules !== 'object' || !Array.isArray(modules)) {
     return metadataError('rules-unavailable');
   }
-  const scoped = identityRuleRecords(rules, platform, modules);
+  const scopedModules = modules.filter((module) =>
+    moduleCompatibleWithObservedFamily(module, observedFamily, moduleFamily));
+  const scoped = identityRuleRecords(rules, platform, scopedModules);
   if (!scoped.length) {
     return {
       status: 'not-applicable',
