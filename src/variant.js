@@ -208,7 +208,7 @@ export function pickModelByName(models, nameText) {
 
 // ═══════════════════════════════════════════════════════════════════════
 // ★ 2026-11-09 车辆证据→数据家族/变体选择层（真车二连败修复，规则级禁特判）
-//   证据优先级（任务口径）：① 识别串 ② 件号 ③ 协议族 KWP/UDS 兜底。
+//   无 DSN 规则记录的模块才使用：① 识别串 ② 件号兼容证据。
 //   识别串注册表 = data/ident-registry.json（DSN.BIN 挖掘：模块索引@105358 →
 //   模块记录[SID/ID 身份记录] → 变体表 → 变体识别串集；DME 族身份记录=1A 9F，
 //   与真车日志 `7E8 06 5A 9F 50 32 30 30`「P200」逐字互证）。
@@ -247,8 +247,6 @@ export function looksLikePartNumber(text) {
  *   partNo        1A 84 件号（优先 token）
  *   registry      data/ident-registry.json
  *   byPart        ecu-part-map.json 的 byPart
- *   moduleFamily  data/module-family.json（模块记录 SID 统计 {kwp,uds}）
- *   observedFamily  实测协议族 'kwp' | 'uds' | null（识别/会话流证据）
  * @returns {{mod:string, variant:string|null, how:string, evidence:string[]}}
  */
 export function pickFamilyByEvidence(entries, ev = {}) {
@@ -257,7 +255,6 @@ export function pickFamilyByEvidence(entries, ev = {}) {
   const reg = ev.registry || {};
   const identToVariant = reg.identToVariant || {};
   const byPart = ev.byPart || {};
-  const moduleFamily = ev.moduleFamily || null;
   let pool = entries.slice();
 
   // ① 识别串（DSN.BIN 注册表，名字注册表 strcmp 同构：精确键查找）
@@ -276,7 +273,7 @@ export function pickFamilyByEvidence(entries, ev = {}) {
   }
 
   // ② 件号（JOB.BIN 会话库，memcmp 全等）
-  let partHit = null;
+  let partHits = null;
   const pnTokens = [...(ev.partNo ? [ev.partNo] : []), ...(ev.partTokens || [])]
     .map((t) => String(t || '')).filter(Boolean);
   for (const pn of pnTokens) {
@@ -287,38 +284,46 @@ export function pickFamilyByEvidence(entries, ev = {}) {
     if (narrowed.length) {
       evidence.push(`件号「${pn}」→ ${narrowed.map((e) => e.mod).join('/')}`);
       pool = narrowed;
-      partHit = hits.find((h) => h.module === pool[0].mod) || hits[0];
+      partHits = hits;
       break;
     }
   }
 
-  // ③ 协议族兜底（模块记录 SID 统计 vs 实测协议族）
-  if (pool.length > 1 && moduleFamily && ev.observedFamily) {
-    const dom = (m) => {
-      const st = moduleFamily[m];
-      if (!st) return null;
-      return st.kwp > st.uds ? 'kwp' : st.uds > st.kwp ? 'uds' : null;
+  if (pool.length !== 1) {
+    return {
+      mod: '',
+      variant: null,
+      how: `家族未决（候选 ${pool.map((e) => e.mod).join('/')}；无唯一证据，不取首候选）`,
+      evidence,
     };
-    const narrowed = pool.filter((e) => dom(e.mod) === ev.observedFamily);
-    if (narrowed.length && narrowed.length < pool.length) {
-      evidence.push(`协议族 ${ev.observedFamily} 兜底 → ${narrowed.map((e) => e.mod).join('/')}`);
-      pool = narrowed;
+  }
+  const chosen = pool[0];
+  // 变体：识别串注册表 > 件号表 > null（调用方回落 autoPickVariant）。
+  // 同一模块内仍必须唯一；多条候选只保留未决，不按数组顺序猜。
+  let variant = null;
+  let how = '';
+  const names = (chosen?.mi?.variants || []).map((v) => v.name || String(v.file || '').replace(/\.json$/i, ''));
+  const identVariants = [...new Set((identHits || [])
+    .filter((h) => h.module === chosen.mod && names.includes(h.variant))
+    .map((h) => h.variant))];
+  if (identVariants.length === 1) {
+    variant = identVariants[0];
+    how = `识别串注册表（DSN.BIN）→ ${variant}`;
+  } else if (identVariants.length > 1) {
+    how = `识别串注册表多候选未决（${identVariants.join(' / ')}）`;
+  } else {
+    const partVariants = [...new Set((partHits || [])
+      .filter((h) => h.module === chosen.mod
+        && names.includes(String(h.variant || '').split(',')[0]))
+      .map((h) => String(h.variant).split(',')[0]))];
+    if (partVariants.length === 1) {
+      variant = partVariants[0];
+      how = `件号表（JOB.BIN）→ ${variant}`;
+    } else if (partVariants.length > 1) {
+      how = `件号表多候选未决（${partVariants.join(' / ')}）`;
     }
   }
-
-  const chosen = pool[0];
-  // 变体：识别串注册表 > 件号表 > null（调用方回落 autoPickVariant）
-  let variant = null, how = '';
-  const names = (chosen?.mi?.variants || []).map((v) => v.name || String(v.file || '').replace(/\.json$/i, ''));
-  const identVariant = (identHits || []).find((h) => h.module === chosen.mod && names.includes(h.variant)) || null;
-  if (identVariant) {
-    variant = identVariant.variant;
-    how = `识别串注册表（DSN.BIN）→ ${variant}`;
-  } else if (partHit && partHit.module === chosen.mod && names.includes(partHit.variant)) {
-    variant = String(partHit.variant).split(',')[0];
-    how = `件号表（JOB.BIN）→ ${variant}`;
-  }
-  const steps = evidence.length ? evidence.join('；') : '无识别串/件号命中，取首候选';
+  const steps = evidence.length ? evidence.join('；') : '单一候选模块';
   return {
     mod: chosen.mod,
     variant,

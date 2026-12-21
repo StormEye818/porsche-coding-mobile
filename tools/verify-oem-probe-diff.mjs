@@ -121,17 +121,16 @@ const famEntries = familyDefaultEntries();
     out = execFileSync(process.execPath, ['-e',
       `const s=require('fs').readFileSync('src/app.js','utf8');`
       + `const i=s.indexOf('function probeChainFor');const b=s.slice(i,i+320);`
-      + `const kwp=(b.match(/family === 'kwp'\\) return \\[([^\\]]+)\\]/)||[])[1]||'';`
-      + `const uds=(b.match(/return \\['([0-9A-Fa-f]+)'\\];\\s*\\/\\/ UDS/)||[])[1]||'';`
-      + `process.stdout.write(JSON.stringify({kwp:(kwp.match(/'([^']+)'/)||[])[1]||'',uds:uds}));`,
+      + `const frame=(b.match(/return \\['([0-9A-Fa-f]+)'\\]/)||[])[1]||'';`
+      + `process.stdout.write(JSON.stringify({frame}));`,
     ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  } catch (e) { out = '{"kwp":"","uds":""}'; }
-  const got = JSON.parse(out || '{"kwp":"","uds":""}');
-  const expect = { kwp: '1A9F', uds: '221409' };
+  } catch (e) { out = '{"frame":""}'; }
+  const got = JSON.parse(out || '{"frame":""}');
+  const expect = { frame: '221409' };
   const diff = Object.keys(expect).filter((k) => got[k] !== expect[k]);
-  ok('OEM_DIFF_PROBE_PHASE_2A 探针阶段 probeChainFor vs 原厂 0xFF001409 / 补帧 0x1102 diff=空',
+  ok('OEM_DIFF_PROBE_PHASE_2A 地址发现 probeChainFor 固定原厂 0xFF001409，不再按协议族分叉',
     diff.length === 0 && comm.probePhase.framesPerCandidate === 1
-      && comm.probePhase.uds === '221409' && comm.probePhase.kwp === '1A9F'
+      && comm.probePhase.uds === '221409'
       && comm.probePhase.requestKey === '0xFF001409',
     `实跑=${JSON.stringify(got)} 期望=${JSON.stringify(expect)} diff=${JSON.stringify(diff)} 每候选帧数=${comm.probePhase.framesPerCandidate}`);
 }

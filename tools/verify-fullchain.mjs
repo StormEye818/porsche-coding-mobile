@@ -238,7 +238,8 @@ console.log('\n[3] 写流程卡点与对齐闸门');
     /writeProfileFromAlignment\(sys, model, addr, family\)/.test(app)
     && /from '\.\/write-alignment\.js'/.test(app));
   ok('进模块启用原厂序列模式（全链路入口）',
-    /enterSession\(undefined, \{ family: enterFamily, oemSequence: true \}\)/.test(app));
+    /setOemContext\(oemSid, coder\.tx\)/.test(app)
+      && /enterSession\(undefined, \{ family: null, oemSequence: true \}\)/.test(app));
 }
 
 // 证据完备度量化：闸门放行继承原厂流程的实车验证，但每环仍要有包内证据。

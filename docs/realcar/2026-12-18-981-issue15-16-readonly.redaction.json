@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "targetFile": "docs/realcar/2026-12-18-981-issue15-16-readonly.txt",
+  "redacted": true,
+  "ruleId": "VIN_MID10_ASCII_STAR_V1",
+  "replacement": {
+    "vinByteIndices": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "textByte": 42,
+    "canFrameByte": 42
+  },
+  "originalSha256": "e5c7fa51ed720c22ce0fbc16ba4f52ea265fda03aafb9f5bfdf65799fb97648c",
+  "redactedSha256": "c43c1c39918895d47599f3ef11ad8800cd14c7da58e0a7d23b6bc3642aa5a11f"
+}

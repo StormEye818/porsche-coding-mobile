@@ -294,8 +294,49 @@ function inverseLinear(desc, physical) {
   return Number.isFinite(x) ? x : null;
 }
 
+function formulaMaps(formula) {
+  const maps = Array.isArray(formula?.maps) ? formula.maps : [];
+  const ic = Array.isArray(formula?.ic) ? formula.ic : [];
+  return [...maps, ...ic];
+}
+
+function mapLabel(hit) {
+  return String(hit?.label ?? hit?.textId);
+}
+
+function texttableBounds(m) {
+  const loRaw = Array.isArray(m) ? m[0] : m?.lower;
+  const hiRaw = Array.isArray(m) ? m[1] : m?.upper;
+  if (loRaw == null || hiRaw == null) return null;
+  try {
+    return {
+      lower: BigInt(String(loRaw)),
+      upper: BigInt(String(hiRaw)),
+      label: Array.isArray(m) ? String(m[3] ?? m[2]) : mapLabel(m),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function texttableHasConflict(formula) {
+  const maps = formulaMaps(formula).map(texttableBounds).filter(Boolean)
+    .sort((a, b) => (a.lower < b.lower ? -1 : a.lower > b.lower ? 1 : 0));
+  for (let i = 1; i < maps.length; i += 1) {
+    const current = maps[i];
+    for (let j = i - 1; j >= 0; j -= 1) {
+      const previous = maps[j];
+      if (previous.upper < current.lower) break;
+      if (current.upper >= previous.lower && current.label !== previous.label) return true;
+    }
+  }
+  return false;
+}
+
 function findMap(formula, raw) {
-  const maps = Array.isArray(formula.maps) ? formula.maps : [];
+  const maps = formulaMaps(formula);
+  if (texttableHasConflict(formula)) return { conflict: true };
+  let matched = null;
   let n;
   try {
     n = typeof raw === 'bigint' ? raw : BigInt(raw);
@@ -315,15 +356,19 @@ function findMap(formula, raw) {
       continue;
     }
     if (n >= lo && n <= hi) {
-      return {
+      const hit = {
         lower: lo,
         upper: hi,
         textId: Array.isArray(m) ? m[2] : (m?.textId ?? m?.label),
         label: Array.isArray(m) ? (m[3] ?? m[2]) : (m?.label ?? m?.textId),
       };
+      if (matched && mapLabel(matched) !== mapLabel(hit)) {
+        return { conflict: true, lower: lo, upper: hi };
+      }
+      if (!matched) matched = hit;
     }
   }
-  return null;
+  return matched;
 }
 
 function findSegment(segments, x) {
@@ -368,6 +413,7 @@ function decodePhysicalNumber(desc, formula, x, raw, width, storageType, resultT
   if (kind === 'TEXTTABLE') {
     const hit = findMap(formula, x);
     if (!hit) return { ok: false, rawOnly: true, reason: 'texttable-unmapped' };
+    if (hit.conflict) return { ok: false, rawOnly: true, reason: 'texttable-map-conflict' };
     const label = String(hit.label ?? hit.textId);
     return { ok: true, value: label, display: label };
   }
@@ -415,6 +461,12 @@ function decodeTextValue(layout, desc, formula, width, storageType, highLow) {
       if (!hit) {
         return {
           ok: false, rawOnly: true, reason: 'texttable-unmapped',
+          rawBytes: wire, rawValue: wire, display: hexBytes(wire),
+        };
+      }
+      if (hit.conflict) {
+        return {
+          ok: false, rawOnly: true, reason: 'texttable-map-conflict',
           rawBytes: wire, rawValue: wire, display: hexBytes(wire),
         };
       }
@@ -661,7 +713,7 @@ function encodeTextField(physical, desc, formula, width, storageType, highLow) {
   if (storageType === 'A_BYTEFIELD') {
     const kind = kindOf(desc, formula);
     if (kind === 'TEXTTABLE') {
-      const maps = Array.isArray(formula.maps) ? formula.maps : [];
+      const maps = formulaMaps(formula);
       const wanted = String(physical);
       const numeric = /^\d+$/.test(wanted) ? Number(wanted) : null;
       const hit = maps.find((m) => {
@@ -732,7 +784,7 @@ function inverseForFormula(desc, formula, physical) {
   if (kind === 'TEXTTABLE') {
     const wanted = String(physical);
     const numeric = /^-?\d+$/.test(wanted) ? BigInt(wanted) : null;
-    const maps = Array.isArray(formula.maps) ? formula.maps : [];
+    const maps = formulaMaps(formula);
     const hits = [];
     for (const m of maps) {
       const label = String(m?.label ?? m?.textId);
@@ -784,6 +836,9 @@ export function encodePhysicalValue(physical, desc) {
   if (blocked) return { ok: false, reason: blocked };
   if (!SUPPORTED_KINDS.has(kind)) {
     return { ok: false, reason: kind ? `formula-kind-${kind}` : 'formula-missing' };
+  }
+  if (kind === 'TEXTTABLE' && texttableHasConflict(formula)) {
+    return { ok: false, reason: 'texttable-map-conflict' };
   }
   if (TEXT_TYPES.has(storageType)) {
     if (width % 8) return { ok: false, reason: 'text-field-not-byte-aligned' };

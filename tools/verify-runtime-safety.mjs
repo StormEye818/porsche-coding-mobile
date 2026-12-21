@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 真实运行时安全回归：只调用生产 Coder/数据，不用旧的 bindDirect 假设。
- * 覆盖 fresh 定族、VIN 同串车名清理、错 CAN ID、默认只读、跨 ECU 恢复和混合 n。
+ * 覆盖原厂配方接线、VIN 同串车名清理、默认只读、跨 ECU 恢复和混合 n。
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -49,33 +49,6 @@ const fakeElm = (responses, { mock = true } = {}) => {
 const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
   tx: 0x7e0, rx: 0x7e8, ecuName: 'DME', verbose: false,
 });
-
-// fresh KWP：1A90 的正响应必须能定族并保留 VIN。
-{
-  const c = coderFor({ '1A90': isoTp('7E8', `5A 90 ${vinHex}`) });
-  const r = await c.detectIdentityFamily();
-  ok('fresh KWP 由 5A90 定族并读取 VIN', r.family === 'kwp' && r.vin === vin, r.vinSrc);
-}
-
-// fresh UDS：KWP 失败后，必须严格按 1003→22F190 定族。
-{
-  const c = coderFor({
-    '1A90': '7E8 03 7F 1A 11',
-    '1003': '7E8 02 50 03',
-    '22F190': isoTp('7E8', `62 F1 90 ${vinHex}`),
-  });
-  const r = await c.detectIdentityFamily();
-  ok('fresh UDS 由 5003+62F190 定族', r.family === 'uds' && r.vin === vin);
-  ok('fresh UDS 探测顺序为 1A90→1003→22F190',
-    c.elm.calls.join(',') === '1A90,1003,22F190', c.elm.calls.join(','));
-}
-
-// 错 CAN ID 即使内容像 VIN，也不能定族。
-{
-  const c = coderFor({ '1A90': isoTp('7E9', `5A 90 ${vinHex}`) }, { mock: false });
-  const r = await c.detectIdentityFamily();
-  ok('错 CAN ID 不得定族', r.family === null && !r.vin);
-}
 
 // preflight 已读 VIN 时，不重复发 VIN 请求；221102 同串 VIN 不得当车名。
 {
@@ -273,6 +246,26 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
   await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /已声明支持的宽度/);
   ok('声明 provider 遇 3 字节 seed → 闸门提前拒发 key',
     !c.elm.calls.some((x) => /^270A/i.test(x)));
+}
+
+// 自动搜索与模块进入必须共用 431 原厂序列结构。
+{
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const autoAt = app.indexOf('async function autoSearch');
+  const autoEnd = app.indexOf('\n}\n', autoAt);
+  const autoBody = autoAt >= 0 ? app.slice(autoAt, autoEnd) : '';
+  const enterAt = app.indexOf('async function enterSystem');
+  const enterEnd = app.indexOf('\n}\n', enterAt);
+  const enterBody = enterAt >= 0 ? app.slice(enterAt, enterEnd) : '';
+  ok('autoSearch 使用 DME 原厂序列，不再依赖协议 resolver',
+    /setOemContext\('0x0e01'/.test(autoBody)
+      && /enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(autoBody)
+      && !/getProtocolResolver|readModuleIdentity|detectIdentityFamily|identityBootstrap/.test(autoBody)
+      && /setAddress\(0x7E0,\s*0x7E8,\s*'DME'/.test(autoBody));
+  ok('enterSystem 直接执行原厂序列，不再前置定族',
+    /setOemContext\(oemSid/.test(enterBody)
+      && /enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(enterBody)
+      && !/getProtocolResolver|readModuleIdentity|protocolHints/.test(enterBody));
 }
 
 console.log(`\n===== 运行时安全回归：${pass} 通过 / 0 失败 =====`);

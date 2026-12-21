@@ -164,7 +164,7 @@ console.log('\n[3] Coder address / session');
       // ★ 模式 1 物理流控只对 STN/OBDLink 下发（2026-12-10 适配器门控，STI 探型号）。
       //   本段要验的是「模式 1 生效时 ATFCSH 用模块地址」，所以 mock 必须报 STN 型号；
       //   只回 OK 会被门控正确判为非 STN（山寨固件对任何命令都回 OK）。
-      //   非 STN 走模式 0 的路径由 tools/verify-module-identity-read.mjs 专门断言。
+      //   非 STN 走模式 0 的路径由 tools/verify-isotp-truncation.mjs 专门断言。
       p.emit(/^STI/.test(last) ? 'STN1170 v5.6.2\r>' : 'OK\r>');
     }
   }, 5);
@@ -518,10 +518,9 @@ console.log('\n[7] 非 ASAP1A seed/key —— 真值对拍 真值');
     //   补帧 22 11 02 只发生在 n=0 链路绑定失败。已删除 2026-11-10 的多帧族链自创扩展。
     ok('A8 已撤回（不再按 blockKey 猜探针帧）',
        !/PROBE_CMDS_BY_BLOCKKEY/.test(app) && !/probeCmdsForEntry/.test(app));
-    ok('族探针链 = 原厂单帧（UDS/KWP 每候选 1 帧）',
-       /function probeChainFor/.test(app)
-       && /family === 'kwp'\) return \['1A9F'\]/.test(app)
-       && /return \['221409'\]/.test(app));
+    ok('地址发现固定为原厂单帧 221409（不再按协议族分叉）',
+       /function probeChainFor\(\)\s*\{\s*return \['221409'\];/.test(app)
+       && !/family === 'kwp'\) return \['1A9F'\]/.test(app));
     // 2026-11-10：flags 解析 / 表头裁剪两个函数**从未接线**（死代码），已删除。
     // 断言改为「确实删掉且不留假对齐」——不再要求源码里存在这两个名字。
     ok('探测 flags/裁剪死代码已退休（未接线 → 删除，不冒充已对齐）',

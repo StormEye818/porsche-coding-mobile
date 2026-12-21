@@ -26,6 +26,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { MockAdapter } from '../src/mock-adapter.js';
+import { Elm327 } from '../src/elm327.js';
+import { Coder } from '../src/coder.js';
+import { OEM_ENTER_SEQS, oemEnterSequences, selectOemSequence } from '../src/oem-enter-frames.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const TRUTH = path.join(ROOT, 'data', 'oem-enter-431-truth.json');
@@ -148,6 +152,72 @@ if (s1075 && s1075.length === 3) {
 ok('换键常量 = DC686538', truth.meta.xor_key_ctx_0x87 === 'DC686538', truth.meta.xor_key_ctx_0x87);
 ok('body 结构口径 = [flag][len][SID+payload]',
   truth.meta.body_layout === '[flag][len][SID+payload]', truth.meta.body_layout);
+
+// ---------- 运行时按原厂序列直接进入，序列前后零额外身份帧 ----------
+emit('--- 运行时原厂序列 ---');
+const runtimeFrames = (adapter) => adapter.txLog
+  .filter((frame) => !/^(AT|ST)/.test(String(frame)))
+  .map((frame) => String(frame).toUpperCase());
+const runtimeCoder = (tx, rx, replay = []) => {
+  const adapter = new MockAdapter({ latencyMs: 0, replay });
+  const elm = new Elm327(adapter, { timeoutMs: 2000 });
+  const coder = new Coder(elm, { tx, rx, verbose: false });
+  return { adapter, coder };
+};
+const sequenceHex = (sid) => {
+  const seq = selectOemSequence(sid);
+  return seq ? seq.frames.filter((f) => !f.script && f.flag !== 3).map((f) => f.hex) : [];
+};
+{
+  const { adapter, coder } = runtimeCoder(0x7e0, 0x7e8, [
+    { req: '1089', resp: '7E8 02 50 89' },
+    { req: '1089', resp: '7E8 02 50 89' },
+  ]);
+  coder.setOemContext('0x0e01', 0x7e0);
+  await coder.enterSession(undefined, { oemSequence: true });
+  ok('DME 实际业务帧恰为原厂 1089→1A9F→1089',
+    runtimeFrames(adapter).join(',') === '1089,1A9F,1089', runtimeFrames(adapter).join(','));
+  ok('DME 序列前无第二条 1A9F',
+    runtimeFrames(adapter).filter((f) => f === '1A9F').length === 1,
+    runtimeFrames(adapter).join(','));
+}
+{
+  const { adapter, coder } = runtimeCoder(0x755, 0x7bf);
+  coder.setOemContext('0x0e13', 0x755);
+  await coder.enterSession(undefined, { oemSequence: true });
+  const want = OEM_ENTER_SEQS['0x0e13'][0].split('|')[1].split(' ').map((x) => x.slice(2));
+  ok('PASM 实际业务帧逐字节等于 OEM_ENTER_SEQS',
+    runtimeFrames(adapter).join(',') === want.join(','), runtimeFrames(adapter).join(','));
+  ok('PASM 原厂身份帧无应答时不再补采 1A9F/22F1A2',
+    runtimeFrames(adapter).filter((f) => f === '1A9F').length === 0
+      && runtimeFrames(adapter).filter((f) => f === '22F1A2').length === 1,
+    runtimeFrames(adapter).join(','));
+  ok('PASM 无原厂身份文本时保持未决证据', coder.lastIdent === '', JSON.stringify(coder.lastIdent));
+}
+{
+  const { adapter, coder } = runtimeCoder(0x712, 0x77c);
+  coder.setOemContext('0x0e45', 0x712);
+  await coder.enterSession(undefined, { oemSequence: true });
+  ok('EPS 实际业务帧逐字节等于 OEM_ENTER_SEQS',
+    runtimeFrames(adapter).join(',') === sequenceHex('0x0e45').join(','),
+    runtimeFrames(adapter).join(','));
+}
+{
+  const appText = fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8');
+  const coderText = fs.readFileSync(path.join(ROOT, 'src', 'coder.js'), 'utf8');
+  const enterStart = appText.indexOf('async function enterSystem');
+  const enterEnd = appText.indexOf('\n}\n', enterStart);
+  const enterBody = enterStart >= 0 ? appText.slice(enterStart, enterEnd) : '';
+  ok('enterSystem 不再在地址绑定后调用协议族前置探测',
+    !/readModuleIdentity\s*\(/.test(enterBody)
+      && !/getProtocolResolver\s*\(/.test(enterBody)
+      && !/protocolHintsFor\s*\(/.test(enterBody));
+  ok('enterSystem 直接开启原厂序列',
+    /enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(enterBody));
+  ok('Coder 原厂序列无身份文本时不补采两条协议探针',
+    !/补采 1A9F \/ 22F1A2/.test(coderText)
+      && !/for \(const cmd of \['1A9F', '22F1A2'\]\)/.test(coderText));
+}
 
 // ---------- 反例注入（证明门禁不是空转） ----------
 emit('--- 反例注入（必须全部转红）---');

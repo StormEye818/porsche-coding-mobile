@@ -231,7 +231,7 @@ console.log('\n[5] 全车型覆盖与写流程');
   ok(`运行时 ${used.size} 个 sysId 全部有原厂帧序列`, covered.length === used.size,
     `covered=${covered.length}/${used.size}`);
   ok('app 进模块显式开启原厂序列模式',
-    /enterSession\(undefined, \{ family: enterFamily, oemSequence: true \}\)/.test(app));
+    /enterSession\(undefined, \{ family: null, oemSequence: true \}\)/.test(app));
   ok('app 绑定当前地址用于挑序列', /setOemContext\(oemSid, coder\.tx\)/.test(app));
   ok('app 区分「原厂不建会话」与「无证据回退」', /coder\.oemSessionless/.test(app));
   ok('协议层保留族流回退分支', /oemSequence !== false|oemSequence: false/.test(coderSrc)
