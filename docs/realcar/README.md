@@ -26,6 +26,9 @@
 | `docs/realcar/2026-12-20-981-protocol-identity-accept.md` | issue #5/#13/#20 实车验收 | DME KWP 与 PASM UDS 在线定族；EPS `EPS_A2_3` 15/15、DME `SDI9_1_981_3_4L_EU5` 45/45、PASM `PASM_9x1_a2_1` 8/8；全程无写类 SID |
 | `docs/realcar/2026-12-20-981-realcar-protocol.txt` | 实车业务日志 | trace=5b4aa148/0bfe5476，338 行 `[PC]` 业务日志，覆盖 BCM/EPS/DME/PASM |
 | `docs/realcar/2026-12-20-981-realcar-protocol.redaction.json` | 脱敏清单 | VIN 中段文本与 CAN 字节替换规则、原始/脱敏后 SHA-256 |
+| `docs/realcar/2026-12-21-981-oem-recipe-reaccept.md` | issue #13/#20 实车验收 | 431 原厂配方重构后：DME `1089→1A9F→1089`、PASM/EPS 按各自 OEM 进模块序列；DME 45/45、PASM 8/8、EPS 15/15；全程无写类 SID |
+| `docs/realcar/2026-12-21-981-oem-recipe-reaccept.txt` | 实车业务日志 | trace=0a3c4c80，231 行 `[PC]` 业务日志，覆盖 DME/PASM/EPS；无 VIN、无写类 SID |
+| `docs/realcar/2026-12-21-981-oem-recipe-reaccept.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；本次业务日志未命中 VIN |
 | `docs/realcar/2026-12-18-981-issue15-16-accept.md` | issue #15/#16 实车验收 | 981 BCM_hinten 规则编码扰流器参数块只读复核：默认物理值/单位/TEXTTABLE 标签正确；未改动批量写入、下拉往返、触碰后写闸门三项通过；日志无写类 SID |
 | `docs/realcar/2026-12-18-981-issue15-16-readonly.txt` | 实车业务日志 | trace=3156adae，219 行 `[PC]` 业务日志（`>>` 仅 10/1A/21/22/3E） |
 | `docs/realcar/2026-12-18-981-issue15-16-readonly.redaction.json` | 脱敏清单 | VIN 中段文本与 CAN 字节替换规则、原始/脱敏后 SHA-256 |
