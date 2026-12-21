@@ -1,8 +1,8 @@
 {
   "vectorId": "REPLAY_DME",
   "kind": "runtime-frame-sequence",
-  "source": "E1 实车日志 WP0AB2983EK190083 · Cayman 981 DME KWP",
-  "note": "E1 单车样本：帧序来自真实日志/包内表生成；sampleOnly=true，禁止泛化全代。",
+  "source": "E1 实车日志 WP0AB2983EK190083 · Cayman 981 DME KWP（应答）+ #19 KWP 帧序",
+  "note": "E1 单车样本：应答与其余帧来自真实日志/包内表；#19 起已知 KWP 不再发送 221102/221101（旧日志两帧 NRC 0x12 仅作历史应答保留在 replay），所以不再列为当前期望请求。sampleOnly=true，禁止泛化全代。",
   "frames": [
     "1089",
     "3E00",
@@ -16,8 +16,6 @@
     "1A95",
     "1A97",
     "1A9A",
-    "221102",
-    "221101",
     "1A90",
     "2151",
     "21A4"

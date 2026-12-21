@@ -10,8 +10,8 @@
   "replayFile": "tools/align431-vectors/REPLAY_DME.replay.json",
   "sourceLogFile": "tools/align431-vectors/REPLAY_DME.source.json",
   "sourceLogSha256": "34249cb83185f0cd0dd53def451ac1dab7040981fe777592e6ec464e7c22f49a",
-  "expectedSha256": "8f771102b5f7bd89c045abaab4454e2084a0a8f6e81fefc56ee3608a638e9cda",
-  "replaySha256": "42fda7d7e7f9ebd0af24641554c0f4fd9b8a7a1c98a6fc24f833b8088ab8b0a9",
+  "expectedSha256": "b1f55ff656fe9a3befa39654705bfa343d3f11c6feb9237ae3df73767c1647d7",
+  "replaySha256": "792e24e32fdce63f9dc6b92d6eee457e6d4f157974e76ef55161da146edc654f",
   "diffCmd": "node e2e-flow.mjs | grep -F 'VECTOR REPLAY_DME '",
   "injection": {
     "expectedTamper": "改 REPLAY_DME.expected.json 帧序但不更新 expectedSha256 → replay gate 必须红",
@@ -22,5 +22,5 @@
     "e1Generalized": "把 REPLAY_DME.sampleOnly 改 false/grade S → provableTag 必须转红",
     "e2eOutside": "把 REPLAY_DME 从 e2e 执行面移除 → runtimeProbeVector 必须转红"
   },
-  "sha256": "356f2483c47d3a19e11306db08f4c1a0c5c2ee027c635cf2d12f1560db4db77f"
+  "sha256": "8e9a1c05e5de60f81f6944c6eaf0df104b2e1e4720876d8681075baa4aed6279"
 }

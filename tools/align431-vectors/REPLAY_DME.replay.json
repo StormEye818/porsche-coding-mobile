@@ -2,7 +2,7 @@
   "vectorId": "REPLAY_DME",
   "kind": "mock-replay-script",
   "source": "E1 实车日志 WP0AB2983EK190083 · Cayman 981 DME KWP",
-  "note": "逐条应答字节，供 MockAdapter replay 模式真执行；不得当静态真值上报。",
+  "note": "逐条应答字节，供 MockAdapter replay 模式真执行；不得当静态真值上报。221102/221101 的 NRC 0x12 是 #19 前的历史探针应答，保留作历史上下文，当前 KWP 自动搜索不再请求。",
   "steps": [
     {
       "req": "1089",

@@ -1204,7 +1204,7 @@
         "docs/evidence/431-postentry-20261120.md#PE-50",
         "tools/verify-keepalive-78.mjs"
       ],
-      "gateAssert": "KEEPALIVE_78_SINGLE_SEND",
+      "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
       "status": "verified"
     },
     {
@@ -1225,7 +1225,7 @@
       "consumers": [
         "docs/evidence/431-postentry-20261120.md#PE-51"
       ],
-      "gateAssert": "KEEPALIVE_78_SINGLE_SEND",
+      "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
       "status": "unresolved",
       "failClosed": "无 E0 坐标的 PE-51 不进实现、不标 A；运行时遇到该分支即失败退出。",
       "nextCarrier": "在 docs/evidence/431-postentry-20261120.md 对应原始 BIN/.so 中定位 PE-51 的坐标与复算命令后再入清单；扫描命令：grep -n 'PE-51' docs/evidence/431-postentry-20261120.md。"
@@ -1249,7 +1249,7 @@
         "docs/evidence/431-postentry-20261120.md#PE-52",
         "src/coder.js:144-158"
       ],
-      "gateAssert": "KEEPALIVE_78_SINGLE_SEND",
+      "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
       "status": "verified"
     },
     {
@@ -1270,7 +1270,7 @@
       "consumers": [
         "docs/evidence/431-postentry-20261120.md#PE-53"
       ],
-      "gateAssert": "KEEPALIVE_78_SINGLE_SEND",
+      "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
       "status": "verified"
     },
     {
@@ -1291,7 +1291,7 @@
       "consumers": [
         "docs/evidence/431-postentry-20261120.md#PE-54"
       ],
-      "gateAssert": "KEEPALIVE_78_SINGLE_SEND",
+      "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
       "status": "unresolved",
       "failClosed": "无 E0 坐标的 PE-54 不进实现、不标 A；运行时遇到该分支即失败退出。",
       "nextCarrier": "在 docs/evidence/431-postentry-20261120.md 对应原始 BIN/.so 中定位 PE-54 的坐标与复算命令后再入清单；扫描命令：grep -n 'PE-54' docs/evidence/431-postentry-20261120.md。"
@@ -1315,7 +1315,7 @@
         "docs/evidence/431-postentry-20261120.md#PE-55",
         "src/coder.js:422"
       ],
-      "gateAssert": "KEEPALIVE_78_SINGLE_SEND",
+      "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
       "status": "verified"
     },
     {
@@ -1337,7 +1337,7 @@
         "data/sysdata-comm.json",
         "docs/evidence/431-postentry-20261120.md#PE-60"
       ],
-      "gateAssert": "KEEPALIVE_78_SINGLE_SEND",
+      "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
       "status": "verified"
     },
     {

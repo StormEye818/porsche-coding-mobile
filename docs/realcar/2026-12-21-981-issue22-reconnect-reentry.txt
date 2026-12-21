@@ -1,0 +1,40 @@
+12-21 23:30:10.125 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=none] 已断开
+12-21 23:30:16.120 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] 开始连接自检 —— 配件发现 → 会话 → 协议锁定 → 模块探测
+12-21 23:30:16.575 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] ✅ 蓝牙发现: OBDLink MX+ 53935 · 00:04:3E:8A:50:47 · 记住的设备直连 · 通道 经典蓝牙 SPP
+12-21 23:30:20.878 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] ✅ 蓝牙会话: 已打开（经典蓝牙 SPP），蓝牙通道
+12-21 23:30:21.450 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] ✅ ELM327: ELM327 v1.4b · 电压 11.9V
+12-21 23:30:27.345 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] ✅ 协议锁定: ATSP6（CAN 11bit/500k）已锁定 · KWP 1A9F 有应答
+12-21 23:30:27.350 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] seed/key 将在进模块时按模块解析（mode 表→名字分发）
+12-21 23:30:27.357 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] ✅ 连接就绪 —— 可以选模块读写了
+12-21 23:30:35.842 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] ⚠️ 连接已变化 —— 请退出并重新进入模块后再读取编码
+12-21 23:30:46.945 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845] 已退出 DME —— 回到系统列表
+12-21 23:30:48.206 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845]   >> 1003
+12-21 23:30:48.207 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=ab4ea845]   << 7E8037F1012
+12-21 23:30:48.211 W/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=none][trace=ab4ea845]   (退出会话 10 03 未确认：服务 0x10 被拒（NRC 0x12 子功能不支持）)
+12-21 23:30:54.005 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   后端电子设备 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…
+12-21 23:30:55.172 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   · 探 0x70D/0x777: 221409 → NRC 负响应=地址在场，探测阶段按 E0 可绑；身份/读码另判（7F2231）
+12-21 23:30:55.186 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   · 探 0x70D/0x777: 221409 → [777] 7F2231
+12-21 23:30:55.290 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   ✅ 后端电子设备 → 0x70D/0x777
+12-21 23:30:55.303 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   寻址 → 后端电子设备  tx=0x70d rx=0x777
+12-21 23:30:55.502 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   绑定换算 tx=0x70D→码0x23 rx=0x777→码0x59
+12-21 23:30:56.221 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   流控 → 模式1 FCSH=70D
+12-21 23:30:56.237 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   ✅ 原厂会话=10 03（后端电子设备 · sysId 0x0e23 · 代际 0x0E · 尽力而为）
+12-21 23:30:56.238 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]      原厂进模块序列(flag:HEX): 0:3E00 1:22F1A2 0:1003
+12-21 23:30:56.238 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   ✅ 原厂进模块序列（0x0e23 · cat 16 · 3 帧 · 0x70d/0x777）：0:3E00 1:22F1A2 0:1003
+12-21 23:30:57.535 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   >> 3E00
+12-21 23:30:57.536 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   << 777027E00
+12-21 23:30:58.838 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   >> 22F1A2
+12-21 23:30:58.838 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   << 777100962F1A2303530
+12-21 23:30:58.839 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   识别 22F1A2 → 62 f1 a2 30 35 30 30 31 38  「050018」
+12-21 23:31:00.104 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   >> 1003
+12-21 23:31:00.108 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   << 777065003003201F4
+12-21 23:31:00.118 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   (会话 1003 flag=0 —— 原厂尽力而为，不硬等 50 xx)
+12-21 23:31:00.119 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   ✅ 原厂序列执行完毕：发送 3 帧 / 跳过 0 帧 / 识别「050018」
+12-21 23:31:00.120 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   seed/key：原厂mode 0x2c · 模板族 0x01 · 会话 0x0304（照抄 securityModel）
+12-21 23:31:00.120 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=ab4ea845]   ✅ 模块身份规则首命中 → BCM_hinten · BCM_hinten_9x1_GT4（规则 050018 · 0x1A85E）
+12-21 23:31:00.121 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=ab4ea845]   🧩 BCM_hinten 使用已选变体：BCM_hinten_9x1_GT4
+12-21 23:31:00.122 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=ab4ea845]   · 编码块按需读取：进入具体设码分组/功能时再读（29 个候选块）
+12-21 23:31:06.900 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=ab4ea845]   >> 2204A1
+12-21 23:31:06.903 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=ab4ea845]   << 77710456204A1000001
+12-21 23:31:06.911 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=ab4ea845]   编码块 读取摘要：唯一读块 1，成功 1，失败 0，取消 0，未执行 0；编码块 1/1；身份记录 未读取
+12-21 23:31:06.913 I/Capacitor/Console(18452): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=ab4ea845] ✅ 编码块 读取完成 —— 1 个唯一读块均已读取

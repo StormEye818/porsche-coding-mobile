@@ -29,10 +29,15 @@ import {
   cancelledReadOutcome,
   createReadBlockFailureEvent,
   createRecordDecodeFailureEvent,
+  codingComponentLabel,
+  formatRejectedComponentLines,
   formatReadBlockFailureEvent,
   formatRecordDecodeFailureEvent,
+  identityComponentLabel,
   okReadOutcome,
+  pendingReadTargets,
   readFailureOutcome,
+  splitReadBlocksBySource,
   sourceStatusText,
   outcomeText,
   summarizeReadAttempt,
@@ -975,16 +980,22 @@ function renderReadSummary(summary) {
   if (summary.sharedBlocks) countParts.push(`共享来源块 ${summary.sharedBlocks}`);
   host.appendChild(make('div', 'rs-counts', countParts.join(' · ')));
 
+  const scoped = Array.isArray(summary.scopeSources) && summary.scopeSources.length
+    ? new Set(summary.scopeSources) : null;
   for (const source of [READ_SOURCE_CODING, READ_SOURCE_IDENTITY]) {
     const stats = summary.sources?.[source];
-    if (!stats || (!stats.totalBlocks && !stats.notPlannedRecords)) continue;
+    const sourceInScope = !scoped || scoped.has(source);
+    if (!stats || (!stats.totalBlocks && !stats.notPlannedRecords && (sourceInScope || !scoped))) continue;
     const row = make('div', 'rs-source');
     const head = make('div', 'rs-source-head');
     head.appendChild(make('span', '', READ_SOURCE_LABELS[source]));
     head.appendChild(make('span', `rs-status ${stats.status}`, sourceStatusText(stats.status)));
     row.appendChild(head);
     const details = [];
-    if (stats.totalBlocks) {
+    if (!sourceInScope) {
+      const deferred = source === READ_SOURCE_IDENTITY && scoped?.has(READ_SOURCE_CODING);
+      details.push(deferred ? '未读取（打开版本信息时按需加载）' : '不在本次读取范围');
+    } else if (stats.totalBlocks) {
       details.push(`${stats.succeededBlocks}/${stats.totalBlocks} 个读块可用`);
       const failures = summaryFailureDetail(stats);
       if (failures.length) details.push(failures.join('，'));
@@ -1025,10 +1036,16 @@ function renderReadSummary(summary) {
 function readSummaryLogText(sysLabel, summary) {
   const coding = summary.sources?.[READ_SOURCE_CODING] || {};
   const identity = summary.sources?.[READ_SOURCE_IDENTITY] || {};
+  const scoped = Array.isArray(summary.scopeSources) && summary.scopeSources.length
+    ? new Set(summary.scopeSources) : null;
+  const progress = (stats, source) => {
+    if (scoped && !scoped.has(source)) return '未读取';
+    return `${stats.succeededBlocks || 0}/${stats.totalBlocks || 0}`;
+  };
   return `${sysLabel} 读取摘要：唯一读块 ${summary.uniqueBlocks}，成功 ${summary.counts.succeeded}，`
     + `失败 ${summary.counts.failed}，取消 ${summary.counts.cancelled}，未执行 ${summary.counts.notRun}；`
-    + `编码块 ${coding.succeededBlocks || 0}/${coding.totalBlocks || 0}；`
-    + `身份记录 ${identity.succeededBlocks || 0}/${identity.totalBlocks || 0}`;
+    + `编码块 ${progress(coding, READ_SOURCE_CODING)}；`
+    + `身份记录 ${progress(identity, READ_SOURCE_IDENTITY)}`;
 }
 
 function notifyReadSummary(sysLabel, summary) {
@@ -1274,6 +1291,7 @@ logcatSink = createConsoleLogcatSink({
 // ---------- ① 连接 ----------
 $('btnDoctor').onclick = async () => {;
   beginLogTrace();
+  invalidateConnectionReadSession();
   $('btnDoctor').disabled = true;
   // ⚠️ 自检期间屏蔽其它操作（2026-10-22）：此前用户在自检中点「自动搜索」，
   //    coder 还没建（doctor.run() 才返回），误报「未连接适配器」——
@@ -1380,6 +1398,7 @@ $('btnScan').onclick = async () => {
 
 // 模拟模式：没接头也能完整体验（读写走模拟车，不碰真车）
 $('btnSim').onclick = async () => {;
+  invalidateConnectionReadSession();
   if (coder && simMode) {
     // 已在模拟 → 退出
     doctor = elm = coder = null; simMode = false; simMock = null;
@@ -1432,6 +1451,7 @@ $('btnSim').onclick = async () => {;
 try { const _bb = $('btnBack'); if (_bb) _bb.onclick = () => goBack(); } catch {}
 
 $('btnDisc').onclick = async () => {;
+  invalidateConnectionReadSession();
   if (doctor) { try { await doctor.close(); } catch {} }
   if (elm && typeof elm.close === 'function') { try { await elm.close(); } catch {} }
   doctor = elm = coder = null;
@@ -1505,7 +1525,9 @@ async function autoSearch(opts = {}) {
     await coder.setAddress(0x7E0, 0x7E8, 'DME', { family: null });
     coder.setOemContext('0x0e01', coder.tx);
     await coder.enterSession(undefined, { family: null, oemSequence: true });
-    const idn = await coder.readVehicleIdentity(null);
+    const vehicleFamily = coder.familyFromOemEvidence();
+    if (vehicleFamily) log(`  自动搜索协议证据：${vehicleFamily}`, 'info');
+    const idn = await coder.readVehicleIdentity(vehicleFamily);
     for (const s of idn.steps) log('  ' + s, 'info');
     let vin = idn.vin || '';
     // 主链读不到 VIN 时，补一条 OBD 广播读（21 09 05 → 09 02）。
@@ -1927,9 +1949,75 @@ function renderSideBarCrumbs() {
  *
  * ⚠️ 全部**只读**，不做任何写入。
  */
-async function renderIdentity(sys) {
+function renderCurrentIdentityRecords(box, sys, loaded) {
+  const esc = (x) => String(x ?? '').replace(/[<>&"]/g, (c) => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;',
+  }[c]));
+  const records = currentIdentityRecords || [];
+  const targets = loaded?.plan?.targets || [];
+  const results = loaded?.results || [];
+  const outcomeByKey = new Map();
+  targets.forEach((target, index) => {
+    outcomeByKey.set(`${target.sid}:${target.did}`, results[index]);
+  });
+  const summary = loaded?.summary;
+  const stats = summary?.sources?.[READ_SOURCE_IDENTITY];
+  const statusText = stats ? sourceStatusText(stats.status) : '未读取';
+  const pendingCount = Number(loaded?.pendingCount || 0);
+  const rows = records.map((r) => {
+    const sid = blockReadSidOf(records, r);
+    const did = Number(r.did ?? r.lid);
+    const key = Number.isInteger(sid) && Number.isInteger(did) ? `${sid}:${did}` : '';
+    const block = key ? currentBlocks[blockKey(sid, did)] : undefined;
+    const outcome = key ? outcomeByKey.get(key) : null;
+    let value = '—';
+    if (block !== undefined) value = formatIdentityBlockValue(block);
+    else if (key) value = identityOutcomeLabel(outcome);
+    const idText = Number.isInteger(sid) && Number.isInteger(did)
+      ? `SID 0x${sid.toString(16).toUpperCase().padStart(2, '0')} · `
+        + `${sid === 0x22 || did > 0xff ? 'DID' : 'LID'} 0x`
+        + `${did.toString(16).toUpperCase().padStart(did > 0xff || sid === 0x22 ? 4 : 2, '0')}`
+      : '标识符缺失';
+    const rawTitle = block !== undefined
+      ? Array.from(block || []).map((c) => c.toString(16).toUpperCase().padStart(2, '0')).join(' ')
+      : '';
+    const path = Array.isArray(r.path) ? r.path.join(' › ') : '';
+    return `<div class="ruleRow">
+      <div class="lbl">${esc(r.name || path || r.id)}<span class="hint" style="margin-left:6px">${esc(idText)}</span></div>
+      <div class="meta" style="opacity:.6;font-size:11px">${esc(path || '只读身份/版本记录')}</div>
+      <div class="val" ${rawTitle ? `title="${esc(rawTitle)}"` : ''} style="font-family:monospace">${esc(value)}</div>
+    </div>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="paramDetail">
+      <div class="pdHeader"><div class="pdName">版本信息</div>
+        <div class="hint">${esc(sys.label || currentModuleReadName)} · ${records.length} 条身份/版本记录 / ${summary?.uniqueBlocks || 0} 个唯一块 · ${esc(statusText)} · 只读</div></div>
+      <div class="hint">${pendingCount
+        ? `本次按需读取 ${pendingCount} 个未缓存块；其余复用本会话缓存。`
+        : '本次复用本会话缓存，未重复发帧。'}</div>
+      <div id="idList" style="margin-top:10px">${rows}</div>
+      <div class="acts" style="margin-top:12px"><button id="idRetryMissing" class="primary">重试未完成块</button></div>
+    </div>`;
+  const retry = box.querySelector('#idRetryMissing');
+  if (retry) retry.onclick = () => renderIdentity(sys, { retryMissing: true });
+}
+
+async function renderIdentity(sys, opts = {}) {
   // ★ 2026-11-06 内层页化：版本信息与设码同款渲主区（navList），不弹底部面板
   const box = $('navList');
+  if (moduleReadInvalidated) {
+    box.innerHTML = '<div class="hint">连接已变化，请退出并重新进入模块后再读取版本信息。</div>';
+    return;
+  }
+  if (currentIdentityRecords.length) {
+    const loaded = await ensureCurrentIdentityBlocksLoaded({ retryMissing: opts.retryMissing === true });
+    if (loaded?.contextInvalid) {
+      box.innerHTML = '<div class="hint">连接或模块上下文已变化，请退出并重新进入模块后再读取版本信息。</div>';
+      return;
+    }
+    renderCurrentIdentityRecords(box, sys, loaded);
+    return;
+  }
   showLoading('正在读取版本信息…', sys.label || '');
   let ident = null;
   try {
@@ -2466,7 +2554,7 @@ function renderNav() {
         const all = g.items || [];   // ⚠️ 保持记录序（勿按 byte 排序）
         if (all.length <= 50) {
           // ★ 2026-11-09 UI 形态统一：≤50 组不再出「条目行→逐个详情页」，
-          //   直接复用桶页/批量页同款 showRuleBatchEdit（数据已由 onSelect readBlocksForItems 预读），
+          //   直接复用桶页/批量页同款 showRuleBatchEdit（数据已由 onSelect readBlocksForItems 按组读取），
           //   每行=名称|当前值|修改控件，直改直显；写入闸门不动（逐项 applyChange：备份→写→回读）。
           $('navTitle').textContent = g.name;   // 组页头保留组名（返回走栈/crumb）
           showRuleBatchEdit(g.name, all);
@@ -2631,11 +2719,6 @@ function renderNav() {
   }
 }
 
-/**
- * 进模块：切地址 → 进会话 → 编码块按需读（打开参数/点读取时才读）。
- */
-
-
 function showRuleCoding(allItems, sysLabel) {
   // ★ 参考诊断仪的做法：先显示一级分组目录（和刷隐藏一样），点进去再批量编辑
   const groups = {};
@@ -2798,23 +2881,56 @@ function showRuleBatchEdit(title, items) {
 
 
 async function readBlocksForItems(items) {
-  const targets = new Map();
-  for (const p of items) {
-    if (p.lid == null || cachedBlock(items, p) !== undefined) continue;
-    const sid = blockReadSidOf(items, p);
-    if (sid == null) continue;
-    targets.set(blockKey(sid, p.lid), { lid: p.lid, sid });
+  if (!moduleReadContextValid()) {
+    toast('warn', '连接已变化', '请退出并重新进入模块后再读取编码');
+    return;
   }
-  if (!targets.size) return;
-  showLoading('正在读取数据', `${targets.size} 个编码块`);
-  const failed = [];
-  for (const { lid, sid } of targets.values()) {
-    try {
-      cacheBlock(sid, lid, await coder.readBlock(lid, sid));
-    } catch (e) {
-      failed.push({ lid, sid, error: e.message });
+  const refs = (items || []).map((p) => ({
+    sid: blockReadSidOf(items, p),
+    did: p.lid,
+    name: p.name,
+  })).filter((row) => row.sid != null && row.did != null);
+  const keys = new Set(refs.map((row) => `${row.sid}:${row.did}`));
+  const selectedBlocks = (currentCodingReadBlocks || []).filter((raw) => {
+    const sid = Number(raw?.readSid ?? raw?.sid);
+    const did = Number(raw?.did ?? raw?.lid);
+    return Number.isInteger(sid) && Number.isInteger(did) && keys.has(`${sid}:${did}`);
+  });
+  const plan = buildReadPlan({
+    blocks: selectedBlocks,
+    codingRecords: refs,
+    identityRecords: currentIdentityRecordRefs,
+    scopeSources: [READ_SOURCE_CODING],
+  });
+  if (!plan.targets.length) return;
+  const results = new Array(plan.targets.length);
+  const cached = new Set();
+  const pending = pendingReadTargets(plan, (target) => {
+    const hit = Object.prototype.hasOwnProperty.call(currentBlocks, blockKey(target.sid, target.did));
+    if (hit) cached.add(`${target.sid}:${target.did}`);
+    return hit;
+  });
+  plan.targets.forEach((target, index) => {
+    if (cached.has(`${target.sid}:${target.did}`)) results[index] = okReadOutcome();
+  });
+  if (pending.length) {
+    showLoading('正在读取数据', `0/${pending.length} 个编码块…`);
+    let done = 0;
+    for (const { target, index } of pending) {
+      done++;
+      updateLoading('正在读取数据', `${done}/${pending.length} · SID 0x${target.sid.toString(16)} · LID 0x${target.did.toString(16)}`);
+      try {
+        cacheBlock(target.sid, target.did, await coder.readBlock(target.did, target.sid));
+        results[index] = okReadOutcome();
+      } catch (error) {
+        const outcome = readFailureOutcome(error);
+        results[index] = outcome;
+        const event = createReadBlockFailureEvent(currentModuleReadName, target, outcome);
+        log(formatReadBlockFailureEvent(event), 'err');
+        logEvent('err', event);
+      }
     }
-    updateLoading('正在读取数据', `SID 0x${sid.toString(16)} · LID 0x${lid.toString(16)}`);
+    hideLoading();
   }
   for (const p of items) {
     const block = cachedBlock(items, p);
@@ -2822,10 +2938,23 @@ async function readBlocksForItems(items) {
       try { p.currentValue = extractField(block, p); } catch { p.currentValue = undefined; }
     }
   }
-  hideLoading();
-  if (failed.length) {
-    toast('warn', `${failed.length}/${targets.size} 个编码块读取失败`,
-      failed.slice(0, 3).map((f) => `SID 0x${f.sid.toString(16)} LID 0x${f.lid.toString(16)}: ${f.error}`).join('；'));
+  if (pending.length) {
+    const summary = summarizeReadAttempt({
+      module: currentModuleReadName,
+      plan,
+      results,
+    });
+    renderReadSummary(summary);
+    log(`  ${summary.complete ? '' : '⚠ '}${readSummaryLogText('编码块', summary)}`,
+      summary.complete ? 'ok' : 'warn');
+    logEvent(summary.complete ? 'ok' : 'warn', summary);
+    notifyReadSummary('编码块', summary);
+    for (const line of formatRejectedComponentLines(
+      summary.sources?.[READ_SOURCE_CODING]?.rejectedComponents || [],
+      { label: '负响应编码分组' },
+    )) {
+      log(`  · ${line}`, 'warn');
+    }
   }
 }
 
@@ -2843,14 +2972,67 @@ function exitSystem() {
         .catch((e) => log(`  (退出会话 10 03 未确认：${e.message})`, 'warn'));
     }
   }
-  currentBlocks = {};
-  currentParam = null;
-  state.currentAddr = null;
+  resetModuleReadSessionState({ invalidate: false });
   $('secParam').style.display = 'none';
   toast('info', `已退出 ${name}`, '回到系统列表');
 }
 
 let currentBlocks = {};
+const currentIdentityOutcomes = new Map();
+let currentModuleReadName = '';
+let currentCodingRecordRefs = [];
+let currentCodingReadBlocks = [];
+let currentIdentityRecords = [];
+let currentIdentityRecordRefs = [];
+let currentIdentityReadBlocks = [];
+let connectionEpoch = 0;
+let moduleReadContext = null;
+let moduleReadInvalidated = false;
+
+function resetModuleReadSessionState({ invalidate = false } = {}) {
+  currentBlocks = {};
+  currentIdentityOutcomes.clear();
+  currentModuleReadName = '';
+  currentCodingRecordRefs = [];
+  currentCodingReadBlocks = [];
+  currentIdentityRecords = [];
+  currentIdentityRecordRefs = [];
+  currentIdentityReadBlocks = [];
+  moduleReadContext = null;
+  moduleReadInvalidated = Boolean(invalidate);
+  for (const p of coding || []) p.currentValue = undefined;
+  currentParam = null;
+  if (state) state.currentAddr = null;
+}
+
+function invalidateConnectionReadSession() {
+  const hadModule = Boolean(
+    currentModuleReadName || currentIdentityRecords.length || moduleReadContext
+      || moduleReadInvalidated || (Array.isArray(stack) && stack.some((s) => s.level === 'sys')),
+  );
+  connectionEpoch += 1;
+  resetModuleReadSessionState({ invalidate: hadModule });
+  if (state) {
+    state.selectedVariant = {};
+    state.vin = '';
+    state.identityUnresolved = false;
+    state.identityVerdict = null;
+    state.multiVariantModules?.clear?.();
+  }
+  clearReadSummary();
+}
+
+function moduleReadContextValid() {
+  return Boolean(
+    coder && moduleReadContext && !moduleReadInvalidated
+      && moduleReadContext.coder === coder
+      && moduleReadContext.epoch === connectionEpoch
+      && moduleReadContext.model === currentModel
+      && moduleReadContext.module === currentModuleReadName
+      && moduleReadContext.tx === coder.tx
+      && moduleReadContext.rx === coder.rx,
+  );
+}
 
 // 同 LID 可由不同服务读取（21/22/1A 的命名空间不同），缓存必须按 (readSid,lid) 隔离。
 const blockKey = (readSid, lid) => `${Number(readSid).toString(16)}:${Number(lid).toString(16)}`;
@@ -2866,6 +3048,112 @@ function invalidateBlock(lid) {
   if (lid == null) return;
   const suffix = `:${Number(lid).toString(16)}`;
   for (const k of Object.keys(currentBlocks)) if (k.endsWith(suffix)) delete currentBlocks[k];
+  for (const k of Array.from(currentIdentityOutcomes.keys())) {
+    if (k.endsWith(suffix)) currentIdentityOutcomes.delete(k);
+  }
+}
+
+function formatIdentityBlockValue(block) {
+  const bytes = Array.from(block || []);
+  if (!bytes.length) return '(空)';
+  const printable = bytes.filter((c) => c >= 0x20 && c < 0x7f).length;
+  if (printable >= bytes.length * 0.8) {
+    const text = bytes.map((c) => (c >= 0x20 && c < 0x7f ? String.fromCharCode(c) : ''))
+      .join('').replace(/[\u0000\u0020]+$/g, '').trim();
+    if (text) return text;
+  }
+  return bytes.map((c) => c.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+}
+
+function identityOutcomeLabel(outcome) {
+  if (!outcome) return '—';
+  if (outcome.outcome === 'ok') return '(已缓存)';
+  if (outcome.outcome === 'cancelled') return '已取消';
+  if (outcome.outcome === 'not_run') return '未执行';
+  if (outcome.nrc != null) return `读取失败（NRC 0x${Number(outcome.nrc).toString(16).toUpperCase()}）`;
+  return `读取失败（${outcomeText(outcome.outcome)}）`;
+}
+
+/** 身份/版本页按需读取：已缓存的 (readSid,did) 不重发；失败结果保留到本会话，显式重试才重读。 */
+async function ensureCurrentIdentityBlocksLoaded({ retryMissing = false } = {}) {
+  if (!coder || !currentIdentityRecords.length) {
+    return { plan: null, results: [], summary: null, pendingCount: 0 };
+  }
+  if (!moduleReadContextValid()) {
+    return {
+      plan: null, results: [], summary: null, pendingCount: 0, contextInvalid: true,
+    };
+  }
+  const plan = buildReadPlan({
+    blocks: currentIdentityReadBlocks,
+    codingRecords: currentCodingRecordRefs,
+    identityRecords: currentIdentityRecordRefs,
+    scopeSources: [READ_SOURCE_IDENTITY],
+  });
+  const results = new Array(plan.targets.length);
+  const cached = new Set();
+  const cachedOutcomes = new Set();
+  const pending = pendingReadTargets(plan, (target) => {
+    const key = blockKey(target.sid, target.did);
+    const hit = Object.prototype.hasOwnProperty.call(currentBlocks, key);
+    if (hit) { cached.add(key); return true; }
+    if (!retryMissing && currentIdentityOutcomes.has(key)) {
+      cachedOutcomes.add(key);
+      return true;
+    }
+    return false;
+  });
+  plan.targets.forEach((target, index) => {
+    const key = blockKey(target.sid, target.did);
+    if (cached.has(key)) results[index] = okReadOutcome();
+    else if (cachedOutcomes.has(key)) results[index] = currentIdentityOutcomes.get(key);
+  });
+  if (pending.length) {
+    let abort = false;
+    showLoading('正在读取版本信息', `0/${pending.length} 个身份/版本块…`, () => { abort = true; });
+    let done = 0;
+    for (const { target, index } of pending) {
+      if (abort) {
+        results[index] = cancelledReadOutcome();
+        continue;
+      }
+      done++;
+      updateLoading('正在读取版本信息', `${done}/${pending.length} 个身份/版本块…`, () => { abort = true; });
+      try {
+        cacheBlock(target.sid, target.did, await coder.readBlock(target.did, target.sid));
+        currentIdentityOutcomes.delete(blockKey(target.sid, target.did));
+        results[index] = okReadOutcome();
+      } catch (error) {
+        const outcome = readFailureOutcome(error);
+        results[index] = outcome;
+        currentIdentityOutcomes.set(blockKey(target.sid, target.did), outcome);
+        const event = createReadBlockFailureEvent(currentModuleReadName, target, outcome);
+        log(formatReadBlockFailureEvent(event), 'err');
+        logEvent('err', event);
+      }
+    }
+    hideLoading();
+  }
+  const summary = summarizeReadAttempt({
+    module: currentModuleReadName,
+    plan,
+    results,
+  });
+  if (pending.length) {
+    renderReadSummary(summary);
+    log(`  ${summary.complete ? '' : '⚠ '}${readSummaryLogText('身份/版本信息', summary)}`,
+      summary.complete ? 'ok' : 'warn');
+    logEvent(summary.complete ? 'ok' : 'warn', summary);
+    notifyReadSummary('身份/版本信息', summary);
+  } else {
+    log(`  身份/版本块 ${summary.uniqueBlocks} 个复用本会话结果（成功 ${summary.counts.succeeded} / 失败 ${summary.counts.failed}），本次未发帧`, 'info');
+  }
+  for (const line of formatRejectedComponentLines(
+    summary.sources?.[READ_SOURCE_IDENTITY]?.rejectedComponents || [],
+  )) {
+    log(`  · ${line}`, 'warn');
+  }
+  return { plan, results, summary, pendingCount: pending.length };
 }
 
 /** 参考诊断仪 完整命令序列（function-sequences.json，特殊功能页加载后填充） */
@@ -2940,6 +3228,7 @@ async function enterSystem(sys) {
   if (!needLink()) return false;
   logModuleId = 'unknown';
   clearReadSummary();
+  resetModuleReadSessionState({ invalidate: false });
   // ★ 模拟模式：mock 回出候选模块的默认变体识别串 —— 对齐真车 ODX 识别链，
   //   自动识别变体、进模块不弹选择（对齐 参考诊断仪 体感，2026-11-04）。
   // 本模块的目录变体名（模拟识别串 + 变体匹配选行共用，2026-11-05）
@@ -3455,7 +3744,8 @@ async function enterSystem(sys) {
   }
   let items = [];
   let identityRecords = [];   // ★ pool0 只读身份/版本记录（writable:false）
-  let readBlocks = [];        // ★ codingItem + identityRecord 的只读读块并集
+  let codingReadBlocks = [];  // 进入具体编码分组时按需读取 pools[2] 对应块
+  let identityReadBlocks = []; // 身份/版本页按需读 pools[0] 对应块
   let activeMod = '', activeMi = null;   // 变体落定用（2026-11-04 提升作用域）
   state.multiVariantModules.clear();
   if (active) {
@@ -3520,10 +3810,12 @@ async function enterSystem(sys) {
       const got = await loadModuleItems(currentModel, mod);
       // ★ 2026-12-16 数据模型拆分：项目只来自 items（pools[2] codingItem）；
       //   identityRecords = pools[0] 身份/版本记录（writable:false，全只读）；
-      //   readBlocks = 两者只读读块并集（下方读码清单只消费它）。
+      //   codingReadBlocks / identityReadBlocks 由 readBlocks 的来源拆分，
+      //   进入模块不读编码块；编码分组按组读取，身份/版本页首次打开时读取。
       items = got.items || [];
       identityRecords = got.identityRecords || [];
-      readBlocks = got.readBlocks || [];
+      codingReadBlocks = got.codingReadBlocks || [];
+      identityReadBlocks = got.identityReadBlocks || [];
     }
   }
   // identityRecords 不进入 coding（UI 设码/写路径的唯一入口），并再次钉死只读标记。
@@ -3535,114 +3827,41 @@ async function enterSystem(sys) {
   await ensureRuntimeWriteProof();
   coder.diagProfile = writeProfileFor(sys, currentModel, addr, familyOfItems(items));
 
-  // readBlocks 是当前唯一读块清单；旧数据没有清单时，plan 保持原 codingItem
-  // 读取集合，不从身份记录临时增加 ECU 请求。
-  const plan = buildReadPlan({
-    blocks: readBlocks,
-    codingRecords: items.map((p) => ({
-      sid: blockReadSidOf(items, p),
-      did: p.lid,
-      name: p.name,
-    })).filter((row) => row.sid != null && row.did != null),
-    identityRecords: identityRecords.map((r) => ({
-      sid: blockReadSidOf(identityRecords, r),
-      did: r.did ?? r.lid,
-      name: r.name,
-    })).filter((row) => row.sid != null && row.did != null),
-  });
-  const readTargets = plan.targets;
-  const targetByKey = new Map(readTargets.map((target) => [target.key, target]));
+  const codingRecordRefs = items.map((p) => ({
+    sid: blockReadSidOf(items, p),
+    did: p.lid,
+    name: p.name,
+    component: codingComponentLabel(p),
+  })).filter((row) => row.sid != null && row.did != null);
+  const identityRecordRefs = identityRecords.map((r) => ({
+    sid: blockReadSidOf(identityRecords, r),
+    did: r.did ?? r.lid,
+    name: r.name,
+    component: identityComponentLabel(r),
+  })).filter((row) => row.sid != null && row.did != null);
+  currentModuleReadName = activeMod || sys.label;
+  currentCodingRecordRefs = codingRecordRefs;
+  currentCodingReadBlocks = codingReadBlocks;
+  currentIdentityRecords = identityRecords;
+  currentIdentityRecordRefs = identityRecordRefs;
+  currentIdentityReadBlocks = identityReadBlocks;
+  moduleReadContext = {
+    coder,
+    epoch: connectionEpoch,
+    model: currentModel,
+    module: currentModuleReadName,
+    tx: coder.tx,
+    rx: coder.rx,
+  };
+  moduleReadInvalidated = false;
+
+  // ★ 原厂核心时序：进入模块只做地址、会话、身份和变体裁决，不预读 codingReadBlocks。
+  //   编码块留到用户进入具体设码分组/功能时由 readBlocksForItems() 按组读取。
   currentBlocks = {};
-  let enterAbort = false;
-  let readDone = 0;
-  const readResults = new Array(readTargets.length);
-  const readModule = activeMod || sys.label;
-  if (readTargets.length) {
-    showLoading(`正在读取 ${sys.label}`, `0/${readTargets.length} 个唯一读块…`, () => { enterAbort = true; });
-    for (let index = 0; index < readTargets.length; index++) {
-      if (enterAbort) {
-        for (let pending = index; pending < readTargets.length; pending++) {
-          readResults[pending] = cancelledReadOutcome();
-        }
-        log(`  · 已取消，剩余 ${readTargets.length - index} 个唯一读块未执行`, 'warn');
-        break;
-      }
-      const target = readTargets[index];
-      readDone++;
-      updateLoading(`正在读取 ${sys.label}`, `${readDone}/${readTargets.length} 个唯一读块…`,
-        () => { enterAbort = true; });
-      try {
-        cacheBlock(target.sid, target.did, await coder.readBlock(target.did, target.sid));
-        readResults[index] = okReadOutcome();
-      } catch (error) {
-        const outcome = readFailureOutcome(error);
-        readResults[index] = outcome;
-        const event = createReadBlockFailureEvent(readModule, target, outcome);
-        log(formatReadBlockFailureEvent(event), 'err');
-        logEvent('err', event);
-      }
-    }
+  currentIdentityOutcomes.clear();
+  if (codingReadBlocks.length) {
+    log(`  · 编码块按需读取：进入具体设码分组/功能时再读（${codingReadBlocks.length} 个候选块）`, 'info');
   }
-
-  const cancelledSummary = summarizeReadAttempt({
-    module: readModule,
-    plan,
-    results: readResults,
-  });
-  if (!cancelledSummary.canEnterModule) {
-    renderReadSummary(cancelledSummary);
-    log(`  ⚠ ${readSummaryLogText(sys.label, cancelledSummary)}`, 'warn');
-    logEvent('warn', cancelledSummary);
-    notifyReadSummary(sys.label, cancelledSummary);
-    currentBlocks = {};
-    hideLoading();
-    return false;
-  }
-
-  const decodeFailures = [];
-  for (const p of items) {
-    const block = cachedBlock(items, p);
-    p.currentValue = undefined;
-    if (!block) continue;
-    let message = '';
-    try {
-      p.currentValue = extractField(block, p);
-      if (p.currentValue == null) message = '字段值无法从已读取块中解码';
-    } catch (error) {
-      message = String(error?.message || '字段解码异常');
-    }
-    if (!message) continue;
-    const sid = blockReadSidOf(items, p);
-    const target = targetByKey.get(blockKey(sid, p.lid));
-    if (!target) continue;
-    const event = createRecordDecodeFailureEvent(
-      readModule,
-      target,
-      READ_SOURCE_CODING,
-      p.name,
-      message,
-    );
-    decodeFailures.push({
-      key: target.key,
-      source: READ_SOURCE_CODING,
-      name: p.name || '',
-      reason: 'field_decode_failed',
-      message,
-    });
-    log(formatRecordDecodeFailureEvent(event), 'warn');
-    logEvent('warn', event);
-  }
-  const readSummary = summarizeReadAttempt({
-    module: readModule,
-    plan,
-    results: readResults,
-    decodeFailures,
-  });
-  renderReadSummary(readSummary);
-  log(`  ${readSummary.complete ? '' : '⚠ '}${readSummaryLogText(sys.label, readSummary)}`,
-    readSummary.complete ? 'ok' : 'warn');
-  logEvent(readSummary.complete ? 'ok' : 'warn', readSummary);
-  notifyReadSummary(sys.label, readSummary);
   // ★ 变体落定（2026-11-04）：名字匹配之后，用实测块做确定性确认。
   //   同构 → 默认变体即可（映射全同）；异构 → 唯一满足全部值域/枚举者才认；
   //   歧义/不适配 → 保持未确认（写入闸门 = 文档 §5「宁可拒写不猜」）。
@@ -3675,18 +3894,7 @@ async function enterSystem(sys) {
       log(`  🧩 ${mod} 身份或变体未确认 —— 保持未识别，不落定默认变体`, 'warn');
     }
   }
-  // ★ 2026-11-10：地址证据用**读成功**来升级 —— 参考诊断仪的「绑定成功」是链路层给的，
-  //   我们等价的可观测事实是「进模块后整块都读出来了」。表唯一/候选态据此升为 verified，
-  //   写入闸门才有真实依据（此前 'table' 直接可写，但 0x7F1 是 IC/BKE/EPB/PSM 共享的组地址）。
-  const readEvidenceComplete = readSummary.uniqueBlocks > 0
-    && readSummary.counts.failed === 0
-    && readSummary.counts.cancelled === 0
-    && readSummary.counts.notRun === 0;
-  if (readEvidenceComplete && state.currentAddr) {
-    state.currentAddr = simActive
-      ? { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车整块读取成功（演示）' }
-      : { ...state.currentAddr, state: 'verified', note: '进模块后整块读取成功' };
-  }
+  // 地址资格来自本次地址绑定/身份证据，不再依赖“进模块就把所有编码块读完”。
   // 阶段 B 终态护栏：模拟车无论走到哪条成功路径，最终地址证据都保持 sim。
   if (simActive && state.currentAddr) {
     state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim' };
@@ -3699,6 +3907,7 @@ async function enterSystem(sys) {
     //    调用方 `enterSystem(...).then(ok => ...)` 没有 .catch() →
     //    转圈停了（finally 生效）但**不导航**，界面停在模块列表。
     //    这里 catch 掉返回 false，调用方才知道是失败。
+    resetModuleReadSessionState({ invalidate: false });
     hideLoading();
     toast('err', `进入 ${sys?.label ?? '模块'} 失败`, e?.message || String(e));
     return false;
@@ -3780,7 +3989,7 @@ async function onSelect(it) {
       break;
     case 'fn': stack.push({ level: 'fn', title: it.raw.id, data: it.raw }); break;
     case 'sys': {
-      // 进模块：切地址 + 一次性读全部编码（对齐参考诊断仪）
+      // 进模块：切地址 + 原厂进入序列 + 身份/变体裁决；编码块留到具体分组按需读取
       enterSystem(it.raw).then((ok) => {
         if (ok) { stack.push({ level: 'sys', title: it.raw.label, data: it.raw }); renderNav(); }
         else {
@@ -3923,7 +4132,7 @@ function pushModel(m) {
   logModuleId = 'none';
   if (currentModel !== m.label) {
     state.selectedVariant = {};
-    currentBlocks = {};
+    resetModuleReadSessionState({ invalidate: false });
     clearLiveMap();           // 换车型：原生上报的绑定不能跨 VIN/车型复用
     liveMap = undefined;      // map 是按车型菜单白名单生成的，不能跨车型复用
     if (coder) {
@@ -3979,8 +4188,8 @@ function showMultiGroup(g) {
 function renderParamDetail(p) {
   currentParam = p;
   const escP = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
-  // 进模块不再全量读；打开详情时按需读该 LID（只读一次，写完/读完都会缓存）。
-  if (p?.lid != null && coder && cachedBlock(coding, p) === undefined) {
+  // 编码页已按组按需读取 currentCodingReadBlocks；详情页仅在块缓存缺失时补读该 LID。
+  if (moduleReadContextValid() && p?.lid != null && coder && cachedBlock(coding, p) === undefined) {
     setTimeout(() => { if (currentParam?.id === p.id) doRead(p); }, 0);
   }
   const ro = !canWrite(p);
@@ -4407,6 +4616,10 @@ function showSub(s) {
 }
 
 async function doRead(p) {
+  if (!moduleReadContextValid()) {
+    toast('warn', '连接已变化', '请退出并重新进入模块后再读取');
+    return;
+  }
   if (p.lid == null) { toast('err', '无法读取', '该参数缺 LID（源数据未给）'); return; }
   let block = cachedBlock(null, p);
   let fromCache = true;
@@ -4429,7 +4642,7 @@ async function doRead(p) {
   if (v != null) p.currentValue = v;
   if (currentParam && currentParam.id === p.id) renderParamDetail(p);
   toast('ok', `${p.name} = ${decodeValue(p, v)}`,
-    `原始值 ${v} · ${block.length} 字节${fromCache ? ' · 用进模块时读到的块' : ''}`);
+    `原始值 ${v} · ${block.length} 字节${fromCache ? ' · 用当前模块会话已缓存的块' : ''}`);
 }
 
 // ---------- 写入 ----------
@@ -5588,7 +5801,7 @@ async function showSysExtra(f) {
  *    `state.selectedVariant[module]` 仍是写入安全闸门，但由自动选择填充。
  */
 async function loadModuleItems(modelLabel, module) {
-  const empty = { items: [], identityRecords: [], readBlocks: [] };
+  const empty = emptyVariantBundle();
   const cat = modelsCatalog?.models?.[modelLabel];
   if (!cat) return empty;
   const mod = (cat.modules || []).find((m) => m.module === module);
@@ -5611,9 +5824,16 @@ async function loadModuleItems(modelLabel, module) {
   return await loadVariantBundle(cat.slug, want);
 }
 
+function emptyVariantBundle() {
+  return {
+    items: [], identityRecords: [], readBlocks: [],
+    codingReadBlocks: [], identityReadBlocks: [],
+  };
+}
+
 /** 按 (slug, 变体文件) 加载拆分后的数据（缓存）：
  *  items = pools[2] codingItem；identityRecords = pools[0] 只读身份/版本记录；
- *  readBlocks = 两者只读读块并集。 */
+ *  readBlocks = 两者只读读块并集；coding/identityReadBlocks 为按来源拆分的读取清单。 */
 const loadedVariantBundles = new Map();
 async function loadVariantBundle(slug, file) {
   const isUrl = /^(?:data\/|\.\.?\/)/.test(String(file || ''));
@@ -5622,7 +5842,7 @@ async function loadVariantBundle(slug, file) {
   const url = isUrl ? file : `data/models/${slug}/${file}`;
   try {
     const r = await fetch(url);
-    if (!r.ok) return { items: [], identityRecords: [], readBlocks: [] };
+    if (!r.ok) return emptyVariantBundle();
     const j = await r.json();
     // ★ 2026-12-16：写路径只消费 items（pools[2] codingItem）；
     //   identityRecords（pools[0]）全部只读，writable 强制 false（见 schema.canWrite）。
@@ -5642,12 +5862,25 @@ async function loadVariantBundle(slug, file) {
     const fallbackByLid = new Map();
     for (const [lid, group] of byLid) fallbackByLid.set(lid, resolveBlockReadSid(group));
     for (const it of items) it.blockReadSid = fallbackByLid.get(it.lid) ?? null;
-    const bundle = { items, identityRecords, readBlocks };
+    const split = splitReadBlocksBySource({
+      blocks: readBlocks,
+      codingRecords: items.map((it) => ({
+        sid: blockReadSidOf(items, it), did: it.lid, name: it.name,
+      })).filter((row) => row.sid != null && row.did != null),
+      identityRecords: identityRecords.map((it) => ({
+        sid: blockReadSidOf(identityRecords, it), did: it.did ?? it.lid, name: it.name,
+      })).filter((row) => row.sid != null && row.did != null),
+    });
+    const bundle = {
+      items, identityRecords, readBlocks,
+      codingReadBlocks: split.codingReadBlocks,
+      identityReadBlocks: split.identityReadBlocks,
+    };
     loadedVariantBundles.set(key, bundle);
     loadedVariants.set(key, items);
     return bundle;
   } catch {
-    return { items: [], identityRecords: [], readBlocks: [] };
+    return emptyVariantBundle();
   }
 }
 
@@ -5673,10 +5906,12 @@ function blockReadSidOf(items, p) {
  * 用于唯一适配时的确定性变体确认 —— 不猜、不唯一不认。
  */
 function variantFitsBlocks(items, blocks) {
+  let observed = 0;
   for (const p of items) {
     const sid = blockReadSidOf(items, p);
     const b = sid == null ? undefined : blocks[blockKey(sid, p.lid)];
     if (!b) continue;
+    observed += 1;
     try {
       const v = extractField(b, p);
       if (v == null) continue;
@@ -5695,7 +5930,7 @@ function variantFitsBlocks(items, blocks) {
       }
     } catch { return false; }
   }
-  return true;
+  return observed > 0;
 }
 
 /**
