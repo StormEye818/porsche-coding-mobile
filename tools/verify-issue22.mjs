@@ -16,6 +16,7 @@ import {
   READ_SOURCE_CODING,
   READ_SOURCE_IDENTITY,
   buildReadPlan,
+  codingComponentLabel,
   formatRejectedComponentLines,
   identityComponentLabel,
   okReadOutcome,
@@ -39,7 +40,12 @@ function modelRefs(model) {
   return {
     blocks: model.readBlocks || [],
     codingRecords: (model.items || []).filter((row) => row.lid != null && row.readSid != null)
-      .map((row) => ({ sid: row.readSid, did: row.lid, name: row.name })),
+      .map((row) => ({
+        sid: row.readSid,
+        did: row.lid,
+        name: row.name,
+        component: codingComponentLabel(row),
+      })),
     identityRecords: (model.identityRecords || []).filter((row) => row.readSid != null)
       .map((row) => ({
         sid: row.readSid,
@@ -153,6 +159,43 @@ ok('BCM_hinten_9x1_GT4 并集 65 块拆为编码 29 / 身份版本 36',
 }
 
 {
+  const failedCoding = new Map([
+    [0x04A5, 0x22], [0x04A9, 0x22], [0x04B6, 0x22],
+    [0x04B8, 0x22], [0x0623, 0x22], [0x0635, 0x22],
+  ]);
+  const plan = buildReadPlan({
+    ...bcmRefs,
+    blocks: bcmSplit.codingReadBlocks,
+    scopeSources: [READ_SOURCE_CODING],
+  });
+  const results = plan.targets.map((target) => (
+    failedCoding.has(target.did)
+      ? { outcome: 'rejected', nrc: failedCoding.get(target.did) }
+      : okReadOutcome()
+  ));
+  const summary = summarizeReadAttempt({ module: 'BCM_hinten_9x1_GT4', plan, results });
+  const groups = summary.sources[READ_SOURCE_CODING].rejectedComponents || [];
+  const nrc22 = groups.find((group) => group.nrc === 0x22);
+  const didsOf = (name) => nrc22?.components?.find((row) => row.name === name)?.didCount;
+  ok('编码分组负响应按编码分组汇总 DID 数',
+    nrc22?.didCount === 6
+      && didsOf('内部后视镜编码') === 1
+      && didsOf('电控后视镜参数') === 1
+      && didsOf('VTS（车辆定位跟踪系统）安装编码') === 1
+      && didsOf('前扰流器参数') === 1
+      && didsOf('扩展/全景天窗编码（MD1）') === 1
+      && didsOf('遮阳帘（车顶）编码（MD2）') === 1,
+    JSON.stringify(nrc22));
+  const lines = formatRejectedComponentLines(groups, { label: '负响应编码分组' });
+  ok('编码分组负响应日志行包含分组与 DID 数',
+    lines.some((line) => line.includes('负响应编码分组')
+      && line.includes('NRC 0x22，6 DID')
+      && line.includes('前扰流器参数 1')
+      && line.includes('内部后视镜编码 1')),
+    JSON.stringify(lines));
+}
+
+{
   const firstGroup = bcm.items[0]?.path?.[0] || '';
   const groupItems = bcm.items.filter((p) => (p.path?.[0] || '') === firstGroup);
   const groupRefs = groupItems.map((p) => ({ sid: p.readSid, did: p.lid, name: p.name }))
@@ -200,6 +243,36 @@ ok('BCM_hinten_9x1_GT4 并集 65 块拆为编码 29 / 身份版本 36',
     pending.every(({ target }) => !(target.sid === 0x1a && target.did === 0x96))
       && pending.length < identityPlan.targets.length,
     `identityTargets=${identityPlan.targets.length} pending=${pending.length}`);
+
+  const genericPlan = buildReadPlan({
+    ...refs,
+    blocks: split.codingReadBlocks,
+    scopeSources: [READ_SOURCE_CODING],
+  });
+  const failedIndex = genericPlan.targets.findIndex((target) => (
+    (target.components || []).some((row) => row.source === READ_SOURCE_CODING)
+  ));
+  const failedTarget = genericPlan.targets[failedIndex];
+  const expectedNames = (failedTarget?.components || [])
+    .filter((row) => row.source === READ_SOURCE_CODING).map((row) => row.name);
+  const genericResults = genericPlan.targets.map((_, index) => (
+    index === failedIndex ? { outcome: 'rejected', nrc: 0x33 } : okReadOutcome()
+  ));
+  const genericSummary = summarizeReadAttempt({
+    module: '9x7_tiptrnc_997_BaseSys',
+    plan: genericPlan,
+    results: genericResults,
+  });
+  const genericGroup = (genericSummary.sources[READ_SOURCE_CODING].rejectedComponents || [])
+    .find((group) => group.nrc === 0x33);
+  ok('非 BCM_hinten 编码模块同样按 path[0] 汇总负响应分组',
+    failedIndex >= 0
+      && expectedNames.length > 0
+      && genericGroup?.didCount === 1
+      && expectedNames.every((name) => (
+        genericGroup.components.some((row) => row.name === name && row.didCount === 1)
+      )),
+    JSON.stringify({ failedIndex, expectedNames, genericGroup }));
 }
 
 {
@@ -239,6 +312,9 @@ ok('BCM_hinten_9x1_GT4 并集 65 块拆为编码 29 / 身份版本 36',
   ok('身份/版本摘要日志输出负响应子部件汇总',
     /component: identityComponentLabel\(r\)/.test(app)
       && /formatRejectedComponentLines\([\s\S]{0,160}rejectedComponents/.test(app));
+  ok('编码分组摘要日志输出负响应编码分组汇总',
+    /component: codingComponentLabel\(p\)/.test(app)
+      && /READ_SOURCE_CODING\]\?\.rejectedComponents[\s\S]{0,160}label:\s*'负响应编码分组'/.test(app));
   ok('连接自检、断开、模拟切换都会使模块读取会话失效',
     /\$\('btnDoctor'\)\.onclick[\s\S]{0,240}invalidateConnectionReadSession\(\)/.test(app)
       && /\$\('btnDisc'\)\.onclick[\s\S]{0,160}invalidateConnectionReadSession\(\)/.test(app)

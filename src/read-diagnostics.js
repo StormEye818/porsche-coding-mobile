@@ -132,6 +132,13 @@ export function identityComponentLabel(record) {
   return label || String(record?.name || '未分类').trim() || '未分类';
 }
 
+/** 编码项按顶层编码分组归类；不改写原分组名。 */
+export function codingComponentLabel(record) {
+  const path = Array.isArray(record?.path)
+    ? record.path.map((x) => String(x ?? '').trim()).filter(Boolean) : [];
+  return path[0] || String(record?.name || '未分类').trim() || '未分类';
+}
+
 function groupReferences(records, source) {
   const grouped = new Map();
   for (const record of records || []) {
@@ -556,12 +563,12 @@ export function summarizeRejectedComponents({ targets = [], results = [], source
 }
 
 /** 生成可直接写业务日志的负响应子部件汇总行。 */
-export function formatRejectedComponentLines(groups = []) {
+export function formatRejectedComponentLines(groups = [], { label = '负响应子部件' } = {}) {
   return (groups || []).map((group) => {
     const nrc = `0x${Number(group.nrc).toString(16).padStart(2, '0').toUpperCase()}`;
     const parts = (group.components || [])
       .map((row) => `${row.name} ${row.didCount}`).join('、');
-    return `负响应子部件（NRC ${nrc}，${group.didCount} DID）：${parts || '未分类'}`;
+    return `${label}（NRC ${nrc}，${group.didCount} DID）：${parts || '未分类'}`;
   });
 }
 

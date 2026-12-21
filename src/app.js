@@ -29,6 +29,7 @@ import {
   cancelledReadOutcome,
   createReadBlockFailureEvent,
   createRecordDecodeFailureEvent,
+  codingComponentLabel,
   formatRejectedComponentLines,
   formatReadBlockFailureEvent,
   formatRecordDecodeFailureEvent,
@@ -2948,6 +2949,12 @@ async function readBlocksForItems(items) {
       summary.complete ? 'ok' : 'warn');
     logEvent(summary.complete ? 'ok' : 'warn', summary);
     notifyReadSummary('编码块', summary);
+    for (const line of formatRejectedComponentLines(
+      summary.sources?.[READ_SOURCE_CODING]?.rejectedComponents || [],
+      { label: '负响应编码分组' },
+    )) {
+      log(`  · ${line}`, 'warn');
+    }
   }
 }
 
@@ -3824,6 +3831,7 @@ async function enterSystem(sys) {
     sid: blockReadSidOf(items, p),
     did: p.lid,
     name: p.name,
+    component: codingComponentLabel(p),
   })).filter((row) => row.sid != null && row.did != null);
   const identityRecordRefs = identityRecords.map((r) => ({
     sid: blockReadSidOf(identityRecords, r),
