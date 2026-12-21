@@ -19,8 +19,9 @@
  *   E. 无混变体记录、无重复文件内容、catalog 计数与文件一致；
  *   F. 反例注入（pool0 混入 items / 身份记录 writable:true / 身份记录带 bitsize /
  *      readBlocks 缺块 / 跨变体混入）必须全部被本校验器判红；
- *   G. app consumer 接线：loadVariantBundle 读 items/identityRecords/readBlocks，
- *      enterSystem 读码清单消费 readBlocks，coding 写路径只取 items。
+ *   G. app consumer 接线：loadVariantBundle 读 items/identityRecords/readBlocks 并按来源拆分，
+ *      enterSystem 不预读编码块；编码分组按需消费 codingReadBlocks，身份/版本页按需消费 identityReadBlocks，
+ *      coding 写路径只取 items。
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -305,9 +306,24 @@ ok('无重复文件内容（4363 文件 sha256 全唯一）且无混变体/重�
   const wiring = [
     ["loadVariantBundle 读 items/identityRecords/readBlocks", /async function loadVariantBundle\(/.test(app)
       && /j\.identityRecords/.test(app) && /j\.readBlocks/.test(app)],
-    ['entersSystem 读码清单消费 readBlocks', /let readBlocks = \[\]/.test(app)
-      && /buildReadPlan\(\{[\s\S]*?blocks: readBlocks/.test(app)
-      && /for \(let index = 0; index < readTargets\.length/.test(app)],
+    ['loadVariantBundle 按来源拆分 coding/identity 读块',
+      /splitReadBlocksBySource\(\{[\s\S]*?blocks: readBlocks/.test(app)
+        && /codingReadBlocks:\s*split\.codingReadBlocks/.test(app)
+        && /identityReadBlocks:\s*split\.identityReadBlocks/.test(app)],
+    ['enterSystem 不预读编码块', (() => {
+      const start = app.indexOf('async function enterSystem');
+      const end = app.indexOf('\n}\n', start);
+      const body = start >= 0 ? app.slice(start, end) : '';
+      return !/buildReadPlan\(/.test(body) && !/coder\.readBlock\(/.test(body);
+    })()],
+    ['具体编码分组按需消费 currentCodingReadBlocks',
+      /async function readBlocksForItems\(/.test(app)
+        && /currentCodingReadBlocks/.test(app)
+        && /blocks: selectedBlocks[\s\S]{0,160}scopeSources: \[READ_SOURCE_CODING\]/.test(app)],
+    ['身份/版本页按需消费 identityReadBlocks 并复用缓存',
+      /blocks: currentIdentityReadBlocks/.test(app)
+        && /scopeSources: \[READ_SOURCE_IDENTITY\]/.test(app)
+        && /pendingReadTargets\(/.test(app)],
     ['写路径只走 items（coding = items；identityRecords 不进 coding）', /coding = items;/.test(app)
       && /identityRecords = \(identityRecords \|\| \[\]\)\.map/.test(app)],
     ['schema.canWrite 对 writable:false / recordType=identity 硬拒', /p\.writable === false \|\| p\.recordType === 'identity'/.test(schema)],
@@ -319,7 +335,7 @@ ok('无重复文件内容（4363 文件 sha256 全唯一）且无混变体/重�
   ];
   let all = true;
   for (const [n, c] of wiring) if (!c) { all = false; console.log(`    ↳ 未接：${n}`); }
-  ok('app.js consumer 接入 + builder 契约 5 项全过', all);
+  ok('app.js consumer 接入 + builder 契约 8 项全过', all);
 }
 
 console.log(`\n===== 池拆分门禁：${pass} 通过 / ${fail} 失败 =====`);

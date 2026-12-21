@@ -223,7 +223,7 @@ const verifiedProvider = () => makeResolverProvider(0x05, { ecuId: null });
 
   const settleStart = APP_SRC.indexOf('const mod = activeMod, mi = activeMi;');
   const settleEnd = settleStart >= 0
-    ? APP_SRC.indexOf('// ★ 2026-11-10：地址证据用', settleStart)
+    ? APP_SRC.indexOf('// 地址资格来自本次地址绑定/身份证据', settleStart)
     : -1;
   const settleSrc = settleStart >= 0 && settleEnd > settleStart
     ? APP_SRC.slice(settleStart, settleEnd)

@@ -29,6 +29,15 @@
 | `docs/realcar/2026-12-21-981-oem-recipe-reaccept.md` | issue #13/#20 实车验收 | 431 原厂配方重构后：DME `1089→1A9F→1089`、PASM/EPS 按各自 OEM 进模块序列；DME 45/45、PASM 8/8、EPS 15/15；全程无写类 SID |
 | `docs/realcar/2026-12-21-981-oem-recipe-reaccept.txt` | 实车业务日志 | trace=0a3c4c80，231 行 `[PC]` 业务日志，覆盖 DME/PASM/EPS；无 VIN、无写类 SID |
 | `docs/realcar/2026-12-21-981-oem-recipe-reaccept.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；本次业务日志未命中 VIN |
+| `docs/realcar/2026-12-21-981-issue19-22-accept.md` | issue #19/#22 实车验收 | #19 自动搜索 KWP 零 `22` 请求、手动 DME DSN 首命中；#22 进入零编码块、分组按需、版本信息重开零帧、显式重试只重读失败块、重连缓存失效；#6 仍待 Boxster |
+| `docs/realcar/2026-12-21-981-issue19-autosearch.txt` | 实车业务日志 | trace=81c21d5a，连接、自动搜索与 DME 进入，49 行 `[PC]` 业务日志 |
+| `docs/realcar/2026-12-21-981-issue19-autosearch.redaction.json` | 脱敏清单 | VIN 文本与 CAN 字节规则、原始/脱敏后 SHA-256 |
+| `docs/realcar/2026-12-21-981-issue22-ondemand.txt` | 实车业务日志 | trace=81c21d5a，`BCM_hinten` 进入、版本信息首次/重开、编码分组按需读取 |
+| `docs/realcar/2026-12-21-981-issue22-ondemand.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；该段未命中 VIN |
+| `docs/realcar/2026-12-21-981-issue22-cache-retest.txt` | 实车业务日志 | trace=807e8b43，复测 APK 版本信息首次 36 块、重开 0 帧、显式重试 23 失败块 |
+| `docs/realcar/2026-12-21-981-issue22-cache-retest.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；该段未命中 VIN |
+| `docs/realcar/2026-12-21-981-issue22-reconnect-reentry.txt` | 实车业务日志 | trace=ab4ea845，断开重连旧缓存拒绝、重新进入 `BCM_hinten` 后重读 `2204A1` |
+| `docs/realcar/2026-12-21-981-issue22-reconnect-reentry.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；该段未命中 VIN |
 | `docs/realcar/2026-12-18-981-issue15-16-accept.md` | issue #15/#16 实车验收 | 981 BCM_hinten 规则编码扰流器参数块只读复核：默认物理值/单位/TEXTTABLE 标签正确；未改动批量写入、下拉往返、触碰后写闸门三项通过；日志无写类 SID |
 | `docs/realcar/2026-12-18-981-issue15-16-readonly.txt` | 实车业务日志 | trace=3156adae，219 行 `[PC]` 业务日志（`>>` 仅 10/1A/21/22/3E） |
 | `docs/realcar/2026-12-18-981-issue15-16-readonly.redaction.json` | 脱敏清单 | VIN 中段文本与 CAN 字节替换规则、原始/脱敏后 SHA-256 |

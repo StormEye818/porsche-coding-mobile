@@ -320,21 +320,20 @@ console.log('\n[7] 实车日志重放（14 款 Cayman 981 · VIN WP0AB2983EK1900
   const frames = m7.txLog.filter((c) => !/^(AT|ST)/.test(c));
   vectorDiff('REPLAY_DME', frames);
 
-  // ① 逐帧逐字节：与真日志帧序一致（KWP 流 10 89 直接建会话 → 3E 00 → 识别链 §2.1 →
-  //    主/备 22 11 02/11 01（真日志双双 NRC 0x12）→ 名链 1A 90/1A 87/1A 9B/21 50/21 51
-  //    （留存键=1A 90+21 51，SYSP:0x2a4b4 分支）→ 读码 21 A4）
+  // ① 逐帧逐字节：KWP 流 10 89 直接建会话 → 3E 00 → 识别链 §2.1 → 名链
+  //    1A 90/1A 87/1A 9B/21 50/21 51（留存键=1A 90+21 51，SYSP:0x2a4b4 分支）→ 读码 21 A4。
+  //    #19 起已判 KWP 时不再发送旧的 22 11 02/11 01 回落探针；两帧历史 NRC 仍在 replay 中备查。
   const golden = ['1089', '3E00', '1A9F', '1A87', '1A84', '1A91', '1A92', '1A93', '1A94',
-    '1A95', '1A97', '1A9A', '221102', '221101', '1A90', '2151', '21A4'];
+    '1A95', '1A97', '1A9A', '1A90', '2151', '21A4'];
   ok('DME 帧序逐帧逐字节一致', JSON.stringify(frames) === JSON.stringify(golden),
     JSON.stringify(frames));
   ok('KWP 流不发 10 03（任务清单⑤）', !frames.includes('1003'));
   ok('识别链帧序=RE-FLOWSPEC §2.1（1A 9F→87→84→91→92→93→94→95→97→9A）',
     frames.slice(2, 12).join(',') === '1A9F,1A87,1A84,1A91,1A92,1A93,1A94,1A95,1A97,1A9A');
   ok('保活=3E 00（无 3E 80）', frames.includes('3E00') && !frames.includes('3E80'));
-  // 🔴③ 读出帧=21 <LID8> 系（绝无 22 00xx DID 读；22 11 02/11 01=车名对请求，RE-MODELADDR §2.5 双请求）
-  ok('🔴③ 读码帧=KWP 21 <LID8> 系（绝无 22 00xx）', frames.includes('21A4')
-    && !frames.some((f) => /^2200/.test(f))
-    && !frames.some((f) => /^22/.test(f) && f !== '221102' && f !== '221101'));
+  // 🔴③ 已判 KWP 的自动搜索不使用任何 0x22 服务：既无 22 00xx 读码，也无旧 22 11 02/11 01 回落探针。
+  ok('🔴③ 读码帧=KWP 21 <LID8> 系且 KWP 自动搜索零 0x22', frames.includes('21A4')
+    && !frames.some((f) => /^22/.test(f)));
 
   // ② VIN / trim 显示（🔴 验收断言①）：显示名=Cayman（14款 Cayman）
   ok('1A 90 VIN 多帧重组出完整 VIN', idn.vin === 'WP0AB2983EK190083', idn.vin);

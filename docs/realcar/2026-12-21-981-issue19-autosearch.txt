@@ -1,0 +1,49 @@
+12-21 23:13:03.804 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] 开始连接自检 —— 配件发现 → 会话 → 协议锁定 → 模块探测
+12-21 23:13:04.298 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] ✅ 蓝牙发现: OBDLink MX+ 53935 · 00:04:3E:8A:50:47 · 记住的设备直连 · 通道 经典蓝牙 SPP
+12-21 23:13:11.338 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] ✅ 蓝牙会话: 已打开（经典蓝牙 SPP），蓝牙通道
+12-21 23:13:11.913 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] ✅ ELM327: ATI
+12-21 23:13:17.921 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] ✅ 协议锁定: ATSP6（CAN 11bit/500k）已锁定 · KWP 1A9F 有应答
+12-21 23:13:17.928 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] seed/key 将在进模块时按模块解析（mode 表→名字分发）
+12-21 23:13:17.934 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] ✅ 连接就绪 —— 可以选模块读写了
+12-21 23:13:20.083 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] —— 自动搜索：读 VIN / 车名 ——
+12-21 23:13:20.086 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   寻址 → DME  tx=0x7e0 rx=0x7e8
+12-21 23:13:20.339 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   绑定换算 tx=0x7E0→码0xCE rx=0x7E8→码0xC6
+12-21 23:13:21.101 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   流控 → 模式1 FCSH=7E0
+12-21 23:13:21.114 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   ✅ 原厂进模块序列（0x0e01 · cat 16 · 3 帧 · 0x7e0/0x7e8）：1:1089 1:1A9F 1:1089
+12-21 23:13:22.348 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   >> 1089
+12-21 23:13:22.349 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   << 7E8025089
+12-21 23:13:23.667 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   >> 1A9F
+12-21 23:13:23.668 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   << 7E8065A9F50323030
+12-21 23:13:23.672 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   识别 1A9F → 5a 9f 50 32 30 30  「P200」
+12-21 23:13:24.985 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   >> 1089
+12-21 23:13:24.986 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   << 7E8025089
+12-21 23:13:24.991 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   ✅ 原厂序列执行完毕：发送 3 帧 / 跳过 0 帧 / 识别「P200」
+12-21 23:13:24.995 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   自动搜索协议证据：kwp
+12-21 23:13:26.246 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   >> 1A90
+12-21 23:13:26.251 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   << 7E810135A9057503041
+12-21 23:13:27.536 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   >> 2151
+12-21 23:13:27.538 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   << 7E8037F2112
+12-21 23:13:27.544 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   1A90 → 5a 90 57 50 30 2a 2a 2a 2a 2a 2a 2a 2a 2a 2a 30 39 36 32
+12-21 23:13:27.548 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   2151 → 服务 0x21 被拒（NRC 0x12 子功能不支持）
+12-21 23:13:27.551 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a] VIN = WP0**********0962 —— 正在匹配车型年款 …
+12-21 23:13:27.553 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   VIN=WP0**********0962 · 年款码=F → 2015 年款 · 车型判断：Boxster（981） / Cayman（981）（参考诊断仪 分派 id=13 · 车型码 981 · 平台 9X1） · 应答名（无）
+12-21 23:13:27.555 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=81c21d5a]   候选车型数据集相同（Boxster（981） / Cayman（981））——合并单确认（双候选合并·链穷尽未获应答名）
+12-21 23:13:31.058 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=81c21d5a] ✅ 已选 Boxster（981） —— （双候选合并·链穷尽未获应答名）
+12-21 23:13:42.440 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   寻址 → ECM/DME(发动机控制模块)  tx=0x7e0 rx=0x7e8
+12-21 23:13:42.693 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   绑定换算 tx=0x7E0→码0xCE rx=0x7E8→码0xC6
+12-21 23:13:43.463 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   流控 → 模式1 FCSH=7E0
+12-21 23:13:43.476 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   ✅ 原厂会话=10 89（ECM/DME(发动机控制模块) · sysId 0x0e01 · 代际 0x0E · 要求正响应）
+12-21 23:13:43.476 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]      原厂进模块序列(flag:HEX): 1:1089 1:1A9F 1:1089 | 0:3E00 1:22F19E 1:22F1A2 0:1003
+12-21 23:13:43.477 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   ✅ 原厂进模块序列（0x0e01 · cat 16 · 3 帧 · 0x7e0/0x7e8）：1:1089 1:1A9F 1:1089
+12-21 23:13:44.774 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   >> 1089
+12-21 23:13:44.777 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   << 7E8025089
+12-21 23:13:46.059 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   >> 1A9F
+12-21 23:13:46.059 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   << 7E8065A9F50323030
+12-21 23:13:46.059 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   识别 1A9F → 5a 9f 50 32 30 30  「P200」
+12-21 23:13:47.342 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   >> 1089
+12-21 23:13:47.343 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   << 7E8025089
+12-21 23:13:47.344 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   ✅ 原厂序列执行完毕：发送 3 帧 / 跳过 0 帧 / 识别「P200」
+12-21 23:13:47.359 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   seed/key：原厂mode 0x41 · 模板族 0x02 · 会话 0x0304（照抄 securityModel）
+12-21 23:13:47.423 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=81c21d5a]   ✅ 模块身份规则首命中 → DME_BDE_Continental · SDI9_1_981_3_4L_EU5（规则 P200 · 0x1D77E）
+12-21 23:13:47.424 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=81c21d5a]   🧩 DME_BDE_Continental 使用已选变体：SDI9_1_981_3_4L_EU5
+12-21 23:13:55.492 I/Capacitor/Console(17810): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=81c21d5a]   · 编码块按需读取：进入具体设码分组/功能时再读（28 个候选块）

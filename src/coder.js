@@ -780,6 +780,25 @@ export class Coder {
     return hit;
   }
 
+  /**
+   * 从本次原厂进模块序列实际收到的身份证据判断协议族。
+   * 只消费本次已收响应/已执行帧，不读取静态 module-family 统计。
+   */
+  familyFromOemEvidence() {
+    const commands = Object.keys(this.identByCmd || {});
+    const cmdKwp = commands.some((hex) => /^(?:1A|21)/i.test(hex));
+    const cmdUds = commands.some((hex) => /^22/i.test(hex));
+    if (cmdKwp && !cmdUds) return 'kwp';
+    if (cmdUds && !cmdKwp) return 'uds';
+    if (cmdKwp && cmdUds) return null;
+    const frames = Array.isArray(this.oemIdentityFrames) ? this.oemIdentityFrames : [];
+    const frameKwp = frames.some((hex) => /^(?:1A|21)/i.test(hex));
+    const frameUds = frames.some((hex) => /^22/i.test(hex));
+    if (frameKwp && !frameUds) return 'kwp';
+    if (frameUds && !frameKwp) return 'uds';
+    return null;
+  }
+
   /** 当前 ECU 的会话号：证据优先，调用方显式值优先于它，最后才回退主会话 0x89。 */
   resolveSession(explicit = undefined) {
     return explicit ?? this.oemSession ?? 0x89;
@@ -1274,12 +1293,20 @@ export class Coder {
         out.steps.push(`${req} → ${e.message}`);
       }
     };
+    const identityFamily = family ?? preflight?.family ?? null;
     // ① 主/备双请求（PorscheReadVinAndGetVehicleID @SYSP:0x29fb8：0xff001102 / 0xff001101）
-    await step('221102', { retain: true });
-    if (!out.name) await step('221101', { retain: true });
+    //   KWP 已由进入序列/身份证据确认时不发 0x22 服务请求：该族下的两个请求只会产生
+    //   7F 22 12 噪声，不参与 VIN/车名结果。族未定时仍保留，并明确标注为探测回落。
+    if (identityFamily !== 'kwp') {
+      if (identityFamily == null) {
+        this._say('  (协议族未定：221102/221101 保留为探测回落)');
+      }
+      await step('221102', { retain: true });
+      if (!out.name) await step('221101', { retain: true });
+    }
     // ② 保守备选路径：FUN_0x22450 的运行时分支无法离线复现，
     // 不把模板表当成八帧顺跑；每个分支只在上一读取未得到所需证据时继续。
-    const chain = family === 'uds'
+    const chain = identityFamily === 'uds'
       ? ['1003', '22F190', '1A90', '2151']
       : ['1A90', '2151'];
     for (const req of chain) {

@@ -268,10 +268,11 @@ try {
   if (!loaded.ok) throw new Error(loaded.detail);
   const v = loaded.vector;
   const noData = { ...v, replay: v.replay.map((x) => ({ ...x, resp: 'NO DATA' })) };
-  const ctx = { vectors: { REPLAY_DME: noData }, e2eStdout: 'VECTOR REPLAY_DME frames=17 diff=[]' };
+  const e2eStdout = `VECTOR REPLAY_DME frames=${v.expected.length} diff=[]`;
+  const ctx = { vectors: { REPLAY_DME: noData }, e2eStdout };
   const spec = { vectorId: 'REPLAY_DME', requireAnswer: true };
   const green = evaluateRuntimeVector(spec, { vectors: { REPLAY_DME: v },
-    e2eStdout: 'VECTOR REPLAY_DME frames=17 diff=[]' }).ok;
+    e2eStdout }).ok;
   const red = !evaluateRuntimeVector(spec, ctx).ok;
   record('05', 'ALL_NO_DATA_MARKED_A', 'RUNTIME_PROBE_VECTOR_ANSWER_BACKED', green, red);
 }

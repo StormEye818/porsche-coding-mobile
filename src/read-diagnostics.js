@@ -107,6 +107,31 @@ export function readFailureOutcome(error) {
   return result('unknown_error', common);
 }
 
+/** 从身份/版本记录提取通用子部件名；不按模块或 DID 写死。 */
+export function identityComponentLabel(record) {
+  const path = Array.isArray(record?.path)
+    ? record.path.map((x) => String(x ?? '').trim()).filter(Boolean) : [];
+  let label = '';
+  if (path.length >= 2) {
+    label = path[0] === '标识的 LIN 部件' ? path[1] : path[0];
+  } else {
+    label = String(record?.name || path[0] || '').trim();
+  }
+  const colon = label.search(/[：:]/);
+  if (colon > 0) label = label.slice(0, colon).trim();
+  const suffixes = [
+    'Porsche 零件号', 'Porsche零件号', '保时捷零件号',
+    '硬件版本', '软件版本', '序列号', '零件号', '版本',
+  ];
+  for (const suffix of suffixes) {
+    if (label.endsWith(suffix)) {
+      label = label.slice(0, -suffix.length).replace(/[，,、\s]+$/g, '').trim();
+      break;
+    }
+  }
+  return label || String(record?.name || '未分类').trim() || '未分类';
+}
+
 function groupReferences(records, source) {
   const grouped = new Map();
   for (const record of records || []) {
@@ -114,11 +139,15 @@ function groupReferences(records, source) {
     const did = integer(record?.did);
     if (sid == null || did == null) continue;
     const key = blockKey(sid, did);
-    if (!grouped.has(key)) grouped.set(key, { sid, did, count: 0, names: new Set() });
+    if (!grouped.has(key)) {
+      grouped.set(key, { sid, did, count: 0, names: new Set(), components: new Set() });
+    }
     const row = grouped.get(key);
     row.count += 1;
     const name = String(record?.name || '').trim();
     if (name) row.names.add(name);
+    const component = String(record?.component || '').trim();
+    if (component) row.components.add(component);
     void source;
   }
   return grouped;
@@ -141,6 +170,59 @@ function addUnique(list, value) {
   if (!list.includes(value)) list.push(value);
 }
 
+function sourcesOfBlock(raw, codingByKey, identityByKey) {
+  const declared = Array.isArray(raw?.sources)
+    ? raw.sources.filter((source) => KNOWN_SOURCES.has(source))
+    : [];
+  if (declared.length) return declared;
+  const sid = integer(raw?.readSid ?? raw?.sid);
+  const did = integer(raw?.did ?? raw?.lid);
+  if (sid == null || did == null) return [];
+  const key = blockKey(sid, did);
+  const inferred = [];
+  if (codingByKey.has(key)) inferred.push(READ_SOURCE_CODING);
+  if (identityByKey.has(key)) inferred.push(READ_SOURCE_IDENTITY);
+  return inferred;
+}
+
+/** 按记录来源拆分读块清单。共享块会同时出现在两个清单中，由同一缓存复用。 */
+export function splitReadBlocksBySource({ blocks = [], codingRecords = [], identityRecords = [] } = {}) {
+  const codingByKey = groupReferences(codingRecords, READ_SOURCE_CODING);
+  const identityByKey = groupReferences(identityRecords, READ_SOURCE_IDENTITY);
+  const manifest = Array.isArray(blocks) ? blocks : [];
+  const codingReadBlocks = [];
+  const identityReadBlocks = [];
+  if (manifest.length) {
+    for (const raw of manifest) {
+      const sources = sourcesOfBlock(raw, codingByKey, identityByKey);
+      if (sources.includes(READ_SOURCE_CODING)) codingReadBlocks.push({ ...raw });
+      if (sources.includes(READ_SOURCE_IDENTITY)) identityReadBlocks.push({ ...raw });
+    }
+    return { codingReadBlocks, identityReadBlocks };
+  }
+  // 旧数据没有 readBlocks 清单：编码侧继续由 buildReadPlan 的 legacy 逻辑推导；
+  // 身份侧由 identityRecords 显式派生，供版本信息页按需读取。
+  for (const [key, row] of identityByKey) {
+    void key;
+    identityReadBlocks.push({
+      readSid: row.sid,
+      did: row.did,
+      sources: [READ_SOURCE_IDENTITY],
+      recordCount: row.count,
+    });
+  }
+  return { codingReadBlocks, identityReadBlocks };
+}
+
+/** 返回当前计划中尚未命中缓存的读块条目，保持计划原始顺序。 */
+export function pendingReadTargets(plan, isCached = () => false) {
+  const out = [];
+  (plan?.targets || []).forEach((target, index) => {
+    if (!isCached(target)) out.push({ target, index });
+  });
+  return out;
+}
+
 function targetFromGroups(sid, did, sources, codingGroup, identityGroup, manifestRecordCount = null) {
   const key = blockKey(sid, did);
   const sourceRecordCounts = {
@@ -153,7 +235,9 @@ function targetFromGroups(sid, did, sources, codingGroup, identityGroup, manifes
     sourceRecordCounts[sources[0]] = manifestRecordCount;
   }
   const names = [];
+  const components = [];
   const seenNames = new Set();
+  const seenComponents = new Set();
   for (const source of sources) {
     const group = source === READ_SOURCE_CODING ? codingGroup?.[key]
       : source === READ_SOURCE_IDENTITY ? identityGroup?.[key] : null;
@@ -162,6 +246,12 @@ function targetFromGroups(sid, did, sources, codingGroup, identityGroup, manifes
       if (seenNames.has(marker)) continue;
       seenNames.add(marker);
       names.push({ source, name });
+    }
+    for (const component of group?.components || []) {
+      const marker = `${source}\u0000${component}`;
+      if (seenComponents.has(marker)) continue;
+      seenComponents.add(marker);
+      components.push({ source, name: component });
     }
   }
   const computedRecords = Object.values(sourceRecordCounts).reduce((sum, n) => sum + n, 0);
@@ -175,6 +265,7 @@ function targetFromGroups(sid, did, sources, codingGroup, identityGroup, manifes
     sourceRecordCounts,
     recordCount,
     names,
+    components,
   };
 }
 
@@ -182,9 +273,16 @@ function targetFromGroups(sid, did, sources, codingGroup, identityGroup, manifes
  * 建立读块计划。有 readBlocks 时按清单读取；缺少清单的旧数据继续只读取
  * codingItem 的目标集合，不从身份记录临时增加请求。
  */
-export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords = [] } = {}) {
+export function buildReadPlan({
+  blocks = [], codingRecords = [], identityRecords = [], scopeSources = null,
+} = {}) {
   const coding = groupReferences(codingRecords, READ_SOURCE_CODING);
   const identity = groupReferences(identityRecords, READ_SOURCE_IDENTITY);
+  const requestedScope = Array.isArray(scopeSources)
+    ? [...new Set(scopeSources.filter((source) => KNOWN_SOURCES.has(source)))]
+    : [];
+  const scoped = requestedScope.length ? new Set(requestedScope) : null;
+  const inScope = (source) => !scoped || scoped.has(source);
   const issues = [];
   const targets = [];
   const targetByKey = new Map();
@@ -207,6 +305,11 @@ export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords
       if (coding.get(key)?.count) actual.push(READ_SOURCE_CODING);
       if (identity.get(key)?.count) actual.push(READ_SOURCE_IDENTITY);
 
+      const sources = [];
+      for (const source of declared) addUnique(sources, source);
+      for (const source of actual) addUnique(sources, source);
+      if (scoped && !sources.some((source) => scoped.has(source))) continue;
+
       for (const source of actual) {
         if (declared.length && !declared.includes(source)) {
           issues.push({ code: 'source_mismatch', key, declared: [...declared], actual: [...actual] });
@@ -222,9 +325,6 @@ export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords
         }
       }
 
-      const sources = [];
-      for (const source of declared) addUnique(sources, source);
-      for (const source of actual) addUnique(sources, source);
       if (!sources.length) {
         sources.push(READ_SOURCE_UNKNOWN);
         issues.push({ code: 'unknown_source', key });
@@ -257,6 +357,7 @@ export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords
       [READ_SOURCE_CODING, coding],
       [READ_SOURCE_IDENTITY, identity],
     ]) {
+      if (!inScope(source)) continue;
       for (const key of grouped.keys()) {
         if (!targetByKey.has(key)) {
           issues.push({ code: 'reference_not_in_manifest', key, source });
@@ -264,7 +365,7 @@ export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords
       }
     }
   } else {
-    for (const [key, row] of coding) {
+    if (inScope(READ_SOURCE_CODING)) for (const [key, row] of coding) {
       const sources = [READ_SOURCE_CODING];
       if (identity.get(key)?.count) sources.push(READ_SOURCE_IDENTITY);
       const target = targetFromGroups(
@@ -287,6 +388,7 @@ export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords
     [READ_SOURCE_CODING, coding],
     [READ_SOURCE_IDENTITY, identity],
   ]) {
+    if (!inScope(source)) continue;
     for (const [key, row] of grouped) {
       if (!targetByKey.has(key)) unplannedBySource[source] += row.count;
     }
@@ -302,6 +404,7 @@ export function buildReadPlan({ blocks = [], codingRecords = [], identityRecords
     issues,
     unplannedBySource,
     legacy,
+    scopeSources: scoped ? [...scoped] : null,
   };
 }
 
@@ -408,8 +511,58 @@ function emptySourceSummary() {
     notPlannedRecords: 0,
     outcomes: emptyOutcomeCounts(),
     nrcCounts: {},
+    rejectedComponents: [],
     status: 'not_read',
   };
+}
+
+/** 按 NRC 汇总负响应子部件；didCount 是该子部件涉及的不同读块数。 */
+export function summarizeRejectedComponents({ targets = [], results = [], source = null } = {}) {
+  const byNrc = new Map();
+  const seenByNrc = new Map();
+  (targets || []).forEach((target, index) => {
+    const outcome = results[index];
+    if (!outcome || outcome.outcome !== 'rejected' || outcome.nrc == null) return;
+    if (source && !(target.sources || []).includes(source)) return;
+    const key = target.key || `${target.sid}:${target.did}`;
+    const componentRows = (target.components || [])
+      .filter((row) => !source || row.source === source);
+    const fallbackRows = (target.names || [])
+      .filter((row) => !source || row.source === source);
+    const fallbackAllowed = !source || source === READ_SOURCE_IDENTITY;
+    const names = (componentRows.length ? componentRows : fallbackAllowed ? fallbackRows : [])
+      .map((row) => String(row.name || '').trim()).filter(Boolean);
+    const components = [...new Set(names.length ? names : ['未分类'])];
+    if (!byNrc.has(outcome.nrc)) {
+      byNrc.set(outcome.nrc, new Map());
+      seenByNrc.set(outcome.nrc, new Set());
+    }
+    const componentMap = byNrc.get(outcome.nrc);
+    seenByNrc.get(outcome.nrc).add(key);
+    for (const component of components) {
+      if (!componentMap.has(component)) componentMap.set(component, new Set());
+      componentMap.get(component).add(key);
+    }
+  });
+  return [...byNrc.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([nrc, componentMap]) => ({
+      nrc,
+      didCount: seenByNrc.get(nrc).size,
+      components: [...componentMap.entries()]
+        .map(([name, keys]) => ({ name, didCount: keys.size }))
+        .sort((a, b) => b.didCount - a.didCount || a.name.localeCompare(b.name, 'zh-CN')),
+    }));
+}
+
+/** 生成可直接写业务日志的负响应子部件汇总行。 */
+export function formatRejectedComponentLines(groups = []) {
+  return (groups || []).map((group) => {
+    const nrc = `0x${Number(group.nrc).toString(16).padStart(2, '0').toUpperCase()}`;
+    const parts = (group.components || [])
+      .map((row) => `${row.name} ${row.didCount}`).join('、');
+    return `负响应子部件（NRC ${nrc}，${group.didCount} DID）：${parts || '未分类'}`;
+  });
 }
 
 export function summarizeReadAttempt({
@@ -419,6 +572,10 @@ export function summarizeReadAttempt({
   decodeFailures = [],
 } = {}) {
   const targets = plan?.targets || [];
+  const scopeSources = Array.isArray(plan?.scopeSources) && plan.scopeSources.length
+    ? new Set(plan.scopeSources)
+    : null;
+  const inScope = (source) => !scopeSources || scopeSources.has(source);
   const normalizedResults = targets.map((_, index) => results[index] || notRunReadOutcome());
   const outcomes = emptyOutcomeCounts();
   const nrcCounts = new Map();
@@ -438,6 +595,7 @@ export function summarizeReadAttempt({
       nrcCounts.set(outcome.nrc, (nrcCounts.get(outcome.nrc) || 0) + 1);
     }
     for (const source of target.sources) {
+      if (!inScope(source)) continue;
       if (!sourceStats[source]) sourceStats[source] = emptySourceSummary();
       const stats = sourceStats[source];
       stats.totalBlocks += 1;
@@ -457,17 +615,25 @@ export function summarizeReadAttempt({
   });
   for (const row of decodeFailures || []) {
     const source = row.source;
+    if (!inScope(source)) continue;
     if (!sourceStats[source]) sourceStats[source] = emptySourceSummary();
     sourceStats[source].decodeFailedRecords += 1;
     sourceStats[source].unavailableRecords += 1;
   }
 
   const unplannedBySource = {
-    [READ_SOURCE_CODING]: Number(plan?.unplannedBySource?.[READ_SOURCE_CODING] || 0),
-    [READ_SOURCE_IDENTITY]: Number(plan?.unplannedBySource?.[READ_SOURCE_IDENTITY] || 0),
+    [READ_SOURCE_CODING]: inScope(READ_SOURCE_CODING)
+      ? Number(plan?.unplannedBySource?.[READ_SOURCE_CODING] || 0) : 0,
+    [READ_SOURCE_IDENTITY]: inScope(READ_SOURCE_IDENTITY)
+      ? Number(plan?.unplannedBySource?.[READ_SOURCE_IDENTITY] || 0) : 0,
   };
   for (const source of [READ_SOURCE_CODING, READ_SOURCE_IDENTITY]) {
     const stats = sourceStats[source];
+    if (!inScope(source)) {
+      stats.status = 'not_read';
+      stats.nrcCounts = {};
+      continue;
+    }
     stats.notPlannedRecords = unplannedBySource[source];
     if (stats.totalBlocks === 0) {
       stats.status = stats.notPlannedRecords > 0 ? 'not_planned' : 'not_read';
@@ -483,6 +649,12 @@ export function summarizeReadAttempt({
       stats.status = 'incomplete';
     }
     stats.nrcCounts = sortedNrcCounts(sourceNrcCounts[source]);
+  }
+
+  for (const source of [READ_SOURCE_CODING, READ_SOURCE_IDENTITY, READ_SOURCE_UNKNOWN]) {
+    sourceStats[source].rejectedComponents = inScope(source)
+      ? summarizeRejectedComponents({ targets, results: normalizedResults, source })
+      : [];
   }
 
   const succeeded = outcomes.ok;
@@ -524,6 +696,7 @@ export function summarizeReadAttempt({
       && (plan?.issues || []).length === 0
       && totalUnplanned === 0,
     canEnterModule: completeAttempt,
+    scopeSources: scopeSources ? [...scopeSources] : null,
   };
 }
 

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "targetFile": "docs/realcar/2026-12-21-981-issue22-reconnect-reentry.txt",
+  "redacted": true,
+  "ruleId": "VIN_MID10_ASCII_STAR_V1",
+  "replacement": {
+    "vinByteIndices": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "textByte": 42,
+    "canFrameByte": 42
+  },
+  "originalSha256": "110d6ec13f3fc5b96744549922aeddedec88d3b0f969783173e231b844d80280",
+  "redactedSha256": "110d6ec13f3fc5b96744549922aeddedec88d3b0f969783173e231b844d80280"
+}

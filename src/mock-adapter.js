@@ -530,6 +530,12 @@ export class MockAdapter extends Emitter {
           const t = (this.ecus && this.ecus.vehicleName) || SIM_VEHICLE_NAME;
           return this.#frame([0x62, id[0], id[1], ...[...t].map((c) => c.charCodeAt(0) & 0xff)]);
         }
+        // KWP 车名正路：21 51 与 UDS 22 11 02 同源回当前模拟车商品名，
+        // 供自动搜索在已判 KWP 时跳过 22 服务请求后仍能完成车型匹配。
+        if (sid === 0x21 && bytes[1] === 0x51) {
+          const t = (this.ecus && this.ecus.vehicleName) || SIM_VEHICLE_NAME;
+          return this.#frame([0x61, 0x51, ...[...t].map((c) => c.charCodeAt(0) & 0xff)]);
+        }
         if (sid === 0x22 && did === 0x0705) {
           // ★ 模块识别文本（探测归属用）：目标地址（identTextTx=族中位）回 identText，
           //   否则回该 ECU 自己的 ident22（真车每模块各回各的）。
