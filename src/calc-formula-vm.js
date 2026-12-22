@@ -207,7 +207,7 @@ function padding0(value) {
   return String(value | 0).padStart(2, '0');
 }
 
-/** Exact branches from libPORSCHE_SYSP.so GetSpeDsnCalcInfo @ 0x2B74C. */
+/** Fixed-format branches retained from the offline package formula IR. */
 function evalSpeDsn(index, bytes, offset) {
   const b = (at) => requireByte(bytes, offset + at);
   const a = (at) => requireByte(bytes, at);
@@ -318,7 +318,7 @@ function rawFourAt(bytes, start) {
   ];
 }
 
-/** libPORSCHE_SYSP.so GetSpeDsn1A87CalcInfo @ 0x2BAF8 for 0x8F000001. */
+/** 1A87 four-byte extraction branch for 0x8F000001. */
 function eval1A87Extract4(bytes) {
   for (let index = 0; index + 1 < bytes.length; index += 1) {
     const first = bytes[index];
@@ -343,15 +343,14 @@ function normalizeRuntimeCommand(value) {
   return null;
 }
 
-/** libPORSCHE_SYSP.so GetSpeDsn1A87CalcInfo @ 0x2BAF8 for 0x8F000002. */
+/** 1A87 HSA/Sondermodell branch for 0x8F000002. */
 function eval1A87Hsa(bytes, options) {
   const hsa = (requireByte(bytes, 19) & 8) ? 'HSA' : 'kein HSA';
   const command = normalizeRuntimeCommand(options?.runtimeCommands?.['03022123']);
   if (!command) {
     fail('formula-runtime-command-unavailable', {
       command: '03022123',
-      commandFunction: 'PorscheSendCommandByIDEX',
-      commandImplSo: 'libPORSCHE_COMM.so:0x13240',
+      requires: 'auxiliary-command-response',
     });
   }
   if (command.status <= 0) return `${hsa}*kein Sondermodell`;
@@ -405,9 +404,9 @@ function md5Upper(input) {
   }).join('');
 }
 
-// GetSpeDsn @ libPORSCHE_READWRITE.so:0xF3BAC appends this eight-byte literal
-// (file offset 0x21ADCA) before MyMd5DecryptString @ 0x1058BC.  Keep it as
-// raw bytes so the published bundle carries no internal source spelling.
+// The package appends its eight-byte literal before the MD5 implementation.
+// Keep the bytes in raw form so the published bundle carries no internal
+// source spelling; exact offsets live in the offline evidence ledger.
 const DSN_MD5_SUFFIX = Object.freeze([0x5f, 0x46, 0x75, 0x63, 0x6b, 0x55, 0x73, 0x61]);
 
 export function evaluateCalcFormula(vm, input, options = {}) {
