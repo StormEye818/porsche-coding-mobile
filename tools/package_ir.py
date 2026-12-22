@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import struct
 import sys
 from decimal import Decimal
 from functools import lru_cache
@@ -26,6 +27,7 @@ if str(REF_ROOT) not in sys.path:
 import gag_codec  # noqa: E402
 import x431_formula  # noqa: E402
 from gag_lib import GgpLanguage  # noqa: E402
+from calc_formula_vm import compile_expression, special_formula  # noqa: E402
 
 GGP_PATH = REF_ROOT / "porche-v24.58" / "V24.58" / "PORSCHE_CN.GGP"
 LANG = GgpLanguage(GGP_PATH)
@@ -75,6 +77,36 @@ def gag_payload_origin(member: str, index: int) -> dict:
         "rawOffset": gf.offset + payload_off,
         "rawLength": length,
         "decodedOffset": payload_off,
+    }
+
+
+@lru_cache(maxsize=256)
+def _native_file_origin(member: str, va: int, length: int = 8) -> dict:
+    """Resolve a native VA to its raw file offset and instruction bytes."""
+    path = REF_ROOT / "porche-v24.58" / "V24.58" / member
+    raw = path.read_bytes()
+    if len(raw) < 52 or raw[:4] != b"\x7fELF":
+        raise ValueError(f"{member}: not ELF")
+    phoff, = struct.unpack_from("<I", raw, 28)
+    phentsize, phnum = struct.unpack_from("<HH", raw, 42)
+    file_offset = None
+    for index in range(phnum):
+        off = phoff + index * phentsize
+        p_type, p_offset, p_vaddr, _p_paddr, p_filesz, _p_memsz, _flags, _align = (
+            struct.unpack_from("<IIIIIIII", raw, off)
+        )
+        if p_type == 1 and p_vaddr <= va < p_vaddr + p_filesz:
+            file_offset = p_offset + (va - p_vaddr)
+            break
+    if file_offset is None or file_offset + length > len(raw):
+        raise ValueError(f"{member}: VA 0x{va:X} outside load segments")
+    return {
+        "artifactSha256": hashlib.sha256(raw).hexdigest(),
+        "member": member,
+        "size": len(raw),
+        "va": f"0x{va:X}",
+        "fileOffset": file_offset,
+        "bytesHex": raw[file_offset:file_offset + length].hex(),
     }
 
 
@@ -319,15 +351,124 @@ def formula_definition(formula_id: int) -> dict:
         "reason": "missing_formula",
         "kind": None,
         "codecSupported": False,
+        "identityRuleSupported": False,
     }
+    fields = (row.get("structured") or {}).get("fields") or [] if row else []
+    text = next((f.get("text") for f in fields if f.get("text") is not None), "")
+    origin = gag_payload_origin("EXPRESS.GAG", row["index"]) if row else None
+
+    # GetCalcFormSidPid checks these branches before LoadScript(EXPRESS.GAG).
+    # Keeping the dispatch first is material: 0xFF010001/2 do have EXPRESS
+    # rows, but their text is not consumed by this path.
+    special = special_formula(int(formula_id))
+    if special is not None:
+        special_vm = special.get("vm") or {}
+        native_va = special_vm.get("handlerVa") or special_vm.get("functionVa") or special_vm.get("branchVa")
+        native_member = "libPORSCHE_SYSP.so"
+        native_origin = (
+            _native_file_origin(native_member, int(str(native_va), 16), 8)
+            if native_va else None
+        )
+        out = {
+            **base,
+            **special,
+            "codecSupported": False,
+            "identityRuleSupported": True,
+            "sourceText": text,
+            "parsedText": text,
+            "sourcePresent": row is not None,
+            "origin": origin,
+            "dispatchOrigin": native_origin,
+            "unitId": None,
+            "unit": None,
+            "unitRaw": None,
+            "unitOrigin": None,
+            "maps": [],
+            "ic": [],
+            "effectiveBitLength": 0,
+            "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula",
+        }
+        dependency = (special.get("vm") or {}).get("runtimeDependency")
+        if dependency:
+            out["runtimeDependency"] = dependency
+        return out
     if not row:
         return base
-    fields = (row.get("structured") or {}).get("fields") or []
-    text = next((f.get("text") for f in fields if f.get("text") is not None), "")
+    if not text.strip():
+        return {
+            **base,
+            "ok": True,
+            "reason": None,
+            "kind": "CALC_EMPTY",
+            "codecSupported": False,
+            "identityRuleSupported": True,
+            "sourceText": text,
+            "parsedText": text,
+            "origin": origin,
+            "unitId": None,
+            "unit": None,
+            "unitRaw": None,
+            "unitOrigin": None,
+            "maps": [],
+            "ic": [],
+            "effectiveBitLength": 0,
+            "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula",
+            "vm": {
+                "engine": "porsche-calc",
+                "mode": "empty",
+                "loadScriptVa": "0x2B66E",
+                "emptyResultVa": "0x2B6BA",
+            },
+        }
     normalized_text = _normalize_bytefield_map_tokens(text)
     parsed_text, literal_targets = _protect_texttable_literal_targets(normalized_text)
     parsed = x431_formula.parse_formula_text(parsed_text)
-    origin = gag_payload_origin("EXPRESS.GAG", row["index"])
+    if not parsed.get("ok"):
+        compiled = compile_expression(text)
+        if compiled.get("ok"):
+            return {
+                **base,
+                "ok": True,
+                "reason": None,
+                "kind": compiled["kind"],
+                "codecSupported": False,
+                "identityRuleSupported": True,
+                "sourceText": text,
+                "parsedText": normalized_text,
+                "origin": origin,
+                "unitId": None,
+                "unit": None,
+                "unitRaw": None,
+                "unitOrigin": None,
+                "maps": [],
+                "ic": [],
+                "effectiveBitLength": 0,
+                "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+                "vm": compiled["vm"],
+                "sourceUsed": True,
+                "resultCalcFromScriptVa": "0x20B88",
+            }
+        return {
+            **base,
+            **jsonable(parsed),
+            "ok": False,
+            "reason": compiled.get("reason") or parsed.get("reason") or "malformed_formula",
+            "kind": parsed.get("kind"),
+            "codecSupported": False,
+            "identityRuleSupported": False,
+            "codecUnsupportedReason": compiled.get("reason") or parsed.get("reason"),
+            "sourceText": text,
+            "parsedText": normalized_text,
+            "origin": origin,
+            "unitId": None,
+            "unit": None,
+            "unitRaw": None,
+            "unitOrigin": None,
+            "maps": [],
+            "ic": [],
+            "effectiveBitLength": 0,
+            "vm": None,
+        }
     unit_id, unit = _resolve_unit(parsed.get("unit"))
     kind = parsed.get("kind")
     width = parsed.get("bitLength")
@@ -357,10 +498,16 @@ def formula_definition(formula_id: int) -> dict:
         "maps": maps,
         "ic": ic,
         "codecSupported": supported,
+        "identityRuleSupported": supported,
         "codecUnsupportedReason": unsupported_reason,
         "effectiveBitLength": width,
         "origin": origin,
     }
+    if supported:
+        out["sourceUsed"] = True
+        out["formulaEngine"] = "value-codec"
+    elif kind in {"COMPUCODE", "SPECALC"}:
+        out["formulaFamilyReason"] = f"{kind.lower()}-not-consumed-by-dsn-formula-vm"
     return out
 
 

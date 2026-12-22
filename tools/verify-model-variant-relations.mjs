@@ -81,6 +81,8 @@ ok('关系图总账：4363 变体/818723 编码/66197 身份',
   summary.variants === 4363 && summary.codingRecords === 818723
   && summary.identityRecords === 66197,
   `variants=${summary.variants} coding=${summary.codingRecords} identity=${summary.identityRecords}`);
+ok('DSN 公式链接全部由身份规则 VM 支持', summary.dsn?.unsupportedFormulaLinks === 0,
+  `records=${summary.dsn?.referencedRecords} links=${summary.dsn?.catalogLinks} unsupported=${summary.dsn?.unsupportedFormulaLinks}`);
 ok('包内不存在被冒充的静态车型→变体唯一边',
   summary.directStaticModelVariantEdges === 0
   && Object.values(relation.models).every(

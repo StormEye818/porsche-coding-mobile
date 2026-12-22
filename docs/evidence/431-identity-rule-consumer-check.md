@@ -412,6 +412,39 @@ EXIT=0
   版本做跨版本验证。
 - `GetCalcFormSidPid` 的 `0x8F`/`0x7F`/`0xFF010001`/`0xFF010002` 特殊分支，
   以及其他 `GetIDENTICAL*` 重载和公式种类（非 MinMax 的 `Standar`、
-  `LINEAR`/`TEXTTABLE` 等）不在本次锚点路径验证范围。
+  `LINEAR`/`TEXTTABLE` 等）不在本次锚点路径验证范围；特殊分支与 DSN 引用的
+  CALC 表达式已在 §5（F-09/#26）补齐，其他未引用重载仍未覆盖。
 - `MinStr` 在 `#` 数量大于 selector 数量时的行为（无边界检查）以及对空 selector
   向量的非法规则未在 DSN 样本中触发；运行时仍应 fail-closed，不能复现越界读取。
+
+## 5. F-09/#26 公式 VM 补充（2026-12-22）
+
+本节把上节“未覆盖特殊分支/公式种类”的剩余项按包内字节补齐：
+
+- `libPORSCHE_SYSP.so:0x2B4B0` `GetCalcFormSidPid` 的实际分派先于
+  `LoadScript`：`0x7F` → `GetSpeDsnCalcInfo @ 0x2B74C`（28 项跳转表
+  `0x2B776`），`0x8F` → `GetSpeDsn1A87CalcInfo @ 0x2BAF8`，
+  `0xFF010001/2` → `0x2B602/0x2B656` 独立分支。
+- `0xFF010001` 复制 `byteOffset` 起至 NUL/`0xFF` 的响应片段，
+  `GetSpeDsn @ libPORSCHE_READWRITE.so:0xF3BAC` 追加
+  `libPORSCHE_READWRITE.so@0x21ADCA` 的 8 字节
+  `5f 46 75 63 6b 55 73 61`，再经 `MyMd5DecryptString @ 0x1058BC` 输出大写 MD5。
+- `0xFF010002` 原样复制 `byteOffset` 起 3 字节（`libPORSCHE_SYSP.so:0x2B656`）。
+- `0x8F000001` 按 `GetSpeDsn1A87CalcInfo` 扫描 `06 50` / `0D 55` 标记并在未命中时按
+  `response[6]` 选择 4 字节窗口，`FFFFFFFF` 特判为 `AAAA`。
+- `0x8F000002` 读取 `response[19] & 8` 决定 `HSA`/`kein HSA`，并调用
+  `libPORSCHE_COMM.so:0x13240` `PorscheSendCommandByIDEX`，命令字节
+  `03 02 21 23` 位于 `libPORSCHE_SYSP.so@0x5721B`；只有回执 byte[3] 等于
+  `0x18` 才得到 `Sondermodell`。该外部回执通过 VM 的 `runtimeCommands` 参数进入，
+  不从既有响应猜测。
+- 9 个无类型表达式通过 `ResultCalcFromScript @ libPORSCHE_CALC.so:0x20B88`
+  在 Unicorn 中回放；`ASCII/HEX/x.bitN`、`HEX` 大小写、`(HEX)(...)` 写法与
+  `x`/`x1` 字节索引均逐条对齐。
+- `GetCalcFormSidPid` 在 `0x2B54E` 清零 0x200 字节暂存区；回放向量包含短响应
+  读取，VM 在 512 字节内按零补齐，超出即失败关闭。
+- 回放产物：`tools/calc-formula-so-vectors.json`（30 表达式 / 32 条覆盖全部 28 个
+  `0x7F` 分支 / 6 个 `0x8F000001` / 3 个 MD5 向量），消费门禁：
+  `node tools/verify-calc-formula-vm.mjs`。
+- 107 个 DSN 引用公式的 `identityRuleSupported=true`，`789/789` 平台模块条目无
+  公式缺口。`COMPUCODE/SPECALC/Formel96/FormelFloat` 在 EXPRESS 全表存在，
+  但 DSN 引用集中为 0，不属于身份规则消费面；未来引用时 VM 保持 fail-closed 隔离。

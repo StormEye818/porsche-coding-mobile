@@ -215,8 +215,11 @@ def collect_dsn_links(rules: dict, known: set[tuple[str, str, str]]) -> tuple[di
         for selector in selectors:
             formula_ref = selector.get("formula")
             formula = formulas.get(str(formula_ref)) if formula_ref is not None else None
-            supported = bool(formula and formula.get("ok") is not False
-                             and formula.get("codecSupported") is True)
+            supported = bool(
+                formula
+                and formula.get("ok") is not False
+                and formula.get("identityRuleSupported", formula.get("codecSupported")) is True
+            )
             selector_rows.append({
                 "sid": selector.get("sid"),
                 "did": selector.get("did"),

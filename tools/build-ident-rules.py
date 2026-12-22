@@ -352,15 +352,66 @@ def summarize(data: dict, formulas: dict[str, dict]) -> dict:
     formula_status = {
         "identical": 0,
         "textTable": 0,
+        "calcExpression": 0,
+        "calcSpecial": 0,
+        "calcEmpty": 0,
+        "linearFamily": 0,
         "missingOrUnsupported": 0,
     }
-    for formula in formulas.values():
-        if formula.get("ok") and formula.get("kind") == "IDENTICAL":
+    runtime_dependencies = []
+    for key, formula in formulas.items():
+        kind = formula.get("kind")
+        if formula.get("ok") and kind == "IDENTICAL":
             formula_status["identical"] += 1
-        elif formula.get("ok") and formula.get("kind") == "TEXTTABLE":
+        elif formula.get("ok") and kind == "TEXTTABLE":
             formula_status["textTable"] += 1
+        elif formula.get("ok") and kind == "CALC_EXPRESSION":
+            formula_status["calcExpression"] += 1
+        elif formula.get("ok") and kind in {"CALC_SYSP_7F", "CALC_SYSP_8F", "CALC_SYSP_FF"}:
+            formula_status["calcSpecial"] += 1
+        elif formula.get("ok") and kind == "CALC_EMPTY":
+            formula_status["calcEmpty"] += 1
+        elif formula.get("ok") and kind in {"LINEAR", "SCALE-LINEAR", "TAB-INTP"}:
+            formula_status["linearFamily"] += 1
         else:
             formula_status["missingOrUnsupported"] += 1
+        dependency = formula.get("runtimeDependency")
+        if dependency:
+            runtime_dependencies.append({
+                "formula": key,
+                **dependency,
+            })
+
+    module_entries = 0
+    affected_module_entries = 0
+    affected_by_platform = {}
+    for platform, module_map in data["platforms"].items():
+        platform_total = len(module_map)
+        platform_affected = 0
+        for refs in module_map.values():
+            module_entries += 1
+            bad = False
+            for ref in refs:
+                record = records.get(ref)
+                if not record:
+                    # Strict-record parse failures are accounted separately in
+                    # recordsUnparsed and are not formula-coverage gaps.
+                    continue
+                for selector in record.get("selectors") or []:
+                    formula = formulas.get(selector.get("formula"))
+                    if (not formula or formula.get("ok") is not True
+                            or formula.get("identityRuleSupported") is not True):
+                        bad = True
+                        break
+                if bad:
+                    break
+            if bad:
+                affected_module_entries += 1
+                platform_affected += 1
+        affected_by_platform[platform] = {
+            "total": platform_total,
+            "affected": platform_affected,
+        }
 
     return {
         "sourceSha256": data["sourceSha256"],
@@ -380,6 +431,13 @@ def summarize(data: dict, formulas: dict[str, dict]) -> dict:
         "selectorSidDistribution": dict(sorted(selector_sid_distribution.items())),
         "referencedFormulaCount": len(formulas),
         "formulaStatus": formula_status,
+        "formulaRuntimeDependencies": runtime_dependencies,
+        "formulaCoverage": {
+            "moduleEntries": module_entries,
+            "affectedModuleEntries": affected_module_entries,
+            "supportedModuleEntries": module_entries - affected_module_entries,
+            "byPlatform": affected_by_platform,
+        },
         "hashRules": scope_for(hash_records),
         "jaNeinRules": scope_for(ja_nein_records),
         "unparsed": data["unparsed"],
@@ -525,7 +583,7 @@ def main(argv: list[str] | None = None) -> int:
         for ref in sorted(records, key=lambda value: int(value, 16))
     }
     out = {
-        "schemaVersion": 3,
+        "schemaVersion": 4,
         "kind": "ident-rules",
         "source": "DSN.BIN（顶层索引→平台模块表→唯一物理记录→值集规则）",
         "sourceSha256": data["sourceSha256"],

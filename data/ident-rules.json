@@ -1,5 +1,5 @@
 {
- "schemaVersion": 3,
+ "schemaVersion": 4,
  "kind": "ident-rules",
  "source": "DSN.BIN（顶层索引→平台模块表→唯一物理记录→值集规则）",
  "sourceSha256": "55e87f5aee37ac5e6a2566434c3e78b3cd3ce1fda86ce70fe9fda981d802291f",
@@ -31,20 +31,13 @@
   "0x0000000B": {
    "id": 11,
    "idHex": "0x0000000B",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
    "codecSupported": false,
+   "identityRuleSupported": true,
    "sourceText": "y=ASCII(x1,x2,x3,x4);",
    "parsedText": "y=ASCII(x1,x2,x3,x4);",
-   "unitId": null,
-   "unit": null,
-   "unitRaw": null,
-   "unitOrigin": null,
-   "maps": [],
-   "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
-   "effectiveBitLength": 0,
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -58,25 +51,63 @@
     "rawOffset": 25663279,
     "rawLength": 22,
     "decodedOffset": 446088
-   }
-  },
-  "0x0000000D": {
-   "id": 13,
-   "idHex": "0x0000000D",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=HEX(x1);",
-   "parsedText": "y=HEX(x1);",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "call",
+      "fn": "ASCII",
+      "args": [
+       {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       {
+        "t": "variable",
+        "index": 1,
+        "name": "x2"
+       },
+       {
+        "t": "variable",
+        "index": 2,
+        "name": "x3"
+       },
+       {
+        "t": "variable",
+        "index": 3,
+        "name": "x4"
+       }
+      ]
+     }
+    },
+    "nodeCount": 6,
+    "sourceLength": 21
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x0000000D": {
+   "id": 13,
+   "idHex": "0x0000000D",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=HEX(x1);",
+   "parsedText": "y=HEX(x1);",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -90,25 +121,48 @@
     "rawOffset": 25663348,
     "rawLength": 11,
     "decodedOffset": 446157
-   }
-  },
-  "0x0000000E": {
-   "id": 14,
-   "idHex": "0x0000000E",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=HEX(x1,x2);",
-   "parsedText": "y=HEX(x1,x2);",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "call",
+      "fn": "HEX",
+      "args": [
+       {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       }
+      ]
+     }
+    },
+    "nodeCount": 3,
+    "sourceLength": 10
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x0000000E": {
+   "id": 14,
+   "idHex": "0x0000000E",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=HEX(x1,x2);",
+   "parsedText": "y=HEX(x1,x2);",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -122,25 +176,53 @@
     "rawOffset": 25663361,
     "rawLength": 14,
     "decodedOffset": 446170
-   }
-  },
-  "0x00000010": {
-   "id": 16,
-   "idHex": "0x00000010",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=ASCII(x1,x2,x3);",
-   "parsedText": "y=ASCII(x1,x2,x3);",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "call",
+      "fn": "HEX",
+      "args": [
+       {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       {
+        "t": "variable",
+        "index": 1,
+        "name": "x2"
+       }
+      ]
+     }
+    },
+    "nodeCount": 4,
+    "sourceLength": 13
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x00000010": {
+   "id": 16,
+   "idHex": "0x00000010",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=ASCII(x1,x2,x3);",
+   "parsedText": "y=ASCII(x1,x2,x3);",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -154,25 +236,58 @@
     "rawOffset": 25663385,
     "rawLength": 19,
     "decodedOffset": 446194
-   }
-  },
-  "0x00000048": {
-   "id": 72,
-   "idHex": "0x00000048",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=x;",
-   "parsedText": "y=x;",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "call",
+      "fn": "ASCII",
+      "args": [
+       {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       {
+        "t": "variable",
+        "index": 1,
+        "name": "x2"
+       },
+       {
+        "t": "variable",
+        "index": 2,
+        "name": "x3"
+       }
+      ]
+     }
+    },
+    "nodeCount": 5,
+    "sourceLength": 18
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x00000048": {
+   "id": 72,
+   "idHex": "0x00000048",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=x;",
+   "parsedText": "y=x;",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -186,25 +301,42 @@
     "rawOffset": 25666379,
     "rawLength": 5,
     "decodedOffset": 449188
-   }
-  },
-  "0x000000AA": {
-   "id": 170,
-   "idHex": "0x000000AA",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=x1*256*256+x2*256+x3;",
-   "parsedText": "y=x1*256*256+x2*256+x3;",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "variable",
+      "index": 0,
+      "name": "x"
+     }
+    },
+    "nodeCount": 2,
+    "sourceLength": 4
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x000000AA": {
+   "id": 170,
+   "idHex": "0x000000AA",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=x1*256*256+x2*256+x3;",
+   "parsedText": "y=x1*256*256+x2*256+x3;",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -218,25 +350,84 @@
     "rawOffset": 25669957,
     "rawLength": 24,
     "decodedOffset": 452766
-   }
-  },
-  "0x00000450": {
-   "id": 1104,
-   "idHex": "0x00000450",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=(HEX)(x1,x2);",
-   "parsedText": "y=(HEX)(x1,x2);",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "binary",
+      "op": "+",
+      "left": {
+       "t": "binary",
+       "op": "+",
+       "left": {
+        "t": "binary",
+        "op": "*",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 0,
+          "name": "x1"
+         },
+         "right": {
+          "t": "number",
+          "value": 256.0
+         }
+        },
+        "right": {
+         "t": "number",
+         "value": 256.0
+        }
+       },
+       "right": {
+        "t": "binary",
+        "op": "*",
+        "left": {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        },
+        "right": {
+         "t": "number",
+         "value": 256.0
+        }
+       }
+      },
+      "right": {
+       "t": "variable",
+       "index": 2,
+       "name": "x3"
+      }
+     }
+    },
+    "nodeCount": 12,
+    "sourceLength": 23
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x00000450": {
+   "id": 1104,
+   "idHex": "0x00000450",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=(HEX)(x1,x2);",
+   "parsedText": "y=(HEX)(x1,x2);",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -250,25 +441,53 @@
     "rawOffset": 25717192,
     "rawLength": 16,
     "decodedOffset": 500001
-   }
-  },
-  "0x00000451": {
-   "id": 1105,
-   "idHex": "0x00000451",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=(HEX)(x1);",
-   "parsedText": "y=(HEX)(x1);",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "call",
+      "fn": "HEX",
+      "args": [
+       {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       {
+        "t": "variable",
+        "index": 1,
+        "name": "x2"
+       }
+      ]
+     }
+    },
+    "nodeCount": 4,
+    "sourceLength": 15
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x00000451": {
+   "id": 1105,
+   "idHex": "0x00000451",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=(HEX)(x1);",
+   "parsedText": "y=(HEX)(x1);",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -282,25 +501,48 @@
     "rawOffset": 25717210,
     "rawLength": 13,
     "decodedOffset": 500019
-   }
-  },
-  "0x00002037": {
-   "id": 8247,
-   "idHex": "0x00002037",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "y=x.bit6",
-   "parsedText": "y=x.bit6",
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "call",
+      "fn": "HEX",
+      "args": [
+       {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       }
+      ]
+     }
+    },
+    "nodeCount": 3,
+    "sourceLength": 12
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
+  },
+  "0x00002037": {
+   "id": 8247,
+   "idHex": "0x00002037",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EXPRESSION",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceText": "y=x.bit6",
+   "parsedText": "y=x.bit6",
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -314,7 +556,35 @@
     "rawOffset": 25775089,
     "rawLength": 9,
     "decodedOffset": 557898
-   }
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-evaluate-calc-expression",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "expression",
+    "ast": {
+     "t": "assign",
+     "expr": {
+      "t": "bit",
+      "bit": 6,
+      "expr": {
+       "t": "variable",
+       "index": 0,
+       "name": "x"
+      }
+     }
+    },
+    "nodeCount": 3,
+    "sourceLength": 8
+   },
+   "sourceUsed": true,
+   "resultCalcFromScriptVa": "0x20B88"
   },
   "0x10000001": {
    "id": 268435457,
@@ -323,6 +593,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -377,7 +648,9 @@
     "rawOffset": 26377353,
     "rawLength": 149,
     "decodedOffset": 1160162
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000002": {
    "id": 268435458,
@@ -386,6 +659,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -440,7 +714,9 @@
     "rawOffset": 26377504,
     "rawLength": 149,
     "decodedOffset": 1160313
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000006": {
    "id": 268435462,
@@ -449,6 +725,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -503,7 +780,9 @@
     "rawOffset": 26378078,
     "rawLength": 149,
     "decodedOffset": 1160887
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000007": {
    "id": 268435463,
@@ -512,6 +791,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -566,7 +846,9 @@
     "rawOffset": 26378229,
     "rawLength": 149,
     "decodedOffset": 1161038
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000009": {
    "id": 268435465,
@@ -575,6 +857,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -629,7 +912,9 @@
     "rawOffset": 26378532,
     "rawLength": 150,
     "decodedOffset": 1161341
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000028": {
    "id": 268435496,
@@ -638,6 +923,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -694,7 +980,9 @@
     "rawOffset": 26384850,
     "rawLength": 173,
     "decodedOffset": 1167659
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000035": {
    "id": 268435509,
@@ -703,6 +991,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -757,7 +1046,9 @@
     "rawOffset": 26387331,
     "rawLength": 150,
     "decodedOffset": 1170140
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000036": {
    "id": 268435510,
@@ -766,6 +1057,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -820,7 +1112,9 @@
     "rawOffset": 26387483,
     "rawLength": 150,
     "decodedOffset": 1170292
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000062": {
    "id": 268435554,
@@ -829,6 +1123,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -885,7 +1180,9 @@
     "rawOffset": 26398022,
     "rawLength": 167,
     "decodedOffset": 1180831
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x100001B1": {
    "id": 268435889,
@@ -894,6 +1191,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "5",
@@ -950,7 +1248,9 @@
     "rawOffset": 26470366,
     "rawLength": 173,
     "decodedOffset": 1253175
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x100001F1": {
    "id": 268435953,
@@ -959,6 +1259,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -1015,7 +1316,9 @@
     "rawOffset": 26484005,
     "rawLength": 167,
     "decodedOffset": 1266814
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x100001F4": {
    "id": 268435956,
@@ -1024,6 +1327,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1078,7 +1382,9 @@
     "rawOffset": 26484446,
     "rawLength": 150,
     "decodedOffset": 1267255
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000254": {
    "id": 268436052,
@@ -1087,6 +1393,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "4",
@@ -1143,7 +1450,9 @@
     "rawOffset": 26506479,
     "rawLength": 167,
     "decodedOffset": 1289288
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x10000546": {
    "id": 268436806,
@@ -1152,6 +1461,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1206,7 +1516,9 @@
     "rawOffset": 26667923,
     "rawLength": 150,
     "decodedOffset": 1450732
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x100007E1": {
    "id": 268437473,
@@ -1215,6 +1527,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -1271,7 +1584,9 @@
     "rawOffset": 26814474,
     "rawLength": 167,
     "decodedOffset": 1597283
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x1000081B": {
    "id": 268437531,
@@ -1280,6 +1595,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1334,7 +1650,9 @@
     "rawOffset": 26826695,
     "rawLength": 150,
     "decodedOffset": 1609504
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000001": {
    "id": 536870913,
@@ -1343,6 +1661,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1397,7 +1716,9 @@
     "rawOffset": 27122993,
     "rawLength": 149,
     "decodedOffset": 1905802
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000002": {
    "id": 536870914,
@@ -1406,6 +1727,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1460,7 +1782,9 @@
     "rawOffset": 27123144,
     "rawLength": 149,
     "decodedOffset": 1905953
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000004": {
    "id": 536870916,
@@ -1469,6 +1793,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1523,7 +1848,9 @@
     "rawOffset": 27123416,
     "rawLength": 149,
     "decodedOffset": 1906225
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000005": {
    "id": 536870917,
@@ -1532,6 +1859,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1586,7 +1914,9 @@
     "rawOffset": 27123567,
     "rawLength": 149,
     "decodedOffset": 1906376
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000006": {
    "id": 536870918,
@@ -1595,6 +1925,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1649,7 +1980,9 @@
     "rawOffset": 27123718,
     "rawLength": 149,
     "decodedOffset": 1906527
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x2000000B": {
    "id": 536870923,
@@ -1658,6 +1991,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1712,7 +2046,9 @@
     "rawOffset": 27124456,
     "rawLength": 150,
     "decodedOffset": 1907265
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000024": {
    "id": 536870948,
@@ -1721,6 +2057,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -1777,7 +2114,9 @@
     "rawOffset": 27129554,
     "rawLength": 167,
     "decodedOffset": 1912363
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000096": {
    "id": 536871062,
@@ -1786,6 +2125,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -1840,7 +2180,9 @@
     "rawOffset": 27162726,
     "rawLength": 150,
     "decodedOffset": 1945535
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x2000019F": {
    "id": 536871327,
@@ -1849,6 +2191,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "5",
@@ -1905,7 +2248,9 @@
     "rawOffset": 27217948,
     "rawLength": 173,
     "decodedOffset": 2000757
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x200001DA": {
    "id": 536871386,
@@ -1914,6 +2259,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -1970,7 +2316,9 @@
     "rawOffset": 27234704,
     "rawLength": 167,
     "decodedOffset": 2017513
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x200001DD": {
    "id": 536871389,
@@ -1979,6 +2327,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2033,7 +2382,9 @@
     "rawOffset": 27235145,
     "rawLength": 150,
     "decodedOffset": 2017954
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000227": {
    "id": 536871463,
@@ -2042,6 +2393,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "4",
@@ -2098,7 +2450,9 @@
     "rawOffset": 27251725,
     "rawLength": 167,
     "decodedOffset": 2034534
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x2000031A": {
    "id": 536871706,
@@ -2107,6 +2461,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_BYTEFIELD",
@@ -2161,7 +2516,9 @@
     "rawOffset": 27304752,
     "rawLength": 141,
     "decodedOffset": 2087561
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x20000477": {
    "id": 536872055,
@@ -2170,6 +2527,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -2226,7 +2584,9 @@
     "rawOffset": 27376466,
     "rawLength": 167,
     "decodedOffset": 2159275
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x200004B2": {
    "id": 536872114,
@@ -2235,6 +2595,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2289,7 +2650,9 @@
     "rawOffset": 27388584,
     "rawLength": 150,
     "decodedOffset": 2171393
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x200004B9": {
    "id": 536872121,
@@ -2298,6 +2661,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2352,7 +2716,9 @@
     "rawOffset": 27389917,
     "rawLength": 150,
     "decodedOffset": 2172726
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x200007D1": {
    "id": 536872913,
@@ -2361,6 +2727,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2415,7 +2782,9 @@
     "rawOffset": 27557299,
     "rawLength": 150,
     "decodedOffset": 2340108
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x30000002": {
    "id": 805306370,
@@ -2424,6 +2793,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "0",
@@ -2480,7 +2850,9 @@
     "rawOffset": 27694143,
     "rawLength": 172,
     "decodedOffset": 2476952
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x40000001": {
    "id": 1073741825,
@@ -2489,6 +2861,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2543,7 +2916,9 @@
     "rawOffset": 27827272,
     "rawLength": 149,
     "decodedOffset": 2610081
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x40000002": {
    "id": 1073741826,
@@ -2552,6 +2927,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2606,7 +2982,9 @@
     "rawOffset": 27827423,
     "rawLength": 149,
     "decodedOffset": 2610232
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x40000007": {
    "id": 1073741831,
@@ -2615,6 +2993,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2669,7 +3048,9 @@
     "rawOffset": 27828129,
     "rawLength": 149,
     "decodedOffset": 2610938
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x40000008": {
    "id": 1073741832,
@@ -2678,6 +3059,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2732,7 +3114,9 @@
     "rawOffset": 27828280,
     "rawLength": 149,
     "decodedOffset": 2611089
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x4000000B": {
    "id": 1073741835,
@@ -2741,6 +3125,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -2795,7 +3180,9 @@
     "rawOffset": 27828719,
     "rawLength": 150,
     "decodedOffset": 2611528
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x40000031": {
    "id": 1073741873,
@@ -2804,6 +3191,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -2860,7 +3248,9 @@
     "rawOffset": 27836453,
     "rawLength": 173,
     "decodedOffset": 2619262
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x4000006B": {
    "id": 1073741931,
@@ -2869,6 +3259,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -2925,7 +3316,9 @@
     "rawOffset": 27849614,
     "rawLength": 167,
     "decodedOffset": 2632423
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x400001A1": {
    "id": 1073742241,
@@ -2934,6 +3327,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "5",
@@ -2990,7 +3384,9 @@
     "rawOffset": 27914213,
     "rawLength": 173,
     "decodedOffset": 2697022
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x400001E4": {
    "id": 1073742308,
@@ -2999,6 +3395,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -3055,7 +3452,9 @@
     "rawOffset": 27934028,
     "rawLength": 167,
     "decodedOffset": 2716837
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x40000208": {
    "id": 1073742344,
@@ -3064,6 +3463,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_BYTEFIELD",
@@ -3118,7 +3518,9 @@
     "rawOffset": 27941344,
     "rawLength": 141,
     "decodedOffset": 2724153
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x400005DE": {
    "id": 1073743326,
@@ -3127,6 +3529,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -3183,7 +3586,9 @@
     "rawOffset": 28162539,
     "rawLength": 167,
     "decodedOffset": 2945348
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x40000619": {
    "id": 1073743385,
@@ -3192,6 +3597,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -3246,7 +3652,9 @@
     "rawOffset": 28174967,
     "rawLength": 150,
     "decodedOffset": 2957776
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000001": {
    "id": 1342177281,
@@ -3255,6 +3663,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -3311,7 +3720,9 @@
     "rawOffset": 28433447,
     "rawLength": 167,
     "decodedOffset": 3216256
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000002": {
    "id": 1342177282,
@@ -3320,6 +3731,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -3374,7 +3786,9 @@
     "rawOffset": 28433616,
     "rawLength": 149,
     "decodedOffset": 3216425
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000004": {
    "id": 1342177284,
@@ -3383,6 +3797,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -3437,7 +3852,9 @@
     "rawOffset": 28433919,
     "rawLength": 149,
     "decodedOffset": 3216728
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000024": {
    "id": 1342177316,
@@ -3446,6 +3863,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -3500,7 +3918,9 @@
     "rawOffset": 28439431,
     "rawLength": 149,
     "decodedOffset": 3222240
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x5000002A": {
    "id": 1342177322,
@@ -3509,6 +3929,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -3563,7 +3984,9 @@
     "rawOffset": 28440943,
     "rawLength": 149,
     "decodedOffset": 3223752
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000092": {
    "id": 1342177426,
@@ -3572,6 +3995,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -3626,7 +4050,9 @@
     "rawOffset": 28468096,
     "rawLength": 150,
     "decodedOffset": 3250905
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000251": {
    "id": 1342177873,
@@ -3635,6 +4061,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -3691,7 +4118,9 @@
     "rawOffset": 28561954,
     "rawLength": 167,
     "decodedOffset": 3344763
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000294": {
    "id": 1342177940,
@@ -3700,6 +4129,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "4",
@@ -3756,7 +4186,9 @@
     "rawOffset": 28577026,
     "rawLength": 167,
     "decodedOffset": 3359835
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x50000321": {
    "id": 1342178081,
@@ -3765,6 +4197,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -3821,7 +4254,9 @@
     "rawOffset": 28610789,
     "rawLength": 167,
     "decodedOffset": 3393598
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x500003C6": {
    "id": 1342178246,
@@ -3830,6 +4265,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_BYTEFIELD",
@@ -3884,7 +4320,9 @@
     "rawOffset": 28642194,
     "rawLength": 141,
     "decodedOffset": 3425003
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x500005C7": {
    "id": 1342178759,
@@ -3893,6 +4331,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "5",
@@ -3949,25 +4388,20 @@
     "rawOffset": 28747364,
     "rawLength": 167,
     "decodedOffset": 3530173
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x70000001": {
    "id": 1879048193,
    "idHex": "0x70000001",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_EMPTY",
    "codecSupported": false,
+   "identityRuleSupported": true,
    "sourceText": "",
    "parsedText": "",
-   "unitId": null,
-   "unit": null,
-   "unitRaw": null,
-   "unitOrigin": null,
-   "maps": [],
-   "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
-   "effectiveBitLength": 0,
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -3981,167 +4415,801 @@
     "rawOffset": 28979937,
     "rawLength": 1,
     "decodedOffset": 3762746
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "empty",
+    "loadScriptVa": "0x2B66E",
+    "emptyResultVa": "0x2B6BA"
    }
   },
   "0x7F000001": {
    "id": 2130706433,
    "idHex": "0x7F000001",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 0,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7AE"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B7AE",
+    "fileOffset": 178094,
+    "bytesHex": "022e00f02681032e"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000002": {
    "id": 2130706434,
    "idHex": "0x7F000002",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 1,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7C0"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B7C0",
+    "fileOffset": 178112,
+    "bytesHex": "0020042eadf81000"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000003": {
    "id": 2130706435,
    "idHex": "0x7F000003",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 2,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7F4"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B7F4",
+    "fileOffset": 178164,
+    "bytesHex": "b9497944c0e02819"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000009": {
    "id": 2130706441,
    "idHex": "0x7F000009",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 8,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B826"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B826",
+    "fileOffset": 178214,
+    "bytesHex": "a74979443ce00020"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00000B": {
    "id": 2130706443,
    "idHex": "0x7F00000B",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 10,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B844"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B844",
+    "fileOffset": 178244,
+    "bytesHex": "022e00f0ea809c49"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00000C": {
    "id": 2130706444,
    "idHex": "0x7F00000C",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 11,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B850"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B850",
+    "fileOffset": 178256,
+    "bytesHex": "9949794492e02a5d"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00000D": {
    "id": 2130706445,
    "idHex": "0x7F00000D",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 12,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B856"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B856",
+    "fileOffset": 178262,
+    "bytesHex": "2a5d12f0800f40f0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00000E": {
    "id": 2130706446,
    "idHex": "0x7F00000E",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 13,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B866"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B866",
+    "fileOffset": 178278,
+    "bytesHex": "2a5dff2a00f0bb80"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00000F": {
    "id": 2130706447,
    "idHex": "0x7F00000F",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 14,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B87A"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B87A",
+    "fileOffset": 178298,
+    "bytesHex": "8b4979447de002a8"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000010": {
    "id": 2130706448,
    "idHex": "0x7F000010",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 15,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B880"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B880",
+    "fileOffset": 178304,
+    "bytesHex": "02a81421ecf7d2e9"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000011": {
    "id": 2130706449,
    "idHex": "0x7F000011",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 16,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B894"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B894",
+    "fileOffset": 178324,
+    "bytesHex": "02a81421ecf7c8e9"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000013": {
    "id": 2130706451,
    "idHex": "0x7F000013",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 18,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8BC"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B8BC",
+    "fileOffset": 178364,
+    "bytesHex": "7449285d794414e0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000014": {
    "id": 2130706452,
    "idHex": "0x7F000014",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 19,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8C4"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B8C4",
+    "fileOffset": 178372,
+    "bytesHex": "02a81421ecf7b0e9"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000016": {
    "id": 2130706454,
    "idHex": "0x7F000016",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 21,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8E8"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B8E8",
+    "fileOffset": 178408,
+    "bytesHex": "6549285d794400f0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000017": {
    "id": 2130706455,
    "idHex": "0x7F000017",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 22,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8F4"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B8F4",
+    "fileOffset": 178420,
+    "bytesHex": "6149285d794400f0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000018": {
    "id": 2130706456,
    "idHex": "0x7F000018",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 23,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B900"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B900",
+    "fileOffset": 178432,
+    "bytesHex": "5d49285d794400f0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F000019": {
    "id": 2130706457,
    "idHex": "0x7F000019",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 24,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B90C"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B90C",
+    "fileOffset": 178444,
+    "bytesHex": "5949285d794400f0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00001A": {
    "id": 2130706458,
    "idHex": "0x7F00001A",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 25,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B918"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B918",
+    "fileOffset": 178456,
+    "bytesHex": "28192b5d41788278"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00001B": {
    "id": 2130706459,
    "idHex": "0x7F00001B",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 26,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B960"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B960",
+    "fileOffset": 178528,
+    "bytesHex": "2919285d91f90110"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x7F00001C": {
    "id": 2130706460,
    "idHex": "0x7F00001C",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_7F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 27,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B978"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B978",
+    "fileOffset": 178552,
+    "bytesHex": "3b49794428192a5d"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x80000001": {
    "id": 2147483649,
@@ -4150,6 +5218,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -4204,7 +5273,9 @@
     "rawOffset": 29143843,
     "rawLength": 149,
     "decodedOffset": 3926652
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x80000002": {
    "id": 2147483650,
@@ -4213,6 +5284,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -4267,7 +5339,9 @@
     "rawOffset": 29143994,
     "rawLength": 149,
     "decodedOffset": 3926803
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x80000007": {
    "id": 2147483655,
@@ -4276,6 +5350,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -4330,7 +5405,9 @@
     "rawOffset": 29144721,
     "rawLength": 149,
     "decodedOffset": 3927530
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x8000000A": {
    "id": 2147483658,
@@ -4339,6 +5416,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -4393,7 +5471,9 @@
     "rawOffset": 29145155,
     "rawLength": 149,
     "decodedOffset": 3927964
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x8000002A": {
    "id": 2147483690,
@@ -4402,6 +5482,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -4458,7 +5539,9 @@
     "rawOffset": 29151605,
     "rawLength": 167,
     "decodedOffset": 3934414
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x8000021D": {
    "id": 2147484189,
@@ -4467,6 +5550,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -4523,7 +5607,9 @@
     "rawOffset": 29261668,
     "rawLength": 167,
     "decodedOffset": 4044477
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x80000423": {
    "id": 2147484707,
@@ -4532,6 +5618,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "6",
@@ -4588,7 +5675,9 @@
     "rawOffset": 29373047,
     "rawLength": 167,
     "decodedOffset": 4155856
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x8000056E": {
    "id": 2147485038,
@@ -4597,6 +5686,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_BYTEFIELD",
@@ -4651,7 +5741,9 @@
     "rawOffset": 29444823,
     "rawLength": 141,
     "decodedOffset": 4227632
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x80000819": {
    "id": 2147485721,
@@ -4660,6 +5752,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "5",
@@ -4716,23 +5809,101 @@
     "rawOffset": 29588200,
     "rawLength": 167,
     "decodedOffset": 4371009
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0x8F000001": {
    "id": 2399141889,
    "idHex": "0x8F000001",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_8F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-1a87-extract4",
+    "formulaId": "0x8F000001",
+    "functionVa": "0x2BAF8",
+    "dispatchVa": "0x2B5A4"
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2BAF8",
+    "fileOffset": 178936,
+    "bytesHex": "2de9f04103afccb0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   },
   "0x8F000002": {
    "id": 2399141890,
    "idHex": "0x8F000002",
-   "ok": false,
-   "reason": "missing_formula",
-   "kind": null,
-   "codecSupported": false
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_8F",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-1a87-hsa-sondermodell",
+    "formulaId": "0x8F000002",
+    "functionVa": "0x2BAF8",
+    "dispatchVa": "0x2B5A4",
+    "hsaByteIndex": 19,
+    "hsaMask": 8,
+    "commandHex": "03022123",
+    "commandRdataVa": "0x5721B",
+    "commandFunction": "PorscheSendCommandByIDEX",
+    "commandImplSo": "libPORSCHE_COMM.so:0x13240",
+    "commandResultByteIndex": 3,
+    "commandResultRetainedValue": 24,
+    "runtimeDependency": {
+     "id": "03022123",
+     "required": true,
+     "reason": "package calls live PorscheSendCommandByIDEX during DSN formula evaluation"
+    }
+   },
+   "sourceText": "",
+   "parsedText": "",
+   "sourcePresent": false,
+   "origin": null,
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2BAF8",
+    "fileOffset": 178936,
+    "bytesHex": "2de9f04103afccb0"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula",
+   "runtimeDependency": {
+    "id": "03022123",
+    "required": true,
+    "reason": "package calls live PorscheSendCommandByIDEX during DSN formula evaluation"
+   }
   },
   "0xA0000001": {
    "id": 2684354561,
@@ -4741,6 +5912,7 @@
    "reason": null,
    "kind": "TEXTTABLE",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "DataType": "A_UINT32",
     "LengthInfo": "Standard",
@@ -4809,7 +5981,9 @@
     "rawOffset": 29700529,
     "rawLength": 105,
     "decodedOffset": 4483338
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0xA0000003": {
    "id": 2684354563,
@@ -4818,6 +5992,7 @@
    "reason": null,
    "kind": "TEXTTABLE",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "DataType": "A_UINT32",
     "LengthInfo": "Standard",
@@ -4895,7 +6070,9 @@
     "rawOffset": 29700743,
     "rawLength": 129,
     "decodedOffset": 4483552
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0xEE000009": {
    "id": 3992977417,
@@ -4904,6 +6081,7 @@
    "reason": null,
    "kind": "TEXTTABLE",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "DataType": "A_UINT32",
     "LengthInfo": "Standard",
@@ -4989,7 +6167,9 @@
     "rawOffset": 30423944,
     "rawLength": 141,
     "decodedOffset": 5206753
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0xF0000009": {
    "id": 4026531849,
@@ -4998,6 +6178,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -5052,7 +6233,9 @@
     "rawOffset": 30584451,
     "rawLength": 149,
     "decodedOffset": 5367260
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0xF000000D": {
    "id": 4026531853,
@@ -5061,6 +6244,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "LengthInfo": "MinMax",
     "MinLength": "3",
@@ -5117,7 +6301,9 @@
     "rawOffset": 30585076,
     "rawLength": 167,
     "decodedOffset": 5367885
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0xF0000022": {
    "id": 4026531874,
@@ -5126,6 +6312,7 @@
    "reason": null,
    "kind": "IDENTICAL",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "BitMask": "0",
     "BaseDataType": "A_ASCIISTRING",
@@ -5180,7 +6367,9 @@
     "rawOffset": 30588233,
     "rawLength": 148,
     "decodedOffset": 5371042
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0xF000678E": {
    "id": 4026558350,
@@ -5189,6 +6378,7 @@
    "reason": null,
    "kind": "TEXTTABLE",
    "codecSupported": true,
+   "identityRuleSupported": true,
    "fields": {
     "DataType": "A_UINT32",
     "LengthInfo": "Standard",
@@ -5257,25 +6447,36 @@
     "rawOffset": 37190644,
     "rawLength": 105,
     "decodedOffset": 11973453
-   }
+   },
+   "sourceUsed": true,
+   "formulaEngine": "value-codec"
   },
   "0xFF010001": {
    "id": 4278255617,
    "idHex": "0xFF010001",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_FF",
    "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-payload-md5",
+    "dispatchVa": "0x2B4B0",
+    "branchVa": "0x2B602",
+    "md5Function": "GetSpeDsn",
+    "md5FunctionVa": "0xF3BAC",
+    "md5ImplSo": "libPORSCHE_READWRITE.so",
+    "md5ImplVa": "0x1058BC",
+    "suffixHex": "5f4675636b557361",
+    "suffixRdataVa": "0x21ADCA",
+    "hash": "MD5",
+    "hexCase": "upper"
+   },
    "sourceText": "F71CA",
    "parsedText": "F71CA",
-   "unitId": null,
-   "unit": null,
-   "unitRaw": null,
-   "unitOrigin": null,
-   "maps": [],
-   "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
-   "effectiveBitLength": 0,
+   "sourcePresent": true,
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -5289,25 +6490,42 @@
     "rawOffset": 30527974,
     "rawLength": 6,
     "decodedOffset": 5310783
-   }
-  },
-  "0xFF010002": {
-   "id": 4278255618,
-   "idHex": "0xFF010002",
-   "ok": false,
-   "reason": "malformed_formula",
-   "kind": null,
-   "codecSupported": false,
-   "sourceText": "338",
-   "parsedText": "338",
+   },
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B602",
+    "fileOffset": 177666,
+    "bytesHex": "88ad2846ecf72aeb"
+   },
    "unitId": null,
    "unit": null,
    "unitRaw": null,
    "unitOrigin": null,
    "maps": [],
    "ic": [],
-   "codecUnsupportedReason": "malformed_formula",
    "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
+  },
+  "0xFF010002": {
+   "id": 4278255618,
+   "idHex": "0xFF010002",
+   "ok": true,
+   "reason": null,
+   "kind": "CALC_SYSP_FF",
+   "codecSupported": false,
+   "identityRuleSupported": true,
+   "sourceUsed": false,
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-raw3",
+    "dispatchVa": "0x2B4B0",
+    "branchVa": "0x2B656"
+   },
+   "sourceText": "338",
+   "parsedText": "338",
+   "sourcePresent": true,
    "origin": {
     "artifactSha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
     "member": "PORSCHE_CN.GGP!EXPRESS.GAG",
@@ -5321,7 +6539,23 @@
     "rawOffset": 30527982,
     "rawLength": 4,
     "decodedOffset": 5310791
-   }
+   },
+   "dispatchOrigin": {
+    "artifactSha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+    "member": "libPORSCHE_SYSP.so",
+    "size": 415272,
+    "va": "0x2B656",
+    "fileOffset": 177750,
+    "bytesHex": "0beb04013bf80400"
+   },
+   "unitId": null,
+   "unit": null,
+   "unitRaw": null,
+   "unitOrigin": null,
+   "maps": [],
+   "ic": [],
+   "effectiveBitLength": 0,
+   "codecUnsupportedReason": "value-codec-does-not-consume-sysp-formula"
   }
  },
  "records": {

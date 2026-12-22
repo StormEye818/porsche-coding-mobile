@@ -22,7 +22,82 @@
  "formulaStatus": {
   "identical": 69,
   "textTable": 4,
-  "missingOrUnsupported": 34
+  "calcExpression": 9,
+  "calcSpecial": 24,
+  "calcEmpty": 1,
+  "linearFamily": 0,
+  "missingOrUnsupported": 0
+ },
+ "formulaRuntimeDependencies": [
+  {
+   "formula": "0x8F000002",
+   "id": "03022123",
+   "required": true,
+   "reason": "package calls live PorscheSendCommandByIDEX during DSN formula evaluation"
+  }
+ ],
+ "formulaCoverage": {
+  "moduleEntries": 789,
+  "affectedModuleEntries": 0,
+  "supportedModuleEntries": 789,
+  "byPlatform": {
+   "9X6": {
+    "total": 29,
+    "affected": 0
+   },
+   "E1": {
+    "total": 47,
+    "affected": 0
+   },
+   "9X7": {
+    "total": 41,
+    "affected": 0
+   },
+   "E2": {
+    "total": 60,
+    "affected": 0
+   },
+   "G1": {
+    "total": 47,
+    "affected": 0
+   },
+   "9X1": {
+    "total": 56,
+    "affected": 0
+   },
+   "CAJUN": {
+    "total": 57,
+    "affected": 0
+   },
+   "918S": {
+    "total": 29,
+    "affected": 0
+   },
+   "E3": {
+    "total": 105,
+    "affected": 0
+   },
+   "G2": {
+    "total": 90,
+    "affected": 0
+   },
+   "CS1": {
+    "total": 15,
+    "affected": 0
+   },
+   "992": {
+    "total": 72,
+    "affected": 0
+   },
+   "J1": {
+    "total": 77,
+    "affected": 0
+   },
+   "G3": {
+    "total": 64,
+    "affected": 0
+   }
+  }
  },
  "hashRules": {
   "records": 622,

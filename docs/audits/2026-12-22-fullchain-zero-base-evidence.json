@@ -72,8 +72,8 @@
   },
   "MODEL_RELATIONS": {
    "path": "01-repo/data/model-variant-relations.json",
-   "sha256": "2344cd4951a2ed50da7faeaa6000260cfc6f3c789596757eaa44112f6bdb6f9b",
-   "size": 13345119
+   "sha256": "46aee45fa7155989eac32f55f49a8fe885818ab929d5ce46fe4babf4b03ae04a",
+   "size": 13302605
   },
   "PROGRAMMING": {
    "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
@@ -228,12 +228,17 @@
   {
    "id": "F-09",
    "rawEvidence": [
-    "calc_ascii"
+    "calc_ascii",
+    "calc_so_vectors"
    ],
    "severity": "P1",
-   "sourceEvidence": [],
-   "status": "open",
-   "summary": "530/789 platform-module identity entries reference formulas the JS codec marks malformed/missing",
+   "sourceEvidence": [
+    "calc_formula_vm",
+    "identity_formula_isolation",
+    "calc_formula_runtime_dependency"
+   ],
+   "status": "fixed",
+   "summary": "All 107 DSN-referenced formulas compile to a bounded CALC/SYSP VM; 789/789 platform-module entries have formula support, SO replay vectors pass, and unsupported formulas isolate a record or selector instead of aborting the platform. 0x8F000002 retains an explicit runtime-command input (03022123).",
    "topic": "identity-formulas"
   },
   {
@@ -433,302 +438,35 @@
    }
   },
   "identity": {
-   "affectedByPlatform": {
-    "992": 72,
-    "9X6": 29,
-    "9X7": 40,
-    "CAJUN": 2,
-    "E1": 42,
-    "E2": 6,
-    "E3": 104,
-    "G1": 4,
-    "G2": 90,
-    "G3": 64,
-    "J1": 77
+   "affectedByPlatform": {},
+   "affectedModuleEntries": 0,
+   "affectedSample": [],
+   "formulaStatus": {
+    "CALC_EMPTY": 1,
+    "CALC_EXPRESSION": 9,
+    "CALC_SYSP_7F": 20,
+    "CALC_SYSP_8F": 2,
+    "CALC_SYSP_FF": 2,
+    "IDENTICAL": 69,
+    "TEXTTABLE": 4
    },
-   "affectedModuleEntries": 530,
-   "affectedSample": [
+   "gate": "tools/verify-calc-formula-vm.mjs",
+   "platformModuleEntries": 789,
+   "referencedFormulas": 107,
+   "runtimeDependencies": [
     {
-     "badFormulaCount": 1,
-     "module": "9x6_ABS",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000001",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_Airbag",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x00000010",
-       "reason": "malformed_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_Alarmanlage",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F00000D",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_DME_ME7_11_M",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000002",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_DME_ME7_11_S",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000002",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_DME_ME7_2",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000002",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_DME_ME7_8",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000002",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_DME_M_5_2_2",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000002",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_Klimaanlage",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F00000E",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_Klima_GT",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F00000E",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_Kombi",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x00000451",
-       "reason": "malformed_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_PCM1",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x70000001",
-       "reason": "malformed_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_PSM",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000001",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_RDK",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x70000001",
-       "reason": "malformed_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_SitzMemo",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F00000F",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_TargaDach",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F00000B",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_Tiptronic_G40G50",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x00000010",
-       "reason": "malformed_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_Tiptronic_GTOP",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000003",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_UEB",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000009",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 2,
-     "module": "9x6_Verdeck",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x00000048",
-       "reason": "malformed_formula"
-      },
-      {
-       "formula": "0x7F000014",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_lwr",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000010",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "9x6_pdc",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x7F000011",
-       "reason": "missing_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "E1_pcm2_bose",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x70000001",
-       "reason": "malformed_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "E1_pcm2_cd_navi",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x70000001",
-       "reason": "malformed_formula"
-      }
-     ]
-    },
-    {
-     "badFormulaCount": 1,
-     "module": "E1_pcm2_cdc",
-     "platform": "9X6",
-     "sample": [
-      {
-       "formula": "0x70000001",
-       "reason": "malformed_formula"
-      }
-     ]
+     "formula": "0x8F000002",
+     "id": "03022123",
+     "reason": "package calls live PorscheSendCommandByIDEX during DSN formula evaluation",
+     "required": true
     }
    ],
-   "platformModuleEntries": 789
+   "soOracleVectors": {
+    "expressions": 30,
+    "md5": 3,
+    "sysp1a87": 6,
+    "sysp7f": 32
+   }
   },
   "measure": {
    "bcmHinten": {
@@ -1129,6 +867,11 @@
    "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_CALC.so",
    "sha256": "40a4bf4ebff5da4f5d3093e469287881a1aee876b483416ef0bdc8d9e8edc543"
   },
+  "calc_so_vectors": {
+   "meaning": "Unicorn replay vectors for ResultCalcFromScript, GetSpeDsnCalcInfo, GetSpeDsn1A87CalcInfo, and the 0xFF01 MD5/raw3 branches",
+   "path": "tools/calc-formula-so-vectors.json",
+   "sha256": "81da127b34222a8cafead90a77183fecb169182bff0658ce1f60dc31537d34b7"
+  },
   "comm_timeout_16000": {
    "hex": "4f f4 7a 50",
    "length": 4,
@@ -1445,6 +1188,18 @@
    "sha256": "cdf4f95efb901d82ee21f7bf47ce46dd978d767417e2f02228833bb71e8c54c2",
    "text": "|| (report.source != null && report.source !== 'native')) {"
   },
+  "calc_formula_runtime_dependency": {
+   "line": 357,
+   "path": "tools/calc_formula_vm.py",
+   "sha256": "0f212dcce2ee18d4982c5c523184591e7d388db27bbf797d373e550525edba8a",
+   "text": "\"runtimeDependency\": {"
+  },
+  "calc_formula_vm": {
+   "line": 266,
+   "path": "tools/calc_formula_vm.py",
+   "sha256": "0f212dcce2ee18d4982c5c523184591e7d388db27bbf797d373e550525edba8a",
+   "text": "def compile_expression(text: str) -> dict:"
+  },
   "dtc_format12_decode": {
    "line": 108,
    "path": "src/dtc.js",
@@ -1462,6 +1217,12 @@
    "path": "src/dtc-request.js",
    "sha256": "c32b629d9e556213aeee185bca037af6fddca30cefa23cdb87eaf51e0a54229f",
    "text": "hex: DTC_REQUEST_TABLE.familyDefaults[resolved],"
+  },
+  "identity_formula_isolation": {
+   "line": 379,
+   "path": "src/identity-rules.js",
+   "sha256": "c0e1b2754925ca8876887f5d874876f3314ed76ac2f9c17f34f934e457394478",
+   "text": "selectorFailure = { kind: 'formula', selectorIndex };"
   },
   "kwp81_mock_positive": {
    "line": 631,

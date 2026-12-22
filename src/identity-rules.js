@@ -6,6 +6,7 @@
  * (module, variant).
  */
 import { decodePhysical } from './value-codec.js';
+import { evaluateCalcFormula } from './calc-formula-vm.js';
 
 const SUPPORTED_SELECTOR_SIDS = new Set([0x22, 0x1A, 0x21]);
 
@@ -50,6 +51,12 @@ function formulaFor(rules, selector) {
     if (Object.prototype.hasOwnProperty.call(formulas, byId)) return formulas[byId];
   }
   return null;
+}
+
+function formulaSupported(formula) {
+  if (!formula || formula.ok === false) return false;
+  if (typeof formula.identityRuleSupported === 'boolean') return formula.identityRuleSupported;
+  return formula.codecSupported === true;
 }
 
 function metadataError(reason, details = {}) {
@@ -144,7 +151,7 @@ export function identityRuleRecords(rules, platform, modules) {
  * Decode one selector from an already-received positive response body.
  * `byteOffset` is measured from the echoed DID/LID, i.e. body[1].
  */
-export function decodeSelectorValue(selector, responseBody, formula) {
+export function decodeSelectorValue(selector, responseBody, formula, options = {}) {
   const sid = Number(selector?.sid);
   const did = Number(selector?.did);
   if (!SUPPORTED_SELECTOR_SIDS.has(sid)) {
@@ -153,8 +160,7 @@ export function decodeSelectorValue(selector, responseBody, formula) {
   if (!Number.isInteger(did) || did < 0 || did > 0xffff) {
     return { ok: false, reason: 'invalid-selector-did', metadata: true };
   }
-  if (!formula || typeof formula !== 'object' || formula.ok === false
-      || formula.codecSupported === false) {
+  if (!formula || typeof formula !== 'object' || !formulaSupported(formula)) {
     return { ok: false, reason: 'formula-unavailable', metadata: true };
   }
   const byteOffset = Number(selector?.byteOffset);
@@ -181,6 +187,30 @@ export function decodeSelectorValue(selector, responseBody, formula) {
   const expectedEcho = sid === 0x22 ? did : (did & 0xff);
   if (echoed !== expectedEcho) {
     return { ok: false, reason: 'response-echo-mismatch' };
+  }
+  const responseBuffer = body.slice(1);
+  if (formula.vm && typeof formula.vm === 'object') {
+    const decoded = evaluateCalcFormula(formula.vm, responseBuffer, {
+      byteOffset,
+      bitOffset,
+      runtimeCommands: options.runtimeCommands || {},
+    });
+    if (!decoded.ok) {
+      return {
+        ok: false,
+        reason: decoded.reason || 'calc-vm-failed',
+        metadata: false,
+        isolate: decoded.isolate !== false,
+        details: decoded.details || null,
+      };
+    }
+    return {
+      ok: true,
+      value: decoded.value,
+      display: decoded.display,
+      rawValue: Array.from(responseBuffer),
+      formulaEngine: decoded.formulaEngine || 'CALC_VM',
+    };
   }
   const storageType = String(
     formula.baseDataType || formula.fields?.BaseDataType || '',
@@ -256,6 +286,7 @@ export function evaluateIdentityRules({
   platform,
   modules,
   responses,
+  runtimeCommands,
 } = {}) {
   if (!rules || typeof rules !== 'object' || !Array.isArray(modules)) {
     return metadataError('rules-unavailable');
@@ -290,6 +321,8 @@ export function evaluateIdentityRules({
   }
   const responsesByCommand = responseMap(responses);
   const responseProblems = [];
+  const skippedRecords = [];
+  const skippedRules = [];
   for (const item of scoped) {
     if (!item.record) return metadataError('record-unparsed', { recordRef: item.recordRef });
     if (!Array.isArray(item.record.selectors)) {
@@ -315,41 +348,70 @@ export function evaluateIdentityRules({
           || Number(selector.bitOffset ?? 0) < 0 || Number(selector.bitOffset ?? 0) > 7) {
         return metadataError('invalid-selector-layout', { recordRef: item.recordRef });
       }
-      const formula = formulaFor(rules, selector);
-      if (!formula || formula.ok !== true) {
-        return metadataError('formula-missing', {
-          recordRef: item.recordRef,
-          formula: selector?.formula,
-        });
-      }
-      if (formula.codecSupported !== true) {
-        return metadataError('formula-unsupported', {
-          recordRef: item.recordRef,
-          formula: selector?.formula,
-        });
-      }
     }
 
     const vector = [];
-    let unavailable = false;
-    for (const selector of item.record.selectors) {
+    let selectorFailure = null;
+    for (let selectorIndex = 0; selectorIndex < item.record.selectors.length; selectorIndex += 1) {
+      const selector = item.record.selectors[selectorIndex];
       const command = selectorCommand(selector);
       if (!command || !responsesByCommand.has(command)) {
         responseProblems.push({
           module: item.module,
           recordRef: item.recordRef,
+          selectorIndex,
           request: command || null,
           reason: 'missing-response',
         });
-        unavailable = true;
+        selectorFailure = { kind: 'response', selectorIndex };
+        break;
+      }
+      const formula = formulaFor(rules, selector);
+      if (!formula) {
+        skippedRecords.push({
+          module: item.module,
+          recordRef: item.recordRef,
+          selectorIndex,
+          request: command,
+          formula: selector?.formula,
+          reason: 'formula-missing',
+        });
+        selectorFailure = { kind: 'formula', selectorIndex };
+        break;
+      }
+      if (!formulaSupported(formula)) {
+        skippedRecords.push({
+          module: item.module,
+          recordRef: item.recordRef,
+          selectorIndex,
+          request: command,
+          formula: selector?.formula,
+          reason: 'formula-unsupported',
+          detail: formula.codecUnsupportedReason || formula.reason || null,
+        });
+        selectorFailure = { kind: 'formula', selectorIndex };
         break;
       }
       const decoded = decodeSelectorValue(
         selector,
         responsesByCommand.get(command),
-        formulaFor(rules, selector),
+        formula,
+        { runtimeCommands },
       );
       if (!decoded.ok) {
+        if (decoded.isolate || String(decoded.reason || '').startsWith('formula-')) {
+          skippedRecords.push({
+            module: item.module,
+            recordRef: item.recordRef,
+            selectorIndex,
+            request: command || null,
+            formula: selector?.formula,
+            reason: decoded.reason || 'formula-unavailable',
+            detail: decoded.details || null,
+          });
+          selectorFailure = { kind: 'formula', selectorIndex };
+          break;
+        }
         if (decoded.metadata) {
           return metadataError(decoded.reason, {
             recordRef: item.recordRef,
@@ -359,15 +421,15 @@ export function evaluateIdentityRules({
         responseProblems.push({
           module: item.module,
           recordRef: item.recordRef,
+          selectorIndex,
           request: command || null,
           reason: decoded.reason || 'invalid-response',
         });
-        unavailable = true;
+        selectorFailure = { kind: 'response', selectorIndex };
         break;
       }
       vector.push(decoded.value);
     }
-    if (unavailable) continue;
 
     for (const variant of item.record.variants) {
       if (!variant || typeof variant.name !== 'string' || !variant.name) {
@@ -387,14 +449,17 @@ export function evaluateIdentityRules({
           });
         }
         const fields = splitRuleFields(rule);
-        for (let index = 0; index < fields.length; index += 1) {
-          if (fields[index] === '' && index >= vector.length) {
-            return metadataError('empty-field-without-selector', {
+        if (fields.length > vector.length) {
+          if (selectorFailure?.kind === 'formula') {
+            skippedRules.push({
               recordRef: item.recordRef,
               variant: variant.name,
               rule,
+              selectorIndex: selectorFailure.selectorIndex,
+              reason: 'formula-unavailable',
             });
           }
+          continue;
         }
         if (ruleMatches(rule, vector)) {
           const match = {
@@ -412,12 +477,25 @@ export function evaluateIdentityRules({
             rule: match.rule,
             matches: [match],
             orderedMatches: [match],
+            formulaComplete: skippedRecords.length === 0,
+            ...(skippedRecords.length ? { skippedRecords: skippedRecords.slice() } : {}),
+            ...(skippedRules.length ? { skippedRules: skippedRules.slice() } : {}),
           };
         }
       }
     }
   }
 
+  if (skippedRecords.length) {
+    return {
+      status: 'unresolved',
+      reason: 'formula-unavailable',
+      matches: [],
+      skippedRecords,
+      ...(skippedRules.length ? { skippedRules } : {}),
+      ...(responseProblems.length ? { missingResponses: responseProblems } : {}),
+    };
+  }
   if (responseProblems.length) {
     return {
       status: 'unresolved',

@@ -14,7 +14,8 @@
 [ADR 0012](../adr/0012-evidence-registry-quarantine-gate.md)、
 [ADR 0013](../adr/0013-platform-scoped-diagnostic-ir.md)、
 [ADR 0014](../adr/0014-evidence-driven-service-sessions.md)、
-[ADR 0015](../adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)。
+[ADR 0015](../adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)、
+[ADR 0016](../adr/0016-calc-formula-vm-and-record-isolation.md)。
 
 对应 GitHub issue：#8（F-04 seed/key 剩余）、#9（F-05 写证明扩展）、
 #24（F-11 静态车型→变体归属）、#25（F-08 SPECF 控制流）、#26（F-09 CALC 公式 VM）、
@@ -30,7 +31,7 @@
 | F-06 | 部分修复 | 已按包内实际格式 1/2 解码 `2B DTC+status` / `3B DTC+status`；请求改为 GAG 观测帧 + SYS_DATA 逐 sysId 精确帧选择。纠正：`0xFF001407/0xFF000619` 是回调/进度参数，不是 `18/19` 线上帧。包内没有逐 sysId 清码精确记录，清码仍标 GAG 观测来源。 |
 | F-07 | 已修 | 测量 IR 覆盖 14 平台（572,514 行，523,364 行可编解码）；DSTREAM `SubIndexNum=N#...` 复合名按子项 ID 展开（346,660 条）；UI 按平台文件加载并按当前/已选变体投影。 |
 | F-08 | 未闭合 | 1,595 符号/67 菜单仍 quarantine，不宣称可执行；SPECF 控制流可执行轨迹生成尚未完成。 |
-| F-09 | 未闭合 | 530/789 平台模块身份公式缺口仍在，CALC 表达式 VM 尚未落地。 |
+| F-09 | 包内公式闭合并有 SO 向量 | 107 个 DSN 引用公式全部编译为受限 CALC/SYSP IR；9 个表达式、24 个 SYSP 特殊分支和 1 个空脚本逐项有包内字节坐标；789/789 平台模块条目无公式缺口；107 个公式中 106 个只依赖既有响应，`0x8F000002` 的 `03022123` 活体回执由 `runtimeCommands` 显式输入并仅在对应 selector 缺失时隔离；`tools/calc-formula-so-vectors.json` 与门禁 `verify-calc-formula-vm` 通过。 |
 | F-10 | 已修 | `sysId + operation + 当前地址` 的 SYS_DATA 会话证据优先；普通服务路径执行完整原厂序列；功能序列显式 `10xx` 原样执行，`10 4F` 映射 `routine2`，不再有固定服务会话覆盖证据。 |
 | F-11 | 包内关系闭合 | 25 车型中 21 个平台由 SYSP+MENU 精确证明、4 个保持未决；14 个 ALLDATA 平台的 4,363 变体/818,723 编码/66,197 身份记录建立逐记录坐标关系图；DSN/JOB 选择器分别链接。静态记录使用显式平台域归属而非 `modelAmbiguous:true`，当前 ECU 的 DSN `recordRef` 与关系图完全一致时才在内存副本上放行 `canWrite()`。 |
 | F-12 | 已修 | 自动搜索先发 OBD 广播 VIN，平台确定后才查该平台 DME sysId 与 `comm cat=0x10` CAN 对；无包内地址对的平台不猜 `0x0e01/0x7E0`。 |
@@ -44,6 +45,7 @@
 - 测量：`data/measure.json` 仍是 9X1 兼容别名（73,344 行）；完整多平台目录位于 `data/measure/<platform>.json` 与 `data/measure/index.json`，总 572,514 行。证据来源包括 `../02-431-original/decoded/*_ALLDATA.BIN` 和各 `DSTREAM_CN.GAG` 记录坐标。
 - seed/key：SO oracle 输入/输出/函数字节签名位于 `tools/seedkey-so-oracle-vectors.json`；`tools/seedkey-provider-manifest.json` 与 `src/seedkey.js` 生成绑定块同步校验。
 - 车型关系：`data/model-variant-relations.json` 记录 25 车型（21 平台可证 / 4 未决）、14 平台、740 模块、4,363 变体、818,723 编码记录与 66,197 身份记录；3,582 个变体由 708 个 DSN 物理记录关联，628 个变体由 5,560 条 JOB ECU/件号记录关联。关系文档同时保存 `MENU.BIN` 节点 SHA/偏移、14 个 ALLDATA 原始/解码 SHA、逐变体文件 SHA、记录坐标覆盖和全部 DSN/JOB 选择器引用。
+- 身份公式：`tools/ident-rules-stats.json` 记录 `107` 个引用公式（69 IDENTICAL、4 TEXTTABLE、9 CALC_EXPRESSION、24 CALC_SYSP、1 CALC_EMPTY），`formulaCoverage=789/789`、`affectedModuleEntries=0`；`tools/calc-formula-so-vectors.json` 保存 30 条表达式（含 DSN 9 类与 if/switch/位算式）、32 条覆盖 `0x7F` 全部 28 分支的向量、6 条 `0x8F000001`、3 条 MD5 回放向量和 4 个 SO 哈希。
 
 ## 结论
 
@@ -109,8 +111,9 @@
 - #13 中 9X1 身份规则可由 981/982 Cayman 真车验证；其他平台的身份公式只用包内正反向量
   和模拟闭环验收。
 - #19/#20 保留 981 Cayman KWP/UDS 真车结论；982 Cayman 可补充复验，但不要求其他平台真车。
-- F-12（非 9X1 自动搜索）、F-13（老代 KWP）、F-02（9X7 恢复）、F-09 的非 9X1 部分继续按
-  包内字节和模拟验收，标为真车未验证，不当作当前 Cayman 交付阻断。
+- F-12（非 9X1 自动搜索）、F-13（老代 KWP）、F-02（9X7 恢复）继续按包内字节和模拟验收，
+  标为真车未验证；F-09 的公式引擎由包内 SO 向量、静态 DSN 回放和模拟闭环验收，
+  `0x8F000002` 的活体命令回执不是公式算法缺口。
 - 981/982 Cayman 范围内仍阻断写发布的是 F-01、F-03 中 9X1 默认状态、F-04/F-05、F-06、
   F-07 的 9X1 跨变体问题、F-08、F-10、F-11 和 F-15。
 
@@ -235,6 +238,16 @@
 **修复：** 用符号表 + 函数控制流图 + 命令模板表建立 `function -> 可执行轨迹`，每个轨迹带函数 VA、字节范围、分支条件、模板偏移和参数来源；只有轨迹闭合且能对包内输入复算的功能才进入 UI。未证明项显示为“未支持”，文档同步降级。
 
 ### F-09 身份规则：530/789 个模块被不支持的公式卡死
+
+> 2026-12-22 修复更新：本节保留零基线问题原文。当前 `data/ident-rules.json` 已升级为
+> `schemaVersion=4`，107 个 DSN 引用公式全部具备 `identityRuleSupported=true`；
+> 9 个表达式由 `tools/calc_formula_vm.py` 编译为受限 AST，`0x7F/0x8F/0xFF010001/2`
+> 按 `libPORSCHE_SYSP.so:0x2B4B0` 的真实分派生成 VM，表达式和 7F/8F 分支由
+> `libPORSCHE_CALC.so`/`libPORSCHE_SYSP.so` 的 Unicorn 向量逐条回放。
+> `0x8F000002` 需要 `PorscheSendCommandByIDEX(03022123)` 的额外回执，VM 以显式
+> `runtimeCommands` 输入；缺回执时只隔离对应 selector/rule，不阻断同平台其他记录。
+> 公式覆盖现在为 789/789，见 ADR 0016、`tools/verify-calc-formula-vm.mjs` 与
+> `docs/audits/2026-12-22-fullchain-zero-base-evidence.json`。
 
 `data/ident-rules.json` 解析了 781 个物理 DSN 记录、789 个平台模块条目。按 `src/identity-rules.js` 的规则检查每个 selector 的 formula 后：
 
@@ -367,5 +380,6 @@
 - 写入值位宽/范围检查已改为不可关闭的构帧不变量；
 - `7F xx 78` 默认不重发原请求、不补发 `3E00`，只有显式工程开关保留 `OUR_DESIGN` 路径；
 - `sendPending` 和 ISO-TP 分段器具备重组长度/连续帧序号/填充校验；
-- DSN 身份规则解析本身严格消费 781 个物理记录；公式引擎覆盖不足仍归 #26/F-09，旧的
-  `modelAmbiguous` 策略已在当前工作树改为平台域关系与运行时 DSN 证明（ADR 0015）。
+- DSN 身份规则解析本身严格消费 781 个物理记录；107 个引用公式现由 CALC/SYSP VM
+  覆盖（ADR 0016），旧的 `modelAmbiguous` 策略已改为平台域关系与运行时 DSN 证明
+  （ADR 0015）。

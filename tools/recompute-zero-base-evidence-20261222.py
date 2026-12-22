@@ -216,6 +216,11 @@ def main() -> None:
         "calc_ascii": byte_slice(
             V2458 / "libPORSCHE_CALC.so", 0xA2938, 16,
             "FormelASCIIgetValue exported implementation"),
+        "calc_so_vectors": {
+            "path": "tools/calc-formula-so-vectors.json",
+            "sha256": sha256(ROOT / "tools" / "calc-formula-so-vectors.json"),
+            "meaning": "Unicorn replay vectors for ResultCalcFromScript, GetSpeDsnCalcInfo, GetSpeDsn1A87CalcInfo, and the 0xFF01 MD5/raw3 branches",
+        },
         "all_actinfo_index": byte_slice(
             DECODED / "ALL_ACTINFO.BIN", 0, 0xAD,
             "complete 14-entry platform block index (E2/G1/CAJUN/9x1/etc.); table ends at 0xAD"),
@@ -242,6 +247,9 @@ def main() -> None:
         "actuator_context_filter": source_ref("src/actuator-context.js", "export function filterActuatorsForContext"),
         "seedkey_so_oracle": source_ref("tools/build-seedkey-provider-manifest.mjs", "seedkey-so-oracle-vectors.json"),
         "seedkey_oracle_exec": source_ref("tools/seedkey-so-oracle.py", "o = LibOracle()"),
+        "calc_formula_vm": source_ref("tools/calc_formula_vm.py", "def compile_expression"),
+        "calc_formula_runtime_dependency": source_ref("tools/calc_formula_vm.py", '"runtimeDependency": {'),
+        "identity_formula_isolation": source_ref("src/identity-rules.js", "selectorFailure = { kind: 'formula'"),
         "write_proof_digest": source_ref("src/write-runtime-proof.js", "EXPECTED_FRAMES_SHA256"),
         "dtc_format12_decode": source_ref("src/dtc.js", "const codeBytes = fmt === 1 && entryLen === 3 ? 2 : fmt === 2 && entryLen === 4 ? 3 : 0;"),
         "dtc_request_evidence": source_ref("src/coder.js", "selectDtcReadRequest"),
@@ -347,7 +355,8 @@ def main() -> None:
                 record = identity["records"].get(ref) or {}
                 for selector in record.get("selectors", []):
                     formula = identity_formulas.get(selector.get("formula")) or {}
-                    if formula.get("ok") is not True or formula.get("codecSupported") is not True:
+                    supported = formula.get("identityRuleSupported", formula.get("codecSupported"))
+                    if formula.get("ok") is not True or supported is not True:
                         bad.append({
                             "formula": selector.get("formula"),
                             "reason": formula.get("codecUnsupportedReason") or formula.get("reason") or "missing-formula",
@@ -364,6 +373,7 @@ def main() -> None:
     seed_oracle = load_json(ROOT / "tools/seedkey-so-oracle-vectors.json")
     seed_vectors = [vector for provider in seed_manifest["providers"] for vector in provider["vectors"]]
     write_manifest = load_json(ROOT / "tools/write-expected-manifest.json")
+    calc_vectors = load_json(ROOT / "tools/calc-formula-so-vectors.json")
     oem_stats = load_json(ROOT / "data/sysdata-comm.json")["stats"]
     models_sysids = load_json(ROOT / "data/all-model-sysids.json")["platforms"]
     auto_dme_sysids = {}
@@ -452,6 +462,22 @@ def main() -> None:
                 "affectedModuleEntries": len(identity_affected),
                 "affectedByPlatform": dict(Counter(row["platform"] for row in identity_affected)),
                 "affectedSample": identity_affected[:25],
+                "referencedFormulas": len(identity_formulas),
+                "formulaStatus": dict(Counter(
+                    formula.get("kind") or "missing" for formula in identity_formulas.values()
+                )),
+                "runtimeDependencies": [
+                    {"formula": key, **formula["runtimeDependency"]}
+                    for key, formula in sorted(identity_formulas.items())
+                    if formula.get("runtimeDependency")
+                ],
+                "soOracleVectors": {
+                    "expressions": len(calc_vectors.get("expressions") or []),
+                    "sysp7f": len(calc_vectors.get("sysp7f") or []),
+                    "sysp1a87": len(calc_vectors.get("sysp1a87") or []),
+                    "md5": len((calc_vectors.get("md5") or {}).get("vectors") or []),
+                },
+                "gate": "tools/verify-calc-formula-vm.mjs",
             },
             "seedkey": {
                 "providers": len(seed_manifest["providers"]),
@@ -524,10 +550,10 @@ def main() -> None:
                 "sourceEvidence": ["special_sequences_zero", "special_map_zero", "arch_special_687_claim"],
             },
             {
-                "id": "F-09", "severity": "P1", "topic": "identity-formulas", "status": "open",
-                "summary": "530/789 platform-module identity entries reference formulas the JS codec marks malformed/missing",
-                "rawEvidence": ["calc_ascii"],
-                "sourceEvidence": [],
+                "id": "F-09", "severity": "P1", "topic": "identity-formulas", "status": "fixed",
+                "summary": "All 107 DSN-referenced formulas compile to a bounded CALC/SYSP VM; 789/789 platform-module entries have formula support, SO replay vectors pass, and unsupported formulas isolate a record or selector instead of aborting the platform. 0x8F000002 retains an explicit runtime-command input (03022123).",
+                "rawEvidence": ["calc_ascii", "calc_so_vectors"],
+                "sourceEvidence": ["calc_formula_vm", "identity_formula_isolation", "calc_formula_runtime_dependency"],
             },
             {
                 "id": "F-10", "severity": "P1", "topic": "service-session-dispatch", "status": "fixed",

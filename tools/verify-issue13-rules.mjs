@@ -105,7 +105,10 @@ ok('统计-107 个公式及分类',
   STATS.referencedFormulaCount === 107
     && STATS.formulaStatus?.identical === 69
     && STATS.formulaStatus?.textTable === 4
-    && STATS.formulaStatus?.missingOrUnsupported === 34,
+    && STATS.formulaStatus?.calcExpression === 9
+    && STATS.formulaStatus?.calcSpecial === 24
+    && STATS.formulaStatus?.calcEmpty === 1
+    && STATS.formulaStatus?.missingOrUnsupported === 0,
   JSON.stringify({ count: STATS.referencedFormulaCount, status: STATS.formulaStatus }));
 
 /* ── 1b. DSN physical module order and provenance ───────────────────────── */
@@ -496,7 +499,7 @@ const tinyRules = ({
   platforms = { '9X1': { TestModule: ['0x1'] } },
   moduleTables = null,
 } = {}) => ({
-  schemaVersion: 3,
+  schemaVersion: 4,
   kind: 'ident-rules',
   formulas,
   records: {
@@ -618,9 +621,15 @@ const missingFormula = evaluateIdentityRules({
   modules: ['TestModule'],
   responses: tinyResponses,
 });
-ok('含#规则的 formula 缺失 → metadata-error',
-  missingFormula.status === 'metadata-error',
-  JSON.stringify({ status: missingFormula.status, reason: missingFormula.reason }));
+ok('含#规则的 formula 缺失 → 只隔离该记录',
+  missingFormula.status === 'unresolved'
+    && missingFormula.reason === 'formula-unavailable'
+    && missingFormula.skippedRecords?.length === 1,
+  JSON.stringify({
+    status: missingFormula.status,
+    reason: missingFormula.reason,
+    skipped: missingFormula.skippedRecords?.length,
+  }));
 
 const unsupportedSid = evaluateIdentityRules({
   rules: tinyRules({ selectors: [{ ...baseSelector, sid: 0x2101, request: null }] }),

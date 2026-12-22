@@ -1,0 +1,2173 @@
+{
+ "schemaVersion": 1,
+ "kind": "calc-formula-so-vectors",
+ "source": "Unicorn replay of package CALC/SYSP machine code plus static MD5 suffix bytes",
+ "artifacts": {
+  "calc": {
+   "path": "libPORSCHE_CALC.so",
+   "sha256": "40a4bf4ebff5da4f5d3093e469287881a1aee876b483416ef0bdc8d9e8edc543",
+   "size": 1087328
+  },
+  "sysp": {
+   "path": "libPORSCHE_SYSP.so",
+   "sha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca",
+   "size": 415272
+  },
+  "readwrite": {
+   "path": "libPORSCHE_READWRITE.so",
+   "sha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
+   "size": 2414420
+  },
+  "comm": {
+   "path": "libPORSCHE_COMM.so",
+   "sha256": "e1fd611820be63bb2c234eadeb5d56a3aeae8c31def2b8dbc56d020c280654fc",
+   "size": 210456
+  }
+ },
+ "expressions": [
+  {
+   "formulaId": "0x0000000B",
+   "sourceText": "y=ASCII(x1,x2,x3,x4);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "ASCII",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        },
+        {
+         "t": "variable",
+         "index": 2,
+         "name": "x3"
+        },
+        {
+         "t": "variable",
+         "index": 3,
+         "name": "x4"
+        }
+       ]
+      }
+     },
+     "nodeCount": 6,
+     "sourceLength": 21
+    }
+   },
+   "dataHex": "0050323030",
+   "byteOffset": 1,
+   "output": "P200"
+  },
+  {
+   "formulaId": "0x0000000B",
+   "sourceText": "y=ASCII(x1,x2,x3,x4);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "ASCII",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        },
+        {
+         "t": "variable",
+         "index": 2,
+         "name": "x3"
+        },
+        {
+         "t": "variable",
+         "index": 3,
+         "name": "x4"
+        }
+       ]
+      }
+     },
+     "nodeCount": 6,
+     "sourceLength": 21
+    }
+   },
+   "dataHex": "00ff414243",
+   "byteOffset": 1,
+   "output": "ÿABC"
+  },
+  {
+   "formulaId": "0x0000000D",
+   "sourceText": "y=HEX(x1);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        }
+       ]
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 10
+    }
+   },
+   "dataHex": "0000",
+   "byteOffset": 1,
+   "output": "00"
+  },
+  {
+   "formulaId": "0x0000000D",
+   "sourceText": "y=HEX(x1);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        }
+       ]
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 10
+    }
+   },
+   "dataHex": "000a",
+   "byteOffset": 1,
+   "output": "0a"
+  },
+  {
+   "formulaId": "0x0000000D",
+   "sourceText": "y=HEX(x1);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        }
+       ]
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 10
+    }
+   },
+   "dataHex": "00ff",
+   "byteOffset": 1,
+   "output": "ff"
+  },
+  {
+   "formulaId": "0x0000000E",
+   "sourceText": "y=HEX(x1,x2);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        }
+       ]
+      }
+     },
+     "nodeCount": 4,
+     "sourceLength": 13
+    }
+   },
+   "dataHex": "004000",
+   "byteOffset": 1,
+   "output": "4000"
+  },
+  {
+   "formulaId": "0x0000000E",
+   "sourceText": "y=HEX(x1,x2);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        }
+       ]
+      }
+     },
+     "nodeCount": 4,
+     "sourceLength": 13
+    }
+   },
+   "dataHex": "000aff",
+   "byteOffset": 1,
+   "output": "0aff"
+  },
+  {
+   "formulaId": "0x00000010",
+   "sourceText": "y=ASCII(x1,x2,x3);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "ASCII",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        },
+        {
+         "t": "variable",
+         "index": 2,
+         "name": "x3"
+        }
+       ]
+      }
+     },
+     "nodeCount": 5,
+     "sourceLength": 18
+    }
+   },
+   "dataHex": "00423034",
+   "byteOffset": 1,
+   "output": "B04"
+  },
+  {
+   "formulaId": "0x00000010",
+   "sourceText": "y=ASCII(x1,x2,x3);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "ASCII",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        },
+        {
+         "t": "variable",
+         "index": 2,
+         "name": "x3"
+        }
+       ]
+      }
+     },
+     "nodeCount": 5,
+     "sourceLength": 18
+    }
+   },
+   "dataHex": "00414243",
+   "byteOffset": 1,
+   "output": "ABC"
+  },
+  {
+   "formulaId": "0x00000048",
+   "sourceText": "y=x;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "variable",
+       "index": 0,
+       "name": "x"
+      }
+     },
+     "nodeCount": 2,
+     "sourceLength": 4
+    }
+   },
+   "dataHex": "00",
+   "byteOffset": 0,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x00000048",
+   "sourceText": "y=x;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "variable",
+       "index": 0,
+       "name": "x"
+      }
+     },
+     "nodeCount": 2,
+     "sourceLength": 4
+    }
+   },
+   "dataHex": "ff",
+   "byteOffset": 0,
+   "output": "255"
+  },
+  {
+   "formulaId": "0x000000AA",
+   "sourceText": "y=x1*256*256+x2*256+x3;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "binary",
+       "op": "+",
+       "left": {
+        "t": "binary",
+        "op": "+",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "binary",
+          "op": "*",
+          "left": {
+           "t": "variable",
+           "index": 0,
+           "name": "x1"
+          },
+          "right": {
+           "t": "number",
+           "value": 256.0
+          }
+         },
+         "right": {
+          "t": "number",
+          "value": 256.0
+         }
+        },
+        "right": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 1,
+          "name": "x2"
+         },
+         "right": {
+          "t": "number",
+          "value": 256.0
+         }
+        }
+       },
+       "right": {
+        "t": "variable",
+        "index": 2,
+        "name": "x3"
+       }
+      }
+     },
+     "nodeCount": 12,
+     "sourceLength": 23
+    }
+   },
+   "dataHex": "000000",
+   "byteOffset": 0,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x000000AA",
+   "sourceText": "y=x1*256*256+x2*256+x3;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "binary",
+       "op": "+",
+       "left": {
+        "t": "binary",
+        "op": "+",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "binary",
+          "op": "*",
+          "left": {
+           "t": "variable",
+           "index": 0,
+           "name": "x1"
+          },
+          "right": {
+           "t": "number",
+           "value": 256.0
+          }
+         },
+         "right": {
+          "t": "number",
+          "value": 256.0
+         }
+        },
+        "right": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 1,
+          "name": "x2"
+         },
+         "right": {
+          "t": "number",
+          "value": 256.0
+         }
+        }
+       },
+       "right": {
+        "t": "variable",
+        "index": 2,
+        "name": "x3"
+       }
+      }
+     },
+     "nodeCount": 12,
+     "sourceLength": 23
+    }
+   },
+   "dataHex": "003cc8",
+   "byteOffset": 0,
+   "output": "15560"
+  },
+  {
+   "formulaId": "0x000000AA",
+   "sourceText": "y=x1*256*256+x2*256+x3;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "binary",
+       "op": "+",
+       "left": {
+        "t": "binary",
+        "op": "+",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "binary",
+          "op": "*",
+          "left": {
+           "t": "variable",
+           "index": 0,
+           "name": "x1"
+          },
+          "right": {
+           "t": "number",
+           "value": 256.0
+          }
+         },
+         "right": {
+          "t": "number",
+          "value": 256.0
+         }
+        },
+        "right": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 1,
+          "name": "x2"
+         },
+         "right": {
+          "t": "number",
+          "value": 256.0
+         }
+        }
+       },
+       "right": {
+        "t": "variable",
+        "index": 2,
+        "name": "x3"
+       }
+      }
+     },
+     "nodeCount": 12,
+     "sourceLength": 23
+    }
+   },
+   "dataHex": "010203",
+   "byteOffset": 0,
+   "output": "66051"
+  },
+  {
+   "formulaId": "0x00000450",
+   "sourceText": "y=(HEX)(x1,x2);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        }
+       ]
+      }
+     },
+     "nodeCount": 4,
+     "sourceLength": 15
+    }
+   },
+   "dataHex": "004000",
+   "byteOffset": 1,
+   "output": "4000"
+  },
+  {
+   "formulaId": "0x00000450",
+   "sourceText": "y=(HEX)(x1,x2);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        },
+        {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        }
+       ]
+      }
+     },
+     "nodeCount": 4,
+     "sourceLength": 15
+    }
+   },
+   "dataHex": "000aff",
+   "byteOffset": 1,
+   "output": "0aff"
+  },
+  {
+   "formulaId": "0x00000451",
+   "sourceText": "y=(HEX)(x1);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        }
+       ]
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 12
+    }
+   },
+   "dataHex": "0000",
+   "byteOffset": 1,
+   "output": "00"
+  },
+  {
+   "formulaId": "0x00000451",
+   "sourceText": "y=(HEX)(x1);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "call",
+       "fn": "HEX",
+       "args": [
+        {
+         "t": "variable",
+         "index": 0,
+         "name": "x1"
+        }
+       ]
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 12
+    }
+   },
+   "dataHex": "000a",
+   "byteOffset": 1,
+   "output": "0a"
+  },
+  {
+   "formulaId": "0x00002037",
+   "sourceText": "y=x.bit6",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "bit",
+       "bit": 6,
+       "expr": {
+        "t": "variable",
+        "index": 0,
+        "name": "x"
+       }
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 8
+    }
+   },
+   "dataHex": "00",
+   "byteOffset": 0,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x00002037",
+   "sourceText": "y=x.bit6",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "bit",
+       "bit": 6,
+       "expr": {
+        "t": "variable",
+        "index": 0,
+        "name": "x"
+       }
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 8
+    }
+   },
+   "dataHex": "40",
+   "byteOffset": 0,
+   "output": "1"
+  },
+  {
+   "formulaId": "0x00002037",
+   "sourceText": "y=x.bit6",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "bit",
+       "bit": 6,
+       "expr": {
+        "t": "variable",
+        "index": 0,
+        "name": "x"
+       }
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 8
+    }
+   },
+   "dataHex": "bf",
+   "byteOffset": 0,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x00002037",
+   "sourceText": "y=x.bit6",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "bit",
+       "bit": 6,
+       "expr": {
+        "t": "variable",
+        "index": 0,
+        "name": "x"
+       }
+      }
+     },
+     "nodeCount": 3,
+     "sourceLength": 8
+    }
+   },
+   "dataHex": "ff",
+   "byteOffset": 0,
+   "output": "1"
+  },
+  {
+   "formulaId": "0x00000001",
+   "sourceText": "y=x1*64/255+x2*64;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "binary",
+       "op": "+",
+       "left": {
+        "t": "binary",
+        "op": "/",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 0,
+          "name": "x1"
+         },
+         "right": {
+          "t": "number",
+          "value": 64.0
+         }
+        },
+        "right": {
+         "t": "number",
+         "value": 255.0
+        }
+       },
+       "right": {
+        "t": "binary",
+        "op": "*",
+        "left": {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        },
+        "right": {
+         "t": "number",
+         "value": 64.0
+        }
+       }
+      }
+     },
+     "nodeCount": 10,
+     "sourceLength": 18
+    }
+   },
+   "dataHex": "0401",
+   "byteOffset": 0,
+   "output": "65.00"
+  },
+  {
+   "formulaId": "0x00000005",
+   "sourceText": "if(x1<0x80) y=x*1.35-54.4;else y=x*1.35-400;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "if",
+      "cond": {
+       "t": "binary",
+       "op": "<",
+       "left": {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       "right": {
+        "t": "number",
+        "value": 128.0
+       }
+      },
+      "then": {
+       "t": "assign",
+       "expr": {
+        "t": "binary",
+        "op": "-",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 0,
+          "name": "x"
+         },
+         "right": {
+          "t": "number",
+          "value": 1.35
+         }
+        },
+        "right": {
+         "t": "number",
+         "value": 54.4
+        }
+       }
+      },
+      "else": {
+       "t": "assign",
+       "expr": {
+        "t": "binary",
+        "op": "-",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 0,
+          "name": "x"
+         },
+         "right": {
+          "t": "number",
+          "value": 1.35
+         }
+        },
+        "right": {
+         "t": "number",
+         "value": 400.0
+        }
+       }
+      }
+     },
+     "nodeCount": 16,
+     "sourceLength": 44
+    }
+   },
+   "dataHex": "0000",
+   "byteOffset": 0,
+   "output": "-54.40"
+  },
+  {
+   "formulaId": "0x00000005",
+   "sourceText": "if(x1<0x80) y=x*1.35-54.4;else y=x*1.35-400;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "if",
+      "cond": {
+       "t": "binary",
+       "op": "<",
+       "left": {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       "right": {
+        "t": "number",
+        "value": 128.0
+       }
+      },
+      "then": {
+       "t": "assign",
+       "expr": {
+        "t": "binary",
+        "op": "-",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 0,
+          "name": "x"
+         },
+         "right": {
+          "t": "number",
+          "value": 1.35
+         }
+        },
+        "right": {
+         "t": "number",
+         "value": 54.4
+        }
+       }
+      },
+      "else": {
+       "t": "assign",
+       "expr": {
+        "t": "binary",
+        "op": "-",
+        "left": {
+         "t": "binary",
+         "op": "*",
+         "left": {
+          "t": "variable",
+          "index": 0,
+          "name": "x"
+         },
+         "right": {
+          "t": "number",
+          "value": 1.35
+         }
+        },
+        "right": {
+         "t": "number",
+         "value": 400.0
+        }
+       }
+      }
+     },
+     "nodeCount": 16,
+     "sourceLength": 44
+    }
+   },
+   "dataHex": "0050",
+   "byteOffset": 0,
+   "output": "-54.40"
+  },
+  {
+   "formulaId": "0x00000013",
+   "sourceText": "y=(x1&0x07)*128+(x2>>1);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "assign",
+      "expr": {
+       "t": "binary",
+       "op": "+",
+       "left": {
+        "t": "binary",
+        "op": "*",
+        "left": {
+         "t": "binary",
+         "op": "&",
+         "left": {
+          "t": "variable",
+          "index": 0,
+          "name": "x1"
+         },
+         "right": {
+          "t": "number",
+          "value": 7.0
+         }
+        },
+        "right": {
+         "t": "number",
+         "value": 128.0
+        }
+       },
+       "right": {
+        "t": "binary",
+        "op": ">>",
+        "left": {
+         "t": "variable",
+         "index": 1,
+         "name": "x2"
+        },
+        "right": {
+         "t": "number",
+         "value": 1.0
+        }
+       }
+      }
+     },
+     "nodeCount": 10,
+     "sourceLength": 24
+    }
+   },
+   "dataHex": "0304",
+   "byteOffset": 0,
+   "output": "386"
+  },
+  {
+   "formulaId": "0x00000014",
+   "sourceText": "switch(x1.bit0) 0:y=x2*256+x3;1:y=x2*256+x3+65536;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "switch",
+      "expr": {
+       "t": "bit",
+       "bit": 0,
+       "expr": {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       }
+      },
+      "cases": [
+       {
+        "value": {
+         "t": "number",
+         "value": 0.0
+        },
+        "body": {
+         "t": "assign",
+         "expr": {
+          "t": "binary",
+          "op": "+",
+          "left": {
+           "t": "binary",
+           "op": "*",
+           "left": {
+            "t": "variable",
+            "index": 1,
+            "name": "x2"
+           },
+           "right": {
+            "t": "number",
+            "value": 256.0
+           }
+          },
+          "right": {
+           "t": "variable",
+           "index": 2,
+           "name": "x3"
+          }
+         }
+        }
+       },
+       {
+        "value": {
+         "t": "number",
+         "value": 1.0
+        },
+        "body": {
+         "t": "assign",
+         "expr": {
+          "t": "binary",
+          "op": "+",
+          "left": {
+           "t": "binary",
+           "op": "+",
+           "left": {
+            "t": "binary",
+            "op": "*",
+            "left": {
+             "t": "variable",
+             "index": 1,
+             "name": "x2"
+            },
+            "right": {
+             "t": "number",
+             "value": 256.0
+            }
+           },
+           "right": {
+            "t": "variable",
+            "index": 2,
+            "name": "x3"
+           }
+          },
+          "right": {
+           "t": "number",
+           "value": 65536.0
+          }
+         }
+        }
+       }
+      ],
+      "default": null
+     },
+     "nodeCount": 19,
+     "sourceLength": 50
+    }
+   },
+   "dataHex": "000102",
+   "byteOffset": 0,
+   "output": "258"
+  },
+  {
+   "formulaId": "0x00000014",
+   "sourceText": "switch(x1.bit0) 0:y=x2*256+x3;1:y=x2*256+x3+65536;",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "switch",
+      "expr": {
+       "t": "bit",
+       "bit": 0,
+       "expr": {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       }
+      },
+      "cases": [
+       {
+        "value": {
+         "t": "number",
+         "value": 0.0
+        },
+        "body": {
+         "t": "assign",
+         "expr": {
+          "t": "binary",
+          "op": "+",
+          "left": {
+           "t": "binary",
+           "op": "*",
+           "left": {
+            "t": "variable",
+            "index": 1,
+            "name": "x2"
+           },
+           "right": {
+            "t": "number",
+            "value": 256.0
+           }
+          },
+          "right": {
+           "t": "variable",
+           "index": 2,
+           "name": "x3"
+          }
+         }
+        }
+       },
+       {
+        "value": {
+         "t": "number",
+         "value": 1.0
+        },
+        "body": {
+         "t": "assign",
+         "expr": {
+          "t": "binary",
+          "op": "+",
+          "left": {
+           "t": "binary",
+           "op": "+",
+           "left": {
+            "t": "binary",
+            "op": "*",
+            "left": {
+             "t": "variable",
+             "index": 1,
+             "name": "x2"
+            },
+            "right": {
+             "t": "number",
+             "value": 256.0
+            }
+           },
+           "right": {
+            "t": "variable",
+            "index": 2,
+            "name": "x3"
+           }
+          },
+          "right": {
+           "t": "number",
+           "value": 65536.0
+          }
+         }
+        }
+       }
+      ],
+      "default": null
+     },
+     "nodeCount": 19,
+     "sourceLength": 50
+    }
+   },
+   "dataHex": "010102",
+   "byteOffset": 0,
+   "output": "65794"
+  },
+  {
+   "formulaId": "0x000005FD",
+   "sourceText": "switch(x1%2)0:y=INT (2000+x2*0.25);default:y=INT (2064+x2*0.25);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "switch",
+      "expr": {
+       "t": "binary",
+       "op": "%",
+       "left": {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       "right": {
+        "t": "number",
+        "value": 2.0
+       }
+      },
+      "cases": [
+       {
+        "value": {
+         "t": "number",
+         "value": 0.0
+        },
+        "body": {
+         "t": "assign",
+         "expr": {
+          "t": "call",
+          "fn": "INT",
+          "args": [
+           {
+            "t": "binary",
+            "op": "+",
+            "left": {
+             "t": "number",
+             "value": 2000.0
+            },
+            "right": {
+             "t": "binary",
+             "op": "*",
+             "left": {
+              "t": "variable",
+              "index": 1,
+              "name": "x2"
+             },
+             "right": {
+              "t": "number",
+              "value": 0.25
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "default": {
+       "t": "assign",
+       "expr": {
+        "t": "call",
+        "fn": "INT",
+        "args": [
+         {
+          "t": "binary",
+          "op": "+",
+          "left": {
+           "t": "number",
+           "value": 2064.0
+          },
+          "right": {
+           "t": "binary",
+           "op": "*",
+           "left": {
+            "t": "variable",
+            "index": 1,
+            "name": "x2"
+           },
+           "right": {
+            "t": "number",
+            "value": 0.25
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     "nodeCount": 19,
+     "sourceLength": 64
+    }
+   },
+   "dataHex": "0004",
+   "byteOffset": 0,
+   "output": "2001"
+  },
+  {
+   "formulaId": "0x000005FD",
+   "sourceText": "switch(x1%2)0:y=INT (2000+x2*0.25);default:y=INT (2064+x2*0.25);",
+   "compiled": {
+    "ok": true,
+    "kind": "CALC_EXPRESSION",
+    "reason": null,
+    "vm": {
+     "engine": "porsche-calc",
+     "mode": "expression",
+     "ast": {
+      "t": "switch",
+      "expr": {
+       "t": "binary",
+       "op": "%",
+       "left": {
+        "t": "variable",
+        "index": 0,
+        "name": "x1"
+       },
+       "right": {
+        "t": "number",
+        "value": 2.0
+       }
+      },
+      "cases": [
+       {
+        "value": {
+         "t": "number",
+         "value": 0.0
+        },
+        "body": {
+         "t": "assign",
+         "expr": {
+          "t": "call",
+          "fn": "INT",
+          "args": [
+           {
+            "t": "binary",
+            "op": "+",
+            "left": {
+             "t": "number",
+             "value": 2000.0
+            },
+            "right": {
+             "t": "binary",
+             "op": "*",
+             "left": {
+              "t": "variable",
+              "index": 1,
+              "name": "x2"
+             },
+             "right": {
+              "t": "number",
+              "value": 0.25
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "default": {
+       "t": "assign",
+       "expr": {
+        "t": "call",
+        "fn": "INT",
+        "args": [
+         {
+          "t": "binary",
+          "op": "+",
+          "left": {
+           "t": "number",
+           "value": 2064.0
+          },
+          "right": {
+           "t": "binary",
+           "op": "*",
+           "left": {
+            "t": "variable",
+            "index": 1,
+            "name": "x2"
+           },
+           "right": {
+            "t": "number",
+            "value": 0.25
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     "nodeCount": 19,
+     "sourceLength": 64
+    }
+   },
+   "dataHex": "0104",
+   "byteOffset": 0,
+   "output": "2065"
+  }
+ ],
+ "sysp7f": [
+  {
+   "formulaId": "0x7F000001",
+   "handlerVa": "0x2B7AE",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 0,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7AE"
+   },
+   "dataHex": "9f1041",
+   "byteOffset": 1,
+   "output": "PSM1041"
+  },
+  {
+   "formulaId": "0x7F000001",
+   "handlerVa": "0x2B7AE",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 0,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7AE"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "ACC"
+  },
+  {
+   "formulaId": "0x7F000002",
+   "handlerVa": "0x2B7C0",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 1,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7C0"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "M\u0010A02"
+  },
+  {
+   "formulaId": "0x7F000003",
+   "handlerVa": "0x2B7F4",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 2,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7F4"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "G1041"
+  },
+  {
+   "formulaId": "0x7F000004",
+   "handlerVa": "0x2B7FA",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 3,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7FA"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "G10413032"
+  },
+  {
+   "formulaId": "0x7F000005",
+   "handlerVa": "0x2B80E",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 4,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B80E"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "H1041"
+  },
+  {
+   "formulaId": "0x7F000006",
+   "handlerVa": "0x2B814",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 5,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B814"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "H1041"
+  },
+  {
+   "formulaId": "0x7F000007",
+   "handlerVa": "0x2B81A",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 6,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B81A"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "P1041"
+  },
+  {
+   "formulaId": "0x7F000008",
+   "handlerVa": "0x2B820",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 7,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B820"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "I16"
+  },
+  {
+   "formulaId": "0x7F000009",
+   "handlerVa": "0x2B826",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 8,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B826"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "UEB10"
+  },
+  {
+   "formulaId": "0x7F00000A",
+   "handlerVa": "0x2B82C",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 9,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B82C"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "S\u0010A"
+  },
+  {
+   "formulaId": "0x7F00000B",
+   "handlerVa": "0x2B844",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 10,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B844"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "T1041"
+  },
+  {
+   "formulaId": "0x7F00000C",
+   "handlerVa": "0x2B850",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 11,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B850"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "0x10 41"
+  },
+  {
+   "formulaId": "0x7F00000D",
+   "handlerVa": "0x2B856",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 12,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B856"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "W16"
+  },
+  {
+   "formulaId": "0x7F00000E",
+   "handlerVa": "0x2B866",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 13,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B866"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": ""
+  },
+  {
+   "formulaId": "0x7F00000F",
+   "handlerVa": "0x2B87A",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 14,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B87A"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "S\u0010A"
+  },
+  {
+   "formulaId": "0x7F000010",
+   "handlerVa": "0x2B880",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 15,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B880"
+   },
+   "dataHex": "9f10",
+   "byteOffset": 1,
+   "output": "LWR10"
+  },
+  {
+   "formulaId": "0x7F000011",
+   "handlerVa": "0x2B894",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 16,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B894"
+   },
+   "dataHex": "9f10",
+   "byteOffset": 1,
+   "output": "P10"
+  },
+  {
+   "formulaId": "0x7F000012",
+   "handlerVa": "0x2B8AA",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 17,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8AA"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "\u0010A"
+  },
+  {
+   "formulaId": "0x7F000013",
+   "handlerVa": "0x2B8BC",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 18,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8BC"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x7F000014",
+   "handlerVa": "0x2B8C4",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 19,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8C4"
+   },
+   "dataHex": "9f10",
+   "byteOffset": 1,
+   "output": "V9F"
+  },
+  {
+   "formulaId": "0x7F000015",
+   "handlerVa": "0x2B8DC",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 20,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8DC"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 2,
+   "output": "159"
+  },
+  {
+   "formulaId": "0x7F000016",
+   "handlerVa": "0x2B8E8",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 21,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8E8"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "00"
+  },
+  {
+   "formulaId": "0x7F000017",
+   "handlerVa": "0x2B8F4",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 22,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B8F4"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x7F000018",
+   "handlerVa": "0x2B900",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 23,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B900"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x7F000019",
+   "handlerVa": "0x2B90C",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 24,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B90C"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "0"
+  },
+  {
+   "formulaId": "0x7F00001A",
+   "handlerVa": "0x2B918",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 25,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B918"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "4"
+  },
+  {
+   "formulaId": "0x7F00001B",
+   "handlerVa": "0x2B960",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 26,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B960"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "4161"
+  },
+  {
+   "formulaId": "0x7F00001C",
+   "handlerVa": "0x2B978",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 27,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B978"
+   },
+   "dataHex": "9f104130325566778899aabbcc",
+   "byteOffset": 1,
+   "output": "1041"
+  },
+  {
+   "formulaId": "0x7F000003",
+   "handlerVa": "0x2B7F4",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 2,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B7F4"
+   },
+   "dataHex": "9f10",
+   "byteOffset": 1,
+   "output": "G1000"
+  },
+  {
+   "formulaId": "0x7F00001A",
+   "handlerVa": "0x2B918",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 25,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B918"
+   },
+   "dataHex": "9f7e912233",
+   "byteOffset": 1,
+   "output": "4"
+  },
+  {
+   "formulaId": "0x7F00001B",
+   "handlerVa": "0x2B960",
+   "vm": {
+    "engine": "porsche-calc",
+    "mode": "sysp-spe-dsn",
+    "index": 26,
+    "functionVa": "0x2B74C",
+    "dispatchVa": "0x2B5A4",
+    "jumpTableVa": "0x2B776",
+    "handlerVa": "0x2B960"
+   },
+   "dataHex": "9f91",
+   "byteOffset": 1,
+   "output": "37120"
+  }
+ ],
+ "sysp1a87": [
+  {
+   "formulaId": "0x8F000001",
+   "dataHex": "5a873031303000",
+   "output": "0100"
+  },
+  {
+   "formulaId": "0x8F000001",
+   "dataHex": "87000030313030ff",
+   "output": "0100"
+  },
+  {
+   "formulaId": "0x8F000001",
+   "dataHex": "87000000000030313030",
+   "output": ""
+  },
+  {
+   "formulaId": "0x8F000001",
+   "dataHex": "87065030313030",
+   "output": "0100"
+  },
+  {
+   "formulaId": "0x8F000001",
+   "dataHex": "870d5541424344",
+   "output": "ABCD"
+  },
+  {
+   "formulaId": "0x8F000001",
+   "dataHex": "870650ffffffff",
+   "output": "AAAA"
+  }
+ ],
+ "md5": {
+  "function": "GetSpeDsn",
+  "functionVa": "0xF3BAC",
+  "implSo": "libPORSCHE_READWRITE.so:0x1058BC",
+  "suffixSo": "libPORSCHE_READWRITE.so",
+  "suffixOffset": "0x21ADCA",
+  "suffixHex": "5f4675636b557361",
+  "hexCase": "upper",
+  "vectors": [
+   {
+    "inputHex": "414243",
+    "output": "79D9C72CFB0DEB14266C8CA672202D31"
+   },
+   {
+    "inputHex": "01020304",
+    "output": "554D1EE9307B5BEF4523E7D12EDD1A3B"
+   },
+   {
+    "inputHex": "50323030",
+    "output": "041DBB5B146D4A9CAC4AA78EDF2EFECC"
+   }
+  ]
+ },
+ "runtimeCommand": {
+  "formulaId": "0x8F000002",
+  "dispatchFunctionVa": "0x2BAF8",
+  "hsaByteIndex": 19,
+  "hsaMask": 8,
+  "commandSo": "libPORSCHE_SYSP.so",
+  "commandOffset": "0x5721B",
+  "commandHex": "03022123",
+  "commandLength": 4,
+  "targetSymbol": "PorscheSendCommandByIDEX",
+  "targetSo": "libPORSCHE_COMM.so",
+  "targetVa": "0x13240",
+  "resultByteIndex": 3,
+  "resultRetainedValue": 24,
+  "strings": [
+   "HSA",
+   "kein HSA",
+   "Sondermodell",
+   "kein Sondermodell"
+  ]
+ }
+}

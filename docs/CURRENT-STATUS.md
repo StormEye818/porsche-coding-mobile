@@ -10,8 +10,9 @@
 > 老代 KWP `81`、平台化自动搜索；registry 未决项 14→0 且门禁对未决 fail-closed。
 > F-11 已按包内真实结构拆成“车型→平台 / 平台→模块→变体→记录 / 当前 ECU
 > DSN 运行时变体”三段并落地关系图；静态记录仍不可写，只有当前 DSN `recordRef`
-> 与关系图完全闭合的内存副本才通过写资格。仍未闭合：F-05 写证明仍仅四个固定烟测
-> 场景；F-08 特殊功能 0 executable；F-09 CALC 公式 VM；F-15 编程/刷写状态机。
+> 与关系图完全闭合的内存副本才通过写资格。F-09 已把 107 个 DSN 引用公式全部接入
+> 受限 CALC/SYSP VM（789/789 平台模块条目、`0x7F/0x8F/0xFF01` 分派和 SO 回放向量）；
+> 仍未闭合：F-05 写证明仍仅四个固定烟测场景；F-08 特殊功能 0 executable；F-15 编程/刷写状态机。
 > 详见审计报告顶部状态表。
 > 本轮架构决策记录：[ADR 0010](./adr/0010-native-binding-write-eligibility.md)
 > 原生绑定写入资格、[ADR 0011](./adr/0011-so-oracle-seedkey-proof.md) SO seed/key 重放、
@@ -19,7 +20,8 @@
 > [ADR 0013](./adr/0013-platform-scoped-diagnostic-ir.md) 平台域诊断 IR、
 > [ADR 0014](./adr/0014-evidence-driven-service-sessions.md) 证据驱动态会话与自动搜索、
 > [ADR 0015](./adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)
-> 平台域归属与运行时变体证明分离。
+> 平台域归属与运行时变体证明分离、[ADR 0016](./adr/0016-calc-formula-vm-and-record-isolation.md)
+> CALC 身份公式 VM 与记录级隔离。
 > **实车验收边界**：当前仅有 981/982 Cayman 可做真车验证；其他车型只做包内静态字节、
 > 模拟与回放对齐，不得标成真车已验证。**#6 是例外：#6 继续等待 981/982 Boxster 实车，
 > Boxster 见面机会较少也不能用 Cayman 硬顶结果或离线推理替代关闭**；敞篷/软顶专属项
@@ -35,6 +37,16 @@
 > ADR 0015 与 `node tools/verify-model-variant-relations.mjs`
 > （`MODEL_VARIANT_RELATIONS_PASS count=115`）共同约束该路径；
 > `Coder.writeRelease=false` 未改变。
+
+> **2026-12-22 F-09/#26 包内公式闭合**：`data/ident-rules.json` 现为 schema 4，107 个
+> DSN 引用公式全部带受限 VM 或值编解码元数据，`tools/ident-rules-stats.json` 为
+> 69 IDENTICAL / 4 TEXTTABLE / 9 CALC_EXPRESSION / 24 CALC_SYSP / 1 CALC_EMPTY，
+> `formulaCoverage=789/789`、`affectedModuleEntries=0`。9 个表达式、`0x7F` 20 个
+> 已引用分派、`0x8F000001/2`、`0xFF010001/2` 的语义由包内字节和
+> `tools/calc-formula-so-vectors.json` 回放；`0x8F000002` 的 `03022123` 回执作为
+> 显式 `runtimeCommands` 输入，缺少时只隔离对应 selector/rule。全套 COMPUCODE /
+> SPECALC / Formel96 / FormelFloat 在 EXPRESS 中存在，但 DSN 107 个引用中为 0；
+> 它们不在本次身份链路闭包内。校验：`node tools/verify-calc-formula-vm.mjs`。
 
 > 最后核对：2026-12-21，`develop`（本批基于 `c3439249`；零基线审计后的 P0-01/P0-03、
 > P1-01～P1-06、P2-01/P2-02 修复已落入工作树，真实链路写发布保持关闭）。12-15
@@ -208,7 +220,7 @@
 | #17 | 真实车辆编码写入保持 fail-closed：#8/#9 未闭合与发布闸跟踪 | P2；2026-12-17 登记，2026-12-22 更新 | 真实传输层 `Coder.writeRelease=false`；F-11/#24 的包内车型平台与运行时变体证明已闭合，但仍需关闭 #8/#9 并完成独立写发布评审后才能变更发布闸 |
 | #24 | F-11：闭合静态车型→变体归属与 `modelAmbiguous` 写资格闸 | P1；2026-12-22 修复：关系图与运行时严格证明落地，包内/离线验收通过；`writeRelease=false` 保持关闭 | 25 车型/14 平台/740 模块/4,363 变体/818,723 编码/66,197 身份全量坐标闭合；3,582 DSN + 628 JOB 变体选择器；4 个无平台车型与任何关系/DSN 冲突继续 fail-closed |
 | #25 | F-08：特殊功能 SPECF 控制流与模板闭合（1,595 符号 / 67 菜单） | P1；2026-12-22 新开（完整链路缺口） | 函数 VA/字节范围/分支/模板/参数来源逐项闭合；未证明项继续隔离；不得用关键词或裸 `31` 猜命令 |
-| #26 | F-09：CALC 身份公式 VM（530/789 平台模块条目受影响） | P1；2026-12-22 新开（跨平台身份缺口） | 覆盖 ASCII/HEX/位运算/COMPUCODE/SPECALC 等公式族；单条坏公式只隔离对应 record/variant；981/982 Cayman 身份路径不得回归 |
+| #26 | F-09：CALC 身份公式 VM（原 530/789 平台模块条目受影响） | P1；2026-12-22 修复并被门禁验证：107/107 DSN 公式具备 `identityRuleSupported`，789/789 模块条目无公式缺口；`0x8F000002` 的外部 `03022123` 回执保持显式输入边界 | 表达式/位运算/ASCII/HEX/`0x7F`/`0x8F`/`0xFF01` 与 SO 回放闭合；单条公式缺失或不可用只隔离对应 selector/record/rule；981/982 Cayman DSN 路径零回归；真实写入闸不变 |
 | #22 | 进入 BCM_hinten 预读全部 65 个 readBlocks，约一分钟；应拆分编码/身份读块并按需读取 | P2；2026-12-21 981 实车只读复验通过：进入 0 编码块；版本信息首次 36 块，重开复用 0 帧，显式重试只重读 23 失败块；编码分组按组读 1 块、同组重进 0 帧；断开重连旧缓存拒绝、重进重新读取；脱敏证据已落盘，待 PR 合并后关闭；982 可选跨平台复验 | 进入模块 0 个编码读块；具体分组只读该组唯一块并缓存；版本信息首次读 36 个身份唯一块，重开不自动重试，显式重试只读未完成块；连接变化后旧缓存不得复用；编码值、读写回滚和分类失败保持回归 |
 | #19 | 981 DME 身份裁决日志仍报 mismatch，自动搜索仍向 KWP DME 发 22 服务请求 | P3；2026-12-21 981 实车只读复验通过：自动搜索 `kwp`、零 `221102/221101`、`1A90` VIN 成功；手动 DME DSN 规则首命中且无 mismatch；`2151` 回 NRC12 为既有 ECU 行为；脱敏证据已落盘，待 PR 合并后关闭 | 身份裁决日志与变体分派一致；KWP DME 自动搜索不发 22 请求；UDS DME 仍走 `1003/22F1A2`；不改写闸门与 `data/` |
 | #6 | 981 三模块残留块 NRC22/NRC33：BCM_hinten 6 块（装备未安装：天窗/敞篷车顶液压/玻璃车顶）、BCM_vorne 3 块 NRC22 + 12 块 NRC33（安全访问拒绝，0x02E4–0x02EC 等）；2026-12-21 另观察到 BCM_hinten 版本信息 36 块中 23 块失败（20×NRC22 + 3×NRC72） | P2；**继续等待 981/982 Boxster 实车只读复核，保持 open**；Cayman 硬顶结果只能作为旁证，不能关闭敞篷/软顶专属项；Boxster 实车机会较少时继续挂着，不用离线推理替代真车证据 | 取得 Boxster 实车后复测敞篷相关与未决 NRC22/NRC33 块，区分装备未装、会话/条件限制和其它 ECU 条件，再决定代码与提示 |
