@@ -172,8 +172,8 @@
    "sourceEvidence": [
     "write_proof_digest"
    ],
-   "status": "open",
-   "summary": "Runtime proof now has a SHA-256 digest over expected frames, but still covers only four fixed smoke scenarios and one DID/value; release remains closed.",
+   "status": "fixed",
+   "summary": "Runtime proof covers 18 scenarios / 141 frames and all 5 write-record shapes across 818674 writable items: UDS 2E DID16, KWP 3B LID8 (read 21/1A), 9X7 3B wide LID and 9X7 3B 0x0A->0x04, with short/segmented/long data, batch and restore transactions. Independent .so copy mutation and record-level mutations turn binding red; Coder.writeRelease remains false.",
    "topic": "write-proof-coverage"
   },
   {
@@ -847,7 +847,17 @@
   },
   "writeProof": {
    "fixedLid": 33,
-   "scenarioCount": 4
+   "frameCount": 141,
+   "recordCaseCount": 14,
+   "recordClasses": [
+    "9X7_3B_LID_0A_AS_04",
+    "9X7_3B_LID_WIDE",
+    "KWP_3B_R1A_LID8",
+    "KWP_3B_R21_LID8",
+    "UDS_2E_DID16"
+   ],
+   "scenarioCount": 18,
+   "writeItems": 818674
   }
  },
  "rawBytes": {
@@ -1225,9 +1235,9 @@
    "text": "selectorFailure = { kind: 'formula', selectorIndex };"
   },
   "kwp81_mock_positive": {
-   "line": 631,
+   "line": 661,
    "path": "src/mock-adapter.js",
-   "sha256": "5f4d26a21adb7d1c41a80cd41013971943067012729b5e177bff847d57bede27",
+   "sha256": "496bc47d83d3a8ab8ec7697ac1198c74d77442537a88242f18acf86a742fcc47",
    "text": "case 0x81:   // KWP StartCommunication (老代 81 快初始化)"
   },
   "kwp81_sendable": {
@@ -1351,10 +1361,10 @@
    "text": "\"executable\": 0,"
   },
   "write_proof_digest": {
-   "line": 79,
+   "line": 223,
    "path": "src/write-runtime-proof.js",
-   "sha256": "2dc9eca0e82bc5cb91f02b3b5faddfd92853fff24f7cae963d11aa85351914c5",
-   "text": "export const EXPECTED_FRAMES_SHA256 = '94878db1f245815f3d83a9144c25561a9032dac99695c9087fa489e09ac99d6d';"
+   "sha256": "d68de46110b7786b6162b97a1c0cc8988ab5c7870a6b1037cbe9021cb7a5f4b6",
+   "text": "export const EXPECTED_FRAMES_SHA256 = '7f5e276cbc2954e6279b3978af94d5a8c826fde0caab8d19335d0d9bd01664f7';"
   }
  }
 }

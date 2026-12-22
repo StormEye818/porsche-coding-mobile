@@ -60,6 +60,10 @@ Accepted（2026-12-22；写入发布仍保持关闭，独立发布验收未完�
 - `src/app.js`：`nativeProbeForRow()`、`tryAddr()`、`writeDeniedReason()`。
 - 回归：`tools/verify-live-map-failclosed.mjs`、`tools/verify-native-report-honesty.mjs`、
   `tools/verify-nrc-bind-failclosed.mjs`、`tools/verify-zero-base-p0-fixes-20261222.mjs`。
+- F-05 write proof：`src/write-runtime-proof.js` 与 `tools/write-expected-manifest.json`
+  现覆盖 18 场景 / 141 帧、5 类 818,674 条可写记录（含短/分段/长数据、批量、恢复、9X7
+  LID 特例），并把独立 `.so` 字节副本篡改纳入反例；该 proof 仍不能替代本 ADR 要求的
+  原生 `0x100359` 绑定回执，因此不构成 `Coder.writeRelease=true` 的依据。
 
 ## 关联 ADR
 

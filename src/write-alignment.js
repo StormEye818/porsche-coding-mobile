@@ -1,4 +1,4 @@
-import { isRuntimeWriteProof } from './write-runtime-proof.js';
+import { isRuntimeWriteProof, EXPECTED_FRAMES } from './write-runtime-proof.js';
 
 /**
  * write-alignment.js — 自动生成，勿手改。
@@ -156,7 +156,7 @@ export const WRITE_ALIGNMENT = Object.freeze({
     }
   ],
   "behaviorEvidence": {
-    "capture": "tools/build-write-alignment.mjs capture() 真跑 Coder + MockAdapter（4 次写事务：kwp/uds/oemKwp/oemUds）",
+    "capture": "tools/build-write-alignment.mjs capture() 真跑 Coder + MockAdapter（4 个基线写事务；F-05 记录级矩阵由 verify-write-proof-binding 单独验证）",
     "safetyOff": true,
     "noIdentInWriteFrames": true,
     "skipIdent": true,
@@ -179,13 +179,21 @@ export function setRuntimeWriteProof(proof) {
   const valid = isRuntimeWriteProof(proof)
     && proof?.verified === true
     && proof?.frameBinding?.verified === true
+    && proof.frameBinding.scenarios
     && proof.frameBinding.digestOk === true
     && typeof proof.frameBinding.expectedFramesSha256 === 'string'
     && /^[0-9a-f]{64}$/.test(proof.frameBinding.expectedFramesSha256)
     && proof.frameBinding.expectedFramesSha256 === proof.frameBinding.computedExpectedSha256
-    && proof.frameBinding.scenarios
-    && Object.values(proof.frameBinding.scenarios).length === 4
+    && proof.frameBinding.recordCasesDigestOk === true
+    && typeof proof.frameBinding.recordCasesSha256 === 'string'
+    && /^[0-9a-f]{64}$/.test(proof.frameBinding.recordCasesSha256)
+    && proof.frameBinding.recordCasesSha256 === proof.frameBinding.computedRecordCasesSha256
+    && Number.isInteger(proof.frameBinding.scenarioCount)
+    && proof.frameBinding.scenarioCount >= 4
+    && Object.values(proof.frameBinding.scenarios).length === proof.frameBinding.scenarioCount
+    && proof.frameBinding.scenarioCount === Object.keys(EXPECTED_FRAMES).length
     && Object.values(proof.frameBinding.scenarios).every((r) => r && r.ok === true)
+    && proof.recordCoverage?.verified === true
     && Array.isArray(proof.checks)
     && proof.checks.length === 13
     && proof.checks.every((c) => c && c.ok === true && c.grade === 'A' && typeof c.id === 'string');

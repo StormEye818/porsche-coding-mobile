@@ -484,6 +484,20 @@ console.log('\n[11] 写流字节绑定 · 可证伪反例');
       tampered.failures.slice(0, 2).join('；'));
   } finally { unlinkSync(tmpGag); }
 
+  // ①b 独立 .so 字节副本篡改：不能因为 SHA 相同就忽略函数立即数现场读取。
+  const soBaseBytes = Buffer.from(readFileSync(SO_PATH));
+  const flippedSo = Buffer.from(soBaseBytes);
+  const soImm = manifest.scenarios.uds.find((e) => e.label === 'write').extraBindings
+    .find((b) => b.kind === 'so-function-immediate');
+  flippedSo[soImm.byteRange[0]] ^= 0xff;
+  const tmpSo = new URL('./.write-proof-tampered-so.bin', import.meta.url).pathname;
+  writeFileSync(tmpSo, flippedSo);
+  try {
+    const tampered = verifyManifestByteSources(manifest, { soPath: tmpSo });
+    ok('WRITE_PROOF_REVERSE：独立 .so 字节副本篡改 → 绑定转红', !tampered.ok,
+      tampered.failures.slice(0, 2).join('；'));
+  } finally { unlinkSync(tmpSo); }
+
   // ② manifest 期望帧被篡改 → 从原始字节重放的期望不一致（纯函数复核）。
   const badManifest = JSON.parse(JSON.stringify(manifest));
   badManifest.scenarios.kwp[4].expectedHex = badManifest.scenarios.kwp[4].expectedHex.slice(0, -2) + 'FF';

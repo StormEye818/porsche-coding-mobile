@@ -17,7 +17,7 @@
 [ADR 0015](../adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)、
 [ADR 0016](../adr/0016-calc-formula-vm-and-record-isolation.md)。
 
-对应 GitHub issue：#8（F-04 seed/key 剩余，已关闭）、#9（F-05 写证明扩展）、
+对应 GitHub issue：#8（F-04 seed/key 剩余，已关闭）、#9（F-05 写证明扩展，已关闭）、
 #24（F-11 静态车型→变体归属）、#25（F-08 SPECF 控制流）、#26（F-09 CALC 公式 VM）、
 #27（F-15 编程/刷写状态机）、#17（真实写入 fail-closed 总跟踪）；F-06 清码限制保留为审计待办。
 
@@ -27,7 +27,7 @@
 | F-02 | 已修 | 备份保存 `platform`；正常写、恢复、回显统一走 `writeLidBytes()`，9X7 `0x0A→0x04` 与 `>=0x100` 两字节 LID 已有回归。 |
 | F-03 | 已修 | `FF 00 00 00` 默认状态全部禁用；ALL_ACTINFO 的 8 个唯一平台块（14 个索引项）全部生成目录；`runtimeModules` 按精确 `(平台, 模块, SID, 地址, chain)` 投影，UI 移除跨平台 GAG 快查和手动 DID。 |
 | F-04 | 已修（#8 已关闭） | 204 providers / 1208 向量由 `libPORSCHE_ENTERSYSPASSWORD.so` 在 Unicorn 中逐项重放并写入 `tools/seedkey-so-oracle-vectors.json`：134 ASAP + 67 mode-dispatch + 3 个 0x1D state；覆盖 DRIVELINKS 实际使用的 57 个 mode 与 3 个 rec+4 state。JS 与 SO 对拍修正 `mode:0x2C/0x36`，`modeVerified=true` 为 966/1070；只声明有证据的 4 字节 seed，遗留 `algo:A/9x7GW`/`algo:B/9x7GW` 与未证宽度继续拒绝。 |
-| F-05 | 未闭合 | 期望帧摘要已加 SHA-256 三方校验，但仍只覆盖四个固定烟测场景/单 LID，不能作为全量写发布授权。 |
+| F-05 | 已修（#9 已关闭） | 写流运行证明扩展为 18 场景 / 141 帧、14 个记录场景；覆盖 5 类 818,674 条可写记录（UDS 2E DID16、KWP 3B LID8 含 read 21/1A、9X7 宽 LID 与 0x0A→0x04）、短/分段/长数据、批量与恢复事务。独立 `.so` 副本与记录级变异均转红；`Coder.writeRelease=false` 不变。 |
 | F-06 | 部分修复 | 已按包内实际格式 1/2 解码 `2B DTC+status` / `3B DTC+status`；请求改为 GAG 观测帧 + SYS_DATA 逐 sysId 精确帧选择。纠正：`0xFF001407/0xFF000619` 是回调/进度参数，不是 `18/19` 线上帧。包内没有逐 sysId 清码精确记录，清码仍标 GAG 观测来源。 |
 | F-07 | 已修 | 测量 IR 覆盖 14 平台（572,514 行，523,364 行可编解码）；DSTREAM `SubIndexNum=N#...` 复合名按子项 ID 展开（346,660 条）；UI 按平台文件加载并按当前/已选变体投影。 |
 | F-08 | 未闭合 | 1,595 符号/67 菜单仍 quarantine，不宣称可执行；SPECF 控制流可执行轨迹生成尚未完成。 |
@@ -57,7 +57,7 @@
 2. 9X7 恢复路径丢失 `0x3B` 的特殊 LID 编码，会把 `0x0A` 写错而应为 `0x04`，或截断 `>=0x100` 的两字节 LID。
 3. 执行器页混用 9X1 目录到所有平台；314 个可驱动 `2F` 项中 261 个使用生成的默认状态 `FF 00 00 00`，不是包内观测值。
 4. seed/key 的“已验证”仍由 JS 对内置 selfcheck 向量复算得出，没有用包内 SO 机器码逐族重放；29 个 mode provider 声明支持 2 字节 seed，但 860 条向量全为 4 字节。
-5. 运行时写证明只覆盖 4 个固定场景、固定 LID `0x21`，不能证明 818,723 条编码记录和全部读写事务。
+5. 运行时写证明原只覆盖 4 个固定场景；该缺口已由 #9 关闭为 18 场景 / 141 帧、5 类 818,674 条可写记录、独立 `.so` 副本反例与批量/恢复事务。
 6. DTC 描述符只切原始记录，当前运行时不输出任何已解码 DTC；读码服务仍按 `lastReadSid` 固定选 `18/19`，没有采用包内逐 ECU 请求模板。
 7. 数据流只生成了 9X1 的 73,344 条；同一解析器对其他 13 个平台仍可从包内读出大量记录。UI 又不按变体过滤，产生重复和语义冲突。
 8. 特殊功能 1,595 个符号全部不可执行、67 个菜单项映射为 0；而 431 的 `libPORSCHE_SPECF.so` 中有真实函数体和 `10 40 -> 31 01/03/02` 命令模板。
@@ -82,7 +82,7 @@
 | 值编解码/位域 | CALC 各 Get/Formel | 5 种公式 + 标量/文本/BigInt | 核心可用；复合表达式缺口 F-09 |
 | seed/key | `libPORSCHE_ENTERSYSPASSWORD.so` | manifest 有哈希/向量，但向量由 JS selfcheck 提供 | 证明链未闭合；F-04 |
 | 读 | `21/22/1A`，读包装 | 按记录 SID，支持 1/2 字节 LID | 基本通过 |
-| 写 | `3B/2E`，备份→SA→写→回读 | 发布闸关闭；LID/回读已实现 | 未发布；F-02/F-05 |
+| 写 | `3B/2E`，备份→SA→写→回读 | F-02/F-05 已修；记录级 proof 已绑定 | 未发布；真实写入继续 fail-closed |
 | 恢复 | 备份逐块写回 | 9X7 平台信息未持久化 | 不通过；F-02 |
 | DTC | DTCF + descriptor + 请求模板 | 只切 descriptor 原始记录 | 不通过；F-06 |
 | 数据流 | 14 平台 ALLDATA 测量池 | 只生成 9X1；UI 混变体 | 不通过；F-07 |
@@ -114,8 +114,8 @@
 - F-12（非 9X1 自动搜索）、F-13（老代 KWP）、F-02（9X7 恢复）继续按包内字节和模拟验收，
   标为真车未验证；F-09 的公式引擎由包内 SO 向量、静态 DSN 回放和模拟闭环验收，
   `0x8F000002` 的活体命令回执不是公式算法缺口。
-- 981/982 Cayman 范围内仍阻断写发布的是 F-01、F-03 中 9X1 默认状态、F-04/F-05、F-06、
-  F-07 的 9X1 跨变体问题、F-08、F-10、F-11 和 F-15。
+- F-04/#8 与 F-05/#9 已闭合；981/982 Cayman 范围内仍阻断写发布的是 F-01 原生绑定回执、
+  F-03 中 9X1 默认状态边界、F-06、F-07 的 9X1 跨变体问题、F-08、F-10、F-11 和 F-15。
 
 ## 独立输入与可复算性
 
@@ -199,13 +199,16 @@
 
 **修复：** 建立包内 SO 重放器（可按函数 VA、参数 ABI、栈/外部调用桩执行），对每个 provider 至少覆盖 2/4 字节 seed、`outlen`、边界值及 mode 状态；将“函数字节哈希 + 向量生成器命令 + 原始输入输出”写进 manifest。没有重放结果的 provider 必须保持 `verified:false`，不能再用手写 selfcheck 向量代替。
 
-### F-05 写行为证明只有 4 个固定场景
+### F-05 写行为证明（#9 已修）
 
-`src/write-runtime-proof.js:42` 内嵌 4 组期望帧；`capture()`（`:193`）固定 `tx=0x7e0/rx=0x7e8`、LID `0x21`、一个 8-bit 字段和固定值。`tools/write-expected-manifest.json` 只有 `kwp/uds/kwpOem/udsOem` 4 个场景。
+旧实现只有 4 个固定烟测场景 / 27 帧，固定 `tx/rx`、LID `0x21`、8-bit 字段和固定值，无法覆盖记录级读写形状。当前已把 `tools/write-expected-manifest.json` 扩展为 **18 场景 / 141 帧 / 14 个记录场景**：
 
-这对当前状态是有意的安全闸，但作为“全链路写能力证明”覆盖不足：它没有逐 ECU、逐 SID 对、逐 LID 位宽、逐平台运算，也没有覆盖恢复、批量和所有 `3B/2E` 记录。期望帧还是从若干独立 GAG 命令记录逐段拼出的模板，不是某个 431 函数的完整控制流轨迹。
-
-**修复：** 以记录为单位生成可执行事务向量：`record -> 会话序列 -> 备份读 -> 安全访问 -> 写 -> 回读`，每个平台至少覆盖 KWP/UDS × 短/长数据 × 1/2 字节 LID × 9X7 特例；期望帧由原始 GAG/SO 的控制流自动生成，门禁对原始字节做 mutation，任一字节变化必须让对应向量失败。
+- 扫描 14 平台、818,723 个编码条目，识别 **818,674 条可写记录（writeSid=3B/2E）**，分为 5 类：`UDS_2E_DID16`（806,174）、`KWP_3B_R21_LID8`（11,631）、`KWP_3B_R1A_LID8`（104）、`9X7_3B_LID_WIDE`（649）、`9X7_3B_LID_0A_AS_04`（116）。
+- 逐类选取带 `data/model-variant-relations.json` DSN `recordRef`、原始 `origin` 坐标和对应 `express-formulas` 的记录代表，校验其 artifact SHA/字节区间/记录字段/公式定义，再派生原始包期望帧。
+- 覆盖短数据（4B）、分段数据（32B）、长数据（261B）、`3B/2E`、KWP `21/1A` 读、9X7 2 字节 LID、9X7 `0x0A→0x04` 写映射、KWP/UDS 批量事务与备份恢复事务；所有帧仍由 GAG 记录解码、SO 立即数、seed/key SO 向量和 SYS_DATA 记录逐字节绑定。
+- `src/write-runtime-proof.js` 在进程内真实执行 Coder + MockAdapter，逐帧比较全部 141 帧并绑定 `WRITE_RECORD_CASES_SHA256`；`src/write-alignment.js` 要求 proof 的 scenarioCount 与内嵌期望帧数量一致。
+- `tools/verify-write-proof-binding.mjs` 覆盖 20 项正/反例：5 类记录变异（含 9X7 宽 LID、0x0A→0x04、长帧 DID、KWP key、批量写帧）均转红；`tools/verify-write-gate.mjs` 新增独立 `.so` 字节副本篡改反例并转红。
+- `Coder.writeRelease=false` 保持关闭；F-05 证明不是真车写入授权，独立写发布评审仍需完成。
 
 ## 功能链路缺口
 
@@ -333,7 +336,7 @@
 
 ### Phase 0：保持只读并停用以下能力
 
-继续令 `Coder.writeRelease=false`，直到 F-01 至 F-05 全部关闭。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
+继续令 `Coder.writeRelease=false`；F-04/F-05 已关闭，但 F-01 原生绑定回执、F-08/F-15 等写类边界与独立写发布评审未完成。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
 
 ### Phase 1：先修可能写错对象的 P0
 
@@ -341,7 +344,7 @@
 2. 备份持久化 `platform/wireLid/wide`，`_restore` 与恢复页统一走 `writeLidBytes()`。
 3. 执行器只消费包内状态；没有状态/模板的项 fail-closed；按平台/模块索引。
 4. 建立 SO 离线重放器，重新生成 seed/key provider manifest，所有 2/4 字节 seed 均有 SO 输入/输出向量。
-5. 写行为证明按记录生成事务向量，加入 mutation gate；4 个固定场景只能作为烟测，不能作为发布授权。
+5. **已完成（#9）**：写行为证明按 5 类 818,674 条可写记录生成 18 场景/141 帧事务向量，加入记录级与独立 `.so` 副本 mutation gate；但仍不能作为真车写入发布授权。
 
 关门前必须实跑：9X7 LID `0x0A/0x100` 恢复字节等价、`n==0` 与 `n>0` 绑定帧序列、无状态执行器不发 `2F`、2 字节 seed 与 SO 逐位一致、每个写事务与 raw GAG/SO 期望逐字节一致。
 
@@ -365,7 +368,7 @@
 从 `MENU + JOB + ALLDATA + DSN` 生成 `model -> platform -> module -> variant -> record` 的显式关系，区分静态关系与运行时身份证明；禁止用永久 `modelAmbiguous:true` 替代证明，也禁止删除闸门来“修复”。只有同时满足静态关系、当前身份裁决、地址绑定、写入帧、回读结果时才允许开放单项写发布。
 
 本阶段包内部分已完成（2026-12-22）：关系图、运行时消费者、反例门禁和 ADR 0015
-均已落地；`Coder.writeRelease=false` 不变，真实发布仍需 F-05/#9 与独立写发布评审。
+均已落地；F-05/#9 已关闭，`Coder.writeRelease=false` 不变，真实发布仍需原生绑定证据与独立写发布评审。
 
 ### Phase 5：重做门禁
 

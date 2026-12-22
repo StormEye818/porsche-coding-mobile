@@ -53,9 +53,17 @@ export class MockAdapter extends Emitter {
     //    · writeVerify      (lid, data) => true/false —— false 就当成「写不进去」，
     //                       用来验「回读不一致 → 恢复备份」这条路径
     this.seedBytes = opts.seedBytes || [0x12, 0x34];
+    // KWP 0x17 的 seed 单独建模；默认保持旧行为 [57, 00]，只有 proof 显式开启时
+    // 才走完整 17 00 00 → 17 40 <key> 事务。
+    this.kwpSeedBytes = opts.kwpSeedBytes || null;
     this.keyVerifier = opts.keyVerifier || null;
     this.routinePending = opts.routinePending || 0;
     this.writeVerify = opts.writeVerify || null;
+    // 9X7 的 3B 可发送 2 字节 LID；测试证明需要显式声明线上 LID 宽度。
+    // 默认保持历史行为：2E=2B、3B=1B。
+    this.writeIdWidths = opts.writeIdWidths || {};
+    // 9X7 的 3B LID 0x0A 在原厂机器码中改写为 0x04；测试可显式映射到逻辑块。
+    this.writeAliases = opts.writeAliases || {};
     this.hooks = opts.hooks || {};
     // 观测用计数器（演练脚本断言）
     this.stats = {
@@ -490,7 +498,7 @@ export class MockAdapter extends Emitter {
         return this.#frame([0x7E, bytes[1]]);
       case 0x1A: { // ReadECUIdentification —— 真实应答是 **ASCII 字符串**（零件号/版本号），
         // 不是随机二进制。此前 mock 造 32 字节假块 → 界面全是乱码（2026-10-16 实测）。
-        const kid = bytes[1];
+        const kid = bytes.length >= 3 ? ((bytes[1] << 8) | bytes[2]) : bytes[1];
         // ★ 块语义（RE-FLOWSPEC §3.2.3）：1A <LID8> 也作编码块读（5A <LID8> <block>）。
         //   已注入/已写入的块优先返回块数据，否则回识别文本 —— 写入回读（1a/2e 记录）才闭环。
         if (this.blocks[kid]) {
@@ -514,9 +522,10 @@ export class MockAdapter extends Emitter {
         const hex = IDENT[kid] || '5A' + kid.toString(16).padStart(2, '0') + '2D2D';  // "--"
         return this.#frame(Array.from({length: hex.length/2}, (_, i) => parseInt(hex.substr(i*2,2),16)));
       }
-      case 0x21:   // ReadDataByLID
+      case 0x21:   // ReadDataByLID（9X7 的 LID>=0x100 走 2 字节 BE）
       case 0x22: { // ReadDataByIdentifier
-        const id = bytes.slice(1, sid === 0x22 ? 3 : 2);
+        const idLen = sid === 0x22 || bytes.length >= 3 ? 2 : 1;
+        const id = bytes.slice(1, 1 + idLen);
         const did = ((id[0] || 0) << 8) | (id[1] || 0);
         // ★ wire 级：22 14 09=VO 读（探测）/ 22 11 02 · 22 07 05=识别读（探测后取文本）
         if (sid === 0x22 && did === 0x1409) {
@@ -571,10 +580,12 @@ export class MockAdapter extends Emitter {
       }
       case 0x3B:   // WriteDataByLID
       case 0x2E: { // WriteDataByIdentifier
-        const idLen = sid === 0x2E ? 2 : 1;
+        const idLen = sid === 0x2E ? 2 : (Number(this.writeIdWidths['3b']) || 1);
         const id = bytes.slice(1, 1 + idLen);
         const data = bytes.slice(1 + idLen);
-        const key = id.reduce((a, b) => a * 256 + b, 0);
+        const wireKey = id.reduce((a, b) => a * 256 + b, 0);
+        const aliasKey = sid === 0x3B ? this.writeAliases[`3b:${wireKey}`] : undefined;
+        const key = Number.isInteger(aliasKey) ? aliasKey : wireKey;
         this.stats.writes++;
         // 严格模式：ECU 可以拒写（验证「写入失败」这条路径，不是「回读不一致」）
         if (this.writeVerify && !this.writeVerify(key, data)) {
@@ -603,8 +614,27 @@ export class MockAdapter extends Emitter {
           }
         }
         return this.#frame([0x67, bytes[1]]);
-      case 0x17:   // SecAccess(KWP)
+      case 0x17: { // SecAccess(KWP)：seed=17 00 00 / key=17 40 <key>
+        if (bytes[1] === 0x40 && this.kwpSeedBytes) {
+          if (this.keyVerifier) {
+            this.stats.keyTries++;
+            const want = this.keyVerifier(this.lastSeed || new Uint8Array(0), 0);
+            const got = bytes.slice(2);
+            let same = !!want && want.length === got.length;
+            if (same) for (let i = 0; i < got.length; i++) if (got[i] !== want[i]) { same = false; break; }
+            if (!same) {
+              this.stats.keyRejects++;
+              return this.#frame([0x7F, 0x17, 0x35]);
+            }
+          }
+          return this.#frame([0x57, 0x40]);
+        }
+        if (this.kwpSeedBytes && bytes[1] === 0x00) {
+          this.lastSeed = Uint8Array.from(this.kwpSeedBytes);
+          return this.#frame([0x57, ...this.kwpSeedBytes]);
+        }
         return this.#frame([0x57, bytes[1]]);
+      }
       case 0x31: { // RoutineControl
         this.stats.routineCalls++;
         // 严格模式：前 N 次例程请求回 NRC 0x78（响应待定）。

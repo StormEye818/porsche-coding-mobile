@@ -490,6 +490,10 @@ def main() -> None:
             },
             "writeProof": {
                 "scenarioCount": len(write_manifest.get("scenarios") or {}),
+                "frameCount": sum(len(v or []) for v in (write_manifest.get("scenarios") or {}).values()),
+                "recordCaseCount": len(write_manifest.get("recordCases") or {}),
+                "writeItems": (write_manifest.get("recordCoverage") or {}).get("writeItems"),
+                "recordClasses": sorted((write_manifest.get("recordCoverage") or {}).get("classes") or {}),
                 "fixedLid": write_manifest.get("fixedTestInput", {}).get("lid"),
             },
             "oemSessionStats": oem_stats,
@@ -528,8 +532,8 @@ def main() -> None:
                 "sourceEvidence": ["seedkey_so_oracle", "seedkey_oracle_exec"],
             },
             {
-                "id": "F-05", "severity": "P0", "topic": "write-proof-coverage", "status": "open",
-                "summary": "Runtime proof now has a SHA-256 digest over expected frames, but still covers only four fixed smoke scenarios and one DID/value; release remains closed.",
+                "id": "F-05", "severity": "P0", "topic": "write-proof-coverage", "status": "fixed",
+                "summary": "Runtime proof covers 18 scenarios / 141 frames and all 5 write-record shapes across 818674 writable items: UDS 2E DID16, KWP 3B LID8 (read 21/1A), 9X7 3B wide LID and 9X7 3B 0x0A->0x04, with short/segmented/long data, batch and restore transactions. Independent .so copy mutation and record-level mutations turn binding red; Coder.writeRelease remains false.",
                 "sourceEvidence": ["write_proof_digest"],
             },
             {
