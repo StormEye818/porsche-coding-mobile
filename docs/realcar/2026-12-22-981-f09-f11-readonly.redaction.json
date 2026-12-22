@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "targetFile": "docs/realcar/2026-12-22-981-f09-f11-readonly.txt",
+  "redacted": true,
+  "ruleId": "VIN_MID10_ASCII_STAR_V1",
+  "replacement": {
+    "vinByteIndices": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "textByte": 42,
+    "canFrameByte": 42
+  },
+  "sourceExtraction": "[PC] business lines from full logcat",
+  "vinMatches": 0,
+  "originalSha256": "f57fb6ddf634a8a502b7d636600405b8ff0c87589a75d80fc5344b04d4ea8d6a",
+  "redactedSha256": "315185bc763ae4113d6b0a91cdcd2ad9bfdbf86017d15a3f2cdca6cc09156844"
+}

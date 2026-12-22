@@ -16,6 +16,9 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-12-22-981-f09-f11-readonly.md` | F-09/#26、F-11/#24 实车只读验收 | 981 Cayman 手动选择 `Cayman（981）`、平台 `9X1`；OBDLink MX+；DME/PASM/EPS/BCM_hinten 身份首命中与变体均闭合；127 行 `[PC]` 业务日志；无写类 SID、无公式错误、无运行时关系未闭合 |
+| `docs/realcar/2026-12-22-981-f09-f11-readonly.txt` | 实车业务日志 | trace `1e6e0c83`，127 行 `[PC]` 业务日志 |
+| `docs/realcar/2026-12-22-981-f09-f11-readonly.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；本轮未读取 VIN，VIN 匹配数为 0 |
 | `docs/realcar/2026-12-15-981-issue3-nrc31-accept.md` | issue #3 实车验收 | DID 高字节真值生效：三模块不再整组 NRC31（IC 56/56、BCM_hinten 29/35、BCM_vorne 41/56）；备份 29/35；残留 NRC22/NRC33 块分析（装备未安装/安全访问类） |
 | `docs/realcar/2026-12-15-981-issue3-nrc31-read.txt` | 实车原始日志 | 读测试：三模块编码块读取，`22F1F0→62F1F0` 正响应，trace=a5957a34 |
 | `docs/realcar/2026-12-15-981-issue3-backup.txt` | 实车原始日志 | 设码-备份所有编码（BCM_hinten），29/35 块备份成功，全程只读 |
