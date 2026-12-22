@@ -1,0 +1,173 @@
+12-22 16:24:44.699 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=none] 载入 25 个车型 / 6410 个模块变体（按需加载）
+12-22 16:24:44.699 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=none] 载入 0 个参数
+12-22 16:24:48.897 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=a1516070] 开始连接自检 —— 配件发现 → 会话 → 协议锁定 → 模块探测
+12-22 16:24:49.320 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=a1516070] ✅ 蓝牙发现: OBDLink MX+ 53935 · 00:04:3E:8A:50:47 · 记住的设备直连 · 通道 经典蓝牙 SPP
+12-22 16:24:52.006 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=a1516070] ✅ 蓝牙会话: 已打开（经典蓝牙 SPP），蓝牙通道
+12-22 16:24:52.565 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=a1516070] ✅ ELM327: ELM327 v1.4b · 电压 12.1V
+12-22 16:24:58.303 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=a1516070] ✅ 协议锁定: ATSP6（CAN 11bit/500k）已锁定 · KWP 1A9F 有应答
+12-22 16:24:58.305 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=a1516070] seed/key 将在进模块时按模块解析（mode 表→名字分发）
+12-22 16:24:58.307 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=a1516070] ✅ 连接就绪 —— 可以选模块读写了
+12-22 16:25:37.322 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   后端电子设备 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…
+12-22 16:25:38.592 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   · 探 0x70D/0x777: 221409 → NRC 负响应=地址在场，探测阶段按 E0 可绑；身份/读码另判（7F2231）
+12-22 16:25:38.593 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   · 探 0x70D/0x777: 221409 → [777] 7F2231
+12-22 16:25:38.737 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   ✅ 后端电子设备 → 0x70D/0x777
+12-22 16:25:38.740 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   寻址 → 后端电子设备  tx=0x70d rx=0x777
+12-22 16:25:38.975 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   绑定换算 tx=0x70D→码0x23 rx=0x777→码0x59
+12-22 16:25:40.059 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   流控 → 模式1 FCSH=70D
+12-22 16:25:40.073 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   ✅ 原厂会话=10 03（后端电子设备 · sysId 0x0e23 · 代际 0x0E · 尽力而为）
+12-22 16:25:40.074 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]      原厂进模块序列(flag:HEX): 0:3E00 1:22F1A2 0:1003
+12-22 16:25:40.075 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   ✅ 原厂进模块序列（0x0e23 · cat 16 · 3 帧 · 0x70d/0x777）：0:3E00 1:22F1A2 0:1003
+12-22 16:25:41.388 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   >> 3E00
+12-22 16:25:41.389 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   << 777027E00
+12-22 16:25:42.774 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   >> 22F1A2
+12-22 16:25:42.787 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   << 777100962F1A2303530
+12-22 16:25:42.787 I/Capacitor/Console(27759): 77721303138A2303530
+12-22 16:25:42.788 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   识别 22F1A2 → 62 f1 a2 30 35 30 30 31 38  「050018」
+12-22 16:25:44.073 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   >> 1003
+12-22 16:25:44.074 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   << 777065003003201F4
+12-22 16:25:44.075 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   (会话 1003 flag=0 —— 原厂尽力而为，不硬等 50 xx)
+12-22 16:25:44.076 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   ✅ 原厂序列执行完毕：发送 3 帧 / 跳过 0 帧 / 识别「050018」
+12-22 16:25:44.104 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   seed/key：原厂mode 0x2c · 模板族 0x01 · 会话 0x0304（照抄 securityModel）
+12-22 16:25:44.169 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=a1516070]   ✅ 模块身份规则首命中 → BCM_hinten · BCM_hinten_9x1_GT4（规则 050018 · 0x1A85E）
+12-22 16:25:44.169 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   🧩 BCM_hinten 使用已选变体：BCM_hinten_9x1_GT4
+12-22 16:25:52.555 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   · 编码块按需读取：进入具体设码分组/功能时再读（29 个候选块）
+12-22 16:26:17.329 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2206E1
+12-22 16:26:17.331 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:17.331 I/Capacitor/Console(27759): 777037F2272
+12-22 16:26:17.340 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x06E1（警报器硬件版本）读取被拒：服务 0x22 被拒（NRC 0x72 通用编程失败）
+12-22 16:26:20.406 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220651
+12-22 16:26:20.408 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:20.408 I/Capacitor/Console(27759): 777037F2272
+12-22 16:26:20.413 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0651（警报器，保时捷零件号）读取被拒：服务 0x22 被拒（NRC 0x72 通用编程失败）
+12-22 16:26:23.512 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220681
+12-22 16:26:23.513 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:23.513 I/Capacitor/Console(27759): 777037F2272
+12-22 16:26:23.516 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0681（警报器软件版本）读取被拒：服务 0x22 被拒（NRC 0x72 通用编程失败）
+12-22 16:26:24.841 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22076C
+12-22 16:26:24.846 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:24.846 I/Capacitor/Console(27759): 7770662076C303435
+12-22 16:26:26.235 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22076A
+12-22 16:26:26.236 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:26.236 I/Capacitor/Console(27759): 777100E62076A393931
+12-22 16:26:26.236 I/Capacitor/Console(27759): 7772136313331323930
+12-22 16:26:26.236 I/Capacitor/Console(27759): 7772238313331323930
+12-22 16:26:27.532 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22076B
+12-22 16:26:27.534 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 7770762076B31343030
+12-22 16:26:28.797 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22F1A2
+12-22 16:26:28.799 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777100962F1A2303530
+12-22 16:26:28.799 I/Capacitor/Console(27759): 77721303138A2303530
+12-22 16:26:30.097 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22F190
+12-22 16:26:30.100 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777101462F190575030
+12-22 16:26:30.100 I/Capacitor/Console(27759): 777212A2A2A2A2A2A2A
+12-22 16:26:30.100 I/Capacitor/Console(27759): 777222A2A2A30393632
+12-22 16:26:31.390 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22F180
+12-22 16:26:31.396 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777101462F180575030
+12-22 16:26:31.396 I/Capacitor/Console(27759): 777212A2A2A2A2A2A2A
+12-22 16:26:31.396 I/Capacitor/Console(27759): 777222A2A2A30393632
+12-22 16:26:32.689 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2236EF
+12-22 16:26:32.691 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:32.696 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x36EF（前扰流器：硬件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:33.957 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22365F
+12-22 16:26:33.962 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:33.964 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x365F（前扰流器：Porsche 零件号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:35.229 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22371F
+12-22 16:26:35.229 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:35.232 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x371F（前扰流器：序列号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:36.495 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22368F
+12-22 16:26:36.497 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:36.501 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x368F（前扰流器：软件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:37.765 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22F1A3
+12-22 16:26:37.767 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 7770662F1A3443530
+12-22 16:26:39.549 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220606
+12-22 16:26:39.552 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:39.552 I/Capacitor/Console(27759): 777100D620606023200
+12-22 16:26:39.552 I/Capacitor/Console(27759): 7772100000000001000
+12-22 16:26:40.848 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2206DF
+12-22 16:26:40.848 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777066206DF483034
+12-22 16:26:42.202 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22064F
+12-22 16:26:42.206 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:42.206 I/Capacitor/Console(27759): 777100E62064F393931
+12-22 16:26:42.206 I/Capacitor/Console(27759): 7772136313832313030
+12-22 16:26:42.206 I/Capacitor/Console(27759): 7772235313832313030
+12-22 16:26:43.500 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22067F
+12-22 16:26:43.501 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2278
+12-22 16:26:43.501 I/Capacitor/Console(27759): 7770762067F32363030
+12-22 16:26:44.802 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2206E2
+12-22 16:26:44.804 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:44.812 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x06E2（内后视镜硬件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:46.082 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220652
+12-22 16:26:46.083 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:46.085 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0652（内后视镜，保时捷零件号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:47.330 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220682
+12-22 16:26:47.333 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:47.338 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0682（内后视镜软件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:48.634 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2206D5
+12-22 16:26:48.637 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:48.640 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x06D5（版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:49.932 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220645
+12-22 16:26:49.934 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:49.937 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0645（零件号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:51.199 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220705
+12-22 16:26:51.201 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:51.204 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0705（序列号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:52.474 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220675
+12-22 16:26:52.479 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:52.483 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0675（版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:53.771 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22F187
+12-22 16:26:53.774 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777100E62F187375050
+12-22 16:26:53.774 I/Capacitor/Console(27759): 7772139303732373942
+12-22 16:26:53.774 I/Capacitor/Console(27759): 7772246303732373942
+12-22 16:26:55.078 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2206E3
+12-22 16:26:55.082 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:55.087 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x06E3（滑动/举升式车顶硬件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:56.322 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220653
+12-22 16:26:56.328 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:56.330 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0653（滑动/举升式车顶 Porsche 零件号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:57.592 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220683
+12-22 16:26:57.595 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:26:57.598 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0683（滑动/举升式车顶软件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:26:58.865 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 22F189
+12-22 16:26:58.868 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 7770762F18932393030
+12-22 16:27:00.134 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2206F5
+12-22 16:27:00.136 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:27:00.138 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x06F5（遮阳卷帘（车顶）硬件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:27:01.466 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220665
+12-22 16:27:01.470 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:27:01.474 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0665（遮阳板（车顶）Porsche 零件号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:27:02.736 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 220695
+12-22 16:27:02.740 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:27:02.745 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x0695（遮阳板（车顶）软件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:27:04.038 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2236D4
+12-22 16:27:04.042 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:27:04.046 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x36D4（导流板硬件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:27:05.333 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 223644
+12-22 16:27:05.335 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:27:05.339 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x3644（导流板 Porsche 零件号）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:27:06.632 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 223674
+12-22 16:27:06.635 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777037F2222
+12-22 16:27:06.639 E/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][ERROR][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ❌ 身份记录 0x3674（导流板软件版本）读取被拒：服务 0x22 被拒（NRC 0x22 条件不满足，具体条件未由 ECU 说明）
+12-22 16:27:06.662 W/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=BCM_hinten][trace=a1516070]   ⚠ 身份/版本信息 读取摘要：唯一读块 36，成功 13，失败 23，取消 0，未执行 0；编码块 未读取；身份记录 13/36
+12-22 16:27:06.663 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070] ⚠️ 身份记录不完整 —— 13/36 个读块可用；NRC 0x22 × 20，NRC 0x72 × 3
+12-22 16:27:06.665 W/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=BCM_hinten][trace=a1516070]   · 负响应子部件（NRC 0x22，20 DID）：前扰流器 4、PVTS 4、导流板 3、滑动/举升式车顶 3、内后视镜 3、遮阳板（车顶） 2、遮阳卷帘（车顶） 1
+12-22 16:27:06.665 W/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][WARN][model=platform/9X1][module=BCM_hinten][trace=a1516070]   · 负响应子部件（NRC 0x72，3 DID）：警报器 3
+12-22 16:27:54.222 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2204A1
+12-22 16:27:54.225 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 77710456204A1000001
+12-22 16:27:54.225 I/Capacitor/Console(27759): 7772168016801680000
+12-22 16:27:54.225 I/Capacitor/Console(27759): 777220000FFFC000000
+12-22 16:27:54.225 I/Capacitor/Console(27759): 7772300000000000000
+12-22 16:27:54.225 I/Capacitor/Console(27759): 7772400000505020200
+12-22 16:27:54.225 I/Capacitor/Console(27759): 7772578007800780050
+12-22 16:27:54.225 I/Capacitor/Console(27759): 77726005000500F0A64
+12-22 16:27:54.225 I/Capacitor/Console(27759): 777271E1E283202000A
+12-22 16:27:54.225 I/Capacitor/Console(27759): 7772823783C3C37281E
+12-22 16:27:54.225 I/Capacitor/Console(27759): 777296E5509020250FC
+12-22 16:27:54.232 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   编码块 读取摘要：唯一读块 1，成功 1，失败 0，取消 0，未执行 0；编码块 1/1；身份记录 未读取
+12-22 16:27:54.237 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070] ✅ 编码块 读取完成 —— 1 个唯一读块均已读取
+12-22 16:29:16.607 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   >> 2204A0
+12-22 16:29:16.608 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   << 777101E6204A064050F
+12-22 16:29:16.608 I/Capacitor/Console(27759): 777210646005147181C
+12-22 16:29:16.608 I/Capacitor/Console(27759): 7772200641B1B0F1E23
+12-22 16:29:16.608 I/Capacitor/Console(27759): 777231B0556560A0A82
+12-22 16:29:16.608 I/Capacitor/Console(27759): 7772484FFFF560A0A82
+12-22 16:29:16.622 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070]   编码块 读取摘要：唯一读块 1，成功 1，失败 0，取消 0，未执行 0；编码块 1/1；身份记录 未读取
+12-22 16:29:16.624 I/Capacitor/Console(27759): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=BCM_hinten][trace=a1516070] ✅ 编码块 读取完成 —— 1 个唯一读块均已读取
