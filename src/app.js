@@ -47,6 +47,7 @@ import { filterActuatorsForContext } from './actuator-context.js';
 import { makeProvider, pickVariant, seedKeyProviderVerified } from './seedkey.js';
 import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom, selectVariantAfterRead } from './variant.js';
 import { evaluateIdentityRules } from './identity-rules.js';
+import { verifyRuntimeRelation } from './ownership.js';
 import { MODULE_TO_ECUID as MODULE_TO_ECUID_MAP, MODULE_TO_ECUID_LEGACY, SYSTEM_TO_ECUID } from './module-ecu-map.js';
 import {
   sysIdForModule, modulesForSysId, planSysIdFor, platformInfoFor,
@@ -307,6 +308,18 @@ async function ensureIdentRules() {
     identRules = r.ok ? await r.json() : null;
   } catch { identRules = null; }
   return identRules;
+}
+
+// 车型/平台/模块/变体关系图（issue #24）：运行态写证明必须命中这份包内关系，
+// 不能只凭记录上的可伪造布尔值解锁。
+let modelVariantRelations = undefined;
+async function ensureModelVariantRelations() {
+  if (modelVariantRelations !== undefined) return modelVariantRelations;
+  try {
+    const r = await fetch('data/model-variant-relations.json');
+    modelVariantRelations = r.ok ? await r.json() : null;
+  } catch { modelVariantRelations = null; }
+  return modelVariantRelations;
 }
 
 /**
@@ -2477,7 +2490,9 @@ function attachFormula(p, fallback = {}) {
     ...p,
     formulaDef,
     enum: p.enum || formulaEnum(formulaDef),
-    modelAmbiguityReason: p.modelAmbiguityReason || fallback.modelAmbiguityReason,
+    modelOwnership: p.modelOwnership || fallback.modelOwnership,
+    ownershipRequired: p.ownershipRequired ?? fallback.ownershipRequired,
+    ownership: p.ownership || fallback.ownership,
   };
 }
 
@@ -3721,6 +3736,10 @@ async function enterSystem(sys) {
             verdict: 'match',
             identityRule: `DSN 规则首命中 ${outcome.module}/${outcome.variant} · ${outcome.rule}`,
             recordRef: outcome.recordRef,
+            platform: platformForModel(currentModel),
+            module: outcome.module,
+            variant: outcome.variant,
+            rule: outcome.rule,
           };
           if (simActive) {
             state.currentAddr = { ...state.currentAddr, state: 'sim', provable: 'sim', note: '模拟车身份规则命中（演示）' };
@@ -3871,24 +3890,48 @@ async function enterSystem(sys) {
       //   identityRecords = pools[0] 身份/版本记录（writable:false，全只读）；
       //   codingReadBlocks / identityReadBlocks 由 readBlocks 的来源拆分，
       //   进入模块不读编码块；编码分组按组读取，身份/版本页首次打开时读取。
-      // 静态数据保持 modelAmbiguous；仅当前 ECU 已由包内 DSN 规则唯一命中
-      // module+variant 时，给该变体的运行时副本加逐车证据，解除数据层写闸。
+      // 静态数据保持平台域契约；仅当前 ECU 的平台→模块→变体与 DSN recordRef
+      // 同时命中包内关系图时，才给内存副本加运行时证明。
       const selected = state.selectedVariant?.[mod] || null;
-      const verifiedByPackage = state.identityVerdict?.verdict === 'match'
+      let runtimeProof = null;
+      if (state.identityVerdict?.verdict === 'match'
         && !!state.identityVerdict?.recordRef
         && state.currentAddr?.state === 'verified'
-        && !!selected;
+        && !!selected) {
+        const platform = platformForModel(currentModel);
+        const relations = await ensureModelVariantRelations();
+        const checked = verifyRuntimeRelation({
+          relations,
+          model: currentModel,
+          platform,
+          module: mod,
+          variant: selected,
+          dsnRecordRef: state.identityVerdict.recordRef,
+        });
+        if (checked.ok
+            && state.identityVerdict.platform === platform
+            && state.identityVerdict.module === mod
+            && state.identityVerdict.variant === selected) {
+          runtimeProof = {
+            source: 'dsn-packaged',
+            platform,
+            module: mod,
+            variant: selected,
+            recordRef: state.identityVerdict.recordRef,
+            rule: state.identityVerdict.rule || '',
+            relationKey: checked.relationKey,
+            relationRef: checked.relationRef,
+          };
+        } else {
+          log(`  ⚠ ${mod}/${selected || '?'} 运行时关系未闭合：${checked.reason || 'DSN 裁决与当前模块不一致'}（写入保持关闭）`, 'warn');
+        }
+      }
       items = (got.items || []).map((p) => (
-        verifiedByPackage && p.variant === selected
+        runtimeProof && p.variant === selected
           ? {
             ...p,
-            modelAmbiguous: false,
             runtimeVariantVerified: true,
-            runtimeVariantEvidence: {
-              variant: selected,
-              recordRef: state.identityVerdict.recordRef,
-              identityRule: state.identityVerdict.identityRule || '',
-            },
+            runtimeVariantEvidence: runtimeProof,
           }
           : p
       ));
@@ -5908,8 +5951,8 @@ async function loadModuleItems(modelLabel, module) {
     return empty;
   }
   // 没有经过身份裁决或用户明确选择的变体，不再落到 mod.default。
-  // 包内平台记录本身也标了 modelAmbiguous；默认变体只是展示顺序，不是
-  // “该车就是这个变体”的证明。无选择时保持空集，交给上层只读/重识别。
+  // 平台记录只证明候选域；默认变体只是展示顺序，不是“该车就是这个变体”
+  // 的证明。无选择时保持空集，交给上层只读/重识别。
   if (!selRec) return empty;
   const want = selRec.url || selRec.file;
   return await loadVariantBundle(cat.slug, want);

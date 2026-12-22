@@ -11,7 +11,7 @@
 | iOS 容器 | Capacitor 8 + Swift 插件 |
 | Android 容器 | Capacitor 8 |
 | 诊断协议 | KWP / UDS，ISO-TP 多帧，按记录中的服务成帧 |
-| 数据 | 按车型、模块和变体懒加载 JSON |
+| 数据 | 按平台、模块和运行时确认变体懒加载 JSON，关系与原始坐标可回查 |
 
 ## 分层结构
 
@@ -19,6 +19,7 @@
 用户界面
   └─ src/app.js                    页面、选择流程、功能编排
       ├─ variant.js / probe.js     车型、变体、模块身份识别
+      ├─ ownership.js              平台域归属与当前 DSN 变体证明
       ├─ write-alignment.js        写入路径与运行时证据判定
       └─ coder.js                  会话、读、写、安全访问、回读事务
           ├─ schema.js             字段解码、编码、位宽和可写性
@@ -34,6 +35,10 @@
 
 `variant.js` 和 `probe.js` 负责根据 VIN、模块身份和车型数据确定当前变体。
 识别结果不完整时必须中止进入模块，不能猜成相邻年款或变体。
+
+`model-bindings.json` 与 `MENU.BIN` 证明车型所属平台；
+`model-variant-relations.json` 将平台内的模块、变体、记录坐标和 DSN/JOB 选择器串起来。
+平台内变体由当前 ECU 的 DSN 正响应选择，不能把平台候选改名成静态车型归属。
 
 ### 事务层
 
@@ -88,6 +93,7 @@ porsche-coder/
 │   ├── coder.js                会话、读写、安全访问和回读事务
 │   ├── schema.js               参数校验、字段编解码
 │   ├── variant.js              车型/变体识别
+│   ├── ownership.js            平台域归属与运行时变体证明
 │   ├── probe.js                模块候选与身份匹配
 │   ├── oem-enter-frames.js     原厂进模块帧序
 │   ├── oem-session-table.js    逐 ECU 会话表

@@ -51,6 +51,7 @@ export const LEVEL_LABEL = {
 
 import { decodeRawValue, encodePhysicalValue } from './value-codec.js';
 import { formatPhysicalDisplay } from './value-presentation.js';
+import { runtimeVariantProofError } from './ownership.js';
 
 /** 校验一条参数是否合法 */
 export function validateParam(p) {
@@ -140,9 +141,8 @@ export function isReadOnlyItem(p) {
 export function readOnlyReason(p) {
   const ws = Number(p && p.writeSid);
   if (!Number.isFinite(ws) || ws === 0) return p?.writeBlockedReason || '源数据无写服务，只能读';
-  if (p?.modelAmbiguous === true) {
-    return p.modelAmbiguityReason || '车型→变体归属未由包内记录唯一证明，只能读原始定义';
-  }
+  const ownershipError = runtimeVariantProofError(p);
+  if (ownershipError) return `${ownershipError}，只能读原始定义`;
   if (p?.formulaId && p?.codecSupported !== true) {
     return `公式/数据类型未闭合（${p.formulaKind || p.formulaId}），只能显示原始字节，禁止构写`;
   }
@@ -386,10 +386,9 @@ export function canWrite(p) {
   if (p && (p.writable === false || p.recordType === 'identity')) return false;
   if (!hasWriteService(p)) return false;            // 原厂写包装只打包 3B/2E —— 对齐，永远生效
   if (p.lid == null && p.did == null) return false; // 无 LID 无法构帧 —— 对齐，永远生效
-  // P1-02：平台数据不能被冒充成已唯一归属某个车型的可写变体。
-  // 静态平台记录默认无车型归属；只有当前 ECU 经包内 DSN 身份规则唯一命中
-  // module+variant 后，app 才在该运行时副本上写入 runtimeVariantVerified。
-  if (p.modelAmbiguous === true && p.runtimeVariantVerified !== true) return false;
+  // 平台域关系只证明 platform→module→variant→record；生成的静态记录仍须取得
+  // 当前 ECU 的包内 DSN 精确证明，才具备运行时写资格。
+  if (runtimeVariantProofError(p)) return false;
   // P1-01：公式/类型未闭合时只能读原始字节，禁止按未知映射猜写入值。
   if (p.formulaId && (p.codecSupported !== true
       || (p.formulaDef && 'codecSupported' in p.formulaDef

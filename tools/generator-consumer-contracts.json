@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "purpose": "阶段F：git tracked 的 34 个 tools/build-*/tools/export-* 生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
-  "countExpected": 34,
+  "purpose": "阶段F：git tracked 的 37 个 tools/build-*/tools/export-* 生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
+  "countExpected": 37,
   "runtimeCountedTypes": [
     "nodeFunction",
     "gateCommand"
@@ -495,6 +495,39 @@
         "expectLine": "80 通过 / 0 失败"
       },
       "evidence": "verify-write-gate 启动即 readJson('../data/model-bindings.json') 并逐模块跑 writeProfileFromAlignment 剖面闸门。"
+    },
+    {
+      "generator": "tools/build-model-variant-relations.py",
+      "artifact": "data/model-variant-relations.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-model-variant-relations.mjs",
+        "expectExit": 0,
+        "expectLine": "MODEL_VARIANT_RELATIONS_PASS"
+      },
+      "evidence": "门禁真读关系图、models-catalog、全部 4363 个变体文件、14 平台 ALLDATA 和 MENU/JOB/DSN 原始字节；校验每车/模块/变体/记录坐标、DSN/JOB 选择器与运行时写闸反例。"
+    },
+    {
+      "generator": "tools/build-all-actuators.py",
+      "artifact": "data/actuator/index.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-zero-base-p0-fixes-20261222.mjs",
+        "expectExit": 0,
+        "expectLine": "ZERO_BASE_P0_FIXES_PASS"
+      },
+      "evidence": "生成器遍历 ALL_ACTINFO 的 8 个唯一块并写出 data/actuator/<block>.json 与索引；零基线门禁实读各平台文件、索引和精确模块投影。"
+    },
+    {
+      "generator": "tools/build-dtc-requests.py",
+      "artifact": "src/dtc-request-table.js",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-zero-base-p0-fixes-20261222.mjs",
+        "expectExit": 0,
+        "expectLine": "ZERO_BASE_P0_FIXES_PASS"
+      },
+      "evidence": "生成器从 GAG_COMMAND 与 SYS_DATA comm 原始字节导出观测读/清码帧和 runtime table；零基线门禁对比 dtc-requests.json 与运行时表并执行选择器反例。"
     }
   ],
   "externalExpected": 3,

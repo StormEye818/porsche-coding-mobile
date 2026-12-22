@@ -158,7 +158,7 @@ const missingRange = {
   let enteredTransaction = 0;
   probe._say = () => { enteredTransaction += 1; };
   await assert.rejects(
-    () => probe._applyChangeInner({ ...speed, modelAmbiguous: false }, 101, { dryRun: false }),
+    () => probe._applyChangeInner({ ...speed, ownershipRequired: false }, 101, { dryRun: false }),
     /超出物理定义范围.*0–200 km\/h/,
   );
   ok('Coder 在进入会话与发帧前拒绝越界物理目标', enteredTransaction === 0);

@@ -10,7 +10,7 @@
  *   - readBlocks[]       两者按 (readSid,DID) 去重的只读读块并集（读码清单消费）
  *
  * 本门禁断言：
- *   A. 全部 4363 变体文件 schemaVersion=4，三数组齐全；items 零 pool0 记录；
+ *   A. 全部 4363 变体文件 schemaVersion=5，三数组齐全；items 零 pool0 记录；
  *   B. identityRecords 全 writable:false / recordType=identity / sourcePool=0，
  *      不含任何 coding 字段，且 canWrite() 恒 false；
  *   C. readBlocks 恰等于 items+identityRecords 的 (readSid,DID) 并集（无缺、无重、sources 对）；
@@ -44,7 +44,7 @@ const FORBIDDEN_IDENTITY_FIELDS = [
   'formulaUnsupported', 'modelAmbiguous',
 ];
 
-function validateDoc(j, rel, { schemaVersion = 4 } = {}) {
+function validateDoc(j, rel, { schemaVersion = 5 } = {}) {
   const v = [];
   if (j.schemaVersion !== schemaVersion) v.push(`${rel}: schemaVersion=${j.schemaVersion}`);
   const items = j.items, identity = j.identityRecords, readBlocks = j.readBlocks;
@@ -165,7 +165,7 @@ for (const dir of dirs) {
   }
 }
 
-ok('14 平台 / 4363 文件结构合法（schemaVersion=4，items/identityRecords/readBlocks 三数组齐全）',
+ok('14 平台 / 4363 文件结构合法（schemaVersion=5，items/identityRecords/readBlocks 三数组齐全）',
   dirs.length === 14 && totals.files === 4363 && allViol.length === 0,
   allViol.length ? `${allViol.length} 违例: ${allViol.slice(0, 3).join(' | ')}` : '');
 
@@ -327,10 +327,10 @@ ok('无重复文件内容（4363 文件 sha256 全唯一）且无混变体/重�
     ['写路径只走 items（coding = items；identityRecords 不进 coding）', /coding = items;/.test(app)
       && /identityRecords = \(identityRecords \|\| \[\]\)\.map/.test(app)],
     ['schema.canWrite 对 writable:false / recordType=identity 硬拒', /p\.writable === false \|\| p\.recordType === 'identity'/.test(schema)],
-    ['builder 含拆分函数与 schemaVersion 4', (() => {
+    ['builder 含拆分函数与 schemaVersion 5', (() => {
       const py = readText('tools/build-package-runtime.py');
       return /def build_identity_record/.test(py) && /def build_read_blocks/.test(py)
-        && /"schemaVersion": 4/.test(py) && /"identityRecords": entry\["identityRecords"\]/.test(py);
+        && /"schemaVersion": 5/.test(py) && /"identityRecords": entry\["identityRecords"\]/.test(py);
     })()],
   ];
   let all = true;

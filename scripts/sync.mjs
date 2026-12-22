@@ -259,6 +259,8 @@ if (!process.argv.includes('--refill')) {
   const VALUE_CODEC_DST = path.join(WWW, 'value-codec.js');
   const VALUE_PRESENTATION_SRC = path.join(MOBILE, 'src', 'value-presentation.js');
   const VALUE_PRESENTATION_DST = path.join(WWW, 'value-presentation.js');
+  const OWNERSHIP_SRC = path.join(MOBILE, 'src', 'ownership.js');
+  const OWNERSHIP_DST = path.join(WWW, 'ownership.js');
   const catalogText = fs.readFileSync(CATALOG_SRC, 'utf8');
   const rewritten = catalogText.replace(/from '\.\/schema\.js'/g, "from './www-schema.js'");
   if (!DRY) {
@@ -269,6 +271,7 @@ if (!process.argv.includes('--refill')) {
     // feature-catalog 单独以 ESM 加载时会在真 WebView 与 e2e 沙箱报 MODULE_NOT_FOUND。
     fs.copyFileSync(VALUE_CODEC_SRC, VALUE_CODEC_DST);
     fs.copyFileSync(VALUE_PRESENTATION_SRC, VALUE_PRESENTATION_DST);
+    fs.copyFileSync(OWNERSHIP_SRC, OWNERSHIP_DST);
   }
   const catalogSrcText = fs.readFileSync(CATALOG_SRC, 'utf8');
   if (!fs.readFileSync(SCHEMA_SRC, 'utf8').includes('export function enumeratePages')) {
@@ -327,6 +330,7 @@ if (!process.argv.includes('--refill')) {
     ['identity.json', '身份裁决表'],
     ['measure.json', '测量值目录'],
     ['menu-tree-v3.json', '菜单树 v3'],
+    ['model-variant-relations.json', '车型→平台→模块→变体关系图与原始字节证据'],
     ['models-catalog.json', '车型/变体目录（含 models/ 子路径）'],
     ['special-function-map.json', '特殊功能映射'],
   ]);

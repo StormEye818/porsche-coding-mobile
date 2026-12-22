@@ -3,12 +3,15 @@
 
 The generated records keep both the original YZJM artifact coordinate and the
 decoded ALLDATA coordinate.  Model files are platform-scoped (one physical
-record is written once) and are explicitly marked modelAmbiguous until a
-package record proves a unique model→variant relation.  Unsupported formulas
-remain raw-only; their bit widths and bytes are never replaced with defaults.
+record is written once).  A model binding proves model→platform; ALLDATA proves
+platform→module→variant→record; DSN/JOB selectors prove the runtime variant.
+Those ownership scopes are emitted as explicit fields instead of a single
+hard-coded ``modelAmbiguous`` boolean.  Unsupported formulas remain raw-only;
+their bit widths and bytes are never replaced with defaults.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -92,6 +95,33 @@ def sha256_file(path: Path) -> str:
 def safe_name(name: str) -> str:
     s = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(name)).strip("._")
     return s[:120] or "unnamed"
+
+
+def relation_key(platform: str, module: str, variant: str) -> str:
+    """Stable key shared with tools/build-model-variant-relations.py."""
+    return json.dumps([platform, module, variant], ensure_ascii=False,
+                      separators=(",", ":"))
+
+
+def record_origin_coverage(records: list[dict]) -> dict:
+    origins = [row.get("origin") for row in records if isinstance(row, dict)]
+    present = [row for row in origins if isinstance(row, dict)]
+    raw_offsets = [int(row["rawOffset"]) for row in present
+                   if isinstance(row.get("rawOffset"), int)]
+    decoded_offsets = [int(row["decodedOffset"]) for row in present
+                       if isinstance(row.get("decodedOffset"), int)]
+    return {
+        "count": len(records),
+        "withOrigin": len(present),
+        "missing": len(records) - len(present),
+        "rawOffsetMin": min(raw_offsets) if raw_offsets else None,
+        "rawOffsetMax": max(raw_offsets) if raw_offsets else None,
+        "decodedOffsetMin": min(decoded_offsets) if decoded_offsets else None,
+        "decodedOffsetMax": max(decoded_offsets) if decoded_offsets else None,
+        "complete": len(present) == len(records)
+                    and len(raw_offsets) == len(records)
+                    and len(decoded_offsets) == len(records),
+    }
 
 
 def parse_modules(blob: bytes) -> list[dict]:
@@ -542,7 +572,7 @@ def build_coding_item(platform: str, module: dict, variant: dict, row: dict,
         "readSid": row["readSid"],
         "writeSid": row["writeSid"],
         "sidPairOk": {0x21: 0x3B, 0x22: 0x2E, 0x1A: 0x3B}.get(row["readSid"]) == row["writeSid"],
-        "modelAmbiguous": True,
+        "ownershipRequired": True,
         **ff,
         "origin": {
             "artifactSha256": origin_base["artifactSha256"],
@@ -647,6 +677,11 @@ def write_platform_models(platform: str):
     container = verify_yzjm_file(orig_path, dec_path)
     original_sha = container["rawSha256"]
     decoded_sha = container["decodedSha256"]
+    bindings = json.loads((DATA / "model-bindings.json").read_text(encoding="utf-8"))
+    verified_models = sorted(
+        label for label, row in bindings["models"].items()
+        if row.get("status") == "verified" and row.get("platform") == platform
+    )
     modules = parse_modules(blob)
     pointers = sorted(m["ptr"] for m in modules)
     max_end = len(blob)
@@ -794,7 +829,22 @@ def write_platform_models(platform: str):
 
     out_dir = MODELS_OUT / platform
     out_dir.mkdir(parents=True, exist_ok=True)
-    index = {"platform": platform, "modules": {}}
+    index = {
+        "platform": platform,
+        "artifact": {
+            "member": f"{platform}_ALLDATA.BIN",
+            "artifactSha256": original_sha,
+            "decodedSha256": decoded_sha,
+            "rawContainerHeaderBytes": 30,
+            "decode": "YZJM custom 32-bit transform (analysis/ykey.py)",
+            "containerVerified": container["verified"],
+            "deviceIdArtifactSha256": container["deviceIdArtifactSha256"],
+            "keyRodataOffset": container["keyRodataOffset"],
+            "keyRodataLength": container["keyRodataLength"],
+        },
+        "verifiedModels": verified_models,
+        "modules": {},
+    }
     groups_for_all = {}
     total = 0
     for mod_name, variants in sorted(by_module.items()):
@@ -808,17 +858,28 @@ def write_platform_models(platform: str):
         for var_name, entry in sorted(variants.items()):
             fname = f"{mod_slug}__{safe_name(var_name)}.json"
             url = f"data/models/{platform}/{fname}"
+            single_variant = len(variants) == 1
+            key = relation_key(platform, mod_name, var_name)
+            ownership = {
+                "scope": "platform-domain",
+                "platform": platform,
+                "platformModelStatus": "verified" if verified_models else "unresolved",
+                "variantStatus": "runtime-required",
+                "reasonCode": (
+                    "platform-domain-single-variant" if single_variant
+                    else "platform-domain-multiple-variants"
+                ),
+                "relationKey": key,
+                "relationRef": f"data/model-variant-relations.json#{key}",
+            }
             payload = {
-                "schemaVersion": 4,
+                "schemaVersion": 5,
                 "platform": platform,
                 "module": mod_name,
                 "variant": var_name,
-                "modelOwnership": "modelAmbiguous",
-                "modelAmbiguous": True,
-                "modelVerified": False,
-                "modelAmbiguityReason": (
-                    "平台 ALLDATA 只证明平台归属；包内未形成该车型到变体的唯一关系"
-                ),
+                "modelOwnership": "platform-domain",
+                "ownershipRequired": True,
+                "ownership": ownership,
                 "provenance": {
                     "artifactSha256": original_sha,
                     "decodedSha256": decoded_sha,
@@ -842,18 +903,23 @@ def write_platform_models(platform: str):
                 "identityRecords": entry["identityRecords"],
                 "readBlocks": entry["readBlocks"],
             }
-            (out_dir / fname).write_text(
-                json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-                encoding="utf-8",
-            )
+            payload_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+            (out_dir / fname).write_text(payload_text, encoding="utf-8")
             mod_out["variants"].append({
                 "name": var_name,
                 "file": fname,
                 "url": url,
+                "payloadSha256": hashlib.sha256(payload_text.encode("utf-8")).hexdigest(),
                 "count": len(entry["items"]),
                 "identityCount": len(entry["identityRecords"]),
                 "readBlockCount": len(entry["readBlocks"]),
-                "modelAmbiguous": True,
+                "ownership": ownership,
+                "platformScoped": True,
+                "runtimeVariantRequired": True,
+                "recordOriginCoverage": {
+                    "coding": record_origin_coverage(entry["items"]),
+                    "identity": record_origin_coverage(entry["identityRecords"]),
+                },
                 "recordOrigin": payload["provenance"],
             })
             total += len(entry["items"])
@@ -866,7 +932,8 @@ def write_platform_models(platform: str):
         mod_out["default"] = mod_out["variants"][0]["url"]
         mod_out["file"] = mod_out["variants"][0]["url"]
         mod_out["variant"] = mod_out["variants"][0]["name"]
-        mod_out["modelAmbiguous"] = True
+        mod_out["platformScoped"] = True
+        mod_out["runtimeVariantRequired"] = True
         index["modules"][mod_name] = mod_out
     index["count"] = total
     return index, groups_for_all
@@ -1029,6 +1096,16 @@ def build_catalog(platform_indexes: dict, groups_by_platform: dict):
                 "slug": None,
                 "platform": None,
                 "status": "modelAmbiguous",
+                "platformOwnership": {
+                    "status": "unresolved",
+                    "reason": binding.get("reason") or "no-exact-package-binding",
+                    "ref": "data/model-variant-relations.json#" + json.dumps(
+                        [label], ensure_ascii=False, separators=(",", ":")),
+                },
+                "variantOwnership": {
+                    "status": "blocked-platform-ownership",
+                    "runtimeVariantRequired": True,
+                },
                 "reason": binding.get("reason") or "no-exact-package-binding",
                 "total": 0,
                 "modules": [],
@@ -1039,7 +1116,6 @@ def build_catalog(platform_indexes: dict, groups_by_platform: dict):
         mods = []
         for name, row in sorted(pidx["modules"].items()):
             mod = json.loads(json.dumps(row, ensure_ascii=False))
-            mod["modelAmbiguous"] = True
             mod["groups"] = [
                 {"name": g, "count": c}
                 for g, c in sorted(groups_by_platform[platform].get(name, {}).items(),
@@ -1050,22 +1126,38 @@ def build_catalog(platform_indexes: dict, groups_by_platform: dict):
             "slug": f"platform/{platform}",
             "platform": platform,
             "status": "verified",
-            "modelAmbiguous": True,
-            "modelAmbiguityReason": (
-                "已证明车型平台；平台内具体变体归属尚未由包内记录唯一证明"
-            ),
+            "platformOwnership": {
+                "status": "verified",
+                "reason": None,
+                "ref": "data/model-variant-relations.json#" + json.dumps(
+                    [label], ensure_ascii=False, separators=(",", ":")),
+            },
+            "variantOwnership": {
+                "status": "runtime-required",
+                "reasonCode": "platform-domain-variants-selected-by-runtime-identity",
+                "runtimeVariantRequired": True,
+            },
             "total": pidx["count"],
             "modules": mods,
             "evidence": binding.get("evidence") or [],
         }
     return {
-        "schemaVersion": 3,
-        "source": "data/model-bindings.json + platform ALLDATA records with per-row origin",
+        "schemaVersion": 4,
+        "source": (
+            "data/model-bindings.json + platform ALLDATA records with per-row origin "
+            "+ platform-domain ownership; runtime variant proof is required"
+        ),
         "models": models,
     }
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--models-only", action="store_true",
+        help="rebuild model files and catalog only (leave measure/formula outputs untouched)",
+    )
+    args = parser.parse_args()
     if MODELS_OUT.resolve() != (DATA / "models").resolve():
         raise SystemExit("refuse to clean unexpected models path")
     if MODELS_OUT.exists():
@@ -1082,6 +1174,11 @@ def main() -> None:
 
     catalog = build_catalog(platform_indexes, groups_by_platform)
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+    if args.models_only:
+        print(f"catalog: {sum(1 for x in catalog['models'].values() if x['status'] == 'verified')}"
+              f"/{len(catalog['models'])} exact model bindings (models-only)")
+        return
 
     # Measurement IR is rebuilt for every platform.  data/measure.json remains
     # the 9X1 runtime/backward-compatible file; the other platforms live under

@@ -30,6 +30,7 @@
  */
 
 import { extractField, injectField, decodeValue, encodeValue, canWrite, READ_SIDS, WRITE_SIDS, writeLidBytes, SAFETY } from './schema.js';
+import { runtimeVariantProofError } from './ownership.js';
 import { mergeMaskedRaw } from './value-codec.js';
 import { validateCodingTarget } from './coding-value.js';
 import { seedKeyProviderVerified } from './seedkey.js';
@@ -1958,7 +1959,7 @@ export class Coder {
     if (!dryRun) this.assertWriteRelease('applyChange');
     if (!canWrite(p)) {
       throw new CodingError(`参数 ${p?.name || p?.id || '(未命名)'} 未通过写入定义闸：` +
-        `${p?.modelAmbiguous ? '车型/变体归属未证明' : '写服务、LID 或公式未闭合'}，拒绝写入`);
+        `${runtimeVariantProofError(p) || '写服务、LID 或公式未闭合'}，拒绝写入`);
     }
     // UI 只把物理文本转换为原始目标值；其他调用方也可能直接传入原始位。
     // 此处重新解码、回环和检查源数据物理范围，不信任界面已经校验。

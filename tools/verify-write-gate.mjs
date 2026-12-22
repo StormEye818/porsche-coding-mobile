@@ -156,7 +156,8 @@ console.log('\n[4] 平台 canonical 模型 / 模块 / 变体闸门覆盖');
       const items = (j.items || []).filter((it) => it && it.lid != null && it.readSid != null);
       if (!items.length) continue;
       variants++;
-      if (j.platform !== dir || j.modelAmbiguous !== true) badOwnership++;
+      if (j.platform !== dir || j.modelOwnership !== 'platform-domain'
+          || j.ownershipRequired !== true || !j.ownership?.relationKey) badOwnership++;
       models.add(dir);
       const modName = items[0].module || file.replace(/\.json$/i, '');
       modules.add(`${dir}::${modName}`);
@@ -183,7 +184,7 @@ console.log('\n[4] 平台 canonical 模型 / 模块 / 变体闸门覆盖');
     canonicalDirs.length === 14 && models.size === 13
       && modules.size === 642 && variants === 3856,
     `dirs=${canonicalDirs.length} activePlatforms=${models.size} modules=${modules.size} variants=${variants}`);
-  ok('P1-02：真实模型记录因 modelAmbiguous 零可写，运行剖面闸门仍按证据可评估',
+  ok('P1-02/F-11：真实模型记录因缺运行时变体证明零可写，剖面闸门仍按证据可评估',
     writable === 0 && badOwnership === 0 && profileOpened === modules.size,
     `writable=${writable} badOwnership=${badOwnership} profileOpened=${profileOpened}/${modules.size}`);
   const fallback = writeProfileFromAlignment({ modules: ['LegacyModule'] },

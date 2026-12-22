@@ -544,8 +544,8 @@ def verify():
        f'（按 31 10/31 B8/B9/BA 的 b[4:6] 动态计算）')
 
     # P1-02 / P1-06: menu tree must not embed stale per-model item IDs.  Coding
-    # rows live once in platform files and are selected only after the variant
-    # is proven; platform files must remain explicitly modelAmbiguous.
+    # rows live once in platform files and retain explicit ownershipRequired;
+    # runtime variant proof is still required before write eligibility.
     menu = json.loads((DATA / 'menu-tree-v3.json').read_text())
     embedded = []
     def find_ids(v):
@@ -569,7 +569,7 @@ def verify():
     ambiguous_rows_ok = True
     for mf in sorted((DATA / 'models').glob('*/*.json')):
         payload = json.loads(mf.read_text())
-        if any(it.get('modelAmbiguous') is not True or not it.get('origin')
+        if any(it.get('ownershipRequired') is not True or not it.get('origin')
                for it in payload.get('items') or []):
             ambiguous_rows_ok = False
             break
@@ -580,7 +580,7 @@ def verify():
         and len(verified_models) == 21 and len(ambiguous_models) == 4
         and not model_dirs and ambiguous_rows_ok
     )
-    ok('P1-02/P1-06 menu-tree variant-neutral + platform model data modelAmbiguous',
+    ok('P1-02/P1-06 menu-tree variant-neutral + platform model data ownershipRequired',
        policy_ok,
        f'menuEmbedded={len(embedded)} removed={menu.get("runtimeItemPolicy", {}).get("removedStaleItemIds")} '
        f'platformDirs={len(platform_dirs)} verifiedModels={len(verified_models)} '

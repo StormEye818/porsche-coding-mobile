@@ -19,6 +19,11 @@
 任一条件缺失时，`write-alignment.js` 不会打开写路径。显式设置只读模式时，
 即使记录本身具备写服务也拒绝写入。
 
+车型与变体分三层取证：SYSP+MENU 证明车型→平台；ALLDATA 证明平台→模块→变体→记录；
+当前 ECU 的 DSN 正响应与 `recordRef` 必须命中 `data/model-variant-relations.json` 中
+同一条关系。静态平台记录保持不可写，只有附带精确运行时证明的内存副本才可能通过
+记录级门禁；缺关系、错平台、错模块/变体或空 `recordRef` 均拒绝。
+
 ### 全链路审计写发布闸
 
 2026-12-15 零基线审计尚未关闭 P1/P2。真实传输上 `Coder.writeRelease` 默认关闭，
@@ -37,6 +42,7 @@
 | 标识符是否符合服务位宽 | 不符合时拒绝 |
 | 编码字段是否超出位宽或值域 | 非法时拒绝 |
 | 是否具备当前车型、模块、地址和会话证据 | 缺失时拒绝 |
+| 车型→平台、平台→变体、当前 DSN `recordRef` 是否闭合 | 任一不一致或缺失时拒绝 |
 
 这些检查与诊断仪的记录驱动方式一致，不按 ECU 名称自行发明读写服务。
 
@@ -101,6 +107,7 @@
 node tools/verify-write-gate.mjs
 node tools/verify-runtime-safety.mjs
 node tools/verify-fullchain.mjs
+node tools/verify-model-variant-relations.mjs
 ```
 
 安全相关门禁只允许收紧，不得为了提高通过率删除断言、扩大白名单或跳过运行时检查。

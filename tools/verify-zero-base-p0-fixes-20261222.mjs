@@ -137,18 +137,24 @@ console.log('\n[3] write proof expected-frame digest');
     String(manifest.expectedFramesSha256).slice(0, 16) + '…');
 }
 
-console.log('\n[4] runtime DSN variant proof releases data-layer ambiguity only on a copy');
+console.log('\n[4] runtime DSN variant proof unlocks only a platform-domain copy');
 {
   const eps = readJson('../data/models/9X1/Steering_Control_Unit__EPS_A2_3.json');
   const item = eps.items.find((p) => p.writeSid && p.codecSupported === true);
-  ok('static EPS item remains modelAmbiguous/read-only', item && item.modelAmbiguous === true && canWrite(item) === false);
+  ok('static EPS item remains ownership-required/read-only',
+    item && item.ownershipRequired === true && !('modelAmbiguous' in item)
+      && canWrite({ ...item, ownership: eps.ownership }) === false);
   const runtime = {
     ...item,
-    modelAmbiguous: false,
+    ownership: eps.ownership,
     runtimeVariantVerified: true,
-    runtimeVariantEvidence: { variant: 'EPS_A2_3', recordRef: '0x21FC3' },
+    runtimeVariantEvidence: {
+      source: 'dsn-packaged', platform: '9X1', module: 'Steering_Control_Unit',
+      variant: 'EPS_A2_3', recordRef: '0x21FC3',
+      relationKey: eps.ownership.relationKey,
+    },
   };
-  ok('app runtime copy with exact DSN proof can pass canWrite', canWrite(runtime) === true);
+  ok('exact platform-domain + DSN record copy can pass canWrite', canWrite(runtime) === true);
 }
 
 console.log('\n[5] seed/key manifest truthful coverage');

@@ -68,8 +68,9 @@ for (const dir of modelDirs) {
     try { j = JSON.parse(readFileSync(join(MODEL_DIR, dir, file), 'utf8')); }
     catch { stat.badBuild.push(`${dir}/${file}: JSON 不可解析`); continue; }
     stat.variants++;
-    if (j.platform !== dir || j.modelAmbiguous !== true || j.modelVerified !== false) {
-      stat.badOwnership.push(`${dir}/${file}: platform=${j.platform} ambiguous=${j.modelAmbiguous}`);
+    if (j.platform !== dir || j.modelOwnership !== 'platform-domain'
+        || j.ownershipRequired !== true || !j.ownership?.relationKey) {
+      stat.badOwnership.push(`${dir}/${file}: platform=${j.platform} ownership=${JSON.stringify(j.ownership)}`);
     }
     const pv = j.provenance || {};
     if (pv.containerVerified !== true || !/^[0-9a-f]{64}$/i.test(pv.artifactSha256 || '')
@@ -105,7 +106,9 @@ for (const dir of modelDirs) {
       const rs = Number(it.readSid), lid = Number(it.lid);
       stat.readSidDist[`0x${rs.toString(16)}`] = (stat.readSidDist[`0x${rs.toString(16)}`] || 0) + 1;
       if (canWrite(it)) stat.writable += 1;
-      if (it.modelAmbiguous !== true) stat.badOwnership.push(`${dir}/${file}:${it.id}`);
+      if (it.ownershipRequired !== true || Object.prototype.hasOwnProperty.call(it, 'modelAmbiguous')) {
+        stat.badOwnership.push(`${dir}/${file}:${it.id}`);
+      }
       const og = it.origin || {};
       if (!Number.isInteger(og.rawOffset) || !Number.isInteger(og.rawLength) || og.rawLength <= 0
           || !Number.isInteger(og.decodedOffset) || !Number.isInteger(og.recordIndex)
@@ -130,7 +133,7 @@ ok('平台/变体文件与目录一致，且 YZJM 容器与逐条原始坐标完
   stat.badBuild.length === 0 && stat.badProvenance.length === 0,
   `badBuild=${stat.badBuild.length} badProvenance=${stat.badProvenance.length}`
     + (stat.badProvenance.length ? ` 样例=${stat.badProvenance[0]}` : ''));
-ok('P1-02：全部变体/记录保持 modelAmbiguous 且零可写',
+ok('P1-02/F-11：全部变体/记录保留显式平台域归属且零可写',
   stat.badOwnership.length === 0 && stat.writable === 0,
   `badOwnership=${stat.badOwnership.length} writable=${stat.writable}`);
 ok('全部记录读写帧可按记录成帧（0 条 LID 位宽越界）', stat.badFrame.length === 0,

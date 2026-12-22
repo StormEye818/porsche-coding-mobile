@@ -168,8 +168,9 @@ for (const row of rows) {
   if (p.sidPairOk !== true) fail(`CODING_V2_SID_PAIR ${row.id} sidPairOk=${p.sidPairOk}`);
   if (p.writeBlockedReason != null) fail(`CODING_V2_STILL_BLOCKED ${row.id}`);
   if (p.provable === 'OUR_DESIGN/derived') fail(`CODING_V2_STILL_DERIVED ${row.id}`);
-  if (p.modelAmbiguous !== true || canWrite(p) !== false) {
-    fail(`CODING_V2_AMBIGUOUS_NOT_BLOCKED ${row.id}`);
+  if (p.ownershipRequired !== true || Object.prototype.hasOwnProperty.call(p, 'modelAmbiguous')
+      || canWrite(p) !== false) {
+    fail(`CODING_V2_OWNERSHIP_NOT_BLOCKED ${row.id}`);
   }
 
   const prefixOffset = row.source?.prefixOffset;
@@ -189,7 +190,8 @@ for (const p of rowsForPlatform('9X1').byId.values()) {
   if (p.readSid !== 0x22 || !Number.isFinite(p.lid) || p.lid > 0xff) continue;
   if (!truthMap.has(keyOf(p))) {
     remainingUnprovable += 1;
-    if (p.modelAmbiguous !== true || canWrite(p) !== false) {
+    if (p.ownershipRequired !== true || Object.prototype.hasOwnProperty.call(p, 'modelAmbiguous')
+        || canWrite(p) !== false) {
       fail(`CODING_V2_UNPROVABLE_WRITABLE ${p.id}`);
     }
   }
@@ -197,7 +199,7 @@ for (const p of rowsForPlatform('9X1').byId.values()) {
 
 // 旧 05-scripts/qa_did_step3.py 以 25 个车型复制目录和 coding-v2.params 正文为基线；
 // P1-02/P1-06 已删除该布局。这里改由本仓内的 7B prefix 字节回读 + 平台索引正文 +
-// modelAmbiguous 写闸独立复核，结果不依赖 01-repo 之外的文件。
+// 平台域/运行时证明写闸独立复核，结果不依赖 01-repo 之外的文件。
 
 if (process.exitCode) {
   console.log('CODING_DID_V2_EVIDENCE_FAIL');

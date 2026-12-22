@@ -400,7 +400,7 @@ if (manifest) {
 //   · www/www-schema.js  = src/schema.js 原样拷贝
 //   · www/feature-catalog.js = src/special-catalog.js，且 `from './schema.js'`
 //     必须被改写为 `from './www-schema.js'`（否则浏览器 404、整模块图挂掉）
-//   · www/value-codec.js / www/value-presentation.js = schema 的直接依赖
+//   · www/value-codec.js / www/value-presentation.js / www/ownership.js = schema 的直接依赖
 // 这些副本与 data/ 是同一类缺陷：改了 src 忘了 sync，装进 app 的就是旧代码。
 // ───────────────────────────────────────────────────────────────────
 console.log('\n[A+] 产物代码副本与 src 源文件的一致性');
@@ -412,9 +412,12 @@ console.log('\n[A+] 产物代码副本与 src 源文件的一致性');
   const wwwValueCodec = path.join(ROOT, 'www', 'value-codec.js');
   const valuePresentationSrc = path.join(ROOT, 'src', 'value-presentation.js');
   const wwwValuePresentation = path.join(ROOT, 'www', 'value-presentation.js');
+  const ownershipSrc = path.join(ROOT, 'src', 'ownership.js');
+  const wwwOwnership = path.join(ROOT, 'www', 'ownership.js');
   const hasAll = [
     WWW_SCHEMA, SRC_CATALOG, WWW_CATALOG, schemaSrc,
     wwwValueCodec, valueCodecSrc, wwwValuePresentation, valuePresentationSrc,
+    wwwOwnership, ownershipSrc,
   ].every((p) => fs.existsSync(p));
   if (!hasAll) {
     check('[A+] 产物代码副本存在（schema / feature-catalog / 纯模块依赖）', false,
@@ -438,7 +441,10 @@ console.log('\n[A+] 产物代码副本与 src 源文件的一致性');
     const presentationSame = sha256File(wwwValuePresentation) === sha256File(valuePresentationSrc);
     check('[A+] www/value-presentation.js 与 src/value-presentation.js 逐字节相等', presentationSame,
       presentationSame ? '一致' : '—— 改了 src/value-presentation.js 未跑 sync');
-    if (!schemaSame || !catalogSame || !codecSame || !presentationSame) {
+    const ownershipSame = sha256File(wwwOwnership) === sha256File(ownershipSrc);
+    check('[A+] www/ownership.js 与 src/ownership.js 逐字节相等', ownershipSame,
+      ownershipSame ? '一致' : '—— 改了 src/ownership.js 未跑 sync');
+    if (!schemaSame || !catalogSame || !codecSame || !presentationSame || !ownershipSame) {
       console.log('    ⚠ 这些与 [A] 一样是「预期红」：跑 node scripts/sync.mjs 后自动转绿。');
     }
   }

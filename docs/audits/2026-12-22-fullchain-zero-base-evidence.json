@@ -65,6 +65,16 @@
    "sha256": "a8b0a1407883b72fedaa2e0be6c818a88f5f7754c089d6d8ab6788f678b21f58",
    "size": 35223
   },
+  "MODEL_BINDINGS": {
+   "path": "01-repo/data/model-bindings.json",
+   "sha256": "435af494b1b5e3f67bbd026f0f37f212e2aa9b5a579fb23b37aa687a6887a991",
+   "size": 73691
+  },
+  "MODEL_RELATIONS": {
+   "path": "01-repo/data/model-variant-relations.json",
+   "sha256": "2344cd4951a2ed50da7faeaa6000260cfc6f3c789596757eaa44112f6bdb6f9b",
+   "size": 13345119
+  },
   "PROGRAMMING": {
    "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
    "sha256": "d8d7404b411de07fbb2129adfb1616fca239fd5311eabc237073d5a2a22550d6",
@@ -250,11 +260,12 @@
    ],
    "severity": "P1",
    "sourceEvidence": [
-    "model_ambiguous_hard_gate",
+    "runtime_variant_proof_gate",
+    "runtime_relation_verify",
     "runtime_dsn_variant_copy"
    ],
-   "status": "partial",
-   "summary": "Static items remain fail-closed; exact runtime DSN identity can release modelAmbiguous only on an in-memory record copy. Full static MENU+JOB+ALLDATA+DSN model relation remains open.",
+   "status": "fixed",
+   "summary": "MENU+SYSP proves model-platform; ALLDATA proves platform-module-variant-record; DSN/JOB provide runtime selectors. Static records use explicit platform-domain ownership and remain fail-closed until the current ECU DSN proof matches the relation graph.",
    "topic": "model-ownership-write-gate"
   },
   {
@@ -1032,18 +1043,33 @@
    "totalCount": 572514,
    "uiNameKeys": 6815
   },
-  "modelAmbiguous": {
-   "allCodingItemsBlocked": true,
-   "writableCodingItems": 0
+  "modelVariantOwnership": {
+   "allCodingItemsRequireOwnership": true,
+   "directStaticModelVariantEdges": 0,
+   "legacyModelAmbiguousItems": 0,
+   "runtimeDsnProofRequired": true
   },
   "models": {
    "diskCodingItems": 818723,
-   "diskCodingItemsModelAmbiguous": 818723,
+   "diskCodingItemsLegacyAmbiguous": 0,
+   "diskCodingItemsOwnershipRequired": 818723,
    "diskIdentityRecords": 66197,
    "diskVariantFiles": 4363,
    "modelCatalogCumulativeItems": 1161028,
    "modelCatalogVariants": 6410,
-   "models": 25
+   "models": 25,
+   "relationDirectStaticModelVariantEdges": 0,
+   "relationDsnLinkedVariants": 3582,
+   "relationJobLinkedVariants": 628,
+   "relationModels": 25,
+   "relationPlatformVerifiedModels": 21,
+   "relationUnresolvedModels": [
+    "911（964/993）",
+    "Carrera GT",
+    "GT2（996）",
+    "GT3（996）"
+   ],
+   "relationVariants": 4363
   },
   "oemSessionStats": {
    "cmdHit": 3350,
@@ -1378,9 +1404,9 @@
    "text": "measured_ok = bool("
   },
   "actuator_platform_loader": {
-   "line": 118,
+   "line": 119,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "async function loadActuatorDocForPlatform(platform) {"
   },
   "actuator_runtime_modules": {
@@ -1390,21 +1416,21 @@
    "text": "row['runtimeModules'] = runtime_modules_for("
   },
   "autosearch_broadcast_first": {
-   "line": 1565,
+   "line": 1578,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));"
   },
   "autosearch_platform_target": {
-   "line": 1583,
+   "line": 1596,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "const target = dmeTargetForPlatform(platform);"
   },
   "binding_n0_observed_static": {
-   "line": 711,
+   "line": 724,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "note('ATSH/ATCRA OK → n=0 跳过探针；ELM 无原生 0x100359 接口，记 observed（未绑定确认）');"
   },
   "binding_probe_observed_only": {
@@ -1426,9 +1452,9 @@
    "text": "const codeBytes = fmt === 1 && entryLen === 3 ? 2 : fmt === 2 && entryLen === 4 ? 3 : 0;"
   },
   "dtc_request_evidence": {
-   "line": 43,
+   "line": 44,
    "path": "src/coder.js",
-   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
    "text": "import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';"
   },
   "dtc_request_table": {
@@ -1450,21 +1476,21 @@
    "text": "export const OEM_SENDABLE_SID = Object.freeze([0x10, 0x1A, 0x21, 0x22, 0x23, 0x2E, 0x3B, 0x3E, 0x27, 0x31, 0x2F, 0x2A, 0x81]);"
   },
   "measure_all_platforms": {
-   "line": 42,
+   "line": 45,
    "path": "tools/build-package-runtime.py",
-   "sha256": "dfd7a65eb4a27f3148d6de002a3f4db153b7fe7b8aca191c1140c1cc2f0f1bea",
+   "sha256": "e94fcacc25dad874a07471395232612f0eaa2823e7436b53cf69a3dd331d15bc",
    "text": "MEASURE_DIR = DATA / \"measure\""
   },
   "measure_compound_expand": {
-   "line": 875,
+   "line": 942,
    "path": "tools/build-package-runtime.py",
-   "sha256": "dfd7a65eb4a27f3148d6de002a3f4db153b7fe7b8aca191c1140c1cc2f0f1bea",
+   "sha256": "e94fcacc25dad874a07471395232612f0eaa2823e7436b53cf69a3dd331d15bc",
    "text": "def expand_dstream_name(dsid: int, depth: int = 0, seen: set[int] | None = None) -> dict:"
   },
   "measure_platform_loader": {
-   "line": 106,
+   "line": 107,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "async function loadMeasureDocForPlatform(platform) {"
   },
   "measure_variant_filter": {
@@ -1473,16 +1499,10 @@
    "sha256": "fe2ea3a0461f64d7414b4927542161e508370ce177c7164ce213338c782989e3",
    "text": "export function filterMeasuresForContext(items, {"
   },
-  "model_ambiguous_hard_gate": {
-   "line": 392,
-   "path": "src/schema.js",
-   "sha256": "c6d25b564e3f5f022bb2736f66825e43223de3bc5ae19647f1d5576a333a5c8b",
-   "text": "if (p.modelAmbiguous === true && p.runtimeVariantVerified !== true) return false;"
-  },
   "programming_disabled_ui": {
-   "line": 5023,
+   "line": 5066,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "actions = `<div class=\"hint\"><b>编程/刷写尚未接入</b><br>"
   },
   "registry_no_unresolved": {
@@ -1498,28 +1518,40 @@
    "text": "const quarantinedByRegistry = Boolean(evidenceId && registryUnresolvedIds.has(evidenceId));"
   },
   "restore_platform_persisted": {
-   "line": 2043,
+   "line": 2044,
    "path": "src/coder.js",
-   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
    "text": "platform: p.platform || null,"
   },
   "restore_uses_write_lid_bytes": {
-   "line": 2185,
+   "line": 2186,
    "path": "src/coder.js",
-   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
    "text": "const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);"
   },
   "routine2_reachable": {
-   "line": 5398,
+   "line": 5441,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "const kind = sessionKindForFrame(raw);"
   },
   "runtime_dsn_variant_copy": {
-   "line": 3886,
+   "line": 3933,
    "path": "src/app.js",
-   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
    "text": "runtimeVariantVerified: true,"
+  },
+  "runtime_relation_verify": {
+   "line": 3903,
+   "path": "src/app.js",
+   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "text": "const checked = verifyRuntimeRelation({"
+  },
+  "runtime_variant_proof_gate": {
+   "line": 391,
+   "path": "src/schema.js",
+   "sha256": "f7d08f4a82dc043a43551a243710fd188cc0f520d6d44306d187dec031ef86c9",
+   "text": "if (runtimeVariantProofError(p)) return false;"
   },
   "seedkey_oracle_exec": {
    "line": 48,
@@ -1534,15 +1566,15 @@
    "text": "const SO_ORACLE_PATH = join(HERE, 'seedkey-so-oracle-vectors.json');"
   },
   "service_full_oem_sequence": {
-   "line": 2658,
+   "line": 2659,
    "path": "src/coder.js",
-   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
    "text": "if (useOemSequence) return this._enterByOemFrames(sess, opts);"
   },
   "service_session_evidence_wins": {
-   "line": 2627,
+   "line": 2628,
    "path": "src/coder.js",
-   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
    "text": "Coder.prototype.sessionForService = function sessionForService(kind) {"
   },
   "special_map_zero": {

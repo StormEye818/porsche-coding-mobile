@@ -170,11 +170,12 @@ const desc = (formula, layout = {}) => ({
       && encodePhysicalValue(1, unsupported).ok === false
       && canWrite({
         writeSid: 0x2e, lid: 1, formulaId: '0x1', codecSupported: false,
-        modelAmbiguous: false, sidPairOk: true,
+        sidPairOk: true,
       }) === false);
 }
 
-// P1-02 — every platform record remains ownership-ambiguous and non-writable.
+// P1-02/F-11 — platform ownership is explicit; runtime variant proof is still
+// required before a generated record can become writable.
 {
   const all = readJson('data/all-model-sysids.json');
   const modelRoot = join(ROOT, 'data/models');
@@ -185,10 +186,14 @@ const desc = (formula, layout = {}) => ({
     for (const file of readdirSync(join(modelRoot, dir)).filter((f) => f.endsWith('.json'))) {
       const j = JSON.parse(readFileSync(join(modelRoot, dir, file), 'utf8'));
       files += 1;
-      if (j.platform !== dir || j.modelAmbiguous !== true || j.modelVerified !== false) badOwnership += 1;
+      if (j.platform !== dir || j.modelOwnership !== 'platform-domain'
+          || j.ownershipRequired !== true
+          || Object.prototype.hasOwnProperty.call(j, 'modelAmbiguous')
+          || j.ownership?.relationKey !== JSON.stringify([dir, j.module, j.variant])) badOwnership += 1;
       for (const it of j.items || []) {
         items += 1;
-        if (it.modelAmbiguous !== true) badOwnership += 1;
+        if (it.ownershipRequired !== true
+            || Object.prototype.hasOwnProperty.call(it, 'modelAmbiguous')) badOwnership += 1;
         if (canWrite(it)) writable += 1;
       }
       for (const rec of j.identityRecords || []) {
@@ -197,13 +202,29 @@ const desc = (formula, layout = {}) => ({
       }
     }
   }
-  ok('P1-02 平台 canonical 目录集合 = 14；4363 变体 / 818723 codingItem + 66197 identityRecord 全不可写',
+  ok('P1-02/F-11 平台 canonical 目录集合 = 14；4363 变体 / 818723 codingItem + 66197 identityRecord 全不可写',
     JSON.stringify(dirs) === JSON.stringify(platforms) && files === 4363
       && items === 818723 && identity === 66197 && badOwnership === 0 && writable === 0,
     `dirs=${dirs.length} files=${files} items=${items} identity=${identity} writable=${writable}`);
-  ok('P1-02 modelAmbiguous 是 canWrite 的独立硬闸',
-    canWrite({ writeSid: 0x2e, lid: 1, codecSupported: true, sidPairOk: true, modelAmbiguous: true }) === false
-      && canWrite({ writeSid: 0x2e, lid: 1, codecSupported: true, sidPairOk: true, modelAmbiguous: false }) === true);
+  const key = JSON.stringify(['9X1', 'Steering_Control_Unit', 'EPS_A2_3']);
+  const runtime = {
+    writeSid: 0x2e, lid: 1, codecSupported: true, sidPairOk: true,
+    platform: '9X1', module: 'Steering_Control_Unit', variant: 'EPS_A2_3',
+    ownershipRequired: true,
+    ownership: {
+      scope: 'platform-domain', platform: '9X1',
+      platformModelStatus: 'verified', variantStatus: 'runtime-required', relationKey: key,
+      relationRef: `data/model-variant-relations.json#${key}`,
+    },
+    runtimeVariantVerified: true,
+    runtimeVariantEvidence: {
+      source: 'dsn-packaged', platform: '9X1', module: 'Steering_Control_Unit',
+      variant: 'EPS_A2_3', recordRef: '0x21FC3', relationKey: key,
+    },
+  };
+  ok('P1-02/F-11 静态记录缺运行时证明拒写，完整 DSN 证明才放行',
+    canWrite({ writeSid: 0x2e, lid: 1, codecSupported: true, sidPairOk: true, ownershipRequired: true }) === false
+      && canWrite(runtime) === true);
 }
 
 // P1-03 — static/default split is physical, not a renamed provenance tag.

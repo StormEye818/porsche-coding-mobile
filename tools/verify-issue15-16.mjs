@@ -34,7 +34,9 @@ const itemNamed = (name) => {
       .map((m) => [String(m.lower) === String(m.upper)
         ? String(m.lower) : `${m.lower}..${m.upper}`, String(m.label)]))
     : null;
-  return { ...p, formulaDef, enum: p.enum || formulaEnum, modelAmbiguous: false };
+  // This gate exercises physical-value parsing; ownership is covered by
+  // verify-model-variant-relations, so keep the fixture at the parse layer.
+  return { ...p, formulaDef, enum: p.enum || formulaEnum, ownershipRequired: false };
 };
 const withBytes = (name, bytes) => {
   const p = itemNamed(name);

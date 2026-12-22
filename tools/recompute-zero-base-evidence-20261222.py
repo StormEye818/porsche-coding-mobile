@@ -151,6 +151,8 @@ def main() -> None:
             "PROGRAMMING": V2458 / "libPORSCHE_PROGRAMMING.so",
             "ENTERSYSPASSWORD": V2458 / "libPORSCHE_ENTERSYSPASSWORD.so",
             "GAG_COMMAND": DECODED / "GAG_COMMAND.GAG.bin",
+            "MODEL_RELATIONS": ROOT / "data" / "model-variant-relations.json",
+            "MODEL_BINDINGS": ROOT / "data" / "model-bindings.json",
         }.items()
     }
 
@@ -253,7 +255,8 @@ def main() -> None:
         "service_session_evidence_wins": source_ref("src/coder.js", "Coder.prototype.sessionForService"),
         "service_full_oem_sequence": source_ref("src/coder.js", "if (useOemSequence) return this._enterByOemFrames(sess, opts);"),
         "routine2_reachable": source_ref("src/app.js", "const kind = sessionKindForFrame(raw);"),
-        "model_ambiguous_hard_gate": source_ref("src/schema.js", "if (p.modelAmbiguous === true && p.runtimeVariantVerified !== true) return false;"),
+        "runtime_variant_proof_gate": source_ref("src/schema.js", "if (runtimeVariantProofError(p)) return false;"),
+        "runtime_relation_verify": source_ref("src/app.js", "verifyRuntimeRelation({"),
         "runtime_dsn_variant_copy": source_ref("src/app.js", "runtimeVariantVerified: true"),
         "autosearch_platform_target": source_ref("src/app.js", "dmeTargetForPlatform(platform)"),
         "autosearch_broadcast_first": source_ref("src/app.js", "const obd = await coder.readVinByObd()"),
@@ -275,13 +278,21 @@ def main() -> None:
     )
     model_catalog_total = sum(model.get("total", 0) for model in catalog.values())
 
-    coding_items = coding_ambiguous = identity_records = 0
+    coding_items = coding_ownership_required = coding_legacy_ambiguous = identity_records = 0
     for path in (ROOT / "data/models").glob("*/*.json"):
         doc = load_json(path)
         items = doc.get("items") or []
         coding_items += len(items)
-        coding_ambiguous += sum(1 for item in items if item.get("modelAmbiguous") is True)
+        coding_ownership_required += sum(
+            1 for item in items if item.get("ownershipRequired") is True
+        )
+        coding_legacy_ambiguous += sum(
+            1 for item in items if item.get("modelAmbiguous") is True
+        )
         identity_records += len(doc.get("identityRecords") or [])
+
+    model_relations = load_json(ROOT / "data/model-variant-relations.json")
+    relation_summary = model_relations.get("summary") or {}
 
     measure_doc = load_json(ROOT / "data/measure.json")
     measures = measure_doc["params"]
@@ -390,8 +401,16 @@ def main() -> None:
                 "modelCatalogCumulativeItems": model_catalog_total,
                 "diskVariantFiles": len(list((ROOT / "data/models").glob("*/*.json"))),
                 "diskCodingItems": coding_items,
-                "diskCodingItemsModelAmbiguous": coding_ambiguous,
+                "diskCodingItemsOwnershipRequired": coding_ownership_required,
+                "diskCodingItemsLegacyAmbiguous": coding_legacy_ambiguous,
                 "diskIdentityRecords": identity_records,
+                "relationModels": relation_summary.get("models"),
+                "relationPlatformVerifiedModels": relation_summary.get("platformVerifiedModels"),
+                "relationUnresolvedModels": relation_summary.get("unresolvedModels"),
+                "relationVariants": relation_summary.get("variants"),
+                "relationDsnLinkedVariants": relation_summary.get("dsnLinkedVariants"),
+                "relationJobLinkedVariants": relation_summary.get("jobLinkedVariants"),
+                "relationDirectStaticModelVariantEdges": relation_summary.get("directStaticModelVariantEdges"),
             },
             "measure": {
                 "totalCount": sum(row["count"] for row in measure_index["platforms"].values()),
@@ -450,9 +469,11 @@ def main() -> None:
             "oemSessionStats": oem_stats,
             "programmingFlashDatasets": len(list(V2458.glob("*_FLASHCMDS.BIN"))),
             "autoSearchDmeSysIds": auto_dme_sysids,
-            "modelAmbiguous": {
-                "allCodingItemsBlocked": coding_items == coding_ambiguous,
-                "writableCodingItems": coding_items - coding_ambiguous,
+            "modelVariantOwnership": {
+                "allCodingItemsRequireOwnership": coding_items == coding_ownership_required,
+                "legacyModelAmbiguousItems": coding_legacy_ambiguous,
+                "directStaticModelVariantEdges": relation_summary.get("directStaticModelVariantEdges"),
+                "runtimeDsnProofRequired": True,
             },
         },
         "findings": [
@@ -515,10 +536,10 @@ def main() -> None:
                 "sourceEvidence": ["service_session_evidence_wins", "service_full_oem_sequence", "routine2_reachable"],
             },
             {
-                "id": "F-11", "severity": "P1", "topic": "model-ownership-write-gate", "status": "partial",
-                "summary": "Static items remain fail-closed; exact runtime DSN identity can release modelAmbiguous only on an in-memory record copy. Full static MENU+JOB+ALLDATA+DSN model relation remains open.",
+                "id": "F-11", "severity": "P1", "topic": "model-ownership-write-gate", "status": "fixed",
+                "summary": "MENU+SYSP proves model-platform; ALLDATA proves platform-module-variant-record; DSN/JOB provide runtime selectors. Static records use explicit platform-domain ownership and remain fail-closed until the current ECU DSN proof matches the relation graph.",
                 "rawEvidence": ["dsn_eps_rule", "dsn_eps_valueset"],
-                "sourceEvidence": ["model_ambiguous_hard_gate", "runtime_dsn_variant_copy"],
+                "sourceEvidence": ["runtime_variant_proof_gate", "runtime_relation_verify", "runtime_dsn_variant_copy"],
             },
             {
                 "id": "F-12", "severity": "P1", "topic": "autosearch-sysid", "status": "fixed",

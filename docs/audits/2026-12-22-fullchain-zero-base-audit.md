@@ -13,7 +13,8 @@
 [ADR 0011](../adr/0011-so-oracle-seedkey-proof.md)、
 [ADR 0012](../adr/0012-evidence-registry-quarantine-gate.md)、
 [ADR 0013](../adr/0013-platform-scoped-diagnostic-ir.md)、
-[ADR 0014](../adr/0014-evidence-driven-service-sessions.md)。
+[ADR 0014](../adr/0014-evidence-driven-service-sessions.md)、
+[ADR 0015](../adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)。
 
 对应 GitHub issue：#8（F-04 seed/key 剩余）、#9（F-05 写证明扩展）、
 #24（F-11 静态车型→变体归属）、#25（F-08 SPECF 控制流）、#26（F-09 CALC 公式 VM）、
@@ -31,7 +32,7 @@
 | F-08 | 未闭合 | 1,595 符号/67 菜单仍 quarantine，不宣称可执行；SPECF 控制流可执行轨迹生成尚未完成。 |
 | F-09 | 未闭合 | 530/789 平台模块身份公式缺口仍在，CALC 表达式 VM 尚未落地。 |
 | F-10 | 已修 | `sysId + operation + 当前地址` 的 SYS_DATA 会话证据优先；普通服务路径执行完整原厂序列；功能序列显式 `10xx` 原样执行，`10 4F` 映射 `routine2`，不再有固定服务会话覆盖证据。 |
-| F-11 | 部分修复 | 静态记录仍 `modelAmbiguous:true` 拒写；精确 DSN 身份命中的运行时副本可带 `runtimeVariantVerified` 通过 `canWrite()`。完整静态 `MENU+JOB+ALLDATA+DSN` 车型→变体关系仍未闭合。 |
+| F-11 | 包内关系闭合 | 25 车型中 21 个平台由 SYSP+MENU 精确证明、4 个保持未决；14 个 ALLDATA 平台的 4,363 变体/818,723 编码/66,197 身份记录建立逐记录坐标关系图；DSN/JOB 选择器分别链接。静态记录使用显式平台域归属而非 `modelAmbiguous:true`，当前 ECU 的 DSN `recordRef` 与关系图完全一致时才在内存副本上放行 `canWrite()`。 |
 | F-12 | 已修 | 自动搜索先发 OBD 广播 VIN，平台确定后才查该平台 DME sysId 与 `comm cat=0x10` CAN 对；无包内地址对的平台不猜 `0x0e01/0x7E0`。 |
 | F-13 | 已修 | `0x81` KWP StartCommunication 加入可发帧集合并校验 `C1`；`0x0101` 实发序列恢复为 `81 → 1A9A`。 |
 | F-14 | 已修 | 14 条 registry unresolved 全部回填包内坐标，`REGISTRY_UNRESOLVED=0`；registry gate 对未决项返回非零，audit 将关联未决行隔离为 `quarantined`。 |
@@ -42,6 +43,7 @@
 - 执行器：ALL_ACTINFO 头部是 14 个平台索引项，但只有 8 个唯一块（E2/G1/cajun/9x1/918s/E1/9x7/9x6）；9X1 旧目录中混入 1 条 `0x31B80107` 指针前缀假条目，已按 `[u16 len][chain\0]` 边界清除，9X1 为 2,505 项。
 - 测量：`data/measure.json` 仍是 9X1 兼容别名（73,344 行）；完整多平台目录位于 `data/measure/<platform>.json` 与 `data/measure/index.json`，总 572,514 行。证据来源包括 `../02-431-original/decoded/*_ALLDATA.BIN` 和各 `DSTREAM_CN.GAG` 记录坐标。
 - seed/key：SO oracle 输入/输出/函数字节签名位于 `tools/seedkey-so-oracle-vectors.json`；`tools/seedkey-provider-manifest.json` 与 `src/seedkey.js` 生成绑定块同步校验。
+- 车型关系：`data/model-variant-relations.json` 记录 25 车型（21 平台可证 / 4 未决）、14 平台、740 模块、4,363 变体、818,723 编码记录与 66,197 身份记录；3,582 个变体由 708 个 DSN 物理记录关联，628 个变体由 5,560 条 JOB ECU/件号记录关联。关系文档同时保存 `MENU.BIN` 节点 SHA/偏移、14 个 ALLDATA 原始/解码 SHA、逐变体文件 SHA、记录坐标覆盖和全部 DSN/JOB 选择器引用。
 
 ## 结论
 
@@ -69,12 +71,12 @@
 |---|---|---|---|
 | 包体解码/成员定位 | YZJM、GGP、GAG、SO | 原始/解码哈希可复算 | 通过 |
 | VIN/年款/平台 | `PorscheReadVehicleVin`、`PorscheGetYearAndModel`、`GetVehicleForVin` | 主链 + OBD 备份；自动搜索初段固定 `0x0e01` | 部分；F-12 |
-| 菜单→模块→sysId | `MENU.BIN`、SYS_DATA、DSN | 平台目录 + sysId 表 | 部分；模型/变体关系未闭合，F-11 |
+| 菜单→模块→sysId | `MENU.BIN`、SYS_DATA、DSN | 车型→平台、平台域目录与运行时 DSN 三段分离 | 包内闭合；其他 ID/公式缺口仍见 F-09 |
 | 地址候选/绑定 | `DriveLinksMode_1001`、`PorscheSendCommandByID` | `221409` 探针后伪造 `uxth=1` | 不通过；F-01 |
 | 进模块/会话 | SYS_DATA comm 序列 + SPECF/PROG | coding/ident 用逐 ECU；其他服务固定 `40/85/03` | 不通过；F-10 |
 | 老代 KWP 初始化 | `81 + 1A` | 过滤掉 `81` | 不通过；F-13 |
 | 身份/DSN/变体 | DSN 记录 + GAG 公式 + JOB | 781 记录已解析；530/789 公式不闭合 | 不通过；F-09 |
-| 编码记录/公式/寻址 | ALLDATA + EXPRESS + CALC | 818,723 条有坐标；仅 53 条公式不支持 | 记录覆盖较全，但全部 `modelAmbiguous`；F-11 |
+| 编码记录/公式/寻址 | ALLDATA + EXPRESS + CALC | 818,723 条有坐标；仅 53 条公式不支持 | 记录/平台关系闭合；运行时变体证明缺一则拒写 |
 | 值编解码/位域 | CALC 各 Get/Formel | 5 种公式 + 标量/文本/BigInt | 核心可用；复合表达式缺口 F-09 |
 | seed/key | `libPORSCHE_ENTERSYSPASSWORD.so` | manifest 有哈希/向量，但向量由 JS selfcheck 提供 | 证明链未闭合；F-04 |
 | 读 | `21/22/1A`，读包装 | 按记录 SID，支持 1/2 字节 LID | 基本通过 |
@@ -256,6 +258,11 @@
 
 ### F-11 所有编码记录被硬编码为 `modelAmbiguous`，精确身份也无法解锁
 
+> 2026-12-22 修复更新：本节保留零基线问题原文。当前实现已删除生成器中的统一
+> `modelAmbiguous:true`，改用 `data/model-variant-relations.json` 的平台域关系与
+> 当前 DSN `recordRef` 运行时证明；见 ADR 0015 和
+> `tools/verify-model-variant-relations.mjs`。
+
 `tools/build-package-runtime.py` 在多个写入分支硬编码 `modelAmbiguous: True`。当前磁盘上 14 个平台、4,363 个变体文件中，818,723/818,723 条 `codingItem` 全部为 `modelAmbiguous:true`；`src/schema.js:390` 在 `canWrite()` 最前面直接拒绝。
 
 这不是缺少车型/变体证据。DSN 中已有可复算的精确身份规则，例如 9X1 Steering_Control_Unit 的物理记录在 `DSN.BIN:0x21FC3`，值集在 `0x22177`，规则 `_EPS_#000005#nein` 指向 `EPS_A2_3`；运行时也能通过该规则得到变体名。即便如此，`data/models/9X1/Steering_Control_Unit__EPS_A2_3.json` 的记录仍带 `modelAmbiguous:true`，`canWrite()` 继续返回 false。
@@ -344,6 +351,9 @@
 
 从 `MENU + JOB + ALLDATA + DSN` 生成 `model -> platform -> module -> variant -> record` 的显式关系，区分静态关系与运行时身份证明；禁止用永久 `modelAmbiguous:true` 替代证明，也禁止删除闸门来“修复”。只有同时满足静态关系、当前身份裁决、地址绑定、写入帧、回读结果时才允许开放单项写发布。
 
+本阶段包内部分已完成（2026-12-22）：关系图、运行时消费者、反例门禁和 ADR 0015
+均已落地；`Coder.writeRelease=false` 不变，真实发布仍需 F-05/#9 与独立写发布评审。
+
 ### Phase 5：重做门禁
 
 - 禁止以 quarantine、`mapped:0`、文件存在、字符串命中等作为 A；
@@ -357,4 +367,5 @@
 - 写入值位宽/范围检查已改为不可关闭的构帧不变量；
 - `7F xx 78` 默认不重发原请求、不补发 `3E00`，只有显式工程开关保留 `OUR_DESIGN` 路径；
 - `sendPending` 和 ISO-TP 分段器具备重组长度/连续帧序号/填充校验；
-- DSN 身份规则解析本身严格消费 781 个物理记录，问题集中在公式引擎覆盖不足和 `modelAmbiguous` 策略，不在 DSN 表解析入口。
+- DSN 身份规则解析本身严格消费 781 个物理记录；公式引擎覆盖不足仍归 #26/F-09，旧的
+  `modelAmbiguous` 策略已在当前工作树改为平台域关系与运行时 DSN 证明（ADR 0015）。
