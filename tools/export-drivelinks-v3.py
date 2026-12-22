@@ -40,53 +40,75 @@ SMALL_DL = ROOT / 'data' / 'drivelinks.json'
 # ────────────────────────────────────────────────────────────────
 # ★ 2026-11-13 T03-f：seed/key 生产链证据字段 modeVerified
 #
-# 语义 = 「记录复合 u32 的低字节（mode）确为**已实现**的 securityModel mode」。
-# 判据不是「mode 非空」、更不是「一律 true」（把 mode 0x00 / 0x1D / >0x77
-# 无 case 的记录标 true 会算出垃圾 key → NRC 0x35 → 重试吃满 0x36 锁死）。
-# 真实判据由 **node 实跑 src/seedkey-resolver.js 的 resolveKey** 得出：
-#   resolveKey(mode, 0x12345678) 不抛错 且 needsKey===true 且 outlen>0。
-# 未验证的记录 modeVerified=false，app.js 的 mode 闸门不放行，
-# 仍回落名字分发（ASAP1A 变体符号），保持只读安全。
+# 语义 = 「记录复合 u32 的低字节（mode/state）确能铸造出包内 SO 绑定的 provider」。
+# 必须同时满足 JS resolveKey 可算、SO oracle 向量一致、manifest 字节签名绑定通过。
+# mode 0x1D 还要求当前 ECU 的 DRIVELINKS rec+4 state 唯一且非缺失；否则保持 false。
 # ────────────────────────────────────────────────────────────────
 MODE_VERIFY_JS = (
-    "import { resolveKey } from './src/seedkey-resolver.js';"
-    "const modes = JSON.parse(process.argv[1]);"
-    "const ok = [];"
-    "for (const m of modes) {"
-    "  try { const r = resolveKey(m, 0x12345678, { ecuId: null });"
-    "        if (r.needsKey === true && (r.outlen | 0) > 0) ok.push(m); }"
-    "  catch (e) { /* 未实现 / 需运行时 state → 不标 true */ }"
-    "}"
-    "process.stdout.write(JSON.stringify(ok));"
+    "import { makeResolverProvider } from './src/seedkey-resolver.js';"
+    "import { seedKeyProviderVerified } from './src/seedkey.js';"
+    "const combos = JSON.parse(process.argv[1]);"
+    "const out = combos.map(({mode, state}) => {"
+    "  const ctx = {};"
+    "  if (mode === 0x1d) {"
+    "    if (!Number.isInteger(state) || state < 0 || state > 0xffffffff) return false;"
+    "    ctx.state = state >>> 0;"
+    "  }"
+    "  try { return seedKeyProviderVerified(makeResolverProvider(mode, ctx)); }"
+    "  catch (e) { return false; }"
+    "});"
+    "process.stdout.write(JSON.stringify(out));"
 )
 
 
-def implemented_modes(modes):
-    """实跑 resolveKey 得到已实现的 securityModel mode 集合（无硬编码名单）。"""
+def verified_provider_combos(combos):
+    """实跑运行时 provider 工厂，返回每个 (mode, state) 是否有 SO 向量绑定。"""
     proc = subprocess.run(
-        ['node', '--input-type=module', '-e', MODE_VERIFY_JS, json.dumps(sorted(modes))],
+        ['node', '--input-type=module', '-e', MODE_VERIFY_JS, json.dumps(combos)],
         cwd=str(ROOT), capture_output=True, text=True, check=True,
     )
-    return set(json.loads(proc.stdout.strip() or '[]'))
+    return [bool(x) for x in json.loads(proc.stdout.strip() or '[]')]
 
 
 def annotate_mode_verified(doc):
     """就地把 modeVerified 写进 drivelinks.json 文档的每条记录（仅该字段）。"""
     rows = [r for arr in doc.get('ecu', {}).values() for r in arr]
-    modes = {r['mode'] for r in rows if r.get('mode') is not None}
-    verified = implemented_modes(modes)
+    modes = sorted({
+        int(r['mode']) for r in rows
+        if isinstance(r.get('mode'), int) and r['mode'] != 0x1d
+    })
+    states = sorted({
+        int(r['state']) for r in rows
+        if r.get('mode') == 0x1d and isinstance(r.get('state'), int)
+        and 0 <= r['state'] <= 0xffffffff
+    })
+    combos = [{'mode': m} for m in modes] + [{'mode': 0x1d, 'state': s} for s in states]
+    verdicts = verified_provider_combos(combos)
+    verified_modes = {m for m, ok in zip(modes, verdicts[:len(modes)]) if ok}
+    verified_states = {s for s, ok in zip(states, verdicts[len(modes):]) if ok}
     true_count = 0
-    for r in rows:
-        is_verified = r.get('mode') is not None and r['mode'] in verified
-        r['modeVerified'] = bool(is_verified)
-        if is_verified:
-            true_count += 1
+    for arr in doc.get('ecu', {}).values():
+        rows1d = [r for r in arr if r.get('mode') == 0x1d]
+        rows1d_states = [r.get('state') for r in rows1d]
+        state_ok = bool(rows1d) and all(
+            isinstance(v, int) and 0 <= v <= 0xffffffff for v in rows1d_states
+        ) and len(set(rows1d_states)) == 1
+        state_val = (int(rows1d_states[0]) & 0xffffffff) if state_ok else None
+        for r in arr:
+            if r.get('mode') == 0x1d:
+                is_verified = state_ok and state_val in verified_states
+            else:
+                is_verified = r.get('mode') in verified_modes
+            r['modeVerified'] = bool(is_verified)
+            if is_verified:
+                true_count += 1
     doc.setdefault('stats', {})['modeVerified'] = {
         'true': true_count,
         'false': len(rows) - true_count,
-        'implementedModes': sorted(verified),
-        'policy': 'resolveKey(mode, 0x12345678) 实跑不抛错且 needsKey=true 且 outlen>0',
-        'source': 'src/seedkey-resolver.js resolveKey + PORSCHE_DRIVELINKS 记录复合低字节',
+        'verifiedModes': sorted(verified_modes),
+        'verifiedMode1DStates': sorted(verified_states),
+        'policy': 'resolveKey(mode,seed,{state}) + SO oracle vectors + seedKeyProviderVerified(makeResolverProvider(...))；0x1D 需每 ECU 唯一 DRIVELINKS rec+4 state',
+        'source': 'src/seedkey-resolver.js + src/seedkey.js + tools/seedkey-provider-manifest.json + PORSCHE_DRIVELINKS 记录复合低字节/state',
         'repro': 'python3 tools/export-drivelinks-v3.py --annotate-mode-verified',
     }
     return true_count, len(rows)

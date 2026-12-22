@@ -5,14 +5,14 @@
 > 与机读证据。当前仍**不能开放真车写入**，`Coder.writeRelease=false` 保持关闭。
 > 已落地：地址探针不再伪造原生绑定（真实写入在缺 `0x100359` 回执时拒写）；9X7 恢复 LID；
 > 执行器默认状态禁用并覆盖 ALL_ACTINFO 8 个唯一平台块、按当前平台/模块/变体投影；
-> 163 个 seed/key provider 的 880 条向量由包内 SO 在 Unicorn 中重放；DTC format 1/2 解码与
+> 204 个 seed/key provider 的 1208 条向量由包内 SO 在 Unicorn 中重放（覆盖全部 DRIVELINKS 使用 mode 与 3 个 0x1D state；修正 0x2C/0x36 公式）；DTC format 1/2 解码与
 > GAG/SYS_DATA 请求证据；测量 14 平台/572,514 行与 compound 子项展开；逐 ECU 服务会话、
 > 老代 KWP `81`、平台化自动搜索；registry 未决项 14→0 且门禁对未决 fail-closed。
 > F-11 已按包内真实结构拆成“车型→平台 / 平台→模块→变体→记录 / 当前 ECU
 > DSN 运行时变体”三段并落地关系图；静态记录仍不可写，只有当前 DSN `recordRef`
 > 与关系图完全闭合的内存副本才通过写资格。F-09 已把 107 个 DSN 引用公式全部接入
 > 受限 CALC/SYSP VM（789/789 平台模块条目、`0x7F/0x8F/0xFF01` 分派和 SO 回放向量）；
-> 仍未闭合：F-04 seed/key 剩余项（#8）；F-05 写证明仍仅四个固定烟测场景（#9）；F-08 特殊功能 0 executable（#25）；F-15 编程/刷写状态机（#27）。
+> 仍未闭合：F-05 写证明仍仅四个固定烟测场景（#9）；F-08 特殊功能 0 executable（#25）；F-15 编程/刷写状态机（#27）。
 > 详见审计报告顶部状态表。
 > 本轮架构决策记录：[ADR 0010](./adr/0010-native-binding-write-eligibility.md)
 > 原生绑定写入资格、[ADR 0011](./adr/0011-so-oracle-seedkey-proof.md) SO seed/key 重放、
@@ -213,10 +213,16 @@
 - 新回归入口 `node tools/verify-p1-p2-reset-fixes.mjs` 已接入 `npm test`，覆盖上述
   P1/P2 数据、包内字节复算与消费者行为。
 
+已闭合：
+
+- **P0-02 seed/key 证明链（#8）**：204 个 provider / 1208 条向量由包内 SO 的 Unicorn 重放生成；
+  DRIVELINKS 使用的 57 个 mode 和 3 个 mode 0x1D rec+4 state 全部绑定，修正
+  `mode:0x2C/0x36` 的 JS 公式（`XOR_CONST_POST`）；`data/drivelinks.json` 为
+  966/1070 条 `modeVerified=true`（104 条 mode 0x00 无 case）；遗留 2 字节
+  `algo:A/9x7GW` / `algo:B/9x7GW` 与未证宽度继续 fail-closed。
+
 仍未闭合：
 
-- **P0-02 剩余证据绑定**：163 个 provider 的 880 条向量已由包内 SO 的 Unicorn 重放生成；
-  未证明的 seed 宽度、2 字节入口、mode 0x1D 与未列出的 provider 继续 fail-closed。
 - **P0-04 剩余包内期望帧绑定**：期望帧已从 GAG/SO 原始字节生成并加 SHA-256 摘要校验，
   但仅覆盖四个固定烟测场景/单 LID，不能作为全量写发布授权；F-05 保持 open。
 
@@ -227,7 +233,7 @@
 - 平台归属只证明车型→平台；平台内具体变体必须由当前 ECU 的 DSN 证明选择。
   4 个平台未决车型及任何缺失/冲突关系继续失败关闭，不能据此开放写入。
 
-在 P0-02/#8 与 P0-04/#9 关闭前，真实车辆传输层继续保持写入 fail-closed。
+在 P0-04/#9 关闭前，真实车辆传输层继续保持写入 fail-closed。
 
 ## 1. 当前产品问题
 
@@ -236,9 +242,9 @@
 
 | ID | 问题 | 当前状态 | 验收边界 |
 |---|---|---|---|
-| #8 | F-04：seed/key provider 剩余 `mode:0x1D`、未证 provider/宽度与独立 QA | P0；OPEN。163 providers / 880 条 SO 重放向量已落地，其余保持 fail-closed | 逐 ECU state 绑定；明确或补齐 `algo:A/9x7GW`、`algo:B` 与未证 seed 宽度；独立 QA/干净 clone 终验；不得据此打开 `writeRelease` |
+| #8 | F-04：seed/key provider 剩余 `mode:0x1D`、未证 provider/宽度与独立 QA | P0；2026-12-22 修复并关闭：204 providers / 1208 条 SO 重放向量；57 个 DRIVELINKS 使用 mode + 3 个 0x1D state 全部绑定；修正 `mode:0x2C/0x36`；966/1070 modeVerified | 缺 state/冲突/未知 state 保持 fail-closed；遗留 `algo:A/9x7GW`、`algo:B/9x7GW` 与未证宽度不得绕过；独立 QA/干净 clone 终验通过 |
 | #9 | F-05：写流运行证明从固定烟测扩展到记录级覆盖 | P0；OPEN。期望帧摘要已绑定，但仍只有 4 个固定烟测场景/27 帧 | 覆盖 KWP/UDS、3B/2E、1/2 字节 LID、9X7 特殊 LID、长短数据、恢复/批量事务；独立 `.so` 字节副本反例；干净环境终验 |
-| #17 | 真实车辆编码写入保持 fail-closed：#8/#9 未闭合、F-15 编程链与发布闸跟踪 | P2；2026-12-22 更新。已移除已关闭的 #24/#26 旧口径，当前仅跟踪 #8/#9 发布阻塞、#25/#27 写类边界与 #6 待实车项 | 真实传输层 `Coder.writeRelease=false`；#24/#26 已闭合且不得回归；关闭 #8/#9 并完成独立写发布评审前不得变更发布闸 |
+| #17 | 真实车辆编码写入保持 fail-closed：#9 未闭合、F-15 编程链与发布闸跟踪 | P2；2026-12-22 更新。已移除已关闭的 #8/#24/#26 旧口径，当前跟踪 #9 发布阻塞、#25/#27 写类边界与 #6 待实车项 | 真实传输层 `Coder.writeRelease=false`；#8/#24/#26 已闭合且不得回归；关闭 #9 并完成独立写发布评审前不得变更发布闸 |
 | #24 | F-11：闭合静态车型→变体归属与 `modelAmbiguous` 写资格闸 | P1；2026-12-22 修复：关系图与运行时严格证明落地，包内/离线及 981 Cayman 实车只读复核通过；`writeRelease=false` 保持关闭 | 25 车型/14 平台/740 模块/4,363 变体/818,723 编码/66,197 身份全量坐标闭合；3,582 DSN + 628 JOB 变体选择器；4 个无平台车型与任何关系/DSN 冲突继续 fail-closed |
 | #25 | F-08：特殊功能 SPECF 控制流与模板闭合（1,595 符号 / 67 菜单） | P1；2026-12-22 新开（完整链路缺口） | 函数 VA/字节范围/分支/模板/参数来源逐项闭合；未证明项继续隔离；不得用关键词或裸 `31` 猜命令 |
 | #27 | F-15：编程/刷写状态机与 11 份 `*_FLASHCMDS.BIN` 数据链（`libPORSCHE_PROGRAMMING.so`） | P1；2026-12-22 新开。P0 止损（编程页隐藏入口 + `Coder.writeRelease=false`）已落地并由 #17 跟踪，核心状态机未实现 | 解析 `FLASHFILEINFO/DATABLOCK/SEGMENT/SECURITY`，绑定 5 个 SO 导出入口与原始字节坐标；正例/边界/负变异向量；未闭合前不得以通用 `3B/2E` 冒充刷写，不做真实刷写验收 |

@@ -64,7 +64,7 @@ import {
 // 地址探测指令（已逆，见 ECU-ADDRESSING-20261019.md §8）
 // sel=blockKey → 探测命令，用响应 flags 消歧候选地址
 // ★ 2026-11-05 终审②：PROBE_CMD_BY_ECU/DEFAULT_PROBE_CMD 随手工猜测桥退役（探测族报文走 blockKey 映射）。
-import { makeResolverProvider, makeBoundVariantProvider, makeBoundNonAsapProvider, SeedKeyUnresolvedError, resolveKeyByName, resolveKey } from './seedkey-resolver.js';
+import { makeResolverProvider, makeBoundVariantProvider, makeBoundNonAsapProvider, SeedKeyUnresolvedError, resolveKeyByName, resolveKey, resolveRuntimeState } from './seedkey-resolver.js';
 import { nonAsapForName, nonAsapForModule, platformForModel } from './seedkey-nonasap.js';
 import { variantForName, NAME_TO_VARIANT } from './seedkey-name-map.js';
 
@@ -3520,34 +3520,55 @@ async function enterSystem(sys) {
     // ⚠️ 2026-11-10 B2：drivelinks 的 mode 字段实测是**块头/字符串字节**（0x2A/0x26/0x22…
     //   全是 ASCII），不是 securityModel mode；而 resolveKey 对任意字节都会命中某个算法
     //   （0x2A→ADD、0x26→NOT_MULADD…）→ 会算出**错 key** 并发送（NRC 0x35，重试可能吃 0x36）。
-    //   因此只有显式标注 modeVerified 的条目才走 mode 路径，其余回落名字分发。
-    if (mode != null && hit && hit[0] && hit[0].modeVerified === true) {
+    //   因此只有显式标注 modeVerified 且 provider 可铸造的条目才走 mode 路径；
+    //   mode 0x1D 缺 state / 冲突 / 未知 state 时保持只读，禁止回落名字分发；
+    //   其他 modeVerified=false 条目继续回落名字分发。
+    let modeCtx = { ecuId: null, name: sys.label };
+    let modeStateError = '';
+    if (mode === 0x1d && hit && hit.length) {
+      const stateInfo = resolveRuntimeState(hit);
+      if (stateInfo.ok) {
+        modeCtx.state = stateInfo.state;
+      } else if (stateInfo.reason === 'state-conflict') {
+        modeStateError = `state 冲突：${stateInfo.states.map((x) => '0x' + x.toString(16)).join('/')}`;
+      } else {
+        modeStateError = '缺少 DRIVELINKS rec+4 state';
+      }
+    }
+    let skipNameFallback = false;
+    if (mode != null && hit && hit[0] && hit[0].modeVerified === true && !modeStateError) {
       // 预检：mode 的算法在不在（不真算）。没解出来的 mode 立刻降级成「只读」，
       // 别等到用户按写入才报错（日志里也不该显示成 ok）。
       let modeOk = true, modeWhy = '';
-      try { resolveKey(mode, 0x12345678, { ecuId: null }); } catch (e) { modeOk = false; modeWhy = e.message; }
+      try { resolveKey(mode, 0x12345678, modeCtx); } catch (e) { modeOk = false; modeWhy = e.message; }
       if (modeOk) {
-        coder.seedKeyProvider = makeResolverProvider(mode, { ecuId: null, name: sys.label });
+        coder.seedKeyProvider = makeResolverProvider(mode, modeCtx);
         // PE-32：104 条「原厂无 case」= outLen=0 → 不发 key 继续写；显式打标记，
         // 与测试注入的 needsKey:false（非零 seed 时仍拒写）分开，避免两种口径混写。
         if (coder.seedKeyProvider && coder.seedKeyProvider.needsKey === false) {
           coder.seedKeyProvider.oemNoCase = true;
         }
         if (coder.seedKeyProvider && Number(coder.seedKeyProvider.mode) === 0x1d) {
-          log('  seed/key mode 0x1D 依赖会话运行时态（TOKEN+0x408838）：仅名字分发可算，'
-            + '否则 fail-closed 不猜 key', 'warn');
+          const bound = seedKeyProviderVerified(coder.seedKeyProvider);
+          log(`  seed/key mode 0x1D 已绑定 DRIVELINKS state 0x${(modeCtx.state >>> 0).toString(16)}`
+            + (bound ? '（SO provider 已验证）' : '（provider 未验证，保持只读）'), bound ? 'ok' : 'warn');
         }
         log(`  seed/key：原厂mode 0x${mode.toString(16).padStart(2, '0')}` +
             (fam != null ? ` · 模板族 0x${fam.toString(16).padStart(2, '0')}` : '') +
             (lid != null ? ` · 会话 0x${lid.toString(16).padStart(4, '0')}` : '') + '（照抄 securityModel）', 'ok');
       } else {
-        // ★ 2026-11-05 对齐 参考诊断仪：mode 分支算不出（如 0x1d 运行时态）**不锁只读** ——
-        //   回落名字分发（dlsym 同款：ECU 标识串 → ASAP1A 变体符号）。参考诊断仪 对这类模块
-        //   就是按名字动态取算法的（`ASAP1A_CCP_ComputeKeyFromSeed_<ECU>` 符号族实证）。
+        // ★ 非 0x1D mode 计算异常时保留旧名字分发（dlsym 同款：ECU 标识串 → ASAP1A
+        //   变体符号）；mode 0x1D 由下方强制 fail-closed，禁止回落。
         log(`  ⚠ mode 0x${mode.toString(16)} 无内联算法（${modeWhy}）—— 回落名字分发`, 'warn');
       }
     }
-    if (!coder.seedKeyProvider) {
+    if (mode === 0x1d && !coder.seedKeyProvider) {
+      // mode 0x1D 的算法依赖当前 ECU 的 DRIVELINKS rec+4 state；缺失、冲突或
+      // provider 未验证时不得回落名字分发，保持彻底只读。
+      skipNameFallback = true;
+      log(`  ⚠ seed/key mode 0x1D ${modeStateError || 'provider 未验证'} —— 不回落名字分发，保持只读`, 'warn');
+    }
+    if (!coder.seedKeyProvider && !skipNameFallback) {
       // ⚠️ 优先走 原厂的 `nameTable` 名字表（138 条，权威），
       //    这是「和 参考诊断仪 对齐」的正解；查不到才退回旧的 pickVariant 别名表。
       const cands = [sys.label, ...(sys.modules || [])];

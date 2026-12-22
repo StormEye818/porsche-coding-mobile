@@ -24,8 +24,8 @@ import {
   evaluateWriteAlignmentChecks, setRuntimeWriteProof, clearRuntimeWriteProof,
 } from '../src/write-alignment.js';
 import { verifyWriteBehaviorRuntime } from '../src/write-runtime-proof.js';
-import { resolveKey } from '../src/seedkey-resolver.js';
-import { mintBoundProvider } from '../src/seedkey.js';
+import { makeResolverProvider, resolveKey } from '../src/seedkey-resolver.js';
+import { mintBoundProvider, seedKeyProviderVerified } from '../src/seedkey.js';
 import {
   buildManifest, verifyManifestByteSources, verifyEmbedded,
   expectedFramesOf, framesBindingsReport, GAG_PATH, SO_PATH,
@@ -265,8 +265,8 @@ console.log('\n[6] 写前编排分派键复核（记录级，非 ECU 级）');
 
 // ── ⑦ seed/key 边界 ────────────────────────────────────────────
 // 复核结论：参考诊断仪的 seed 族/mode 由 drivelinks 记录驱动；「原厂无 case」不等于不发 key，
-// 而是「取 seed；全零放行；非零拒写」，由 ECU 应答裁决。mode 0x1D 是运行时 TOKEN 态，
-// 这 4 条 + mode 缺失 2 条共 6 条保持拒写，不因闸门打开而放行。
+// 而是「取 seed；全零放行；非零拒写」，由 ECU 应答裁决。mode 0x1D 已按 DRIVELINKS state
+// 绑定 SO provider；mode 0x00 无 case 继续按拒写处理。
 console.log('\n[7] seed/key 边界（不猜 key、不试错）');
 {
   const noCase = () => ({
@@ -322,11 +322,8 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
     !/无 case 的 seed 模式不发 key/.test(readFileSync(
       new URL('../src/write-alignment.js', import.meta.url), 'utf8')));
 
-  // ★ 2026-11-13 T03-f：seed/key 生产链已接通（推翻旧「全表无 modeVerified 字段」结论）。
-  //   生成器 python3 tools/export-drivelinks-v3.py --annotate-mode-verified 按
-  //   「resolveKey(mode, 0x12345678) 实跑不抛错且 needsKey=true 且 outlen>0」逐记录
-  //   标注；未验证记录（mode 0x00 无 case 0 / 0x1D 需运行时 state / >0x77 无 case）
-  //   一律 false，继续回落名字分发，绝不一律 true（否则算错 key → NRC 0x35→0x36 锁死）。
+  // seed/key 生产链：modeVerified=true 必须能铸造出 SO 绑定并通过向量复算的 provider；
+  // mode 0x1D 必须携带当前 ECU 唯一的 DRIVELINKS rec+4 state。mode 0x00 无 case 保持 false。
   const dl = readJson('../data/drivelinks.json');
   const dlRows = Object.values(dl.ecu).flatMap((arr) => arr);
   const verifiedRows = dlRows.filter((r) => r.modeVerified === true);
@@ -334,17 +331,18 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
   ok('SEEDKEY_PRODUCTION_REACHABLE：modeVerified=true 记录真实存在且生产闸门可达',
     verifiedRows.length > 0 && /hit\[0\]\.modeVerified === true/.test(app),
     `true=${verifiedRows.length}/${dlRows.length} 条`);
-  ok('SEEDKEY_PRODUCTION_REACHABLE：每条 true 记录都实跑 resolveKey 可算 key',
+  ok('SEEDKEY_PRODUCTION_REACHABLE：每条 true 记录都能铸造 SO 验证 provider',
     verifiedRows.every((r) => {
       try {
-        const k = resolveKey(r.mode, 0x12345678, { ecuId: null });
-        return k.needsKey === true && (k.outlen | 0) > 0;
+        const ctx = r.mode === 0x1d ? { state: r.state } : { ecuId: null };
+        const p = makeResolverProvider(r.mode, ctx);
+        return seedKeyProviderVerified(p) === true;
       } catch { return false; }
     }), `实跑 ${verifiedRows.length} 条`);
   ok('SEEDKEY_PRODUCTION_REACHABLE：绝不一律 true，未验证记录仍回落名字分发',
     rejectedRows.length > 0 && rejectedRows.length < dlRows.length
     && rejectedRows.every((r) => r.modeVerified === false),
-    `false=${rejectedRows.length} 条（mode 0x00 / 0x1D / >0x77 无 case）`);
+    `false=${rejectedRows.length} 条（mode 0x00 无 case）`);
   ok('SEEDKEY_PRODUCTION_REACHABLE：生成器产出（stats.policy 可复跑）',
     /resolveKey/.test(dl.stats?.modeVerified?.policy || '')
     && /annotate-mode-verified/.test(dl.stats?.modeVerified?.repro || ''),

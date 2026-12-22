@@ -172,11 +172,10 @@ export function resolveKey(mode, seed, ctx = {}) {
   //      - 当成「key=0」→ 发出 `27 0A 00000000` → NRC 0x35 → 重试吃满 → **0x36 锁死**
   //      - 当成「无需解锁」→ ECU 回全零 seed 时直接放行；回非零 seed 时**拒写**
   //    所以这里必须带 `needsKey: false`，让调用方（securityAccessEx）能区分。
-  //    ★ 2026-11-12 复核修正（2026-11-24 订正理由，结论不变）：原厂无 case 的是 104 条 mode 0x00，
-  //      这 104 条均未标 modeVerified=true；实跑 data/drivelinks.json 为 962/1070 条 modeVerified=true。
-  //      另有 6 条（mode 0x1D ×4 + mode 缺失 ×2）明确拒写。makeResolverProvider 的生产调用点被
-  //      modeVerified===true 闸门挡住，因此 needsKey:false 生产路径不可达。
-  //      （旧注释「全表 0 条 modeVerified」是小样本口径，已作废。）
+  //    ★ 2026-12-22 #8 收口：104 条 mode 0x00 无 case 仍为 modeVerified=false；
+  //      data/drivelinks.json 为 966/1070 条 modeVerified=true，4 条 mode 0x1D 已按
+  //      DRIVELINKS rec+4 per-ECU state 绑定 SO provider。缺 state/冲突/未知 state 时
+  //      makeResolverProvider 返回未绑定对象，写入仍被 fail-closed 闸门拒绝。
   if (mode > 0x77) {
     return { key: 0, algo: 'NO_ALGO(无 case)', mode, outlen: 0, needsKey: false };
   }
@@ -225,26 +224,52 @@ export function canResolveMode(mode) {
 export { pswCalc, INLINE_MODES, PENDING_MODES };
 
 /**
+ * 收敛当前 ECU 的 mode 0x1D 运行时 state。
+ *
+ * DRIVELINKS 的 rec+4 state 是 securityModel 0x1D 的加数；同一 ECU 的 0x1D
+ * 行缺失 state 或给出多个不同值时无法证明该选哪一个，必须 fail-closed。
+ * 非 0x1D 行不参与此检查。
+ */
+export function resolveRuntimeState(rows = []) {
+  const rows1d = (Array.isArray(rows) ? rows : []).filter((r) => Number(r?.mode) === 0x1d);
+  if (!rows1d.length) return { ok: false, reason: 'mode-absent', state: null, states: [] };
+  const values = rows1d.map((r) => r?.state);
+  if (values.some((v) => !Number.isInteger(v) || v < 0 || v > 0xffffffff)) {
+    return { ok: false, reason: 'state-missing', state: null, states: [] };
+  }
+  const unique = [...new Set(values.map((v) => v >>> 0))];
+  if (unique.length !== 1) {
+    return { ok: false, reason: 'state-conflict', state: null, states: unique };
+  }
+  return { ok: true, reason: null, state: unique[0], states: unique };
+}
+
+/**
  * 造一个 `coder.seedKeyProvider` 插槽值，走 原厂 的 mode 表。
  *
  * ★ 2026-12 P0-02：不再写死 `verified:true`。先尝试经
  *   `mintBoundProvider('mode:0x…')` 用 SO 字节签名 + 落盘向量绑定；
- *   没有绑定（如 0x1D 运行时态）或向量复算不一致就返回未绑定对象，
+ *   没有绑定（如 0x1D 缺 state）或向量复算不一致就返回未绑定对象，
  *   `seedKeyProviderVerified()` 会拒绝它进入安全访问（fail closed）。
  *
  * @param {number} mode   DRIVELINKS 的 mode
  * @param {object} [ctx]  { ecuId, name }
  */
 export function makeResolverProvider(mode, ctx = {}) {
+  const modeNum = mode >>> 0;
+  const runtimeState = modeNum === 0x1D;
+  const state = Number.isInteger(ctx.state) && ctx.state >= 0 && ctx.state <= 0xffffffff
+    ? (ctx.state >>> 0) : null;
+  const providerCtx = runtimeState && state != null ? { ...ctx, state } : ctx;
   // 先探一次，把「该 mode 到底要不要发 key」定下来（seed=0 是合法输入，纯函数无副作用）
   let needsKey = true;
   try {
-    needsKey = (resolveKey(mode, 0, ctx).outlen | 0) !== 0;
+    needsKey = (resolveKey(modeNum, 0, providerCtx).outlen | 0) !== 0;
   } catch (e) {
     // 算不出来 → 保守按「要 key」，让 securityAccessEx 走拒写分支
     needsKey = true;
   }
-  const name = `原厂-mode-0x${(mode >>> 0).toString(16).padStart(2, '0')}` +
+  const name = `原厂-mode-0x${modeNum.toString(16).padStart(2, '0')}` +
                (ctx.name ? `(${ctx.name})` : '');
   const calc = (seedBytes, _level) => {
     const b = Array.from(seedBytes);
@@ -257,7 +282,7 @@ export function makeResolverProvider(mode, ctx = {}) {
     } else {
       throw new Error(`seed 长度 ${b.length} ≠ 2/4，拒绝计算（绝不静默截断）`);
     }
-    const r = resolveKey(mode, s, ctx);
+    const r = resolveKey(modeNum, s, providerCtx);
     const n = r.outlen | 0;
     // ⚠️ outlen=0（原厂 无 case）时返回空数组，由 securityAccessEx 拦住，
     //    绝不把 `00 00 00 00` 当真 key 发出去（NRC 0x35 → 0x36 锁死）。
@@ -269,14 +294,20 @@ export function makeResolverProvider(mode, ctx = {}) {
   const unbound = {
     name,
     verified: false,
-    mode,
+    mode: modeNum,
+    ...(runtimeState ? { state } : {}),
     seedWidths: [2, 4],
     // ⚠️ false = 原厂 stdSeedKey 里这个 mode 没有 case，不需要发 key。
     needsKey,
     calc,
   };
   if (!needsKey) return unbound;
-  const id = `mode:0x${(mode >>> 0).toString(16)}`;
+  // 0x1D 的 state 是 DRIVELINKS rec+4 的运行态；provider 绑定按 state 独立建键，
+  // 缺失/冲突/未知 state 不会命中 manifest，由 mintBoundProvider 拒绝。
+  const id = runtimeState
+    ? (state != null ? `mode:0x1d:state:0x${state.toString(16)}` : null)
+    : `mode:0x${modeNum.toString(16)}`;
+  if (!id) return unbound;
   try {
     return mintBoundProvider(id, calc, { name, needsKey });
   } catch (e) {

@@ -95,6 +95,10 @@ tools/disasm-*
 tools/*[o]racle*
 tools/lib-[o]racle*
 tools/lib_[o]racle*
+# 这两组是 F-04/#8 审计证据的可复跑生成链，必须随仓库交付，不按本地分析工具忽略。
+!tools/seedkey-so-oracle.py
+!tools/seedkey-so-oracle-vectors.json
+!tools/lib_oracle.py
 tools/reverse-*
 tools/extract-*
 tools/native-*
@@ -104,6 +108,7 @@ tools/gen-rc*
 tools/gen-seedkey*
 tools/sa2-*
 tools/asap1a-*
+!tools/asap1a-call.py
 tools/probe-address.py
 tools/resolve-ecu-address.py
 tools/x[0-9][0-9][0-9]-address-port.py

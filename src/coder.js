@@ -214,12 +214,12 @@ export function sessionAlternateFor(sysId, current) {
 /**
  * PE-31/PE-32：seed/key 选择链的 E0 分类。
  *  - `oemNoCase`         : 104 条「原厂 switch 无 case」→ outLen=0，不发 key 继续写流程；
- *  - `mode0x1d`          : 依赖会话全局态，名字分发可算则算，否则 fail-closed（绝不猜 key）；
+ *  - `mode0x1d`          : 由 DRIVELINKS rec+4 state 绑定 SO provider；未绑定或空 key 一律 fail-closed（绝不猜 key）；
  *  - `needsKey:false` 但无 oemNoCase 标记：非零 seed 属证据冲突 → 拒写。
  */
 export const SEEDKEY_CHAIN_POLICY = Object.freeze({
   noCase: 'outLen=0 → skip key → continue write',
-  mode0x1d: 'name-dispatch-or-fail-closed（不猜 key）',
+  mode0x1d: 'drivelinks-state-bound-so-provider-or-fail-closed（不猜 key）',
   retryOn27: false,
   evidence: 'PE-30/PE-31/PE-32',
 });
@@ -229,7 +229,7 @@ export function isOemNoCaseProvider(provider) {
   return !!(provider && provider.needsKey === false && provider.oemNoCase === true);
 }
 
-/** mode 0x1D 是否只有名字分发兜底；无名字算法则 fail-closed。 */
+/** mode 0x1D 是否走 DRIVELINKS state 绑定分支；未绑定或空 key 时 fail-closed。 */
 export function isRuntimeStateMode(mode) {
   return (Number(mode) & 0xff) === 0x1d;
 }
@@ -2510,8 +2510,8 @@ async function securityAccessEx({ level = 0x09, keyBytes = null, kwp = false, ke
       return true;
     }
     if (isRuntimeStateMode(this.seedKeyProvider?.mode) && !noAlgo) {
-      throw new CodingError('mode 0x1D 依赖会话运行时全局态（TOKEN+0x408838）：'
-        + '名字分发未给出算法 → fail-closed，不发 key、不猜 key、不重试 27');
+      throw new CodingError('mode 0x1D 需要 DRIVELINKS rec+4 state 与 SO 绑定 provider：'
+        + '当前未给出有效 key → fail-closed，不发 key、不猜 key、不重试 27');
     }
     throw new CodingError(noAlgo
       ? `该模块（mode 0x${(this.seedKeyProvider.mode ?? 0).toString(16)}）在原厂seed/key 表里没有对应的算法分支` +

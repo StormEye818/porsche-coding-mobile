@@ -124,7 +124,7 @@
     },
     "SEEDKEY_PROVIDER_BINDING": {
       "path": "tools/seedkey-provider-manifest.json",
-      "sha256": "ac16a4d6cd02b8cc4f6ff3069a29c4a53580c0511f75f0ad5fa81312ac06d901",
+      "sha256": "ac515bb8061e6e68f1d25d76928f1fb08ad2da9eecea83993274ca11a7c7fc84",
       "bindingId": "mode:0x5",
       "vectorSeed": "12345678",
       "vectorKey": "3F36FDC3",
@@ -444,7 +444,7 @@
         "extraBindings": [
           {
             "kind": "seedkey-vector",
-            "artifactSha256": "ac16a4d6cd02b8cc4f6ff3069a29c4a53580c0511f75f0ad5fa81312ac06d901",
+            "artifactSha256": "ac515bb8061e6e68f1d25d76928f1fb08ad2da9eecea83993274ca11a7c7fc84",
             "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!Porsche_Mode_5!mode:0x5",
             "vaOrRawOffset": "0x1e7c6",
             "byteRange": [
@@ -830,7 +830,7 @@
         "extraBindings": [
           {
             "kind": "seedkey-vector",
-            "artifactSha256": "ac16a4d6cd02b8cc4f6ff3069a29c4a53580c0511f75f0ad5fa81312ac06d901",
+            "artifactSha256": "ac515bb8061e6e68f1d25d76928f1fb08ad2da9eecea83993274ca11a7c7fc84",
             "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!Porsche_Mode_5!mode:0x5",
             "vaOrRawOffset": "0x1e7c6",
             "byteRange": [

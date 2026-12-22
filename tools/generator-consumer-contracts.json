@@ -459,9 +459,9 @@
       "check": {
         "command": "node tools/verify-seedkey-provider-binding.mjs",
         "expectExit": 0,
-        "expectLine": "===== seed/key provider 字节绑定：22 通过 / 0 失败 ====="
+        "expectLine": "===== seed/key provider 字节绑定：29 通过 / 0 失败 ====="
       },
-      "evidence": "P0-02 字节绑定 manifest 生成器；verify-seedkey-provider-binding 逐向量真读 manifest、SO 字节签名/哈希与 seedkey-so-oracle-vectors.json 重放结果。"
+      "evidence": "P0-02 字节绑定 manifest 生成器；verify-seedkey-provider-binding 逐向量真读 manifest、SO 字节签名/哈希与 tools/seedkey-so-oracle-vectors.json 的 204 providers / 1208 向量重放结果。"
     },
     {
       "generator": "tools/export-dtc-descriptors.py",

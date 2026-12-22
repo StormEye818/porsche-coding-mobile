@@ -486,7 +486,7 @@ def main() -> None:
                 "vectorSeedLengths": dict(Counter(len(v["seed"]) // 2 for v in seed_vectors)),
                 "oracleProviders": len(seed_oracle.get("providers") or {}),
                 "oracleVectors": sum(len(row.get("vectors") or []) for row in (seed_oracle.get("providers") or {}).values()),
-                "oracleKind": "unicorn-so-replay",
+                "oracleKind": "unicorn-so-replay + unicorn-so-replay-security-model-state",
             },
             "writeProof": {
                 "scenarioCount": len(write_manifest.get("scenarios") or {}),
@@ -522,8 +522,8 @@ def main() -> None:
                 "sourceEvidence": ["actuator_measured_gate", "actuator_runtime_modules", "actuator_platform_loader", "actuator_context_filter"],
             },
             {
-                "id": "F-04", "severity": "P0", "topic": "seedkey-proof-chain", "status": "mitigated-fail-closed",
-                "summary": "All 163 providers / 880 vectors are replayed from SO machine code in Unicorn and cross-checked against JS; only proven 4-byte seeds are declared, unsupported widths fail closed.",
+                "id": "F-04", "severity": "P0", "topic": "seedkey-proof-chain", "status": "fixed",
+                "summary": "204 providers / 1208 vectors are replayed from SO machine code in Unicorn and cross-checked against JS. All 57 DRIVELINKS-used modes and 3 unique mode 0x1D per-ECU states are bound; mode 0x2c/0x36 XOR-const-post formula mismatches were corrected. Only proven 4-byte seeds are declared; legacy algo A/9x7GW, algo B/9x7GW, unsupported widths and mode 0x00 remain fail-closed.",
                 "rawEvidence": [],
                 "sourceEvidence": ["seedkey_so_oracle", "seedkey_oracle_exec"],
             },

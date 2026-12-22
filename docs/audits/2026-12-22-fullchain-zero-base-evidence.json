@@ -162,8 +162,8 @@
     "seedkey_so_oracle",
     "seedkey_oracle_exec"
    ],
-   "status": "mitigated-fail-closed",
-   "summary": "All 163 providers / 880 vectors are replayed from SO machine code in Unicorn and cross-checked against JS; only proven 4-byte seeds are declared, unsupported widths fail closed.",
+   "status": "fixed",
+   "summary": "204 providers / 1208 vectors are replayed from SO machine code in Unicorn and cross-checked against JS. All 57 DRIVELINKS-used modes and 3 unique mode 0x1D per-ECU states are bound; mode 0x2c/0x36 XOR-const-post formula mismatches were corrected. Only proven 4-byte seeds are declared; legacy algo A/9x7GW, algo B/9x7GW, unsupported widths and mode 0x00 remain fail-closed.",
    "topic": "seedkey-proof-chain"
   },
   {
@@ -822,16 +822,16 @@
   },
   "programmingFlashDatasets": 11,
   "seedkey": {
-   "oracleKind": "unicorn-so-replay",
-   "oracleProviders": 163,
-   "oracleVectors": 880,
-   "providers": 163,
+   "oracleKind": "unicorn-so-replay + unicorn-so-replay-security-model-state",
+   "oracleProviders": 204,
+   "oracleVectors": 1208,
+   "providers": 204,
    "seedWidthDeclarations": {
-    "4": 163
+    "4": 204
    },
-   "unverifiable": 5,
+   "unverifiable": 4,
    "vectorSeedLengths": {
-    "4": 880
+    "4": 1208
    }
   },
   "special": {
@@ -1149,7 +1149,7 @@
   "actuator_platform_loader": {
    "line": 119,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "async function loadActuatorDocForPlatform(platform) {"
   },
   "actuator_runtime_modules": {
@@ -1161,19 +1161,19 @@
   "autosearch_broadcast_first": {
    "line": 1578,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));"
   },
   "autosearch_platform_target": {
    "line": 1596,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "const target = dmeTargetForPlatform(platform);"
   },
   "binding_n0_observed_static": {
    "line": 724,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "note('ATSH/ATCRA OK → n=0 跳过探针；ELM 无原生 0x100359 接口，记 observed（未绑定确认）');"
   },
   "binding_probe_observed_only": {
@@ -1209,7 +1209,7 @@
   "dtc_request_evidence": {
    "line": 44,
    "path": "src/coder.js",
-   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
+   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
    "text": "import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';"
   },
   "dtc_request_table": {
@@ -1251,7 +1251,7 @@
   "measure_platform_loader": {
    "line": 107,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "async function loadMeasureDocForPlatform(platform) {"
   },
   "measure_variant_filter": {
@@ -1261,9 +1261,9 @@
    "text": "export function filterMeasuresForContext(items, {"
   },
   "programming_disabled_ui": {
-   "line": 5066,
+   "line": 5087,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "actions = `<div class=\"hint\"><b>编程/刷写尚未接入</b><br>"
   },
   "registry_no_unresolved": {
@@ -1281,31 +1281,31 @@
   "restore_platform_persisted": {
    "line": 2044,
    "path": "src/coder.js",
-   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
+   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
    "text": "platform: p.platform || null,"
   },
   "restore_uses_write_lid_bytes": {
    "line": 2186,
    "path": "src/coder.js",
-   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
+   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
    "text": "const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);"
   },
   "routine2_reachable": {
-   "line": 5441,
+   "line": 5462,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "const kind = sessionKindForFrame(raw);"
   },
   "runtime_dsn_variant_copy": {
-   "line": 3933,
+   "line": 3954,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "runtimeVariantVerified: true,"
   },
   "runtime_relation_verify": {
-   "line": 3903,
+   "line": 3924,
    "path": "src/app.js",
-   "sha256": "b18b8334f69a60298f6702ab82ed6ae5a4eca3ccb1ea33ea93a57a0a1f101089",
+   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
    "text": "const checked = verifyRuntimeRelation({"
   },
   "runtime_variant_proof_gate": {
@@ -1315,27 +1315,27 @@
    "text": "if (runtimeVariantProofError(p)) return false;"
   },
   "seedkey_oracle_exec": {
-   "line": 48,
+   "line": 112,
    "path": "tools/seedkey-so-oracle.py",
-   "sha256": "d61d8d2d7f95309febe2e8908c8283da1f9fc0824fcae430f86edb7f63e3fe51",
+   "sha256": "97045d13fd571e52e73a1c5c55b54c0adf0fdb1a345cc5b4958100b7d91399c1",
    "text": "o = LibOracle()"
   },
   "seedkey_so_oracle": {
    "line": 42,
    "path": "tools/build-seedkey-provider-manifest.mjs",
-   "sha256": "d6ef1c65fe076cf1826bf55dfd192fcfaa81991558479902bf6a27f9d6136e4f",
+   "sha256": "521b9f3b198944c1d052e7dce17f6903d3ee167ecae092312c9cf83a4ffc6056",
    "text": "const SO_ORACLE_PATH = join(HERE, 'seedkey-so-oracle-vectors.json');"
   },
   "service_full_oem_sequence": {
    "line": 2659,
    "path": "src/coder.js",
-   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
+   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
    "text": "if (useOemSequence) return this._enterByOemFrames(sess, opts);"
   },
   "service_session_evidence_wins": {
    "line": 2628,
    "path": "src/coder.js",
-   "sha256": "6ce50be1ed3bffebd213a146982fdd857e1fa8f4ec052e4e65b0ba07ccfad05e",
+   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
    "text": "Coder.prototype.sessionForService = function sessionForService(kind) {"
   },
   "special_map_zero": {

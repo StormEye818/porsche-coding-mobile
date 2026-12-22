@@ -13,9 +13,9 @@
  *   5. tampered vector
  *   6. tampered manifest digest / artifact hash
  *
- * Extra fail-closed assertions: makeProvider / mode 0x1D (runtime-state
- * dependent) never become writable, and the embedded runtime table matches
- * the checked-in manifest entry by entry.
+ * Extra assertions: all DRIVELINKS-used modes and mode 0x1D states are bound;
+ * missing/conflicting/unknown states and legacy makeProvider remain fail-closed;
+ * the embedded runtime table matches the checked-in manifest entry by entry.
  */
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -30,7 +30,7 @@ import {
   SEEDKEY_PROVIDER_BINDINGS,
 } from '../src/seedkey.js';
 import { computeVariantKey } from '../src/seedkey-registry.js';
-import { makeResolverProvider, resolveKey } from '../src/seedkey-resolver.js';
+import { makeResolverProvider, resolveKey, resolveRuntimeState } from '../src/seedkey-resolver.js';
 import { nativeFile } from './reference-paths.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -106,6 +106,12 @@ function manifestClaimsHold(m, artifactBytes) {
         const r = resolveKey(p.params.mode, word, {});
         const k = r.key >>> 0;
         out = Uint8Array.of((k >>> 24) & 0xff, (k >>> 16) & 0xff, (k >>> 8) & 0xff, k & 0xff);
+      } else if (p.algoKind === 'mode-dispatch-state') {
+        if (p.params?.mode !== 0x1d || !Number.isInteger(p.params?.state)) return false;
+        const word = ((seed[0] << 24) | (seed[1] << 16) | (seed[2] << 8) | seed[3]) >>> 0;
+        const r = resolveKey(0x1d, word, { state: p.params.state });
+        const k = r.key >>> 0;
+        out = Uint8Array.of((k >>> 24) & 0xff, (k >>> 16) & 0xff, (k >>> 8) & 0xff, k & 0xff);
       } else {
         return false;
       }
@@ -125,13 +131,14 @@ check('manifest 全部字节/向量/摘要声明成立', manifestClaimsHold(mani
 check('manifest 向量来自 SO 机器码 Unicorn 重放',
   oracle.artifact?.sha256 === manifest.artifact.sha256
     && oracle.artifact?.size === manifest.artifact.size
+    && oracle.providers && Object.keys(oracle.providers).length === manifest.providers.length
     && manifest.providers.every((p) => {
       const row = oracle.providers?.[p.id];
       return row && Array.isArray(row.vectors)
         && row.vectors.length === p.vectors.length
         && row.vectors.every((v, i) => v.seed.toLowerCase() === p.vectors[i].seed.toLowerCase()
           && v.key.toLowerCase() === p.vectors[i].key.toLowerCase())
-        && p.oracle?.kind === 'unicorn-so-replay';
+        && ['unicorn-so-replay', 'unicorn-so-replay-security-model-state'].includes(p.oracle?.kind);
     }),
   `oracle providers=${Object.keys(oracle.providers || {}).length}`);
 check('运行时绑定表与 manifest 逐条一致',
@@ -142,6 +149,49 @@ check('运行时绑定表与 manifest 逐条一致',
     return b && b.id === p.id && b.functionBytesSha256 === p.functionBytesSha256
       && JSON.stringify(b.vectors) === JSON.stringify(p.vectors);
   }));
+
+const drivelinks = JSON.parse(readFileSync(join(ROOT, 'data', 'drivelinks.json'), 'utf8'));
+const dlRows = Object.values(drivelinks.ecu || {}).flatMap((arr) => arr || []);
+const usedModes = [...new Set(dlRows
+  .map((r) => Number(r.mode))
+  .filter((m) => Number.isInteger(m) && m !== 0 && m !== 0x1d))].sort((a, b) => a - b);
+const states1d = [...new Set(dlRows
+  .filter((r) => Number(r.mode) === 0x1d && Number.isInteger(Number(r.state)))
+  .map((r) => Number(r.state) >>> 0))].sort((a, b) => a - b);
+const modeProviders = manifest.providers.filter((p) => p.algoKind === 'mode-dispatch');
+const stateProviders = manifest.providers.filter((p) => p.algoKind === 'mode-dispatch-state');
+check('DRIVELINKS 使用的全部 mode 均有包内向量 provider',
+  usedModes.length === 57 && usedModes.every((m) => modeProviders.some((p) => p.params?.mode === m)),
+  `usedModes=${usedModes.length} modeProviders=${modeProviders.length}`);
+check('DRIVELINKS mode 0x1D 的全部 state 均独立绑定',
+  states1d.length === 3 && states1d.every((s) => stateProviders.some((p) => p.params?.state === s
+    && p.id === `mode:0x1d:state:0x${s.toString(16)}`)),
+  `states=${states1d.map((s) => '0x' + s.toString(16)).join('/')}`);
+check('mode 0x1D state provider 与运行时工厂一致',
+  states1d.every((s) => {
+    const p = makeResolverProvider(0x1d, { state: s });
+    return seedKeyProviderVerified(p) === true && p.state === s
+      && p.id === `mode:0x1d:state:0x${s.toString(16)}`;
+  }));
+check('mode 0x2c/0x36 使用 SO 对拍后的 XOR_CONST_POST',
+  [0x2c, 0x36].every((m) => {
+    const p = makeResolverProvider(m, {});
+    return seedKeyProviderVerified(p) === true
+      && bytesToHex(p.calc(hexToBytes('12345678'), 0x09)) === '4af151e7';
+  }));
+check('algo:A/9x7GW 与 algo:B/9x7GW 仍保持 fail-closed',
+  manifest.unverifiable.some((x) => x.id === 'algo:A/9x7GW')
+  && manifest.unverifiable.some((x) => x.id === 'algo:B/9x7GW')
+  && !manifest.unverifiable.some((x) => x.id === 'mode:0x1d'),
+  manifest.unverifiable.map((x) => x.id).join(','));
+check('mode 0x1D state 缺失/冲突拒绝解析',
+  resolveRuntimeState([{ mode: 0x1d, state: 6333 }, { mode: 0x1d, state: 6333 }]).state === 6333
+  && resolveRuntimeState([{ mode: 0x1d, state: 6333 }, { mode: 0x1d, state: 25149 }]).ok === false
+  && resolveRuntimeState([{ mode: 0x1d }]).ok === false);
+check('app.js 把 DRIVELINKS state 传入 provider，并在 0x1D 失败时禁止名字回落',
+  /resolveRuntimeState\(hit\)/.test(readFileSync(join(ROOT, 'src', 'app.js'), 'utf8'))
+  && /makeResolverProvider\(mode, modeCtx\)/.test(readFileSync(join(ROOT, 'src', 'app.js'), 'utf8'))
+  && /skipNameFallback = true/.test(readFileSync(join(ROOT, 'src', 'app.js'), 'utf8')));
 
 const modeBinding = manifest.providers.find((p) => p.id === 'mode:0x5');
 check('正向样本 mode:0x5 存在', Boolean(modeBinding));
@@ -206,11 +256,13 @@ mustThrow('宽度不在 manifest 声明的 calc 无法铸造',
     if (seed.length !== 2) throw new Error('只支持 2 字节 seed');
     return Uint8Array.of(0, 0);
   }), /向量不一致|不一致/);
-check('0x1D 运行时态 provider 保持未绑定（拒写）',
-  seedKeyProviderVerified(makeResolverProvider(0x1D, { ecuId: null })) === false);
+check('0x1D 缺 state / 未知 state 保持未绑定（拒写）',
+  seedKeyProviderVerified(makeResolverProvider(0x1D, { ecuId: null })) === false
+  && seedKeyProviderVerified(makeResolverProvider(0x1D, { state: 0xdeadbeef })) === false);
 check('makeProvider 旧调用不再自报可写',
   makeProvider({ variant: '9x7GW', algo: 'A' }).verified === false
-  && seedKeyProviderVerified(makeProvider({ variant: '9x7GW', algo: 'A' })) === false);
+  && seedKeyProviderVerified(makeProvider({ variant: '9x7GW', algo: 'A' })) === false
+  && seedKeyProviderVerified(makeProvider({ variant: '9x7GW', algo: 'B' })) === false);
 
 // ── Negative 4-6: tampered manifest copies ──────────────────────────────────
 console.log('--- 反例 4/5/6：篡改函数字节签名 / 向量 / manifest ---');

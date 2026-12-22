@@ -177,13 +177,20 @@ console.log('\n[5] seed/key manifest truthful coverage');
     Object.keys(soOracle.providers || {}).length === sk.providers.length
       && sk.providers.every((p) => {
         const row = soOracle.providers[p.id];
-        return row && p.oracle?.kind === 'unicorn-so-replay'
+        return row && ['unicorn-so-replay', 'unicorn-so-replay-security-model-state'].includes(p.oracle?.kind)
           && row.vectors.length === p.vectors.length
           && row.vectors.every((v, i) => v.seed === p.vectors[i].seed && v.key === p.vectors[i].key);
       }),
     `oracle=${Object.keys(soOracle.providers || {}).length}`);
-  ok('mode:0x1d 明示 state 已有包内来源、待接线',
-    sk.unverifiable.some((x) => x.id === 'mode:0x1d' && /DRIVELINKS/.test(x.reason)));
+  const stateProviders = sk.providers.filter((p) => p.algoKind === 'mode-dispatch-state');
+  ok('mode:0x1d 已按 DRIVELINKS rec+4 state 绑定 SO provider',
+    stateProviders.length === 3
+      && stateProviders.every((p) => p.params?.mode === 0x1d && Number.isInteger(p.params?.state))
+      && !sk.unverifiable.some((x) => x.id === 'mode:0x1d'),
+    `stateProviders=${stateProviders.length}`);
+  ok('algo:A/9x7GW 与 algo:B/9x7GW 保持 fail-closed',
+    sk.unverifiable.some((x) => x.id === 'algo:A/9x7GW')
+      && sk.unverifiable.some((x) => x.id === 'algo:B/9x7GW'));
 }
 
 console.log('\n[6] measurement projection respects selected variant');

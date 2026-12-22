@@ -1,0 +1,7483 @@
+{
+ "schemaVersion": 1,
+ "kind": "seedkey-so-oracle-vectors",
+ "source": "Unicorn replay of libPORSCHE_ENTERSYSPASSWORD.so package machine code",
+ "artifact": {
+  "path": "libPORSCHE_ENTERSYSPASSWORD.so",
+  "sha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+  "size": 591520
+ },
+ "providers": {
+  "asap:01A562214A910B9312F157A8D16F298E": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_01A562214A910B9312F157A8D16F298EPhtS_tPt",
+   "functionVa": "0x24ab0",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "edcba987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ffffffff",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "7ffffffe",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "02040608",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "ffffffff",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:01EA0D371104956F002D33636F6CD69B": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_01EA0D371104956F002D33636F6CD69BPhtS_tPt",
+   "functionVa": "0x22928",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234dadd",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00008464",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80008466",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01028769",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00008465",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:0604347974DF663819D78E3091A2922A": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_0604347974DF663819D78E3091A2922APhtS_tPt",
+   "functionVa": "0x232ac",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234874f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000030d6",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "800030d8",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010233db",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "000030d7",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:0A8B1B4CF68DD51755634664F2E4F0D5": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_0A8B1B4CF68DD51755634664F2E4F0D5PhtS_tPt",
+   "functionVa": "0x241cc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "6c4e4ef5",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ce09f948",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "cb7f0184",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "e25d7fa0",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "3cb2d393",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:0B35F900BA7685F664B33786AF22FDE4": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_0B35F900BA7685F664B33786AF22FDE4PhtS_tPt",
+   "functionVa": "0x23be4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "a3283f2d",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "45308e17",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "9883492b",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "47db2b15",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "ef2f4bdd",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:0C06174BD705DAE0356040C2503F59B2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_0C06174BD705DAE0356040C2503F59B2PhtS_tPt",
+   "functionVa": "0x22aa8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "4af151e7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "47bde2fd",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "434df9a9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "47eb4fbf",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "eca1f6f7",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:116584177CB5049F8ACBC375CC2B7562": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_116584177CB5049F8ACBC375CC2B7562PhtS_tPt",
+   "functionVa": "0x23a70",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "548598c9",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "42514250",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "c2514252",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "43534555",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "42514251",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:11747BDA7E076A2E7ECA0D533DF540EC": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_11747BDA7E076A2E7ECA0D533DF540ECPhtS_tPt",
+   "functionVa": "0x2464c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "b1d582",
+     "outLen": 3
+    },
+    {
+     "seed": "ffffffff",
+     "key": "1d2c26",
+     "outLen": 3
+    },
+    {
+     "seed": "80000001",
+     "key": "e9c350",
+     "outLen": 3
+    },
+    {
+     "seed": "01020304",
+     "key": "0741f7",
+     "outLen": 3
+    },
+    {
+     "seed": "00000000",
+     "key": "76d1ff",
+     "outLen": 3
+    }
+   ]
+  },
+  "asap:13AF8A4F5869A6FA45E4FD900835FFED": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_13AF8A4F5869A6FA45E4FD900835FFEDPhtS_tPt",
+   "functionVa": "0x22f1c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234b088",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00005a0f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80005a11",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01025d14",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00005a10",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:15F9E74D33216FE9F3C65ECBAC9AA093": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_15F9E74D33216FE9F3C65ECBAC9AA093PhtS_tPt",
+   "functionVa": "0x22ea8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12348b0e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00003495",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80003497",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102379a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00003496",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:185AC67DC95CC0167762F31598FA1BEA": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_185AC67DC95CC0167762F31598FA1BEAPhtS_tPt",
+   "functionVa": "0x23320",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1235d58a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00017f11",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80017f13",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01038216",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00017f12",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:1C6D563854E4E1F195DAF5890F96177B": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_1C6D563854E4E1F195DAF5890F96177BPhtS_tPt",
+   "functionVa": "0x23f9c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "abfbe8af",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ad6eda7e",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "6bf590ec",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "b47e9304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "b33bdc40",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:2400B02A51433AC88778712B4E59EAAE": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_2400B02A51433AC88778712B4E59EAAEPhtS_tPt",
+   "functionVa": "0x22b34",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "da812ca5",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "51fa151f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8bb9c223",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "9481e59d",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "e265c4d5",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:26700ADDEE7A49BA9857EC124977AC93": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_26700ADDEE7A49BA9857EC124977AC93PhtS_tPt",
+   "functionVa": "0x24c08",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12345683",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000000a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000000c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102030f",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0000000b",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:2847060DAFC70146BFC0E3703791D0F8": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_2847060DAFC70146BFC0E3703791D0F8PhtS_tPt",
+   "functionVa": "0x22bc0",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "123486b1",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00003038",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000303a",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102333d",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00003039",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:2BF9206CB1FA70E8D1C9333C6F06F725": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_2BF9206CB1FA70E8D1C9333C6F06F725PhtS_tPt",
+   "functionVa": "0x235c8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3375",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "8000",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "0102",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "0000",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:3D5365460CB39FEFC14651DF5075A1B8": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_3D5365460CB39FEFC14651DF5075A1B8PhtS_tPt",
+   "functionVa": "0x222ec",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1825d6e8",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "722d32ff",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "723032ff",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "5f4f822e",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "bd2b9195",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:3EF21C75E1573EFC3E203052A35BEE5A": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_3EF21C75E1573EFC3E203052A35BEE5APhtS_tPt",
+   "functionVa": "0x23c70",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0010",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ffff",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "8000",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "0102",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "0000",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:3F879E2AE51C814CDCDC18549BF9390A": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_3F879E2AE51C814CDCDC18549BF9390APhtS_tPt",
+   "functionVa": "0x23ae4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "b66cb38b",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "73e4f5d9",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1726e6cd",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "c9318b53",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "c07ae41b",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:42FFC7E0DF51DDD877EBCB99DE05677D": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_42FFC7E0DF51DDD877EBCB99DE05677DPhtS_tPt",
+   "functionVa": "0x24d04",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "7642a440",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "fe4ef229",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "13300d50",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "2eb522d0",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0ab00cd0",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:45DB8D57164942E7619B720CA41BE22A": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_45DB8D57164942E7619B720CA41BE22APhtS_tPt",
+   "functionVa": "0x2381c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "308047cb",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "7feafcb2",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8b22dff4",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "340d97d7",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "c586ee53",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:4768E5B66193C061322B05DF68558E13": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_4768E5B66193C061322B05DF68558E13PhtS_tPt",
+   "functionVa": "0x22e30",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "d36d47e4",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "c138f16b",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "4138f16d",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "c23af470",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "c138f16c",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:494AD38D811996310A2886A910F892C3": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_494AD38D811996310A2886A910F892C3PhtS_tPt",
+   "functionVa": "0x237a4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "edcb",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "7fff",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "fefd",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "ffff",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:4A56BCB78E8E8B3520DA54045957A936": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_4A56BCB78E8E8B3520DA54045957A936PhtS_tPt",
+   "functionVa": "0x244e8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "f528dc31",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "c585ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "182de8ef",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "58bdcad9",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "6ed9eba1",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:4EACD11C4760A75F68C3AA2AC96FD6C9": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_4EACD11C4760A75F68C3AA2AC96FD6C9PhtS_tPt",
+   "functionVa": "0x239fc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12357dd4",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0001275b",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8001275d",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01032a60",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0001275c",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:6A21ED00CC328ADDA82E457383C91F66": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_6A21ED00CC328ADDA82E457383C91F66PhtS_tPt",
+   "functionVa": "0x24294",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12356cef",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00011676",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80011678",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0103197b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00011677",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:7506479DF24D07134B6A114ADD6E7EEC": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_7506479DF24D07134B6A114ADD6E7EECPhtS_tPt",
+   "functionVa": "0x23b70",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "b0b0f4f4",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "9e7c9e7b",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1e7c9e7d",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "9f7ea180",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "9e7c9e7c",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:7524586A4CA033F39A386E919795A353": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_7524586A4CA033F39A386E919795A353PhtS_tPt",
+   "functionVa": "0x23d64",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "bc8243db",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "62a6fa29",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "f8159fad",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "65b7ddf3",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "ad5e4ceb",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:76F77EB427B6238B2536CC4B6A8A13DE": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_76F77EB427B6238B2536CC4B6A8A13DEPhtS_tPt",
+   "functionVa": "0x23e84",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "977ca6aa",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "1d14f268",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "139e885c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "188e46c4",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:78750486AB12BD8D8E599005FDDC2DC5": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_78750486AB12BD8D8E599005FDDC2DC5PhtS_tPt",
+   "functionVa": "0x24568",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1235068e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000b015",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000b017",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102b31a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0000b016",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:7F6DED184289B009A3EBCF9DB4EE46F7": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_7F6DED184289B009A3EBCF9DB4EE46F7PhtS_tPt",
+   "functionVa": "0x248d4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "70505f43",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00ef7f6c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00493dfc",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "f01f4bea",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00bc842f",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:814487F8B49583427CE98A0D557FB1EE": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_814487F8B49583427CE98A0D557FB1EEPhtS_tPt",
+   "functionVa": "0x24e3c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234f360",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00009ce7",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80009ce9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01029fec",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00009ce8",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:8349C602556708ED4601B6F624D9CFA3": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_8349C602556708ED4601B6F624D9CFA3PhtS_tPt",
+   "functionVa": "0x23404",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234ab21",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000054a8",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "800054aa",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010257ad",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "000054a9",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:8360015E6692D6D5D5B4B39254B3E770": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_8360015E6692D6D5D5B4B39254B3E770PhtS_tPt",
+   "functionVa": "0x236a8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "18a27b45",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "fd17c3bf",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "e09c1383",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "de9c36fd",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "37481635",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:8D18DD3E641F0AE8874B5464D931F247": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_8D18DD3E641F0AE8874B5464D931F247PhtS_tPt",
+   "functionVa": "0x22c34",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "130cde6a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00d887f1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80d887f3",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01da8af6",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00d887f2",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:8E26CC75E1AA3240803481F9FF45B0CB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_8E26CC75E1AA3240803481F9FF45B0CBPhtS_tPt",
+   "functionVa": "0x23914",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "92345676",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "7ffffffd",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "ffffffff",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "81020302",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "7ffffffe",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:918Aero": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_918AeroPhtS_tPt",
+   "functionVa": "0x25628",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "23044771",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "17820013",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "a090f0fa",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "9d3713cf",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "a304e6b5",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:918BKV": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_918BKVPhtS_tPt",
+   "functionVa": "0x256ac",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "d8c81efa",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "cf51a5fb",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "cf5ba5fb",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "606a3e60",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "32197022",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:918EPB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_918EPBPhtS_tPt",
+   "functionVa": "0x257b4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234ab21",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000054a8",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "800054aa",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010257ad",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "000054a9",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:918Lenk2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z38ASAP1A_CCP_ComputeKeyFromSeed_918Lenk2PhtS_tPt",
+   "functionVa": "0x25828",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234f360",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00009ce7",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80009ce9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01029fec",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00009ce8",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:918TBF": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_918TBFPhtS_tPt",
+   "functionVa": "0x2572c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "7aa26115",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "542d1ca2",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "50f183fc",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "519b5f52",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "55d4b2ef",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:91C0B71C660408DF11A4C211006FB913": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_91C0B71C660408DF11A4C211006FB913PhtS_tPt",
+   "functionVa": "0x2267c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "47edf680",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0f8b37af",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0f8b382f",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "505b1a2e",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "100c9d41",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:9316E2B47FC693876FA1EA72F38CA015": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_9316E2B47FC693876FA1EA72F38CA015PhtS_tPt",
+   "functionVa": "0x23f10",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "968aa6aa",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "168cf268",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1dca885c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "189246c4",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:944601F3D25CCBA6A210511751C2FF40": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_944601F3D25CCBA6A210511751C2FF40PhtS_tPt",
+   "functionVa": "0x228b8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12345acf",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000456",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000458",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102075b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000457",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:95D9783BEB5C788B4358E063576B17B9": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_95D9783BEB5C788B4358E063576B17B9PhtS_tPt",
+   "functionVa": "0x24c90",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "123567e8",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0001116f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80011171",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01031474",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00011170",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:9C8A2A7F4221D3D683D2E222E3C7A040": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_9C8A2A7F4221D3D683D2E222E3C7A040PhtS_tPt",
+   "functionVa": "0x238a0",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "123567e8",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0001116f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80011171",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01031474",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00011170",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:9E46569F8CC58E505F04D1ABE3B7602D": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_9E46569F8CC58E505F04D1ABE3B7602DPhtS_tPt",
+   "functionVa": "0x24774",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "367cfef8",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000181",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01020304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:9E95AD479750DBABF9068A886EC37CE7": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_9E95AD479750DBABF9068A886EC37CE7PhtS_tPt",
+   "functionVa": "0x224b4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "33b0cae5",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "18dedbc5",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "6ff5178f",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "2b17a12b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "2a969fa9",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:AEDCE208A0C0F3058C4977948435DB08": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_AEDCE208A0C0F3058C4977948435DB08PhtS_tPt",
+   "functionVa": "0x245dc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12345ca3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000062a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000062c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102092f",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0000062b",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ASAP1A_CCP_AerodContrUnitUDS_Marquardt_3": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z40ASAP1A_CCP_AerodContrUnitUDS_Marquardt_3PhtS_tPt",
+   "functionVa": "0x267ac",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "33044ec7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6d9adf3a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "dce0bf94",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "738ce82c",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "69b6d6c6",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ASAP1A_CCP_BV_TirePressMonit1UDS_RDKHUF_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z42ASAP1A_CCP_BV_TirePressMonit1UDS_RDKHUF_21PhtS_tPt",
+   "functionVa": "0x2672c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "07932cae",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0332d1f2",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "02c76b5e",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "10280c6a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0007dc2a",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ASAP1A_CCP_DashBoardUDS_LGE_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z30ASAP1A_CCP_DashBoardUDS_LGE_21PhtS_tPt",
+   "functionVa": "0x266ac",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "4c8df722",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "1818c86d",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "817fae04",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "6b046cc6",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "98f884e6",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ASAP1A_CCP_MUTI001_Delphi_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z28ASAP1A_CCP_MUTI001_Delphi_21PhtS_tPt",
+   "functionVa": "0x26838",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "71414853",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6b930f72",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "7292e2f2",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01a83744",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "11a3bf68",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:Actuator_for_Exterior_Noise_UDS": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z61ASAP1A_CCP_ComputeKeyFromSeed_Actuator_for_Exterior_Noise_UDSPhtS_tPt",
+   "functionVa": "0x25d6c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "92181aa6",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "a17c6d04",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "ef626a76",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "cf9ae71e",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "a17c6d44",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:Allrad_Gen1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z41ASAP1A_CCP_ComputeKeyFromSeed_Allrad_Gen1PhtS_tPt",
+   "functionVa": "0x25a04",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1f105d40",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "793d89be",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "5ea83100",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "f8b383d2",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "b10af268",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:B47D161D70F2B011F4F0A71BB8F19480": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_B47D161D70F2B011F4F0A71BB8F19480PhtS_tPt",
+   "functionVa": "0x24158",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234cd7a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00007701",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80007703",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027a06",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00007702",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:B74881986F0C8ECE89CD36FB0EB54F84": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_B74881986F0C8ECE89CD36FB0EB54F84PhtS_tPt",
+   "functionVa": "0x23394",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "123462ba",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000c41",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000c43",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01020f46",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000c42",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:BMS2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z34ASAP1A_CCP_ComputeKeyFromSeed_BMS2PhtS_tPt",
+   "functionVa": "0x25be0",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "5134b09f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "89feb49c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "572d17dc",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "53ba734a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "854ac50a",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:BatteCM": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_BatteCMPhtS_tPt",
+   "functionVa": "0x25c68",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "36f70ed7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0428c09b",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "09f461be",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "8af960d8",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "09f45f7e",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:BatteCM_OBC72": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z43ASAP1A_CCP_ComputeKeyFromSeed_BatteCM_OBC72PhtS_tPt",
+   "functionVa": "0x25cf0",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "4f32a85e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "9fd5cb40",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "3b75b278",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "2602e998",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "58a96a58",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:BedienSG_vo_MSB_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z48ASAP1A_CCP_ComputeKeyFromSeed_BedienSG_vo_MSB_21PhtS_tPt",
+   "functionVa": "0x2765c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "2ffb3a8a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "1de25410",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "5fe6a42f",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "22cc5316",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "1de25412",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:BedienSG_vo_MSB_3": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z47ASAP1A_CCP_ComputeKeyFromSeed_BedienSG_vo_MSB_3PhtS_tPt",
+   "functionVa": "0x275d8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "d1aa31bd",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "8b930be7",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "28276869",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "508aaa28",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "399a1143",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:C0A1224C57AC3FB81E4A0BD55C012228": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_C0A1224C57AC3FB81E4A0BD55C012228PhtS_tPt",
+   "functionVa": "0x22844",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12347789",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00002110",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80002112",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01022415",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00002111",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:C1CBA4AF901F97C36CAEE016A5CC0E7B": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_C1CBA4AF901F97C36CAEE016A5CC0E7BPhtS_tPt",
+   "functionVa": "0x231bc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0010",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ffff",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "8000",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "0102",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "0000",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:C3E7624220B63E3BE18878067DE4748C": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_C3E7624220B63E3BE18878067DE4748CPhtS_tPt",
+   "functionVa": "0x2299c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "c585ee53",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:C5A5A0A78AACB928950975C88E19CF7C": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_C5A5A0A78AACB928950975C88E19CF7CPhtS_tPt",
+   "functionVa": "0x22cac",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "2626",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ffff",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "8800",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "0204",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "0000",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:CB4E06CAEDC58D35B8055A240C1B1B89": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_CB4E06CAEDC58D35B8055A240C1B1B89PhtS_tPt",
+   "functionVa": "0x23478",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "c585ee53",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:CF204DC3E999C2DA3C824397DE7EDE89": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_CF204DC3E999C2DA3C824397DE7EDE89PhtS_tPt",
+   "functionVa": "0x23de8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "7794037a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "f8f905f5",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "01820584",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "14034323",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "01020304",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:CamerSysteRearView_MODE1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z54ASAP1A_CCP_ComputeKeyFromSeed_CamerSysteRearView_MODE1PhtS_tPt",
+   "functionVa": "0x2710c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234a501",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004e88",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80004e8a",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102518d",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00004e89",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:CamerSysteRearView_MODE2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z54ASAP1A_CCP_ComputeKeyFromSeed_CamerSysteRearView_MODE2PhtS_tPt",
+   "functionVa": "0x27180",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12362d3e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0001d6c5",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8001d6c7",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0103d9ca",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0001d6c6",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:CamerSysteRearView_NightVisio": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z59ASAP1A_CCP_ComputeKeyFromSeed_CamerSysteRearView_NightVisioPhtS_tPt",
+   "functionVa": "0x271f4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234cda7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000772e",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80007730",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027a33",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0000772f",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:CentrModulComfoSysteUDS_BCM2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z58ASAP1A_CCP_ComputeKeyFromSeed_CentrModulComfoSysteUDS_BCM2PhtS_tPt",
+   "functionVa": "0x26390",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "6378bf44",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "1e8aeea1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "176b36a1",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "af1e726d",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "1e8b24a1",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:CentralElectricsUDS_BCM1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z54ASAP1A_CCP_ComputeKeyFromSeed_CentralElectricsUDS_BCM1PhtS_tPt",
+   "functionVa": "0x26408",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "79853fad",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "cae5d9a7",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "c7bd6462",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "fa6252a4",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "c7bd646a",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:D2ACD9A34442B6428EF95114B14C95DB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_D2ACD9A34442B6428EF95114B14C95DBPhtS_tPt",
+   "functionVa": "0x24408",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0000",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "8000",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "0000",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "0000",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:D61F9674EC5E918218101C97593C55E0": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_D61F9674EC5E918218101C97593C55E0PhtS_tPt",
+   "functionVa": "0x22da4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "b45b48ab",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "7e523cf9",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0cb99fad",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "9ff17c33",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "b60d9cfb",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:D692D19211C8FF8C4D62DAABBDF800EB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_D692D19211C8FF8C4D62DAABBDF800EBPhtS_tPt",
+   "functionVa": "0x23078",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234c3bb",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00006d42",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80006d44",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027047",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00006d43",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:D7607F784BE6D97713A0678B14B20255": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_D7607F784BE6D97713A0678B14B20255PhtS_tPt",
+   "functionVa": "0x25078",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234c0a6",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00006a2d",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80006a2f",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01026d32",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00006a2e",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:DDF82664AD7BBFD89D6469978F70B32D": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_DDF82664AD7BBFD89D6469978F70B32DPhtS_tPt",
+   "functionVa": "0x23004",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234a4ff",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004e86",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80004e88",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102518b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00004e87",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:DFEBB459FD90615ADC7AEE7698377B71": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_DFEBB459FD90615ADC7AEE7698377B71PhtS_tPt",
+   "functionVa": "0x22220",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "edcba987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01020304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:DME_TDI_V8": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z40ASAP1A_CCP_ComputeKeyFromSeed_DME_TDI_V8PhtS_tPt",
+   "functionVa": "0x2589c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234c3bb",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00006d42",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80006d44",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027047",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00006d43",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:DriveMotorContrModul": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z50ASAP1A_CCP_ComputeKeyFromSeed_DriveMotorContrModulPhtS_tPt",
+   "functionVa": "0x27098",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234f19e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00009b25",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80009b27",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01029e2a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00009b26",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E006B2FF19D9E1784A4B1E156444432B": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_E006B2FF19D9E1784A4B1E156444432BPhtS_tPt",
+   "functionVa": "0x234fc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "7a36767e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E1D83C42C643A48F6810DFABD830CAA6": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_E1D83C42C643A48F6810DFABD830CAA6PhtS_tPt",
+   "functionVa": "0x240d8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "be79a33a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "c587ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "ba4e0b11",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0e60532e",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "7feafcb2",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E2_RDK3_3": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z39ASAP1A_CCP_ComputeKeyFromSeed_E2_RDK3_3PhtS_tPt",
+   "functionVa": "0x26590",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "52d1838f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "3a22d817",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "a223c21f",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "2042f9ff",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0002997f",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_Airbag": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z39ASAP1A_CCP_ComputeKeyFromSeed_E3_AirbagPhtS_tPt",
+   "functionVa": "0x26008",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1e84bc1f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "cd01f481",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0d263a35",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "855d074e",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "089331ba",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_Climatronic": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z44ASAP1A_CCP_ComputeKeyFromSeed_E3_ClimatronicPhtS_tPt",
+   "functionVa": "0x26bec",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "43d65301",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "02e0345b",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "02e0645b",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "2f403d15",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "713e2285",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_EBKV": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_E3_EBKVPhtS_tPt",
+   "functionVa": "0x26f88",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "d8c81efa",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "cf51a5fb",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "cf5ba5fb",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "606a3e60",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "32197022",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_EFP": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_E3_EFPPhtS_tPt",
+   "functionVa": "0x269cc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "dc9a11c4",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "826854e9",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "b6d8f736",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "fd857fb0",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "aa34bb06",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_ICM_Mode1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z42ASAP1A_CCP_ComputeKeyFromSeed_E3_ICM_Mode1PhtS_tPt",
+   "functionVa": "0x268bc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "430cf477",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6319bbef",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "670970c3",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "342d621c",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "e52beec1",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_ICM_Mode1_1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z44ASAP1A_CCP_ComputeKeyFromSeed_E3_ICM_Mode1_1PhtS_tPt",
+   "functionVa": "0x25dec",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "430cf477",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6319bbef",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "670970c3",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "342d621c",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "e52beec1",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_ICM_Mode2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z42ASAP1A_CCP_ComputeKeyFromSeed_E3_ICM_Mode2PhtS_tPt",
+   "functionVa": "0x26940",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "07d6858b",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "291c2aa1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "06c7d5b3",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "08a9a2fb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0391ba08",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_ICM_Mode2_1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z44ASAP1A_CCP_ComputeKeyFromSeed_E3_ICM_Mode2_1PhtS_tPt",
+   "functionVa": "0x25e70",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "07d6858b",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "291c2aa1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "06c7d5b3",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "08a9a2fb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0391ba08",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_MASG1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z38ASAP1A_CCP_ComputeKeyFromSeed_E3_MASG1PhtS_tPt",
+   "functionVa": "0x2700c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "33044ec7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6d9adf3a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "dce0bf94",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "738ce82c",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "69b6d6c6",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_MASG2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z38ASAP1A_CCP_ComputeKeyFromSeed_E3_MASG2PhtS_tPt",
+   "functionVa": "0x26610",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "b6ef340c",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "730647ca",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "61705e44",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "7fbd0aa8",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "ec23deea",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_OBC1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_E3_OBC1PhtS_tPt",
+   "functionVa": "0x26e84",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "36f70ed7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0428c09b",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "09f461be",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "8af960d8",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "09f45f7e",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_OBC2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_E3_OBC2PhtS_tPt",
+   "functionVa": "0x26f0c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "4f32a85e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "9fd5cb40",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "3b75b278",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "2602e998",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "58a96a58",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_PACCh": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z38ASAP1A_CCP_ComputeKeyFromSeed_E3_PACChPhtS_tPt",
+   "functionVa": "0x26df4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "ee26ef67",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "99c202b5",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "40497a6e",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "4403df0a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "e7768171",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_PDCC": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_E3_PDCCPhtS_tPt",
+   "functionVa": "0x26d74",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1f8f53f3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "30a36f3f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "6e3e1f33",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "c618c36a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "50a294ba",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_PSM": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_E3_PSMPhtS_tPt",
+   "functionVa": "0x26c70",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "d0a98e6b",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "052b51d8",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "45137cc8",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "9446b265",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "85468546",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_PTM": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_E3_PTMPhtS_tPt",
+   "functionVa": "0x25efc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "33989a61",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "b9c82063",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "b9eb8271",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dffc30e7",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "b9eb825d",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_RDK": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_E3_RDKPhtS_tPt",
+   "functionVa": "0x26cf4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "07932cae",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0332d1f2",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "02c76b5e",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "10280c6a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0007dc2a",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_hi_MSB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z39ASAP1A_CCP_ComputeKeyFromSeed_E3_hi_MSBPhtS_tPt",
+   "functionVa": "0x26adc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "e483e579",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "828d377f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "82ed6281",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "858b3485",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "828d3781",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_hi_MSB2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z40ASAP1A_CCP_ComputeKeyFromSeed_E3_hi_MSB2PhtS_tPt",
+   "functionVa": "0x26b68",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "24d0a18d",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "204a266e",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "204a9e6e",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "300998fb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "5a28fc08",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E3_vo_MSB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z39ASAP1A_CCP_ComputeKeyFromSeed_E3_vo_MSBPhtS_tPt",
+   "functionVa": "0x26a50",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "317a1a3d",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "03be78ea",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "3cb33169",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01d62038",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "03a716ea",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:E70BF466EE7EC94D7CA91F163898FEE5": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_E70BF466EE7EC94D7CA91F163898FEE5PhtS_tPt",
+   "functionVa": "0x230ec",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0004",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "8000",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "8000",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "2112",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "0000",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:EBB76889C822019AC780036F8C12AE38": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_EBB76889C822019AC780036F8C12AE38PhtS_tPt",
+   "functionVa": "0x23730",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12348641",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00002fc8",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80002fca",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010232cd",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00002fc9",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ECM_UDS": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_ECM_UDSPhtS_tPt",
+   "functionVa": "0x25a84",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12357caf",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00012636",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80012638",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0103293b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00012637",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ED8524ED02C73B97FF5D4E4DED031495": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_ED8524ED02C73B97FF5D4E4DED031495PhtS_tPt",
+   "functionVa": "0x24eb0",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "7033be30",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "28d31910",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "b159c8c2",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "7b047b80",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "3aca77a0",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ED8C844E819F6BE1506FF5260ABF394E": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_ED8C844E819F6BE1506FF5260ABF394EPhtS_tPt",
+   "functionVa": "0x24a10",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "5890313e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "05eb039d",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0e7007e0",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "12f10d7f",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0ef00560",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:EDCD8EF2E07A3CA7730968D50FB3BFFA": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_EDCD8EF2E07A3CA7730968D50FB3BFFAPhtS_tPt",
+   "functionVa": "0x22f90",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234cd83",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000770a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000770c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027a0f",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0000770b",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:EPB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z33ASAP1A_CCP_ComputeKeyFromSeed_EPBPhtS_tPt",
+   "functionVa": "0x25af8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234b8b5",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000623c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000623e",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01026541",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0000623d",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:EPS": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z33ASAP1A_CCP_ComputeKeyFromSeed_EPSPhtS_tPt",
+   "functionVa": "0x25b6c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12347c9a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00002621",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80002623",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01022926",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00002622",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:F2A3BE0DBB59E382C9FA59BF279AECA4": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_F2A3BE0DBB59E382C9FA59BF279AECA4PhtS_tPt",
+   "functionVa": "0x24308",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12353191",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000db18",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000db1a",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102de1d",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "0000db19",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:F2C78F0089B103F8E3F6FDF102EBFDB2": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_F2C78F0089B103F8E3F6FDF102EBFDB2PhtS_tPt",
+   "functionVa": "0x2437c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "88d2e5af",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "09dc4f35",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "812f8d71",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "1f2f69f7",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "2a838abf",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:F3D774903065B4E5A9893836D30FB228": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_F3D774903065B4E5A9893836D30FB228PhtS_tPt",
+   "functionVa": "0x24064",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234a538",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004ebf",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80004ec1",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010251c4",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00004ec0",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:F7297A9C7AA868AE333F42BCD132C428": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_F7297A9C7AA868AE333F42BCD132C428PhtS_tPt",
+   "functionVa": "0x22a20",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "c0ee2d8d",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ac266a77",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "318d6ccb",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "222816b5",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "88396f7d",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:FC948B24A15773BA5628A6DBCD8FEC9F": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_FC948B24A15773BA5628A6DBCD8FEC9FPhtS_tPt",
+   "functionVa": "0x24dc4",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12378d69",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000336f0",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "800336f2",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010539f5",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "000336f1",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:FDCDA878E28DE85634ACB6C3CF5A7AAB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z62ASAP1A_CCP_ComputeKeyFromSeed_FDCDA878E28DE85634ACB6C3CF5A7AABPhtS_tPt",
+   "functionVa": "0x24c78",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "eda9",
+     "outLen": 2
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000",
+     "outLen": 2
+    },
+    {
+     "seed": "80000001",
+     "key": "7fff",
+     "outLen": 2
+    },
+    {
+     "seed": "01020304",
+     "key": "fefc",
+     "outLen": 2
+    },
+    {
+     "seed": "00000000",
+     "key": "ffff",
+     "outLen": 2
+    }
+   ]
+  },
+  "asap:Frontkamera_1": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z43ASAP1A_CCP_ComputeKeyFromSeed_Frontkamera_1PhtS_tPt",
+   "functionVa": "0x25910",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234a4ff",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004e86",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80004e88",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102518b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00004e87",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:Frontkamera_Others": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z48ASAP1A_CCP_ComputeKeyFromSeed_Frontkamera_OthersPhtS_tPt",
+   "functionVa": "0x25f84",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1b188cbe",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "720e0ee3",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "70ed83ae",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "78963d05",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "649b5612",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:G2_BVS": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_G2_BVSPhtS_tPt",
+   "functionVa": "0x26110",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "4c920126",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "49f8411c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "ee56056b",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0ccfc706",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "05d0206c",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:G2_EPS": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_G2_EPSPhtS_tPt",
+   "functionVa": "0x26504",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "317a1a3d",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "03be78ea",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "3cb33169",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01d62038",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "03a716ea",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:G2_GQS_ZF_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z42ASAP1A_CCP_ComputeKeyFromSeed_G2_GQS_ZF_21PhtS_tPt",
+   "functionVa": "0x2630c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "160dee62",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "03f101d2",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "5f71a292",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0812e3e2",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "7e93b8b2",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:G2_RearAxleSteer": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z46ASAP1A_CCP_ComputeKeyFromSeed_G2_RearAxleSteerPhtS_tPt",
+   "functionVa": "0x26190",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "ef072bce",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "50f29fce",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "263e90a9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "1f5bec29",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "7df874f0",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:G2_SoundMLB": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z41ASAP1A_CCP_ComputeKeyFromSeed_G2_SoundMLBPhtS_tPt",
+   "functionVa": "0x26208",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "5eef186e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "04b1ca34",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "f4e4607c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "537e58d6",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "04b1caf4",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:G2_VTS": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z36ASAP1A_CCP_ComputeKeyFromSeed_G2_VTSPhtS_tPt",
+   "functionVa": "0x26088",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "6c7d6c87",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "62c2c83c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "2f92f024",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "3f0601bb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:G2_vo_MSB_3": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z41ASAP1A_CCP_ComputeKeyFromSeed_G2_vo_MSB_3PhtS_tPt",
+   "functionVa": "0x26288",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "d1aa31bd",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "8b930be7",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "28276869",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "508aaa28",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "399a1143",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:J1_BMS_800V_DRX_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z48ASAP1A_CCP_ComputeKeyFromSeed_J1_BMS_800V_DRX_21PhtS_tPt",
+   "functionVa": "0x27564",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "19893f01",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "c5e85fee",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "a71c7029",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "20406080",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:OverTheAir_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z43ASAP1A_CCP_ComputeKeyFromSeed_OverTheAir_21PhtS_tPt",
+   "functionVa": "0x276e8",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "ee1e2be0",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "9522fd8c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "145326f0",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "8b114c5a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "9522fd0c",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:PDK2_21": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z37ASAP1A_CCP_ComputeKeyFromSeed_PDK2_21PhtS_tPt",
+   "functionVa": "0x273cc",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "b7f29811",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "b9edffd1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "b436754e",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "d64e64f7",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "bd6a9b25",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:PDK2_21_TOP": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z41ASAP1A_CCP_ComputeKeyFromSeed_PDK2_21_TOPPhtS_tPt",
+   "functionVa": "0x27460",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "6782dd18",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "78e77274",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0b280639",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "7bbd746b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "7a7df5b6",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:RealTopview": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z41ASAP1A_CCP_ComputeKeyFromSeed_RealTopviewPhtS_tPt",
+   "functionVa": "0x25984",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3ed4b890",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "d2a7f648",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0c480058",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "4ec18a50",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "d2a7f7c8",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:ThermManagUDS": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z43ASAP1A_CCP_ComputeKeyFromSeed_ThermManagUDSPhtS_tPt",
+   "functionVa": "0x2648c",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "2468acf0",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "12345677",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "92345679",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "1336597c",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "12345678",
+     "outLen": 4
+    }
+   ]
+  },
+  "asap:_NEW9x1BKE": {
+   "algoKind": "asap-variant",
+   "symbol": "_Z40ASAP1A_CCP_ComputeKeyFromSeed__NEW9x1BKEPhtS_tPt",
+   "functionVa": "0x250ec",
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "bc8243db",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "62a6fa29",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "f8159fad",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "65b7ddf3",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "ad5e4ceb",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x1d:state:0x18bd": {
+   "algoKind": "mode-dispatch-state",
+   "symbol": "PORSCHESecurityModel",
+   "mode": 29,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12346f35",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000018bc",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "800018be",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01021bc1",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "000018be",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "db559f6b",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "c876663b",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "336dc295",
+     "outLen": 4
+    }
+   ],
+   "state": 6333
+  },
+  "mode:0x1d:state:0x4e86": {
+   "algoKind": "mode-dispatch-state",
+   "symbol": "PORSCHESecurityModel",
+   "mode": 29,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234a4fe",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004e85",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80004e87",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102518a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00004e87",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "db55d534",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "c8769c04",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "336df85e",
+     "outLen": 4
+    }
+   ],
+   "state": 20102
+  },
+  "mode:0x1d:state:0x623d": {
+   "algoKind": "mode-dispatch-state",
+   "symbol": "PORSCHESecurityModel",
+   "mode": 29,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234b8b5",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000623c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "8000623e",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01026541",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0000623e",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "db55e8eb",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "c876afbb",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "336e0c15",
+     "outLen": 4
+    }
+   ],
+   "state": 25149
+  },
+  "mode:0x21": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_21",
+   "mode": 33,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "be79a33a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "c587ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "ba4e0b11",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0e60532e",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "3a4e0b11",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "134f7b44",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "dfc8a274",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "336ed3da",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x22": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_22",
+   "mode": 34,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "c07ae41b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1726e6cd",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "b66cb38b",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "73e4f5d9",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "c07ae41b",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "c9318b53",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x23": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_23",
+   "mode": 35,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "e265c4d5",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "8bb9c223",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "da812ca5",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "51fa151f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "e265c4d5",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "9481e59d",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x24": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_24",
+   "mode": 36,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "e2f2ef4f",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "790acbef",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "1039b683",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x26": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_26",
+   "mode": 38,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "e2f2ef4f",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "790acbef",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "1039b683",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x27": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_27",
+   "mode": 39,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "ad5e4ceb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "f8159fad",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "bc8243db",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "62a6fa29",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "ad5e4ceb",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "65b7ddf3",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "ad5e4ceb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "f8159fad",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "bc8243db",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "62a6fa29",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "ad5e4ceb",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "65b7ddf3",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x28": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_28",
+   "mode": 40,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "abfbe8af",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "ad6eda7e",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "6bf590ec",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "b47e9304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "dad5acb5",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "b87f9120",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "1da95d95",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0d79e7a7",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x29": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_29",
+   "mode": 41,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "edcba987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01020304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "b6ff45f9",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "3789b281",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "cc925627",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x2a": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_2A",
+   "mode": 42,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "000030d7",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "000030d8",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234874f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000030d6",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "800030d7",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010233db",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x2b": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_2B",
+   "mode": 43,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "19736e43",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "eabc8a21",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "a04f5285",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "a4eca89b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "a04f5285",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "6ff946cf",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "98b5246f",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "8ab3ed03",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x2c": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_2C",
+   "mode": 44,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "4af151e7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "47bde2fd",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "434df9a9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "47eb4fbf",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "434df9a9",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "42ecc6ab",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "af82fd4b",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "d9f76d27",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x2d": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_2D",
+   "mode": 45,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "7794037a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "f8f905f5",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "01820584",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "14034323",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "01020504",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "47cd0ff9",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "4eaa3f44",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "12250371",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x2e": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_2E",
+   "mode": 46,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00011677",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00011678",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12356cef",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00011676",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80011677",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0103197b",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x2f": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_2F",
+   "mode": 47,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "000054a9",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "000054aa",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234ab21",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000054a8",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "800054a9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010257ad",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "000054a9",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "000054aa",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234ab21",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000054a8",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "800054a9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010257ad",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x3": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_3",
+   "mode": 3,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "7feafcb2",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "3a4e0b11",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "be79a33a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "c587ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "ffeafcb2",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0e60532e",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x32": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_32",
+   "mode": 50,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "e2f2ef4f",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "790acbef",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "1039b683",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x33": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_33",
+   "mode": 51,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "00009e15",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000ffff",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00008001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000608",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00008001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "0000aba1",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000935f",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "00002002",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x34": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_34",
+   "mode": 52,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "e2f2ef4f",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "790acbef",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "1039b683",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x35": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_35",
+   "mode": 53,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "000059e0",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00008000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000707",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "0000e6ae",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000cd7e",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0000bce3",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x36": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_36",
+   "mode": 54,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "4af151e7",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "47bde2fd",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "434df9a9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "47eb4fbf",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "434df9a9",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "42ecc6ab",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "af82fd4b",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "d9f76d27",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x37": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_37",
+   "mode": 55,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0000a987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "00008084",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000b281",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "00006c96",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x38": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_38",
+   "mode": 56,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0000a987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0000fffe",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0000fcfb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0000fffe",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "00007951",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000b281",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "00005627",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x39": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_39",
+   "mode": 57,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "00004230",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "00008fff",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000406a",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0000fffa",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x3a": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_3A",
+   "mode": 58,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "b60d9cfb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0cb99fad",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "b45b48ab",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "7e523cf9",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "b60d9cfb",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "9ff17c33",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x3b": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_3B",
+   "mode": 59,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0000a987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00004334",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "0000bebe",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000f258",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0000a150",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x3c": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_3C",
+   "mode": 60,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "2a838abf",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "812f8d71",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "88d2e5af",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "09dc4f35",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "2a838abf",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "1f2f69f7",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x3d": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_3D",
+   "mode": 61,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "e2f2ef4f",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "790acbef",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "1039b683",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x3e": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_3E",
+   "mode": 62,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00004e87",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00004e88",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234a4ff",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004e86",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80004e87",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102518b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00004e87",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00004e88",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234a4ff",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004e86",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80004e87",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102518b",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x3f": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_3F",
+   "mode": 63,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00000c42",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000c43",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "123462ba",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000c41",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80000c42",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01020f46",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x40": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_40",
+   "mode": 64,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00007702",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00007703",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234cd7a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00007701",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80007702",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027a06",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x41": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_41",
+   "mode": 65,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "edcba987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01020304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "b6ff45f9",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "3789b281",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "cc925627",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x42": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_42",
+   "mode": 66,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0000a987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000ffff",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000608",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "00007951",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000ad11",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0000e4ed",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x43": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_43",
+   "mode": 67,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "0000062b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0000062c",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12345ca3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000062a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "8000062b",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102092f",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x44": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_44",
+   "mode": 68,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234a4ff",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004e86",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80004e88",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102518b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00004e88",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "db55d535",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "c8769c05",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "336df85f",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x45": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_45",
+   "mode": 69,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "12348b7f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00003506",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80003508",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102380b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00003508",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "db55bbb5",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "c8768285",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "336ddedf",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x46": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_46",
+   "mode": 70,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00004ec0",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00004ec1",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234a538",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00004ebf",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80004ec0",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010251c4",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x48": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_48",
+   "mode": 72,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "edcba987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "7ffffffe",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "fefdfcfb",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "fffffffe",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "24aa7951",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "3789b281",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "cc925627",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x4a": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_4A",
+   "mode": 74,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "9234567a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "80000001",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000003",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "81020306",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "80000003",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "5b5586b0",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "48764d80",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "b36da9da",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x4b": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_4B",
+   "mode": 75,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000200",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "968aa6aa",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "168cf268",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "1dca8a5c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "189246c4",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x4c": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_4C",
+   "mode": 76,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0000cf0a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000ffff",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00004030",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "0000ec46",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "00006fff",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0000a140",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x4d": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_4D",
+   "mode": 77,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00d887f2",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00d887f3",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "130cde6a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00d887f1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80d887f2",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01da8af6",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x4e": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_4E",
+   "mode": 78,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00005a10",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00005a11",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234b088",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00005a0f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80005a10",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01025d14",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x5": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_5",
+   "mode": 5,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "c585ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "c585ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "c585ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "1c31f105",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "3f36fdc3",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "6ed9eba1",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "c585ee53",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "dba20f1b",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x50": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_50",
+   "mode": 80,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0000a987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "0000820a",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "0000f258",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0000a150",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x51": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_51",
+   "mode": 81,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00006d43",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00006d44",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234c3bb",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00006d42",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80006d43",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027047",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00006d43",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00006d44",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234c3bb",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00006d42",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80006d43",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027047",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x52": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_52",
+   "mode": 82,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "0000770b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0000770c",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "1234cd83",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000770a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "8000770b",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027a0f",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x6": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_6",
+   "mode": 6,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "00004608",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000ffff",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "0000ec46",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "00006fff",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0000a762",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x60": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_60",
+   "mode": 96,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "7a36767e",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "24aa7951",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "3789b281",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "3fb6c3ae",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x61": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_61",
+   "mode": 97,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "0000000b",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0000000c",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12345683",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0000000a",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "8000000b",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102030f",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x62": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_62",
+   "mode": 98,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00002fc9",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00002fca",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12348641",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00002fc8",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80002fc9",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010232cd",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x63": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_63",
+   "mode": 99,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1234c3bb",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00006d42",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80006d44",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01027047",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00006d44",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "db55f3f1",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "c876bac1",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "336e171b",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x64": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_64",
+   "mode": 100,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "0001275c",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0001275d",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12357dd4",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0001275b",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "8001275c",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01032a60",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x65": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_65",
+   "mode": 101,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "70505f43",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "c0ef7f6c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "00493dfc",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "f01f4bea",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "d00544e1",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "4038e897",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "10c45dbe",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "b00adcbd",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x66": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_66",
+   "mode": 102,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "000336f1",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "000336f2",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12378d69",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "000336f0",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "800336f1",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "010539f5",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x6b": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_6B",
+   "mode": 107,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00000457",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000458",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12345acf",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000456",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80000457",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "0102075b",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x6c": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_6C",
+   "mode": 108,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00011170",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00011171",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "123567e8",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0001116f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80011170",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01031474",
+     "outLen": 4
+    },
+    {
+     "seed": "00000000",
+     "key": "00011170",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00011171",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "123567e8",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "0001116f",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80011170",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01031474",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x6d": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_6D",
+   "mode": 109,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "ef2f4bdd",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "9883492b",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "a3283f2d",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "45308e17",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "ef2f4bdd",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "47db2b15",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x6e": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_6E",
+   "mode": 110,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1b188cbe",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "720e0ee3",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "70ed83ae",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "78963d05",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "648f5612",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "6026fe2e",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "a37e3a75",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "b69c2980",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x70": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_70",
+   "mode": 112,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "5134b09f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "89feb49c",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "572d17dc",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "53ba734a",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "fd9cba37",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "9e1402cf",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "541d63f6",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "78c0de62",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x71": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_71",
+   "mode": 113,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "3ed4b890",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "d2a7f648",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "0c480058",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "4ec18a50",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "d2a7f748",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "190c91a0",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "74939070",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "4574f110",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x72": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_72",
+   "mode": 114,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "1f105d40",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "793d89be",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "5ea83100",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "f8b383d2",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "b10afee8",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "6675349c",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "d16bd19e",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "35a1d6ae",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x73": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_73",
+   "mode": 115,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "ec35d93b",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "aa636bc5",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "e02db4d7",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "8c00fa53",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "97c72e41",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "96b7fd7b",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "3e691feb",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "0f1f73cf",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x74": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_74",
+   "mode": 116,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "37481635",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "e09c1383",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "18a27b45",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "fd17c3bf",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "37481635",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "de9c36fd",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x76": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_76",
+   "mode": 118,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "52d1838f",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "3a22d817",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "a223c21f",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "2042f9ff",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "0002999f",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "87e9f817",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "f7dc9b07",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "517bedaf",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x77": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_77",
+   "mode": 119,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "0a789d9c",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "4f40fedc",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "04a5d1fc",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "a8730e1c",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "4f40fe1c",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "99b1221c",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "598b009c",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "d7b8f87c",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x8": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_8",
+   "mode": 8,
+   "vectors": [
+    {
+     "seed": "12345678",
+     "key": "edcba987",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00000000",
+     "outLen": 4
+    },
+    {
+     "seed": "80000001",
+     "key": "80000001",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01020304",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00000001",
+     "outLen": 4
+    },
+    {
+     "seed": "db5586ae",
+     "key": "b6ff45f9",
+     "outLen": 4
+    },
+    {
+     "seed": "c8764d7e",
+     "key": "3789b281",
+     "outLen": 4
+    },
+    {
+     "seed": "336da9d8",
+     "key": "cc925627",
+     "outLen": 4
+    }
+   ]
+  },
+  "mode:0x90": {
+   "algoKind": "mode-dispatch",
+   "symbol": "Porsche_Mode_90",
+   "mode": 144,
+   "vectors": [
+    {
+     "seed": "00000000",
+     "key": "00002622",
+     "outLen": 4
+    },
+    {
+     "seed": "00000001",
+     "key": "00002623",
+     "outLen": 4
+    },
+    {
+     "seed": "12345678",
+     "key": "12347c9a",
+     "outLen": 4
+    },
+    {
+     "seed": "ffffffff",
+     "key": "00002621",
+     "outLen": 4
+    },
+    {
+     "seed": "80000000",
+     "key": "80002622",
+     "outLen": 4
+    },
+    {
+     "seed": "01020304",
+     "key": "01022926",
+     "outLen": 4
+    }
+   ]
+  }
+ }
+}

@@ -40,6 +40,7 @@ const SO_PATH = process.env.PORSCHE_SEEDKEY_SO
 const EVIDENCE_DIR = process.env.PORSCHE_SEEDKEY_EVIDENCE || referencePath('analysis');
 const MANIFEST_PATH = join(HERE, 'seedkey-provider-manifest.json');
 const SO_ORACLE_PATH = join(HERE, 'seedkey-so-oracle-vectors.json');
+const DRIVELINKS_PATH = join(ROOT, 'data', 'drivelinks.json');
 const SEEDKEY_SRC = join(ROOT, 'src', 'seedkey.js');
 const SCHEMA = 'seedkey-provider-binding/v1';
 const BINDING_BEGIN = '// BEGIN GENERATED SEEDKEY PROVIDER BINDINGS';
@@ -57,6 +58,19 @@ const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 const hexToBytes = (hex) => Uint8Array.from(Buffer.from(hex, 'hex'));
 const bytesToHex = (bytes) => Buffer.from(bytes).toString('hex').toLowerCase();
 const hexVa = (n) => `0x${(n >>> 0).toString(16)}`;
+
+/** DRIVELINKS rows are generated from the package; use them as the write-scope set. */
+function drivelinksSeedKeyEvidence() {
+  const doc = JSON.parse(readFileSync(DRIVELINKS_PATH, 'utf8'));
+  const rows = Object.values(doc.ecu || {}).flatMap((arr) => arr || []);
+  const usedModes = new Set(rows
+    .map((r) => Number(r.mode))
+    .filter((m) => Number.isInteger(m) && m !== 0 && m !== 0x1d));
+  const states = new Set(rows
+    .filter((r) => Number(r.mode) === 0x1d && Number.isInteger(Number(r.state)))
+    .map((r) => Number(r.state) >>> 0));
+  return { usedModes, states };
+}
 
 /** Parse a 32-bit little-endian ELF: program headers (VA -> file offset) + dynamic symbols. */
 function parseElf(data) {
@@ -200,7 +214,7 @@ function buildAsapBindings(data, elf, oracle) {
   return { providers, unverifiable };
 }
 
-function buildModeBindings(data, elf, oracle, modeMap, artifactSha256) {
+function buildModeBindings(data, elf, oracle, modeMap, artifactSha256, drivelinks) {
   let emptyAlgoCount = 0;
   for (const row of modeMap.rows || []) {
     const mode = row.psw_mode;
@@ -217,10 +231,20 @@ function buildModeBindings(data, elf, oracle, modeMap, artifactSha256) {
     unverifiable.push({ id: 'mode:*', reason: 'SO 中找不到 PORSCHESecurityModel 的函数 VA/字节签名' });
   } else {
     for (const [id, oracleRow] of Object.entries(oracle.providers || {})) {
-      if (oracleRow.algoKind !== 'mode-dispatch') continue;
+      if (!['mode-dispatch', 'mode-dispatch-state'].includes(oracleRow.algoKind)) continue;
       const mode = Number(oracleRow.mode);
-      const exactSymbol = elf.symbols.find((s) => s.name === oracleRow.symbol);
-      const sig = functionSignature(data, elf, exactSymbol);
+      const state = oracleRow.algoKind === 'mode-dispatch-state'
+        ? Number(oracleRow.state) : null;
+      if (mode === 0x1d && state != null && !drivelinks.states.has(state >>> 0)) {
+        unverifiable.push({ id, reason: `0x1D state 0x${state.toString(16)} 不存在于 DRIVELINKS` });
+        continue;
+      }
+      const exactSymbol = oracleRow.algoKind === 'mode-dispatch'
+        ? elf.symbols.find((s) => s.name === oracleRow.symbol)
+        : dispatchSig;
+      const sig = oracleRow.algoKind === 'mode-dispatch'
+        ? functionSignature(data, elf, exactSymbol)
+        : dispatchSig;
       if (!sig) {
         unverifiable.push({ id, reason: `SO 中无 ${oracleRow.symbol} 的函数 VA/字节签名` });
         continue;
@@ -229,7 +253,7 @@ function buildModeBindings(data, elf, oracle, modeMap, artifactSha256) {
       const reproduced = vectors.length > 0 && vectors.every((v) => {
         try {
           const s = Number.parseInt(v.seed, 16) >>> 0;
-          const r = resolveKey(mode, s, {});
+          const r = resolveKey(mode, s, state != null ? { state } : {});
           if ((r.outlen | 0) <= 0) return false;
           const word = (r.key >>> 0).toString(16).padStart(8, '0');
           return word === v.key;
@@ -246,21 +270,42 @@ function buildModeBindings(data, elf, oracle, modeMap, artifactSha256) {
         unverifiable.push({ id, reason: `向量 seed 宽度非法：${seedWidths.join(',')}` });
         continue;
       }
-      providers.push({
+      const provider = {
         id,
-        algoKind: 'mode-dispatch',
+        algoKind: oracleRow.algoKind,
         ...sig,
-        dispatchSymbol: 'PORSCHESecurityModel',
-        dispatchFunctionBytesSha256: dispatchSig.functionBytesSha256,
+        ...(oracleRow.algoKind === 'mode-dispatch' ? {
+          dispatchSymbol: 'PORSCHESecurityModel',
+          dispatchFunctionBytesSha256: dispatchSig.functionBytesSha256,
+        } : {}),
         artifactSha256,
         // 只声明真实有向量证明的 seed 宽度；没有 2 字节向量的 mode 不得自报支持 2 字节。
         seedWidths,
         outLen: 4,
-        params: { mode },
+        params: state != null
+          ? { mode, state, stateSource: 'PORSCHE_DRIVELINKS.BIN:rec+4' }
+          : { mode },
         vectors,
-        oracle: { kind: 'unicorn-so-replay', soSha256: oracle.artifact.sha256 },
+        oracle: {
+          kind: state != null ? 'unicorn-so-replay-security-model-state' : 'unicorn-so-replay',
+          soSha256: oracle.artifact.sha256,
+        },
         verified: true,
-      });
+      };
+      providers.push(provider);
+    }
+  }
+  const providerIds = new Set(providers.map((p) => p.id));
+  for (const mode of [...drivelinks.usedModes].sort((a, b) => a - b)) {
+    const id = `mode:0x${mode.toString(16)}`;
+    if (!providerIds.has(id)) {
+      throw new Error(`DRIVELINKS 使用的 mode ${id} 缺少 SO 向量 provider，拒绝生成 manifest`);
+    }
+  }
+  for (const state of [...drivelinks.states].sort((a, b) => a - b)) {
+    const id = `mode:0x1d:state:0x${state.toString(16)}`;
+    if (!providerIds.has(id)) {
+      throw new Error(`DRIVELINKS mode 0x1D state ${id} 缺少 SO 向量 provider，拒绝生成 manifest`);
     }
   }
   if (emptyAlgoCount) {
@@ -283,9 +328,8 @@ function buildOtherUnverifiable(sa2Verify, oracle, providers = []) {
     });
   }
   for (const [name, reasons] of [
-    ['algo:A/9x7GW', '包内没有可复算的 seed/key 输入/输出向量，makeProvider 保持未绑定'],
-    ['algo:B', '包内没有可复算的 seed/key 输入/输出向量，makeProvider 保持未绑定'],
-    ['mode:0x1d', 'state 已在 DRIVELINKS rec+4 导出，但 per-ECU state→provider 绑定尚未接线，继续拒写'],
+    ['algo:A/9x7GW', '仅遗留 2 字节包装；DRIVELINKS 无对应 0x7B 行，且其 seed 小端打包与 SO 实际 2 字节语义不一致，保持未绑定'],
+    ['algo:B/9x7GW', '仅遗留 2 字节包装（对应 SK_SW_SG_CAYENNE/mode 0x79）；DRIVELINKS 无 0x79 行，且其 seed 小端打包与 SO 实际 2 字节语义不一致，保持未绑定'],
   ]) {
     out.push({ id: name, reason: reasons });
   }
@@ -341,12 +385,13 @@ function main() {
   const modeMap = load('SEEDKEY-MODE-MAP.json');
   const sa2Verify = load('SEEDKEY-SA2-VERIFY.json');
   const oracle = JSON.parse(readFileSync(SO_ORACLE_PATH, 'utf8'));
+  const drivelinks = drivelinksSeedKeyEvidence();
   if (oracle.artifact?.sha256 !== artifactSha256 || oracle.artifact?.size !== data.length) {
     throw new Error('SO oracle artifact hash/size 不一致，拒绝生成 manifest');
   }
 
   const asap = buildAsapBindings(data, elf, oracle);
-  const modes = buildModeBindings(data, elf, oracle, modeMap, artifactSha256);
+  const modes = buildModeBindings(data, elf, oracle, modeMap, artifactSha256, drivelinks);
   const providers = [...asap.providers, ...modes.providers]
     .sort((a, b) => a.id.localeCompare(b.id));
   const unverifiable = [

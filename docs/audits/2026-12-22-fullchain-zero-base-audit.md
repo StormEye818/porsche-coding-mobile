@@ -17,7 +17,7 @@
 [ADR 0015](../adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)、
 [ADR 0016](../adr/0016-calc-formula-vm-and-record-isolation.md)。
 
-对应 GitHub issue：#8（F-04 seed/key 剩余）、#9（F-05 写证明扩展）、
+对应 GitHub issue：#8（F-04 seed/key 剩余，已关闭）、#9（F-05 写证明扩展）、
 #24（F-11 静态车型→变体归属）、#25（F-08 SPECF 控制流）、#26（F-09 CALC 公式 VM）、
 #27（F-15 编程/刷写状态机）、#17（真实写入 fail-closed 总跟踪）；F-06 清码限制保留为审计待办。
 
@@ -26,7 +26,7 @@
 | F-01 | 已止损/fail-closed | ELM/串口探针只记 `observed`，不再伪造 native `uxth=1`；真实写入必须取得原生 `0x100359` 绑定回执，当前适配器没有该回执时拒写。 |
 | F-02 | 已修 | 备份保存 `platform`；正常写、恢复、回显统一走 `writeLidBytes()`，9X7 `0x0A→0x04` 与 `>=0x100` 两字节 LID 已有回归。 |
 | F-03 | 已修 | `FF 00 00 00` 默认状态全部禁用；ALL_ACTINFO 的 8 个唯一平台块（14 个索引项）全部生成目录；`runtimeModules` 按精确 `(平台, 模块, SID, 地址, chain)` 投影，UI 移除跨平台 GAG 快查和手动 DID。 |
-| F-04 | 四字节链路闭合；其他宽度拒写 | 163 providers / 880 向量已由 `libPORSCHE_ENTERSYSPASSWORD.so` 在 Unicorn 中逐函数重放并写入 `tools/seedkey-so-oracle-vectors.json`；JS 与 SO 双向逐字节一致，只声明有证据的 4 字节 seed，2 字节等未证宽度继续拒绝。 |
+| F-04 | 已修（#8 已关闭） | 204 providers / 1208 向量由 `libPORSCHE_ENTERSYSPASSWORD.so` 在 Unicorn 中逐项重放并写入 `tools/seedkey-so-oracle-vectors.json`：134 ASAP + 67 mode-dispatch + 3 个 0x1D state；覆盖 DRIVELINKS 实际使用的 57 个 mode 与 3 个 rec+4 state。JS 与 SO 对拍修正 `mode:0x2C/0x36`，`modeVerified=true` 为 966/1070；只声明有证据的 4 字节 seed，遗留 `algo:A/9x7GW`/`algo:B/9x7GW` 与未证宽度继续拒绝。 |
 | F-05 | 未闭合 | 期望帧摘要已加 SHA-256 三方校验，但仍只覆盖四个固定烟测场景/单 LID，不能作为全量写发布授权。 |
 | F-06 | 部分修复 | 已按包内实际格式 1/2 解码 `2B DTC+status` / `3B DTC+status`；请求改为 GAG 观测帧 + SYS_DATA 逐 sysId 精确帧选择。纠正：`0xFF001407/0xFF000619` 是回调/进度参数，不是 `18/19` 线上帧。包内没有逐 sysId 清码精确记录，清码仍标 GAG 观测来源。 |
 | F-07 | 已修 | 测量 IR 覆盖 14 平台（572,514 行，523,364 行可编解码）；DSTREAM `SubIndexNum=N#...` 复合名按子项 ID 展开（346,660 条）；UI 按平台文件加载并按当前/已选变体投影。 |
@@ -43,7 +43,7 @@
 
 - 执行器：ALL_ACTINFO 头部是 14 个平台索引项，但只有 8 个唯一块（E2/G1/cajun/9x1/918s/E1/9x7/9x6）；9X1 旧目录中混入 1 条 `0x31B80107` 指针前缀假条目，已按 `[u16 len][chain\0]` 边界清除，9X1 为 2,505 项。
 - 测量：`data/measure.json` 仍是 9X1 兼容别名（73,344 行）；完整多平台目录位于 `data/measure/<platform>.json` 与 `data/measure/index.json`，总 572,514 行。证据来源包括 `../02-431-original/decoded/*_ALLDATA.BIN` 和各 `DSTREAM_CN.GAG` 记录坐标。
-- seed/key：SO oracle 输入/输出/函数字节签名位于 `tools/seedkey-so-oracle-vectors.json`；`tools/seedkey-provider-manifest.json` 与 `src/seedkey.js` 生成绑定块同步校验。
+- seed/key：SO oracle 生成链 `tools/seedkey-so-oracle.py`（依赖 `lib_oracle.py`、`asap1a-call.py`）及输入/输出/函数字节签名 `tools/seedkey-so-oracle-vectors.json`（204/1208）均入库；`mode:0x1D` 按 DRIVELINKS rec+4 state 建 provider，`mode:0x2C/0x36` 的 `XOR_CONST_POST` 公式已按 SO 对拍修正；`tools/seedkey-provider-manifest.json` 与 `src/seedkey.js` 生成绑定块同步校验。
 - 车型关系：`data/model-variant-relations.json` 记录 25 车型（21 平台可证 / 4 未决）、14 平台、740 模块、4,363 变体、818,723 编码记录与 66,197 身份记录；3,582 个变体由 708 个 DSN 物理记录关联，628 个变体由 5,560 条 JOB ECU/件号记录关联。关系文档同时保存 `MENU.BIN` 节点 SHA/偏移、14 个 ALLDATA 原始/解码 SHA、逐变体文件 SHA、记录坐标覆盖和全部 DSN/JOB 选择器引用。
 - 身份公式：`tools/ident-rules-stats.json` 记录 `107` 个引用公式（69 IDENTICAL、4 TEXTTABLE、9 CALC_EXPRESSION、24 CALC_SYSP、1 CALC_EMPTY），`formulaCoverage=789/789`、`affectedModuleEntries=0`；`tools/calc-formula-so-vectors.json` 保存 30 条表达式（含 DSN 9 类与 if/switch/位算式）、32 条覆盖 `0x7F` 全部 28 分支的向量、6 条 `0x8F000001`、3 条 MD5 回放向量和 4 个 SO 哈希。
 

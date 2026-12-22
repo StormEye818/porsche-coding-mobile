@@ -92,7 +92,8 @@ export const INLINE_MODES = {
   0x27: { kind: 'NOT_MULADD', mul: 0xB548AD3E, add: 0x62A6FA29 },  // ~seed * -0x4ab752c2 + 0x62a6fa29
   0x2A: { kind: 'ADD', c: 0x30D7 }, 0x31: { kind: 'ADD', c: 0x30D7 },
   0x2B: { kind: 'XOR_CONST_POST', c: 0x5358A13F, mul: 0xA953FD4E, add: 0x6ED9EBA1 },
-  0x2C: { kind: 'XOR', c: 0x03F4C55D }, 0x36: { kind: 'XOR', c: 0x03F4C55D },
+  0x2C: { kind: 'XOR_CONST_POST', c: 0x03F4C55D, mul: 0xA953FD4E, add: 0x6ED9EBA1 },
+  0x36: { kind: 'XOR_CONST_POST', c: 0x03F4C55D, mul: 0xA953FD4E, add: 0x6ED9EBA1 },
   0x2E: { kind: 'ADD', c: 0x11677 },
   0x2F: { kind: 'ADD', c: 0x54A9 },
   0x38: { kind: 'NOT', mask: 0xFFFF },

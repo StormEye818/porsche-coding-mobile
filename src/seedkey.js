@@ -19,7 +19,8 @@
  *
  * 绑定表由 `node tools/build-seedkey-provider-manifest.mjs --write-bindings`
  * 从原厂 SO 字节 + 已落盘取证向量生成（标记之间的块请勿手工编辑）。
- * 没有 VA / 字节签名 / 可复算向量的算法（如 0x1D 运行时态）一律 fail-closed。
+ * 没有 VA / 字节签名 / 可复算向量或缺少必要运行态绑定的算法（如遗留
+ * algo:A/9x7GW、algo:B/9x7GW、未知 0x1D state）一律 fail-closed。
  */
 
 /** 16 位符号扩展 */
@@ -225,7 +226,7 @@ export function pickVariant(ecuName = '') {
 const GENERATED_BINDINGS = {
   "schema": "seedkey-provider-binding/v1",
   "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
-  "bindingDigest": "7b80ee3ce03164b891a6a9b08bae46ecec6166050fcb692405b194bbd0171db0",
+  "bindingDigest": "8812b4f0d68f7bcdfbdf14c638746191203e6ebabe4a9c029e109835ca4fd5a3",
   "providers": [
     {
       "id": "asap:_NEW9x1BKE",
@@ -5588,6 +5589,220 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x1d:state:0x18bd",
+      "algoKind": "mode-dispatch-state",
+      "symbol": "PORSCHESecurityModel",
+      "functionVa": "0x2054c",
+      "fileOffset": "0x2054c",
+      "functionLength": 2532,
+      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 29,
+        "state": 6333,
+        "stateSource": "PORSCHE_DRIVELINKS.BIN:rec+4"
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "12346f35"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "000018bc"
+        },
+        {
+          "seed": "80000001",
+          "key": "800018be"
+        },
+        {
+          "seed": "01020304",
+          "key": "01021bc1"
+        },
+        {
+          "seed": "00000001",
+          "key": "000018be"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "db559f6b"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "c876663b"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "336dc295"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x1d:state:0x4e86",
+      "algoKind": "mode-dispatch-state",
+      "symbol": "PORSCHESecurityModel",
+      "functionVa": "0x2054c",
+      "fileOffset": "0x2054c",
+      "functionLength": 2532,
+      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 29,
+        "state": 20102,
+        "stateSource": "PORSCHE_DRIVELINKS.BIN:rec+4"
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "1234a4fe"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00004e85"
+        },
+        {
+          "seed": "80000001",
+          "key": "80004e87"
+        },
+        {
+          "seed": "01020304",
+          "key": "0102518a"
+        },
+        {
+          "seed": "00000001",
+          "key": "00004e87"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "db55d534"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "c8769c04"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "336df85e"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x1d:state:0x623d",
+      "algoKind": "mode-dispatch-state",
+      "symbol": "PORSCHESecurityModel",
+      "functionVa": "0x2054c",
+      "fileOffset": "0x2054c",
+      "functionLength": 2532,
+      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 29,
+        "state": 25149,
+        "stateSource": "PORSCHE_DRIVELINKS.BIN:rec+4"
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "1234b8b5"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "0000623c"
+        },
+        {
+          "seed": "80000001",
+          "key": "8000623e"
+        },
+        {
+          "seed": "01020304",
+          "key": "01026541"
+        },
+        {
+          "seed": "00000001",
+          "key": "0000623e"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "db55e8eb"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "c876afbb"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "336e0c15"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x21",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_21",
+      "functionVa": "0x1f0f0",
+      "fileOffset": "0x1f0f0",
+      "functionLength": 22,
+      "functionBytesSha256": "73726152b1efaa5a8c007d595ea290979482365819a26a9acdd1ffc653ffba8a",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 33
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "be79a33a"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "c587ee53"
+        },
+        {
+          "seed": "80000001",
+          "key": "ba4e0b11"
+        },
+        {
+          "seed": "01020304",
+          "key": "0e60532e"
+        },
+        {
+          "seed": "00000001",
+          "key": "3a4e0b11"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "134f7b44"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "dfc8a274"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "336ed3da"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x22",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_22",
@@ -5676,6 +5891,110 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x24",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_24",
+      "functionVa": "0x1f146",
+      "fileOffset": "0x1f146",
+      "functionLength": 24,
+      "functionBytesSha256": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 36
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "3f36fdc3"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6ed9eba1"
+        },
+        {
+          "seed": "80000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "01020304",
+          "key": "dba20f1b"
+        },
+        {
+          "seed": "00000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "e2f2ef4f"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "790acbef"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "1039b683"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x26",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_26",
+      "functionVa": "0x1f17a",
+      "fileOffset": "0x1f17a",
+      "functionLength": 24,
+      "functionBytesSha256": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 38
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "3f36fdc3"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6ed9eba1"
+        },
+        {
+          "seed": "80000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "01020304",
+          "key": "dba20f1b"
+        },
+        {
+          "seed": "00000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "e2f2ef4f"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "790acbef"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "1039b683"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x27",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_27",
@@ -5744,6 +6063,110 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x28",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_28",
+      "functionVa": "0x1f268",
+      "fileOffset": "0x1f268",
+      "functionLength": 14,
+      "functionBytesSha256": "8226a4ffda14e5bf29be53df124a38a058bc21bd88ae4fab6ca88acd8ad33382",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 40
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "abfbe8af"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "ad6eda7e"
+        },
+        {
+          "seed": "80000001",
+          "key": "6bf590ec"
+        },
+        {
+          "seed": "01020304",
+          "key": "b47e9304"
+        },
+        {
+          "seed": "00000001",
+          "key": "dad5acb5"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "b87f9120"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "1da95d95"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0d79e7a7"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x29",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_29",
+      "functionVa": "0x1f276",
+      "fileOffset": "0x1f276",
+      "functionLength": 94,
+      "functionBytesSha256": "8627e18cafbbbcba0cac0ae772516f0a26ff815c932ecaf157e11dac560dc917",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 41
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "edcba987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "80000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "01020304"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "b6ff45f9"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "3789b281"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "cc925627"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x2a",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_2A",
@@ -5783,6 +6206,162 @@ const GENERATED_BINDINGS = {
         {
           "seed": "01020304",
           "key": "010233db"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x2b",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_2B",
+      "functionVa": "0x1f2dc",
+      "fileOffset": "0x1f2dc",
+      "functionLength": 32,
+      "functionBytesSha256": "29133e85b539e499b23636a3af6fafc47fd3447e61e906215f45be8fd4b6b6ed",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 43
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "19736e43"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "eabc8a21"
+        },
+        {
+          "seed": "80000001",
+          "key": "a04f5285"
+        },
+        {
+          "seed": "01020304",
+          "key": "a4eca89b"
+        },
+        {
+          "seed": "00000001",
+          "key": "a04f5285"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "6ff946cf"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "98b5246f"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "8ab3ed03"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x2c",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_2C",
+      "functionVa": "0x1f2fc",
+      "fileOffset": "0x1f2fc",
+      "functionLength": 32,
+      "functionBytesSha256": "af7d71d286fca2d542428181bdcde0214e01638522a0d453eba0411a7efc6bcf",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 44
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "4af151e7"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "47bde2fd"
+        },
+        {
+          "seed": "80000001",
+          "key": "434df9a9"
+        },
+        {
+          "seed": "01020304",
+          "key": "47eb4fbf"
+        },
+        {
+          "seed": "00000001",
+          "key": "434df9a9"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "42ecc6ab"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "af82fd4b"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "d9f76d27"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x2d",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_2D",
+      "functionVa": "0x1f31c",
+      "fileOffset": "0x1f31c",
+      "functionLength": 236,
+      "functionBytesSha256": "d1e65838551eb53ae1cf8ab1c31bd9269d0297975307f9f78c2d4aa1bb49cea7",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 45
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "7794037a"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "f8f905f5"
+        },
+        {
+          "seed": "80000001",
+          "key": "01820584"
+        },
+        {
+          "seed": "01020304",
+          "key": "14034323"
+        },
+        {
+          "seed": "00000001",
+          "key": "01020504"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "47cd0ff9"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "4eaa3f44"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "12250371"
         }
       ],
       "verified": true
@@ -5944,6 +6523,422 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x32",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_32",
+      "functionVa": "0x1f51c",
+      "fileOffset": "0x1f51c",
+      "functionLength": 24,
+      "functionBytesSha256": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 50
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "3f36fdc3"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6ed9eba1"
+        },
+        {
+          "seed": "80000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "01020304",
+          "key": "dba20f1b"
+        },
+        {
+          "seed": "00000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "e2f2ef4f"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "790acbef"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "1039b683"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x33",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_33",
+      "functionVa": "0x1f534",
+      "fileOffset": "0x1f534",
+      "functionLength": 120,
+      "functionBytesSha256": "51eb28a9a638d5c301d8b4a6a291b4f9461646c294e50e30a07a283b5e7c0de2",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 51
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "00009e15"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "0000ffff"
+        },
+        {
+          "seed": "80000001",
+          "key": "00008001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000608"
+        },
+        {
+          "seed": "00000001",
+          "key": "00008001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "0000aba1"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000935f"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "00002002"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x34",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_34",
+      "functionVa": "0x1f5ac",
+      "fileOffset": "0x1f5ac",
+      "functionLength": 24,
+      "functionBytesSha256": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 52
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "3f36fdc3"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6ed9eba1"
+        },
+        {
+          "seed": "80000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "01020304",
+          "key": "dba20f1b"
+        },
+        {
+          "seed": "00000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "e2f2ef4f"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "790acbef"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "1039b683"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x35",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_35",
+      "functionVa": "0x1f5c4",
+      "fileOffset": "0x1f5c4",
+      "functionLength": 110,
+      "functionBytesSha256": "6b3847432b533e8c87e927bdc666cabc592f0a83dcfb26bbb12809c0e06e946a",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 53
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "000059e0"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00008000"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000707"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "0000e6ae"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000cd7e"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0000bce3"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x36",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_36",
+      "functionVa": "0x1f632",
+      "fileOffset": "0x1f632",
+      "functionLength": 32,
+      "functionBytesSha256": "af7d71d286fca2d542428181bdcde0214e01638522a0d453eba0411a7efc6bcf",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 54
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "4af151e7"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "47bde2fd"
+        },
+        {
+          "seed": "80000001",
+          "key": "434df9a9"
+        },
+        {
+          "seed": "01020304",
+          "key": "47eb4fbf"
+        },
+        {
+          "seed": "00000001",
+          "key": "434df9a9"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "42ecc6ab"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "af82fd4b"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "d9f76d27"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x37",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_37",
+      "functionVa": "0x1f652",
+      "fileOffset": "0x1f652",
+      "functionLength": 118,
+      "functionBytesSha256": "2bb687ae2f30344e78a769b500f7f53a8e3bd1dace93f4fa30792dbfbc502c70",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 55
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "0000a987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000000"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000000"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000000"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "00008084"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000b281"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "00006c96"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x38",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_38",
+      "functionVa": "0x1f6c8",
+      "fileOffset": "0x1f6c8",
+      "functionLength": 6,
+      "functionBytesSha256": "8a64b2aacd432b344b614af44be1a34b5c5971f8f2dccfadd25ba9adfe1e70cb",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 56
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "0000a987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "0000fffe"
+        },
+        {
+          "seed": "01020304",
+          "key": "0000fcfb"
+        },
+        {
+          "seed": "00000001",
+          "key": "0000fffe"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "00007951"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000b281"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "00005627"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x39",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_39",
+      "functionVa": "0x1f6ce",
+      "fileOffset": "0x1f6ce",
+      "functionLength": 118,
+      "functionBytesSha256": "c4cab9496575da33ecf560f62c948beb978ba139be722c06abbefafb060a63a8",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 57
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "00004230"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000000"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000304"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000000"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "00008fff"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000406a"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0000fffa"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x3a",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_3A",
@@ -5988,6 +6983,58 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x3b",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_3B",
+      "functionVa": "0x1f764",
+      "fileOffset": "0x1f764",
+      "functionLength": 118,
+      "functionBytesSha256": "4f0581f5bd9c8300c9a8ce804708c148847ae0e89640230f0c78462f8361c040",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 59
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "0000a987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00004334"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "0000bebe"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000f258"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0000a150"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x3c",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_3C",
@@ -6027,6 +7074,58 @@ const GENERATED_BINDINGS = {
         {
           "seed": "01020304",
           "key": "1f2f69f7"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x3d",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_3D",
+      "functionVa": "0x1f7fa",
+      "fileOffset": "0x1f7fa",
+      "functionLength": 24,
+      "functionBytesSha256": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 61
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "3f36fdc3"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6ed9eba1"
+        },
+        {
+          "seed": "80000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "01020304",
+          "key": "dba20f1b"
+        },
+        {
+          "seed": "00000001",
+          "key": "1c31f105"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "e2f2ef4f"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "790acbef"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "1039b683"
         }
       ],
       "verified": true
@@ -6188,6 +7287,110 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x41",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_41",
+      "functionVa": "0x1f828",
+      "fileOffset": "0x1f828",
+      "functionLength": 94,
+      "functionBytesSha256": "8627e18cafbbbcba0cac0ae772516f0a26ff815c932ecaf157e11dac560dc917",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 65
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "edcba987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "80000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "01020304"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "b6ff45f9"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "3789b281"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "cc925627"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x42",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_42",
+      "functionVa": "0x1f886",
+      "fileOffset": "0x1f886",
+      "functionLength": 122,
+      "functionBytesSha256": "d798b2f833fb652477a392cd7dd18e5df6a6e33047a227c5dc1da5114a65fe11",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 66
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "0000a987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "0000ffff"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000608"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "00007951"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000ad11"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0000e4ed"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x43",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_43",
@@ -6227,6 +7430,110 @@ const GENERATED_BINDINGS = {
         {
           "seed": "01020304",
           "key": "0102092f"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x44",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_44",
+      "functionVa": "0x1f906",
+      "fileOffset": "0x1f906",
+      "functionLength": 8,
+      "functionBytesSha256": "1b9a6194cdb3a43fa5b2d9c02e276652533c5e6f25e2faf611e7e03fd74eb7a6",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 68
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "1234a4ff"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00004e86"
+        },
+        {
+          "seed": "80000001",
+          "key": "80004e88"
+        },
+        {
+          "seed": "01020304",
+          "key": "0102518b"
+        },
+        {
+          "seed": "00000001",
+          "key": "00004e88"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "db55d535"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "c8769c05"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "336df85f"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x45",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_45",
+      "functionVa": "0x1f90e",
+      "fileOffset": "0x1f90e",
+      "functionLength": 8,
+      "functionBytesSha256": "ca6a6c8d633e43a03c587fe4c1d2814f940bfcdf4d8b2b3bd00a1e12317847d9",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 69
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "12348b7f"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00003506"
+        },
+        {
+          "seed": "80000001",
+          "key": "80003508"
+        },
+        {
+          "seed": "01020304",
+          "key": "0102380b"
+        },
+        {
+          "seed": "00000001",
+          "key": "00003508"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "db55bbb5"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "c8768285"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "336ddedf"
         }
       ],
       "verified": true
@@ -6276,6 +7583,110 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x48",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_48",
+      "functionVa": "0x1f97c",
+      "fileOffset": "0x1f97c",
+      "functionLength": 136,
+      "functionBytesSha256": "07d9159a15a83a8c6d58caa90c65a346df40990bd75b797a32efa34d3582394e",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 72
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "edcba987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "7ffffffe"
+        },
+        {
+          "seed": "01020304",
+          "key": "fefdfcfb"
+        },
+        {
+          "seed": "00000001",
+          "key": "fffffffe"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "24aa7951"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "3789b281"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "cc925627"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x4a",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_4A",
+      "functionVa": "0x1fa1c",
+      "fileOffset": "0x1fa1c",
+      "functionLength": 8,
+      "functionBytesSha256": "9ca78aac3def0fbaf5b0c574d52727d239f96b985d070dcdc0316f3ea1048145",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 74
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "9234567a"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "80000001"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000003"
+        },
+        {
+          "seed": "01020304",
+          "key": "81020306"
+        },
+        {
+          "seed": "00000001",
+          "key": "80000003"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "5b5586b0"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "48764d80"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "b36da9da"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x4b",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_4B",
@@ -6315,6 +7726,58 @@ const GENERATED_BINDINGS = {
         {
           "seed": "01020304",
           "key": "189246c4"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x4c",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_4C",
+      "functionVa": "0x1fa68",
+      "fileOffset": "0x1fa68",
+      "functionLength": 112,
+      "functionBytesSha256": "0e787c5538f5f92337e10c5fde48cc6a0d1e88e98027a6b092b58eef3bad16be",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 76
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "0000cf0a"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "0000ffff"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00004030"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "0000ec46"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "00006fff"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0000a140"
         }
       ],
       "verified": true
@@ -6476,6 +7939,58 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x50",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_50",
+      "functionVa": "0x1fb34",
+      "fileOffset": "0x1fb34",
+      "functionLength": 108,
+      "functionBytesSha256": "98f4f21b7e4204c8937db8b926c810cdacb8a9750670a0bd98c2b17edcb8e83e",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 80
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "0000a987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000000"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "0000820a"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "0000f258"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0000a150"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x51",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_51",
@@ -6588,6 +8103,110 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x6",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_6",
+      "functionVa": "0x1e7de",
+      "fileOffset": "0x1e7de",
+      "functionLength": 112,
+      "functionBytesSha256": "d844140e5c5295b898d1375f489625b45869f6e50a7f659c11370ab51588517f",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 6
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "00004608"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "0000ffff"
+        },
+        {
+          "seed": "80000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000000"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "0000ec46"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "00006fff"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0000a762"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x60",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_60",
+      "functionVa": "0x1fd32",
+      "fileOffset": "0x1fd32",
+      "functionLength": 94,
+      "functionBytesSha256": "84893de70d249c33a9fbb942016e4f7094365bea876a29ce429692c9f935b11d",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 96
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "7a36767e"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "80000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "00000000"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "24aa7951"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "3789b281"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "3fb6c3ae"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x61",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_61",
@@ -6676,6 +8295,58 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x63",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_63",
+      "functionVa": "0x1fd9c",
+      "fileOffset": "0x1fd9c",
+      "functionLength": 8,
+      "functionBytesSha256": "74d558a7dca21d1474fbb9f85e6552c8990160c2ce8aaaddbad6e8b0c843da57",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 99
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "1234c3bb"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00006d42"
+        },
+        {
+          "seed": "80000001",
+          "key": "80006d44"
+        },
+        {
+          "seed": "01020304",
+          "key": "01027047"
+        },
+        {
+          "seed": "00000001",
+          "key": "00006d44"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "db55f3f1"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "c876bac1"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "336e171b"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x64",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_64",
@@ -6715,6 +8386,58 @@ const GENERATED_BINDINGS = {
         {
           "seed": "01020304",
           "key": "01032a60"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x65",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_65",
+      "functionVa": "0x1fdb0",
+      "fileOffset": "0x1fdb0",
+      "functionLength": 320,
+      "functionBytesSha256": "c5bc4755af7643f4ba790acb082978bf7d0559c223b32d98ef0f937fe776c0d1",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 101
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "70505f43"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "c0ef7f6c"
+        },
+        {
+          "seed": "80000001",
+          "key": "00493dfc"
+        },
+        {
+          "seed": "01020304",
+          "key": "f01f4bea"
+        },
+        {
+          "seed": "00000001",
+          "key": "d00544e1"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "4038e897"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "10c45dbe"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "b00adcbd"
         }
       ],
       "verified": true
@@ -6920,6 +8643,266 @@ const GENERATED_BINDINGS = {
       "verified": true
     },
     {
+      "id": "mode:0x6e",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_6E",
+      "functionVa": "0x20014",
+      "fileOffset": "0x20014",
+      "functionLength": 136,
+      "functionBytesSha256": "9c9a024a480493fd414e58008008ec12b97312e5dbfa75dfcf45bf1f9fd2790d",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 110
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "1b188cbe"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "720e0ee3"
+        },
+        {
+          "seed": "80000001",
+          "key": "70ed83ae"
+        },
+        {
+          "seed": "01020304",
+          "key": "78963d05"
+        },
+        {
+          "seed": "00000001",
+          "key": "648f5612"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "6026fe2e"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "a37e3a75"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "b69c2980"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x70",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_70",
+      "functionVa": "0x20124",
+      "fileOffset": "0x20124",
+      "functionLength": 136,
+      "functionBytesSha256": "d7fe62cf29d0bd5725558e9106a93c2d500911bb52a07118ce59e5ac1ea2d46c",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 112
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "5134b09f"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "89feb49c"
+        },
+        {
+          "seed": "80000001",
+          "key": "572d17dc"
+        },
+        {
+          "seed": "01020304",
+          "key": "53ba734a"
+        },
+        {
+          "seed": "00000001",
+          "key": "fd9cba37"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "9e1402cf"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "541d63f6"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "78c0de62"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x71",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_71",
+      "functionVa": "0x201ac",
+      "fileOffset": "0x201ac",
+      "functionLength": 132,
+      "functionBytesSha256": "ec85ca272008274a41c181c7671a043d5a222ad319349b00366805cd50f0a003",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 113
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "3ed4b890"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "d2a7f648"
+        },
+        {
+          "seed": "80000001",
+          "key": "0c480058"
+        },
+        {
+          "seed": "01020304",
+          "key": "4ec18a50"
+        },
+        {
+          "seed": "00000001",
+          "key": "d2a7f748"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "190c91a0"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "74939070"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "4574f110"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x72",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_72",
+      "functionVa": "0x20230",
+      "fileOffset": "0x20230",
+      "functionLength": 132,
+      "functionBytesSha256": "899747777a76df4eec0ff43928bc4b0f0fc4cb228ed26ebc85cf836c71baa7df",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 114
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "1f105d40"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "793d89be"
+        },
+        {
+          "seed": "80000001",
+          "key": "5ea83100"
+        },
+        {
+          "seed": "01020304",
+          "key": "f8b383d2"
+        },
+        {
+          "seed": "00000001",
+          "key": "b10afee8"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "6675349c"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "d16bd19e"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "35a1d6ae"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x73",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_73",
+      "functionVa": "0x202b4",
+      "fileOffset": "0x202b4",
+      "functionLength": 136,
+      "functionBytesSha256": "9430db311921d41521c55bfb40236992b486512a1a5890864a8597f8e3eb6a7a",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 115
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "ec35d93b"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "aa636bc5"
+        },
+        {
+          "seed": "80000001",
+          "key": "e02db4d7"
+        },
+        {
+          "seed": "01020304",
+          "key": "8c00fa53"
+        },
+        {
+          "seed": "00000001",
+          "key": "97c72e41"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "96b7fd7b"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "3e691feb"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "0f1f73cf"
+        }
+      ],
+      "verified": true
+    },
+    {
       "id": "mode:0x74",
       "algoKind": "mode-dispatch",
       "symbol": "Porsche_Mode_74",
@@ -6959,6 +8942,162 @@ const GENERATED_BINDINGS = {
         {
           "seed": "01020304",
           "key": "de9c36fd"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x76",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_76",
+      "functionVa": "0x203e0",
+      "fileOffset": "0x203e0",
+      "functionLength": 132,
+      "functionBytesSha256": "d5b8b8113ab32deccfc9ee93d829a02add44911517cfe2e03ed8aeae2d10ece3",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 118
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "52d1838f"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "3a22d817"
+        },
+        {
+          "seed": "80000001",
+          "key": "a223c21f"
+        },
+        {
+          "seed": "01020304",
+          "key": "2042f9ff"
+        },
+        {
+          "seed": "00000001",
+          "key": "0002999f"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "87e9f817"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "f7dc9b07"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "517bedaf"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x77",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_77",
+      "functionVa": "0x20464",
+      "fileOffset": "0x20464",
+      "functionLength": 132,
+      "functionBytesSha256": "3caeaaac31cb13d79f08a7df9f98145ab72a8b73ff26bb6e5e1dafe576c4afa3",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 119
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "0a789d9c"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "4f40fedc"
+        },
+        {
+          "seed": "80000001",
+          "key": "04a5d1fc"
+        },
+        {
+          "seed": "01020304",
+          "key": "a8730e1c"
+        },
+        {
+          "seed": "00000001",
+          "key": "4f40fe1c"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "99b1221c"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "598b009c"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "d7b8f87c"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "mode:0x8",
+      "algoKind": "mode-dispatch",
+      "symbol": "Porsche_Mode_8",
+      "functionVa": "0x1e8b4",
+      "fileOffset": "0x1e8b4",
+      "functionLength": 94,
+      "functionBytesSha256": "8627e18cafbbbcba0cac0ae772516f0a26ff815c932ecaf157e11dac560dc917",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "mode": 8
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "edcba987"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "00000000"
+        },
+        {
+          "seed": "80000001",
+          "key": "80000001"
+        },
+        {
+          "seed": "01020304",
+          "key": "01020304"
+        },
+        {
+          "seed": "00000001",
+          "key": "00000001"
+        },
+        {
+          "seed": "db5586ae",
+          "key": "b6ff45f9"
+        },
+        {
+          "seed": "c8764d7e",
+          "key": "3789b281"
+        },
+        {
+          "seed": "336da9d8",
+          "key": "cc925627"
         }
       ],
       "verified": true
@@ -7033,7 +9172,7 @@ function bytesToHex(bytes) {
 
 /** 绑定表结构自检：任何缺字段/不一致 → 不铸造任何 provider（fail closed）。 */
 function bindingShapeOk(b) {
-  return Boolean(b && b.verified === true && typeof b.id === 'string'
+  const baseOk = Boolean(b && b.verified === true && typeof b.id === 'string'
     && typeof b.symbol === 'string' && /^0x[0-9a-f]+$/.test(b.functionVa || '')
     && /^0x[0-9a-f]+$/.test(b.fileOffset || '')
     && Number.isInteger(b.functionLength) && b.functionLength > 0
@@ -7046,6 +9185,14 @@ function bindingShapeOk(b) {
     && b.vectors.every((v) => typeof v.seed === 'string' && typeof v.key === 'string'
       && b.seedWidths.includes(hexToBytes(v.seed).length)
       && hexToBytes(v.key).length === b.outLen));
+  if (!baseOk) return false;
+  if (b.algoKind === 'mode-dispatch-state') {
+    const state = b.params && b.params.state;
+    if (!Number.isInteger(b.params?.mode) || b.params.mode !== 0x1d
+        || !Number.isInteger(state) || state < 0 || state > 0xffffffff) return false;
+    return b.id === `mode:0x1d:state:0x${(state >>> 0).toString(16)}`;
+  }
+  return true;
 }
 
 const BINDING_BY_ID = new Map();
@@ -7095,12 +9242,16 @@ export function mintBoundProvider(id, calc, meta = {}) {
     throw new Error(`seed/key 绑定 ${id} 的 calc 与 manifest 向量不一致，拒绝铸造`);
   }
   const widths = Object.freeze([...binding.seedWidths]);
+  const mode = Number.isInteger(binding.params?.mode) ? binding.params.mode : null;
+  const state = Number.isInteger(binding.params?.state) ? binding.params.state : null;
   const provider = Object.freeze({
     id,
     name: meta.name || binding.symbol,
     verified: true,
     algoKind: binding.algoKind,
     symbol: binding.symbol,
+    ...(mode != null ? { mode } : {}),
+    ...(state != null ? { state } : {}),
     functionVa: binding.functionVa,
     fileOffset: binding.fileOffset,
     functionLength: binding.functionLength,
@@ -7138,6 +9289,8 @@ export function seedKeyProviderVerified(provider) {
       || provider.functionBytesSha256 !== binding.functionBytesSha256
       || provider.functionVa !== binding.functionVa
       || provider.outLen !== binding.outLen
+      || (Number.isInteger(binding.params?.mode) && provider.mode !== binding.params.mode)
+      || (Number.isInteger(binding.params?.state) && provider.state !== binding.params.state)
       || !Array.isArray(provider.seedWidths)
       || provider.seedWidths.length !== binding.seedWidths.length
       || !binding.seedWidths.every((w, i) => provider.seedWidths[i] === w)) return false;
@@ -7147,9 +9300,10 @@ export function seedKeyProviderVerified(provider) {
 /**
  * 造 seed/key provider（`coder.seedKeyProvider` 的插槽值）。
  *
- * 兼容旧调用签名，但**不再自报可写**：algoA/algoB 没有包内可复算向量，
- * 因此返回的对象 `verified:false`、不在 brand 内，写入会被 coder 拒绝。
- * 若将来补了对应 manifest 绑定，这里会自动走 `mintBoundProvider()`。
+ * 兼容旧调用签名，但**不再自报可写**：algoA/algoB 是历史 2 字节包装；当前
+ * DRIVELINKS 没有 0x79/0x7B 行，且其小端 seed 打包与 SO 实际 2 字节语义不一致，
+ * 因此不绑定 manifest。返回对象 `verified:false`、不在 brand 内，写入会被 coder 拒绝。
+ * 若将来纳入写入范围，必须先修正字节序并补对应 SO 向量/manifest 绑定。
  *
  * @param {{variant?:string, algo?:'A'|'B', seedBytes?:number, variantSource?:'exact'|'alias', alias?:string|null}} opt
  * @returns {{name:string, verified:boolean, variantSource:string, alias:string|null,
