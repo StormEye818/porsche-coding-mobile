@@ -29,6 +29,10 @@ if (!rows) {
   console.error(`缺少 ${ROWS_FILE}，请先运行 node tools/build-align431-rows.mjs`);
   process.exit(2);
 }
+const registry = readJson('data/align431-evidence-registry.json') || { entries: [] };
+const registryById = new Map((registry.entries || []).map((entry) => [entry.evidenceId, entry]));
+const registryUnresolvedIds = new Set((registry.entries || [])
+  .filter((entry) => entry.status !== 'verified').map((entry) => entry.evidenceId));
 
 const out = [];
 const emit = (s = '') => out.push(String(s));
@@ -52,9 +56,12 @@ const evaluated = allRows.map((row) => {
   // verdict / u1CarrierStatus 一律按「审计运行时的磁盘实况 + e2e 真执行 stdout」重算，
   // 不信任 JSON 里落盘的快照值 —— 门禁文件被改名/落盘时立即反映（反例注入可证）。
   const live = evaluateRow(row, liveCtx);
+  const evidenceId = row.e0Coord?.evidenceId || '';
+  const quarantinedByRegistry = Boolean(evidenceId && registryUnresolvedIds.has(evidenceId));
   return {
     row,
-    verdict: live.verdict,
+    verdict: quarantinedByRegistry ? 'quarantined' : live.verdict,
+    quarantinedByRegistry,
     detail: live.detail,
     u1CarrierStatus: live.u1CarrierStatus,
     carrierReasons: live.carrierReasons,
@@ -88,7 +95,8 @@ for (const e of evaluated) {
     + ` | 快照runtime=${r.runtimeAnswerBacked === true ? 1 : 0} | 快照符号=${r.symbolHitOnly === true ? 1 : 0}`
     + ` | LIVE 运行时应答=${e.liveRuntimeAnswerBacked ? 1 : 0} 符号命中=${e.liveSymbolHitOnly ? 1 : 0}`;
   const extra = `gate=${r.gate}#${r.assertion} | diffCmd=${r.diffCmd} | check=${e.detail}`;
-  emit(`[${e.verdict === 'A' ? 'A  ' : '非A'}] ${r.rowId} | 分类=${r.category} | ${coord} | ${two} | ${t04} | ${extra}`);
+  const label = e.verdict === 'A' ? 'A  ' : e.verdict === 'quarantined' ? '隔离' : '非A';
+  emit(`[${label}] ${r.rowId} | 分类=${r.category} | ${coord} | ${two} | ${t04} | ${extra}`);
 }
 emit('');
 
@@ -101,7 +109,8 @@ emit(`NUMBER 文档旧值清单（PRD §5 U-2 机读，非硬编码份数）= ${
 emit('');
 
 // ③ 非 A 行的下一载体 + R-3 可复跑扫描命令
-const nonA = evaluated.filter((e) => e.verdict !== 'A');
+const quarantined = evaluated.filter((e) => e.verdict === 'quarantined');
+const nonA = evaluated.filter((e) => e.verdict !== 'A' && e.verdict !== 'quarantined');
 emit(`--- ③ 非 A 行：下一载体 + R-3 可复跑扫描命令（非 A 行数 = ${nonA.length}） ---`);
 for (const e of nonA) {
   const r = e.row;
@@ -116,6 +125,10 @@ for (const e of nonA) {
   emit(`  下一载体=${carrier} | carrierPhase=${r.carrierPhase}`);
   emit(`  R-3扫描命令=${scan}`);
 }
+emit('');
+emit(`--- ③b registry 未收口隔离（关联行=${quarantined.length}） ---`);
+emit(`REGISTRY_UNRESOLVED=${registryUnresolvedIds.size} ids=${JSON.stringify([...registryUnresolvedIds].sort())}`);
+for (const e of quarantined) emit(`QUARANTINED ${e.row.rowId} | evidence=${e.row.e0Coord?.evidenceId || '-'} | registryStatus=${registryById.get(e.row.e0Coord?.evidenceId)?.status || '-'}`);
 emit('');
 
 // ④ 禁用结案词命中数（Node includes，全库 .md）
@@ -226,15 +239,18 @@ const t04Ok = symbolOnlyA === 0 && zeroAnswerA === 0 && snapshotMismatchA === 0
   && injectRed.split('/')[0] === injectRed.split('/')[1] && injectRun.exitCode === 0;
 const allA = nonACount === 0 && fw.asClosingReason === 0 && u1MissingRows.length === 0
   && rows.baseline.deleteZero && rows.baseline.mergeZero && rows.baseline.originalNumberingPreserved
-  && t04Ok;
+  && registryUnresolvedIds.size === 0 && quarantined.length === 0 && t04Ok;
 emit('--- 汇总 ---');
 emit(`基线=${rows.baseline.count} 新增=${rows.addedRowCount} 总行数=${allRows.length} A=${aCount} 非A=${nonACount}`);
+emit(`registry未收口=${registryUnresolvedIds.size} 隔离行=${quarantined.length}`);
 emit(`前置未满足行数=${precondCount}（gate 退出码 2 = 前置未构建、未判内容；请先 npm run sync）`);
 emit(`禁用结案词命中(作为结案理由)=${fw.asClosingReason} 三件套缺失=${u1MissingRows.length} 删行=${rows.baseline.deleteZero ? 0 : 1} 合并行=${rows.baseline.mergeZero ? 0 : 1}`);
 // ★ 退出码说明按 live 求值动态生成：不写死任何阶段结论、不留自宣式文字。
 //   全 A →「全 A，退出码 0」；否则逐项列出实际未归零的原因与「仍有 N 行非 A」。
 const blockers = [];
 if (nonACount > 0) blockers.push(`仍有 ${nonACount} 行非 A`);
+if (registryUnresolvedIds.size > 0) blockers.push(`registry 仍有 ${registryUnresolvedIds.size} 条 unresolved`);
+if (quarantined.length > 0) blockers.push(`仍有 ${quarantined.length} 行因 registry unresolved 被隔离`);
 if (fw.asClosingReason > 0) blockers.push(`禁用结案词命中 ${fw.asClosingReason}`);
 if (u1MissingRows.length > 0) blockers.push(`三件套缺失 ${u1MissingRows.length}`);
 if (!rows.baseline.deleteZero) blockers.push('删行≠0');
@@ -254,7 +270,8 @@ if (injectRate !== 100 || injectFalseGreen !== 0 || injectRed.split('/')[0] !== 
 }
 // 退出码三态：0=全 A；2=非 A **全部**由前置未满足造成（内容未判）；1=其余（含真内容缺陷）。
 const onlyPrecondition = nonACount > 0 && precondCount === nonACount;
-const otherBlockers = fw.asClosingReason > 0 || u1MissingRows.length > 0
+const otherBlockers = registryUnresolvedIds.size > 0 || quarantined.length > 0
+  || fw.asClosingReason > 0 || u1MissingRows.length > 0
   || !rows.baseline.deleteZero || !rows.baseline.mergeZero || !rows.baseline.originalNumberingPreserved
   || !t04Ok;
 const exitCode = allA ? 0 : ((onlyPrecondition && !otherBlockers) ? 2 : 1);

@@ -33,9 +33,9 @@ const hex = (n) => n.toString(16).toUpperCase().padStart(2, '0');
 const frameHex = (f) => f.slice(2).map(hex).join('');
 
 // 可直接在诊断链路上发送的帧 SID（其余是链路层/服务声明/复合脚本，进模块阶段跳过并留痕）。
-// 依据：cat=0x20 的 `3070`×22、cat=0x30 的 `A00F00FF00FF`×45、cat=0x02 的 `81`×73
-// 都是单字节或非 UDS 服务声明；flag=3 是 22 条约 31 字节的复合脚本帧。
-const SENDABLE_SID = new Set([0x10, 0x1a, 0x21, 0x22, 0x23, 0x2e, 0x3b, 0x3e, 0x27, 0x31, 0x2f, 0x2a]);
+// 0x81 是包内 73 条老代 KWP StartCommunication 帧；必须按原厂帧显式发送（正响应 C1），
+// 不能因为不是 UDS SID 就静默丢弃。其余跳过项是 3070 / A00F00FF00FF / flag=3 复合脚本。
+const SENDABLE_SID = new Set([0x10, 0x1a, 0x21, 0x22, 0x23, 0x2e, 0x3b, 0x3e, 0x27, 0x31, 0x2f, 0x2a, 0x81]);
 
 const seqMap = {};          // sysId -> [ 'cat,tx,rx|flag:HEX ...', ... ]
 const sessionless = [];     // 原厂序列里没有 10 xx 会话帧的 sysId
@@ -109,7 +109,8 @@ const body = `/**
  * 编码：'cat,tx,rx|flag:HEX flag:HEX ...'；flag=3 记为 '3!'（复合脚本帧，不可直接发送）。
  * - 有 10 xx 会话帧的序列：按原厂帧序进模块，会话号/容错由该帧的 flag 决定。
  * - 无会话帧的 68 个老代 sysId：原厂是 81（KWP 快初始化）+1A 识别，**不建 UDS 会话**。
- * - 非 UDS 帧（81/1800FF00/3070/A00F00FF00FF/复合脚本）：链路层或服务声明，进模块阶段跳过。
+ * - 81 是老代 KWP StartCommunication，按原厂序列显式发送（正响应 C1）；
+ *   1800FF00/3070/A00F00FF00FF/复合脚本仍按链路层或服务声明跳过。
  */
 ${emit('OEM_ENTER_SEQS', seqMap)}
 ${emit('OEM_SESSIONLESS_SYSIDS_SET', Object.fromEntries(sessionless.map((k) => [k, true])))}

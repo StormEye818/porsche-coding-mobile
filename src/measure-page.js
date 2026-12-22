@@ -8,6 +8,32 @@
 
 export const MEASURE_PAGE_SIZE = 30;
 
+/** Project measurement rows to the current platform/module/variant identity. */
+export function filterMeasuresForContext(items, {
+  platform = '', modules = [], systemLabel = '', selectedVariants = {},
+} = {}) {
+  if (!platform) return [];
+  const modNames = modules.map(String);
+  const sysNorm = String(systemLabel || '').toLowerCase().replace(/[^a-z0-9一-鿿]/g, '');
+  const platformRows = (items || []).filter((item) => {
+    if (item.platform && item.platform !== platform) return false;
+    const mn = String(item.module || '');
+    if (modNames.includes(mn)) return true;
+    const n2 = mn.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return Boolean(n2 && sysNorm && (n2.includes(sysNorm) || sysNorm.includes(n2)));
+  });
+  const variantsByModule = new Map();
+  for (const item of platformRows) {
+    if (!variantsByModule.has(item.module)) variantsByModule.set(item.module, new Set());
+    variantsByModule.get(item.module).add(item.variant);
+  }
+  return platformRows.filter((item) => {
+    const selected = selectedVariants?.[item.module];
+    if (selected) return item.variant === selected;
+    return (variantsByModule.get(item.module)?.size || 0) === 1;
+  });
+}
+
 export function paginateMeasures(items, requestedPage = 0, pageSize = MEASURE_PAGE_SIZE) {
   const all = Array.isArray(items) ? items : [];
   const cap = Number.isInteger(pageSize) && pageSize > 0 ? pageSize : MEASURE_PAGE_SIZE;

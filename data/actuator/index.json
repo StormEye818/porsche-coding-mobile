@@ -1,0 +1,63 @@
+{
+ "schemaVersion": 1,
+ "kind": "actuator-index",
+ "source": "ALL_ACTINFO.BIN unique platform blocks",
+ "platforms": {
+  "E2": {
+   "block": "E2",
+   "blockOffset": 173,
+   "file": "data/actuator/e2.json",
+   "count": 3217,
+   "sha256": "085e2b69c82180010bfe7847c1371933d45877a2d6a48e5e787c98517a6cfc18"
+  },
+  "G1": {
+   "block": "G1",
+   "blockOffset": 1755605,
+   "file": "data/actuator/g1.json",
+   "count": 2494,
+   "sha256": "02635ad6b0d15eb0e45b43e8c431a4ffb151fd3861a73a62ba25e7db43f4f10c"
+  },
+  "CAJUN": {
+   "block": "cajun",
+   "blockOffset": 3246680,
+   "file": "data/actuator/cajun.json",
+   "count": 2998,
+   "sha256": "6ad5d6956c173fd129c90600ab6ca969e8d48dd9ad4ad8088646c432e878515f"
+  },
+  "9X1": {
+   "block": "9x1",
+   "blockOffset": 4290971,
+   "file": "data/actuator.json",
+   "count": 2505,
+   "sha256": "69434d704a20f4f1d2fc6965b66dcda4ab5e6e1e57af5ef68264eb22d46534f9"
+  },
+  "918S": {
+   "block": "918s",
+   "blockOffset": 6955316,
+   "file": "data/actuator/918s.json",
+   "count": 1622,
+   "sha256": "71868b78daba64fff8ebc26642ac5fcf95b506e8fe28955d96000a6b0d738804"
+  },
+  "E1": {
+   "block": "E1",
+   "blockOffset": 8359985,
+   "file": "data/actuator/e1.json",
+   "count": 677,
+   "sha256": "fd3f3901e4d772cbe26ca01f92e7a220a6ea77d1d7220088eb18ade78c80ff80"
+  },
+  "9X7": {
+   "block": "9x7",
+   "blockOffset": 8683106,
+   "file": "data/actuator/9x7.json",
+   "count": 1579,
+   "sha256": "fca689317b470305701028e13d1e0949e55b5c445d8d13680eb9d6f7462177a7"
+  },
+  "9X6": {
+   "block": "9x6",
+   "blockOffset": 9270389,
+   "file": "data/actuator/9x6.json",
+   "count": 1337,
+   "sha256": "4783154bc20ba3ee43bf2e15e77a111b4b5af90f89a822be84095add79484c1c"
+  }
+ }
+}

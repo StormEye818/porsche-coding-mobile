@@ -183,7 +183,7 @@
 ### E07 — 车型数据集全等：Boxster/Cayman 合并候选的直接证据
 
 - **做法/数据**：对 `data/models/*` 下两车型同名变体文件逐文件比对 `items` 的 `(module,lid,readSid)` 序列。
-- **原始文件/坐标**：项目派生数据（源自各 `*_ALLDATA.BIN` 变体块），路径 `data/models/<slug>/*.json`。
+- **原始文件/坐标**：`9X1_ALLDATA.BIN` `0x36F97A`（Boxster/Cayman 981、982 共用同一变体块；`data/models-catalog.json` 的四个车型条目均回指该 decoded offset），派生文件为 `data/models/<slug>/*.json`。
 - **实测**：
   ```
   Boxster_981_ vs Cayman_981_: 231 vs 231 文件，差集 0，items 签名不同 0/231
@@ -294,6 +294,7 @@
 
 ### E12 — 共享键旁证：`PORSCHE_SYS_DATA` comm 记录
 
+- **原始坐标**：`PORSCHE_SYS_DATA.BIN` `0xFD34`（`0x0D04` comm 记录，key `0x03A7` flag `0x0010`；全量索引见 `data/comm-shared-keys.json`）。
 - **数据**：400 条 comm 记录、11 种共享键；键 **0x03A7 出现在 280 个不同 sysId / 8 个 type**（PASM/PSM/IC/SWSG/BKE 等重叠）。
 - **当前 data/ 对应字段**：`comm-shared-keys.json`。
 - **差异/建议**：运行时**不得**把共享键当模块独占地址证据（RE-ALLMODELS §步骤5）。
@@ -333,6 +334,7 @@
 
 ### E14 — 静态可证清单（原始包足以独立证明）
 
+主坐标：`PORSCHE_SYS_DATA.BIN` `0x2`（根表首项 type=0x01 的 u32 offset 字段；根表 count=22；与 `DSN.BIN` 头部 22 平台索引交叉校验）。
 | 能力 | 原始载体 | 证据 |
 |---|---|---|
 | 22 平台/type | DSN 头 + SYS_DATA 根表 | E01,E03 |

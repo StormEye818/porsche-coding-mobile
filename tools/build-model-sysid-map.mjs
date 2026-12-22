@@ -20,6 +20,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const doc = JSON.parse(readFileSync(path.join(ROOT, 'data/all-model-sysids.json'), 'utf8'));
+const commAddr = JSON.parse(readFileSync(path.join(ROOT, 'data/comm-addr-table.json'), 'utf8'));
 // 中文菜单标签 → 全局 sysId（编译自 src/module-ecu-map.js 的 SYSTEM_TO_ECUID 块）
 const ecuSrc = readFileSync(path.join(ROOT, 'src/module-ecu-map.js'), 'utf8');
 const sysBlock = ecuSrc.slice(ecuSrc.indexOf('export const SYSTEM_TO_ECUID'));
@@ -34,11 +35,34 @@ for (const [model, e] of Object.entries(doc.models || {})) {
   };
 }
 const plat = {};
+const dme = {};
 for (const [p, e] of Object.entries(doc.platforms || {})) {
   if (!['high', 'medium'].includes(e.confidence)) continue;
   const modules = {};
   for (const [name, m] of Object.entries(e.modules || {})) if (m.sysId) modules[name] = m.sysId;
   plat[p] = { gen: e.gen, confidence: e.confidence, modules };
+  const dmeModules = Object.keys(modules).filter((name) => /(?:DME|ECM)/i.test(name));
+  const dmeSysIds = [...new Set(dmeModules.map((name) => modules[name]).filter(Boolean))];
+  if (dmeSysIds.length === 1) {
+    dme[p] = { sysId: dmeSysIds[0], modules: dmeModules.sort() };
+  }
+}
+
+const commAddrBySysId = {};
+for (const group of Object.values(commAddr.byGeneration || {})) {
+  for (const row of group.addresses || []) {
+    const sid = String(row.ownerSysId || '').toLowerCase();
+    if (!/^0x[0-9a-f]{4}$/.test(sid) || row.tx == null || row.rx == null) continue;
+    const tx = Number.parseInt(row.tx, 16);
+    const rx = Number.parseInt(row.rx, 16);
+    if (!Number.isInteger(tx) || !Number.isInteger(rx)) continue;
+    const old = commAddrBySysId[sid];
+    if (!old) commAddrBySysId[sid] = { tx, rx };
+    else if (old.tx !== tx || old.rx !== rx) commAddrBySysId[sid] = null;
+  }
+}
+for (const [sid, value] of Object.entries(commAddrBySysId)) {
+  if (!value) delete commAddrBySysId[sid];
 }
 
 const body = `// ⚠️ 自动生成，勿手改。源：data/all-model-sysids.json（tools/export-all-model-sysids.py）
@@ -49,6 +73,8 @@ export const MODEL_SYSID_INDEX = ${JSON.stringify(index, null, 1)};
 //   依据 data/platform-type-map.json:e3Note（索引层与模块映射层是两类证据，不按 DSN type 覆盖）。
 export const PLATFORM_MODULES = ${JSON.stringify(plat, null, 1)};
 export const SYSTEM_LABEL_BASE = ${JSON.stringify(labelBase, null, 1)};
+export const PLATFORM_DME = ${JSON.stringify(dme, null, 1)};
+export const COMM_ADDR_BY_SYSID = ${JSON.stringify(commAddrBySysId, null, 1)};
 
 const norm = (x) => String(x ?? '').toLowerCase();
 const lowByte = (hex) => parseInt(hex, 16) & 0xff;
@@ -75,6 +101,16 @@ export function modulesForSysId(sysId, modelLabel) {
     for (const [n, s] of Object.entries(mods)) if (norm(s) === norm(sysId)) out.push(n);
   }
   return out;
+}
+
+/** Platform → package-proven DME/ECM sysId (empty when the platform has no DME). */
+export function dmeTargetForPlatform(platform) {
+  return PLATFORM_DME[String(platform || '').toUpperCase()] || null;
+}
+
+/** sysId → unique package-proven CAN pair, or null when ambiguous/absent. */
+export function commAddressForSysId(sysId) {
+  return COMM_ADDR_BY_SYSID[String(sysId || '').toLowerCase()] || null;
 }
 
 /**

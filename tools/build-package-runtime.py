@@ -39,6 +39,7 @@ MODELS_OUT = DATA / "models"
 CATALOG = DATA / "models-catalog.json"
 FORMULAS = DATA / "express-formulas.json"
 MEASURE = DATA / "measure.json"
+MEASURE_DIR = DATA / "measure"
 CODING_V2 = DATA / "coding-v2.json"
 
 REF_ROOT = resolve_reference_root(required=True)
@@ -871,7 +872,46 @@ def write_platform_models(platform: str):
     return index, groups_for_all
 
 
-def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sha: str):
+def expand_dstream_name(dsid: int, depth: int = 0, seen: set[int] | None = None) -> dict:
+    """Expand a DSTREAM SubIndexNum composite into its component display names."""
+    if depth > 8:
+        return {"expanded": False, "parts": [], "sourceIds": [], "origins": []}
+    seen = set(seen or ())
+    if dsid in seen:
+        return {"expanded": False, "parts": [], "sourceIds": [], "origins": []}
+    seen.add(dsid)
+    d = dstream_by_id(dsid)
+    if not d or not d.get("text"):
+        return {"expanded": False, "parts": [], "sourceIds": [], "origins": []}
+    text = str(d.get("text") or "")
+    m = re.match(r"^SubIndexNum=(\d+)#(.+)$", text)
+    if not m:
+        return {"expanded": False, "parts": [text], "sourceIds": [f"0x{dsid:08X}"], "origins": [d.get("origin")]}
+    count = int(m.group(1))
+    tokens = m.group(2).split("#")
+    if count < 1 or len(tokens) != count:
+        return {"expanded": False, "parts": [], "sourceIds": [f"0x{dsid:08X}"], "origins": [d.get("origin")]}
+    parts, ids, origins = [], [], []
+    for token in tokens:
+        byte_tokens = [part.strip() for part in token.split(",") if part.strip()]
+        if len(byte_tokens) == 4 and all(re.fullmatch(r"0x[0-9A-Fa-f]{2}", part) for part in byte_tokens):
+            raw = "".join(part[2:] for part in byte_tokens).upper()
+        else:
+            raw = token.strip().removeprefix("0x").upper()
+        if not re.fullmatch(r"[0-9A-Fa-f]{8}", raw):
+            return {"expanded": False, "parts": [], "sourceIds": [], "origins": []}
+        child_id = int(raw, 16)
+        child = expand_dstream_name(child_id, depth + 1, seen)
+        if not child["parts"]:
+            return {"expanded": False, "parts": [], "sourceIds": [], "origins": []}
+        parts.extend(child["parts"])
+        ids.extend(child["sourceIds"] or [f"0x{child_id:08X}"])
+        origins.extend(child["origins"] or [None])
+    return {"expanded": True, "parts": parts, "sourceIds": ids, "origins": origins}
+
+
+def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sha: str,
+                       name_origins=None):
     modules = parse_modules(blob)
     pointers = sorted(m["ptr"] for m in modules)
     rows = []
@@ -932,14 +972,23 @@ def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sh
                 seen.add(key)
                 USED_FORMULAS[fid] = f
                 _, ff = formula_fields(fid)
-                compound = d["text"].startswith("SubIndex")
-                supported = bool(ff.get("codecSupported")) and not compound
+                expanded = expand_dstream_name(dsid)
+                compound = bool(expanded.get("expanded"))
+                display_name = " / ".join(expanded["parts"]) if compound else d["text"]
+                supported = bool(ff.get("codecSupported"))
+                name_ref = f"0x{dsid:08X}"
+                if name_origins is not None:
+                    name_origins[name_ref] = d.get("origin")
                 rows.append({
                     "id": f"{platform.lower()}:{m['name']}:{v['name']}:{d['text']}:0x{off:X}",
                     "platform": platform,
                     "module": m["name"],
                     "variant": v["name"],
-                    "name": d["text"],
+                    "name": display_name,
+                    "sourceName": d["text"],
+                    "compoundName": compound,
+                    "nameParts": expanded["parts"] if compound else [],
+                    "namePartIds": expanded["sourceIds"] if compound else [],
                     "nameId": f"0x{dsid:08X}",
                     "byte": byte,
                     "bit": bit,
@@ -952,11 +1001,8 @@ def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sh
                     "pidRaw": pid,
                     **ff,
                     "codecSupported": supported,
-                    "formulaUnsupported": compound,
-                    "codecUnsupportedReason": (
-                        "compound-subindex-record" if compound
-                        else ff.get("codecUnsupportedReason")
-                    ),
+                    "formulaUnsupported": not supported,
+                    "codecUnsupportedReason": ff.get("codecUnsupportedReason"),
                     "modelAmbiguous": True,
                     "origin": {
                         "artifactSha256": original_sha,
@@ -966,7 +1012,7 @@ def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sh
                         "decodedOffset": off,
                         "recordIndex": i // 16,
                         "nameId": f"0x{dsid:08X}",
-                        "nameOrigin": d.get("origin"),
+                        "nameOriginRef": name_ref,
                         "formulaOriginRef": f"data/express-formulas.json#{f['idHex']}",
                     },
                 })
@@ -1037,37 +1083,64 @@ def main() -> None:
     catalog = build_catalog(platform_indexes, groups_by_platform)
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
-    # Measurement is the existing 9X1 dataset, rebuilt from raw bytes rather
-    # than carrying forward fields that were not present in the package.
-    orig9 = RAW_ROOT / "9X1_ALLDATA.BIN"
-    dec9 = DECODED_ROOT / "9X1_ALLDATA.BIN"
-    container9 = verify_yzjm_file(orig9, dec9)
-    measure = parse_measure_rows(
-        "9X1", dec9.read_bytes(),
-        container9["rawSha256"], container9["decodedSha256"],
-    )
-    measure_doc = {
-        "schemaVersion": 2,
-        "source": "decoded/9X1_ALLDATA.BIN measurement pool with original-file coordinates",
-        "kind": "measurement",
-        "artifacts": {
-            "member": "9X1_ALLDATA.BIN",
-            "rawSha256": container9["rawSha256"],
-            "decodedSha256": container9["decodedSha256"],
-            "rawOffsetForDecodedZero": 30,
-            "deviceIdArtifactSha256": container9["deviceIdArtifactSha256"],
-            "containerVerified": True,
-        },
-        "count": len(measure),
-        "params": measure,
-        "view": {
-            "groupCap": 0,
-            "note": "pagination is applied by the UI after filtering; no data truncation",
-            "pages": [],
-        },
-    }
-    MEASURE.write_text(json.dumps(measure_doc, ensure_ascii=False, separators=(",", ":")) + "\n",
-                       encoding="utf-8")
+    # Measurement IR is rebuilt for every platform.  data/measure.json remains
+    # the 9X1 runtime/backward-compatible file; the other platforms live under
+    # data/measure/<platform>.json, with a small provenance index alongside.
+    if MEASURE_DIR.exists():
+        shutil.rmtree(MEASURE_DIR)
+    MEASURE_DIR.mkdir(parents=True)
+    measure = []
+    measure_index = {}
+    for platform in PLATFORMS:
+        orig_path = RAW_ROOT / f"{platform}_ALLDATA.BIN"
+        dec_path = DECODED_ROOT / f"{platform}_ALLDATA.BIN"
+        container = verify_yzjm_file(orig_path, dec_path)
+        name_origins = {}
+        rows = parse_measure_rows(
+            platform, dec_path.read_bytes(),
+            container["rawSha256"], container["decodedSha256"], name_origins,
+        )
+        doc = {
+            "schemaVersion": 2,
+            "source": f"decoded/{platform}_ALLDATA.BIN measurement pool with original-file coordinates",
+            "kind": "measurement",
+            "platform": platform,
+            "artifacts": {
+                "member": f"{platform}_ALLDATA.BIN",
+                "rawSha256": container["rawSha256"],
+                "decodedSha256": container["decodedSha256"],
+                "rawOffsetForDecodedZero": 30,
+                "deviceIdArtifactSha256": container["deviceIdArtifactSha256"],
+                "containerVerified": True,
+            },
+            "count": len(rows),
+            "params": rows,
+            "nameOrigins": name_origins,
+            "view": {
+                "groupCap": 0,
+                "note": "pagination is applied by the UI after filtering; no data truncation",
+                "pages": [],
+            },
+        }
+        file_rel = "data/measure.json" if platform == "9X1" else f"data/measure/{platform}.json"
+        out_path = MEASURE if platform == "9X1" else MEASURE_DIR / f"{platform}.json"
+        out_path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n",
+                            encoding="utf-8")
+        if platform == "9X1":
+            measure = rows
+        measure_index[platform] = {
+            "file": file_rel,
+            "count": len(rows),
+            "codecSupported": sum(1 for row in rows if row.get("codecSupported") is True),
+            "compoundExpanded": sum(1 for row in rows if row.get("compoundName") is True),
+            "artifacts": doc["artifacts"],
+        }
+    (MEASURE_DIR / "index.json").write_text(json.dumps({
+        "schemaVersion": 1,
+        "kind": "measurement-index",
+        "source": "all *_ALLDATA.BIN measurement pools rebuilt from package bytes",
+        "platforms": measure_index,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     formula_keys = (
         "id", "idHex", "ok", "reason", "kind", "codecSupported",

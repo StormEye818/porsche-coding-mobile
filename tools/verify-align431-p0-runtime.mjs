@@ -63,11 +63,11 @@ const lastLine = (stdout, prefix) => stdout.split('\n').find((line) => line.star
   const run = runGate('tools/verify-nrc-bind-failclosed.mjs');
   const summary = lastLine(run.stdout, 'NRC_BIND_FAIL_CLOSED_');
   ck('P0_NRC_BIND_GATE_EXIT_ZERO', run.exit === 0, `exit=${run.exit}`);
-  ck('P0_221409_NRC_PROBE_BOUND_IDENTITY_NOT_POSITIVE',
+  ck('P0_221409_NRC_PROBE_OBSERVED_NOT_NATIVE_BOUND',
     summary.startsWith('NRC_BIND_FAIL_CLOSED_PASS')
       && hasPassLine(run.stdout, 'CLEAN_CLASSIFY_NRC_IS_ALIVE')
-      && hasPassLine(run.stdout, 'CLEAN_SENDFN_NRC_UXTH_ONE')
-      && hasPassLine(run.stdout, 'CLEAN_SENDFN_NRC_BOUND')
+      && hasPassLine(run.stdout, 'CLEAN_SENDFN_NRC_OBSERVED')
+      && hasPassLine(run.stdout, 'CLEAN_SENDFN_NRC_OBSERVED_NOT_NATIVE_BOUND')
       && hasPassLine(run.stdout, 'IDENTITY_NRC_NOT_POSITIVE')
       && hasPassLine(run.stdout, 'READ_NRC_THROWS_CODING_ERROR')
       && hasPassLine(run.stdout, 'INJECT_NRC_ALIVE_ASSERTION_TURNS_RED'),

@@ -32,14 +32,15 @@
     "seedKeyBinding": {
       "id": "mode:0x5",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_5",
+      "functionVa": "0x1e7c6",
+      "fileOffset": "0x1e7c6",
+      "functionLength": 24,
+      "functionBytesSha256": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -96,6 +97,10 @@
           "key": "dba20f1b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     }
   },
@@ -119,7 +124,7 @@
     },
     "SEEDKEY_PROVIDER_BINDING": {
       "path": "tools/seedkey-provider-manifest.json",
-      "sha256": "8c9cbcf3e634bf4fa1ece384a2a9a680de7a4215922402708a26a5b7d9256a44",
+      "sha256": "ac16a4d6cd02b8cc4f6ff3069a29c4a53580c0511f75f0ad5fa81312ac06d901",
       "bindingId": "mode:0x5",
       "vectorSeed": "12345678",
       "vectorKey": "3F36FDC3",
@@ -439,14 +444,14 @@
         "extraBindings": [
           {
             "kind": "seedkey-vector",
-            "artifactSha256": "8c9cbcf3e634bf4fa1ece384a2a9a680de7a4215922402708a26a5b7d9256a44",
-            "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!PORSCHESecurityModel!mode:0x5",
-            "vaOrRawOffset": "0x2054c",
+            "artifactSha256": "ac16a4d6cd02b8cc4f6ff3069a29c4a53580c0511f75f0ad5fa81312ac06d901",
+            "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!Porsche_Mode_5!mode:0x5",
+            "vaOrRawOffset": "0x1e7c6",
             "byteRange": [
-              132428,
-              134960
+              124870,
+              124894
             ],
-            "rawBytesHex": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+            "rawBytesHex": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
             "derivation": "manifest 向量 seed=12345678 → key=3F36FDC3；calc 现场复算与全部向量逐字节一致",
             "evidenceGrade": "A-原厂 SO 函数字节+向量"
           }
@@ -825,14 +830,14 @@
         "extraBindings": [
           {
             "kind": "seedkey-vector",
-            "artifactSha256": "8c9cbcf3e634bf4fa1ece384a2a9a680de7a4215922402708a26a5b7d9256a44",
-            "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!PORSCHESecurityModel!mode:0x5",
-            "vaOrRawOffset": "0x2054c",
+            "artifactSha256": "ac16a4d6cd02b8cc4f6ff3069a29c4a53580c0511f75f0ad5fa81312ac06d901",
+            "sourceSymbolOrRecord": "libPORSCHE_ENTERSYSPASSWORD.so!Porsche_Mode_5!mode:0x5",
+            "vaOrRawOffset": "0x1e7c6",
             "byteRange": [
-              132428,
-              134960
+              124870,
+              124894
             ],
-            "rawBytesHex": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+            "rawBytesHex": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
             "derivation": "manifest 向量 seed=12345678 → key=3F36FDC3；calc 现场复算与全部向量逐字节一致",
             "evidenceGrade": "A-原厂 SO 函数字节+向量"
           }
@@ -901,5 +906,6 @@
         "extraBindings": []
       }
     ]
-  }
+  },
+  "expectedFramesSha256": "94878db1f245815f3d83a9144c25561a9032dac99695c9087fa489e09ac99d6d"
 }

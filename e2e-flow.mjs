@@ -774,8 +774,8 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
   ok('F13 enumeratePages 枚举测量全集 73344/73344（差集=0，无数据层截断）',
     measure.total === 73344 && measure.items.length === 73344 && measure.diff === 0,
     `${measure.items.length}/${measure.total} 条 / ${measure.pages} 组`);
-  ok('F13 enumeratePages 枚举执行器全集 2506/2506（差集=0，无截断）',
-    actuator.total === 2506 && actuator.items.length === 2506 && actuator.diff === 0,
+  ok('F13 enumeratePages 枚举执行器全集 2505/2505（差集=0，无截断）',
+    actuator.total === 2505 && actuator.items.length === 2505 && actuator.diff === 0,
     `${actuator.items.length}/${actuator.total} 条 / ${actuator.pages} 组`);
   // P2-02：测量页不在数据层截断；过滤后的完整集合按 30 条稳定分页。
   const mView = catalog.sources['measure.json']?.view;
@@ -853,7 +853,9 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
   //   ★ 2026-11-13：旧构帧 `2F<DID><state>` = 7 字节，丢了 UDS 0x2F 的**必需字节**
   //     controlOption（参考诊断仪实测 0x03 = shortTermAdjustment）；实测帧是 8 字节
   //     `2F 01 01 03 FF 00 00 00`。这里按记录字段独立拼期望帧，逐字节相等才算过。
-  const actItem = actuator.items.find((x) => x.form === '2f' && Number.isInteger(x.did));
+  const actItem = actuator.items.find((x) => x.form === '2f' && Number.isInteger(x.did)
+    && x.driveDisabled !== true && x.stateSrc === 'measured'
+    && String(x.drive?.state || '').trim().length > 0);
   const actFrame = featureFramesFor('actuator', actItem)[0] || '';
   const actExpect = '2F'
     + Number(actItem.did).toString(16).toUpperCase().padStart(4, '0')
@@ -994,7 +996,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
 
   // ★ 裁定 B 最强证据：把 sync 生成的 www/index.html bootstrap 原样取出来，
   //   注入本地 fetch shim + app 运行时全局，然后**真的执行**这段 UI 入口脚本。
-  //   只有枚举结果 73344/2506 全量可达，断言才过。
+  //   只有枚举结果 73344/2505 全量可达，断言才过。
   const html = readFileSync('./www/index.html', 'utf8');
   const bm = html.match(/<script type="module">([\s\S]*?__featureCatalogReady[\s\S]*?)<\/script>/);
   let bootOk = false;
@@ -1058,9 +1060,9 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
         const en = sandbox.__featureCatalogEnumerated;
         bootOk = sandbox.__featureCatalogReady === true
           && en?.measure?.items === 73344 && en?.measure?.diff === 0
-          && en?.actuator?.items === 2506 && en?.actuator?.diff === 0;
+          && en?.actuator?.items === 2505 && en?.actuator?.diff === 0;
         bootDetail += ` | ready=${sandbox.__featureCatalogReady}`
-          + ` measure=${en?.measure?.items}/73344 actuator=${en?.actuator?.items}/2506`;
+          + ` measure=${en?.measure?.items}/73344 actuator=${en?.actuator?.items}/2505`;
       }
     } catch (e) {
       bootDetail = `执行异常 ${String(e?.message || e).slice(0, 90)}`;
@@ -1070,7 +1072,7 @@ console.log('\n[F13] 功能全集运行时可达（UI 入口 → 调用链 → e
       delete globalThis.fetch;
     }
   }
-  ok('F13 实跑 www/index.html 的 UI bootstrap → 全量枚举 73344/2506（差集=0）',
+  ok('F13 实跑 www/index.html 的 UI bootstrap → 全量枚举 73344/2505（差集=0）',
     bootOk, bootDetail);
 }
 

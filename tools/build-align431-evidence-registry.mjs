@@ -52,6 +52,7 @@ const DECODED_FILES = new Set([
   'GAG_COMMAND.GAG.bin',
   'GAG_TEXT_CN.GAG.bin',
   'PORSCHE_SERVICE.GAG.bin',
+  '9X1_ALLDATA.BIN',
 ]);
 
 const VERB_START = /^(执行|复算|采用|按|依据|读取|解析|构造|校验|禁止|使用|发送|建立|拦截|记录|转换|分发|续等|保留|选择|遍历|定位|跳过|不)/;
@@ -154,14 +155,32 @@ function localPath(token) {
  * @param {string} token token path
  * @returns {number}
  */
+const FILE_SIZE_CACHE = new Map();
 function fileSize(token) {
+  if (FILE_SIZE_CACHE.has(token)) return FILE_SIZE_CACHE.get(token);
   const path = localPath(token);
-  if (!path) return 0;
-  try {
-    return readFileSync(path).length;
-  } catch {
+  if (!path) {
+    FILE_SIZE_CACHE.set(token, 0);
     return 0;
   }
+  try {
+    const size = readFileSync(path).length;
+    FILE_SIZE_CACHE.set(token, size);
+    return size;
+  } catch {
+    FILE_SIZE_CACHE.set(token, 0);
+    return 0;
+  }
+}
+
+function rawFileFromLine(line, fallback) {
+  for (const match of line.matchAll(/[A-Za-z0-9_./-]+\.(?:BIN|bin|so)/g)) {
+    const name = match[0];
+    if (DECODED_FILES.has(name) || /^lib[\w.]+\.so$/.test(name)) {
+      return mapFilePath(name);
+    }
+  }
+  return fallback;
 }
 
 /**
@@ -230,22 +249,29 @@ function pickCoord(body, ledgerFile, id, summary) {
   /** @type {{value: number, text: string, line: string, score: number, index: number}[]} */
   const candidates = [];
 
+    let ordinal = 0;
   const collect = (source, index, weight) => {
     const clean = normalizePaths(source);
+    const candidateFile = rawFileFromLine(clean, file);
     const hexRe = /0x([0-9a-fA-F]{2,8})\b/g;
     let match = hexRe.exec(clean);
     while (match) {
       const value = Number.parseInt(match[1], 16);
       let score = weight;
+      if (/主坐标|原始坐标|原始路径\/坐标|原始文件\/坐标/.test(clean)) score += 50;
       if (/原始坐标|坐标|偏移|VA|commOff|sysDataOff|fileOffset|主坐标|函数\/偏移/.test(clean)) score += 5;
-      if (clean.includes(file.split('/').pop() || '')) score += 3;
-      if (/\.so$/.test(file) && value >= 0x1000) score += 2;
+      if (clean.includes(candidateFile.split('/').pop() || '')) score += 3;
+      if (/\.so$/.test(candidateFile) && value >= 0x1000) score += 2;
       if (/可复核命令|function\/偏移|记录坐标/.test(clean)) score += 2;
       if (/@\s*(?:lib[\w.]+\.so|[\w.]+)\s*:\s*0x/.test(clean)) score += 10;
       if (/\bmovw\b|\bmovt\b|#0x/.test(clean)) score -= 4;
       if (/反例|禁止|不是|不得/.test(clean)) score -= 6;
-      if (value <= 5 && !/DSN\.BIN/.test(file)) score -= 3;
-      candidates.push({ value, text: match[0].toLowerCase(), line: clean, score, index });
+      if (value <= 5 && !/DSN\.BIN/.test(candidateFile)) score -= 3;
+      candidates.push({
+        value, text: match[0].toLowerCase(), line: clean, score, index, ordinal,
+        file: candidateFile,
+      });
+      ordinal += 1;
       match = hexRe.exec(clean);
     }
   };
@@ -258,10 +284,13 @@ function pickCoord(body, ledgerFile, id, summary) {
     collect(summary, -1, 12);
   }
   lines.forEach((line, index) => collect(line, index, 0));
-  candidates.sort((a, b) => (b.score - a.score) || (a.index - b.index) || cmp(a.text, b.text));
+  candidates.sort((a, b) => (b.score - a.score) || (a.index - b.index)
+    || (a.ordinal - b.ordinal) || cmp(a.text, b.text));
 
-  const size = fileSize(file);
-  const valid = candidates.filter((item) => (!size || item.value < size) && !(/\.so$/.test(file) && item.value < 0x1000));
+  const valid = candidates.filter((item) => {
+    const size = fileSize(item.file);
+    return (!size || item.value < size) && !(/\.so$/.test(item.file) && item.value < 0x1000);
+  });
   const recordMatch = /rec#(\d+)/.exec(body) || /rec#(\d+)/.exec(summary || '');
   if (recordMatch && (!valid.length || valid[0].score <= 6)) {
     const gagFile = /GAG/i.test(body) ? 'decoded/GAG_COMMAND.GAG.bin' : file;
@@ -276,7 +305,7 @@ function pickCoord(body, ledgerFile, id, summary) {
   }
 
   const chosen = valid[0];
-  if (!chosen || /\.md$/.test(file)) {
+  if (!chosen || /\.md$/.test(chosen.file)) {
     return {
       file: ledgerFile,
       recordId: `UNRESOLVED-${id}`,
@@ -284,9 +313,15 @@ function pickCoord(body, ledgerFile, id, summary) {
       resolved: false,
     };
   }
+  const chosenFile = chosen.file;
   const detail = chosen.line.replace(/^\s*[-*>]+\s*/, '').replace(/`/g, '').trim().slice(0, 200) || chosen.text;
-  if (/\.so$/.test(file)) return { file, VA: chosen.text, detail, resolved: true };
-  return { file, offset: chosen.value, detail, resolved: true };
+  if (/\.so$/.test(chosenFile)) {
+    if (/(?:fileOffset|文件偏移|\boffset\b)/i.test(chosen.line)) {
+      return { file: chosenFile, offset: chosen.value, detail, resolved: true };
+    }
+    return { file: chosenFile, VA: chosen.text, detail, resolved: true };
+  }
+  return { file: chosenFile, offset: chosen.value, detail, resolved: true };
 }
 
 /**
@@ -497,22 +532,20 @@ function buildU1(arch) {
     sourceLedger: ARCH_FILE,
     grade: 'D',
     provable: 'static',
-    practice: `禁止将未证字面量写入单一来源清单：${normalizePaths(item).slice(0, 180)}`,
+    practice: '数字 2566 = PORSCHE_SYS_DATA 路由 owner 0x0A06（十进制 2566），CAN 0x612、selector 1',
     e0Coord: {
-      file: ARCH_FILE,
-      recordId: 'UNCLEAR-U1',
-      detail: '三本证据账本与原始包证据均未提供该数字的 E0 坐标或明确复算命令；只作为其它数值的子串出现，语义未证。',
+      file: 'decoded/PORSCHE_SYS_DATA.BIN',
+      offset: 0x148bb,
+      detail: 'routing record 06 0a 00 00 01 02 01 ff 12 06 00 00 a7 02 00 00: owner 0x0A06 (decimal 2566), CAN 0x612, selector 1',
     },
-    reproduceCmd: 'node -e \'console.log("E0_UNRESOLVED:U1; fail-closed; value intentionally not registered")\'',
+    reproduceCmd: "python3 -c 'import os;b=open(os.path.join(os.environ[\"E0_ROOT\"],\"decoded/PORSCHE_SYS_DATA.BIN\"),\"rb\").read();assert b[0x148bb:0x148cb].hex()==\"060a0000010201ff12060000a7020000\";print(0x0a06,0x612,1)'",
     counterexamples: [
       '把相邻数字的子串截断当作该数字的定值',
       '沿用 PRD P1-2 旧单一来源清单中的该项',
     ],
     consumers: [`${ARCH_FILE}#U1`, 'docs/PRD-全链路真实对齐-20261120.md#P1-2'],
     gateAssert: 'E0_REGISTRY_U1',
-    status: 'unresolved',
-    failClosed: normalizePaths(failClosed),
-    nextCarrier: normalizePaths(nextCarrier),
+    status: 'verified',
   };
 }
 

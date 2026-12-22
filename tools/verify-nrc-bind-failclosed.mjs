@@ -14,9 +14,9 @@
  * 阶段分离判据（本门禁真执行，不是字符串命中）：
  *   ① 探测：`src/sweep.js:classifyProbe` 抽源码真执行，NRC（含小写/无帧 ID）必须 `'alive'`，
  *      wrong-id / silent 语义保留；显式布尔 `nrcIsAliveAtProbe=true` 被钉住。
- *   ② 探测绑定：`src/app.js:tryAddr` 的 sendFn 抽源码 + 真实 frameIdsOf/parseRespAuto +
- *      真实 bindByRequestKey：NRC 回帧必须 uxth=1 / source=native / frameId=候选 rx /
- *      note 含 E0 阶段分离口径 / state=bound；正响应仍须 uxth=1（不是全拒门禁）。
+ *   ② 探测观测：`src/app.js:tryAddr` 的 sendFn 抽源码 + 真实 frameIdsOf/parseRespAuto +
+ *      真实 observeProbeCandidate：NRC 回帧只记 observed / frameId=候选 rx，不写 native
+ *      live-map，也不伪造 0x100359 的 binding uxth；正响应同样只记 observed。
  *   ③ 身份阶段：真实 `identityAdjudicate`（src/probe.js）对 `7F 22 31` 不产生身份文本、
  *      不裁决 DSN；合法 DSN 正响应仍须 match（证明不是全拒）。
  *   ④ 读码阶段：真实 `parseRespAuto` 判 `kind='nrc'`；真实 `Coder.readBlock` 对 NRC
@@ -31,7 +31,7 @@
  */
 import { readFileSync } from 'node:fs';
 import {
-  BIND_REQUEST_ID, bindByRequestKey, clear, snapshot,
+  BIND_REQUEST_ID, observeProbeCandidate, clear, snapshot,
 } from '../src/live-map.js';
 import { Coder, CodingError, frameIdsOf, parseRespAuto } from '../src/coder.js';
 import { identityAdjudicate } from '../src/probe.js';
@@ -99,9 +99,9 @@ function extractClassifySource() {
   return body ? body.replace(/^export\s+/, '') : null;
 }
 
-/** 抽 src/app.js tryAddr 内 `bindByRequestKey(rkInput(rk), async () => {...})` 的 sendFn。 */
+/** 抽 src/app.js tryAddr 内 `observeProbeCandidate(rkInput(rk), async () => {...})` 的 sendFn。 */
 function extractSendSource() {
-  const marker = 'bindByRequestKey(rkInput(rk), async () =>';
+  const marker = 'observeProbeCandidate(rkInput(rk), async () =>';
   const at = APP_SRC.indexOf(marker);
   if (at < 0) return null;
   const arrow = APP_SRC.indexOf('async () =>', at);
@@ -151,11 +151,11 @@ function makeSend(classify) {
       currentRaw = raw;
       clear();
       let direct = null;
-      const bound = await bindByRequestKey(RK, async () => {
+      const observed = await observeProbeCandidate(RK, async () => {
         direct = await sendFn();
         return direct;
       });
-      return { direct, bound, size: snapshot().size, notes: [...notes] };
+      return { direct, observed, size: snapshot().size, notes: [...notes] };
     },
   };
 }
@@ -191,25 +191,29 @@ async function runSuite(classify, suiteName, counted = true) {
   // ② app.js 真 sendFn + 真绑定链：NRC 照常绑定，且 note 明确阶段分离口径。
   const harness = makeSend(classify);
   const nrcRun = await harness.run(RAW_NRC);
-  add('SENDFN_NRC_UXTH_ONE',
-    nrcRun.direct?.uxth === 1 && nrcRun.direct?.source === 'native'
-      && nrcRun.direct?.frameId === ROW.rx && /7F2231/.test(nrcRun.direct?.body || ''),
-    `uxth=${nrcRun.direct?.uxth ?? '-'} source=${nrcRun.direct?.source ?? '-'}`
-      + ` frameId=${nrcRun.direct?.frameId ?? '-'} body=${nrcRun.direct?.body ?? '-'}`);
+  add('SENDFN_NRC_OBSERVED',
+    nrcRun.direct?.observed === true
+      && nrcRun.direct?.report?.frameId === ROW.rx
+      && /7F2231/.test(nrcRun.direct?.body || ''),
+    `observed=${nrcRun.direct?.observed ?? '-'} frameId=${nrcRun.direct?.report?.frameId ?? '-'}`
+      + ` body=${nrcRun.direct?.body ?? '-'}`);
   add('SENDFN_NRC_NOTE_E0_PHASE_SPLIT',
     nrcRun.notes.some((s) => s.includes('NRC 负响应=地址在场，探测阶段按 E0 可绑；身份/读码另判')),
     `notes=${JSON.stringify(nrcRun.notes)}`);
-  add('SENDFN_NRC_BOUND',
-    nrcRun.bound?.ok === true && nrcRun.bound?.state === 'bound'
-      && nrcRun.bound?.binding?.frameId === ROW.rx && nrcRun.size === 1,
-    `ok=${nrcRun.bound?.ok ?? '-'} state=${nrcRun.bound?.state ?? '-'} size=${nrcRun.size}`);
+  add('SENDFN_NRC_OBSERVED_NOT_NATIVE_BOUND',
+    nrcRun.observed?.ok === true && nrcRun.observed?.state === 'observed'
+      && nrcRun.observed?.binding?.frameId === ROW.rx
+      && nrcRun.observed?.bindingConfirmed === false && nrcRun.size === 0,
+    `ok=${nrcRun.observed?.ok ?? '-'} state=${nrcRun.observed?.state ?? '-'}`
+      + ` nativeSize=${nrcRun.size}`);
 
   const okRun = await harness.run(RAW_OK);
-  add('SENDFN_POSITIVE_STILL_BOUND',
-    okRun.direct?.uxth === 1 && okRun.bound?.ok === true
-      && okRun.bound?.state === 'bound' && okRun.bound?.binding?.frameId === ROW.rx
-      && okRun.size === 1,
-    `uxth=${okRun.direct?.uxth ?? '-'} state=${okRun.bound?.state ?? '-'} size=${okRun.size}`);
+  add('SENDFN_POSITIVE_STILL_OBSERVED',
+    okRun.direct?.observed === true && okRun.observed?.ok === true
+      && okRun.observed?.state === 'observed' && okRun.observed?.binding?.frameId === ROW.rx
+      && okRun.size === 0,
+    `observed=${okRun.direct?.observed ?? '-'} state=${okRun.observed?.state ?? '-'}`
+      + ` nativeSize=${okRun.size}`);
 
   // ③ 绑定帧常量保持 E0 原始值（不随探测语义撤回而回退）。
   add('BIND_REQUEST_ID_IS_0X100359', BIND_REQUEST_ID === 0x100359,
@@ -278,12 +282,12 @@ ck('INJECT_E0_NOTE_ASSERTION_TURNS_RED',
   injectedFailed.includes('SENDFN_NRC_NOTE_E0_PHASE_SPLIT'),
   `failed=${JSON.stringify(injectedFailed)}`);
 ck('INJECT_BIND_STILL_GREEN',
-  !injectedFailed.includes('SENDFN_NRC_UXTH_ONE')
-    && !injectedFailed.includes('SENDFN_NRC_BOUND'),
-  '探测绑定只看 body + 原生 frameId，不依赖 classify 的 NRC alive 口径');
+  !injectedFailed.includes('SENDFN_NRC_OBSERVED')
+    && !injectedFailed.includes('SENDFN_NRC_OBSERVED_NOT_NATIVE_BOUND'),
+  '探针观测只看 body + 实测 frameId，不依赖 classify 的 NRC alive 口径');
 ck('INJECT_POSITIVE_STAYS_GREEN',
   !injectedFailed.includes('CLASSIFY_POSITIVE_STILL_ALIVE')
-    && !injectedFailed.includes('SENDFN_POSITIVE_STILL_BOUND')
+    && !injectedFailed.includes('SENDFN_POSITIVE_STILL_OBSERVED')
     && !injectedFailed.includes('BIND_REQUEST_ID_IS_0X100359'),
   '正响应与绑定常量在注入版仍绿（证明不是恒真/全拒）');
 ck('INJECTED_SUITE_RED', injectedFailed.length > 0, `failed=${injectedFailed.length}`);

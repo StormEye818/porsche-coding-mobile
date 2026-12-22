@@ -258,10 +258,11 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
   const enterEnd = app.indexOf('\n}\n', enterAt);
   const enterBody = enterAt >= 0 ? app.slice(enterAt, enterEnd) : '';
   ok('autoSearch 使用 DME 原厂序列，不再依赖协议 resolver',
-    /setOemContext\('0x0e01'/.test(autoBody)
+    /dmeTargetForPlatform\(platform\)/.test(autoBody)
+      && /setOemContext\(target\.sysId/.test(autoBody)
       && /enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(autoBody)
       && !/getProtocolResolver|readModuleIdentity|detectIdentityFamily|identityBootstrap/.test(autoBody)
-      && /setAddress\(0x7E0,\s*0x7E8,\s*'DME'/.test(autoBody));
+      && /setAddress\(pair\.tx,\s*pair\.rx,\s*'DME'/.test(autoBody));
   ok('enterSystem 直接执行原厂序列，不再前置定族',
     /setOemContext\(oemSid/.test(enterBody)
       && /enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(enterBody)

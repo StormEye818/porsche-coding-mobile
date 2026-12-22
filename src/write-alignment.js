@@ -179,6 +179,10 @@ export function setRuntimeWriteProof(proof) {
   const valid = isRuntimeWriteProof(proof)
     && proof?.verified === true
     && proof?.frameBinding?.verified === true
+    && proof.frameBinding.digestOk === true
+    && typeof proof.frameBinding.expectedFramesSha256 === 'string'
+    && /^[0-9a-f]{64}$/.test(proof.frameBinding.expectedFramesSha256)
+    && proof.frameBinding.expectedFramesSha256 === proof.frameBinding.computedExpectedSha256
     && proof.frameBinding.scenarios
     && Object.values(proof.frameBinding.scenarios).length === 4
     && Object.values(proof.frameBinding.scenarios).every((r) => r && r.ok === true)

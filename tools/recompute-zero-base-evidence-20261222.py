@@ -1,0 +1,555 @@
+#!/usr/bin/env python3
+"""Rebuild the 2026-12-22 zero-base full-chain audit evidence.
+
+The script reads only the checked-out repository and the sibling
+``02-431-original`` package.  It emits deterministic JSON with artifact hashes,
+raw byte coordinates, source anchors, and independently recomputed counts.
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import struct
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+HANDOFF = ROOT.parent
+REF = HANDOFF / "02-431-original"
+V2458 = REF / "porche-v24.58" / "V24.58"
+DECODED = REF / "decoded"
+OUT = ROOT / "docs" / "audits" / "2026-12-22-fullchain-zero-base-evidence.json"
+
+sys.path.insert(0, str(ROOT / "tools"))
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def artifact(path: Path) -> dict:
+    return {
+        "path": path.relative_to(HANDOFF).as_posix(),
+        "sha256": sha256(path),
+        "size": path.stat().st_size,
+    }
+
+
+def source_ref(rel: str, needle: str) -> dict:
+    path = ROOT / rel
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for index, line in enumerate(lines, 1):
+        if needle in line:
+            return {
+                "path": rel,
+                "sha256": sha256(path),
+                "line": index,
+                "text": line.strip(),
+            }
+    raise RuntimeError(f"source anchor not found: {rel}: {needle!r}")
+
+
+def byte_slice(path: Path, offset: int, length: int, meaning: str) -> dict:
+    blob = path.read_bytes()
+    raw = blob[offset:offset + length]
+    if len(raw) != length:
+        raise RuntimeError(f"slice out of range: {path} {offset:#x}+{length}")
+    return {
+        "path": path.relative_to(HANDOFF).as_posix(),
+        "sha256": sha256(path),
+        "offset": f"0x{offset:X}",
+        "length": length,
+        "hex": raw.hex(" "),
+        "meaning": meaning,
+    }
+
+
+def sysdata_decoded_slice(offset: int, length: int, meaning: str) -> dict:
+    row = byte_slice(DECODED / "PORSCHE_SYS_DATA.BIN", offset, length, meaning)
+    row["rawContainer"] = "porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN"
+    row["rawContainerOffset"] = f"0x{offset + 30:X}"
+    row["rawContainerSha256"] = sha256(V2458 / "PORSCHE_SYS_DATA.BIN")
+    return row
+
+
+def load_module(name: str, rel: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def gag_record(cid: int) -> dict:
+    sys.path.insert(0, str(REF))
+    import gag_codec
+
+    path = DECODED / "GAG_COMMAND.GAG.bin"
+    blob = path.read_bytes()
+    st = gag_codec.parse_text_gag(blob)
+    keylen = st["keylen"]
+    rec_size = keylen + 4
+    base = st["index_off"] + 5
+    needle = bytearray(struct.pack(">I", cid))
+    gag_codec.encrypt_number_strict(needle, st["ctx"])
+    lo, hi = 0, st["count"] - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        key = st["gag"][base + mid * rec_size:base + mid * rec_size + keylen]
+        if needle < key:
+            hi = mid - 1
+        elif needle > key:
+            lo = mid + 1
+        else:
+            offb = bytearray(st["gag"][base + mid * rec_size + keylen:base + (mid + 1) * rec_size])
+            gag_codec.gag_decrypt_modetable(offb, 0xB, st["ctx"])
+            payload_offset = int.from_bytes(offb, "big")
+            _, body = gag_codec.decode_record(st, mid)
+            return {
+                "artifact": artifact(path),
+                "containerMember": "PORSCHE_CN.GGP@0x24E974F len 0xC2DB",
+                "commandId": f"0x{cid:08X}",
+                "recordIndex": mid,
+                "indexOffset": f"0x{base + mid * rec_size:X}",
+                "payloadOffset": f"0x{payload_offset:X}",
+                "bodyHex": body.hex(" "),
+            }
+    raise RuntimeError(f"GAG command missing: {cid:#x}")
+
+
+def main() -> None:
+    builder = load_module("audit_build_package_runtime", "tools/build-package-runtime.py")
+
+    artifacts = {
+        key: artifact(path)
+        for key, path in {
+            "GGP": V2458 / "PORSCHE_CN.GGP",
+            "SYS_DATA_raw": V2458 / "PORSCHE_SYS_DATA.BIN",
+            "SYS_DATA_decoded": DECODED / "PORSCHE_SYS_DATA.BIN",
+            "DSN": DECODED / "DSN.BIN",
+            "DRIVELINKS": V2458 / "PORSCHE_DRIVELINKS.BIN",
+            "MENU": V2458 / "MENU.BIN",
+            "ALL_ACTINFO_raw": V2458 / "ALL_ACTINFO.BIN",
+            "ALL_ACTINFO_decoded": DECODED / "ALL_ACTINFO.BIN",
+            "LINK": V2458 / "libPORSCHE_LINK.so",
+            "COMM": V2458 / "libPORSCHE_COMM.so",
+            "READWRITE": V2458 / "libPORSCHE_READWRITE.so",
+            "COMM_ABSTRACT": V2458 / "libCOMM_ABSTRACT_LAYER.so",
+            "DTCF": V2458 / "libPORSCHE_DTCF.so",
+            "SPECF": V2458 / "libPORSCHE_SPECF.so",
+            "CALC": V2458 / "libPORSCHE_CALC.so",
+            "PROGRAMMING": V2458 / "libPORSCHE_PROGRAMMING.so",
+            "ENTERSYSPASSWORD": V2458 / "libPORSCHE_ENTERSYSPASSWORD.so",
+            "GAG_COMMAND": DECODED / "GAG_COMMAND.GAG.bin",
+        }.items()
+    }
+
+    raw_evidence = {
+        "link_binding_command": byte_slice(
+            V2458 / "libPORSCHE_LINK.so", 0x18FAA, 24,
+            "movw sb,#0x359; movt sb,#0x10; movs r2,#2; blx; uxth; cmp r0,#1"),
+        "link_n0_branch": byte_slice(
+            V2458 / "libPORSCHE_LINK.so", 0x18F62, 4,
+            "cbz skips only the 0xff001409 probe loop; execution continues to 0x18faa binding"),
+        "link_probe_loop": byte_slice(
+            V2458 / "libPORSCHE_LINK.so", 0x18F80, 12,
+            "loop sends 0xff001409 with one-frame argument"),
+        "sysdata_0101_comm": sysdata_decoded_slice(
+            0x1318, 32, "cat=2 comm record for sysId 0x0101; cmds 0x1 and 0x5"),
+        "gag_0101_81": gag_record(0x00000001),
+        "gag_0101_1a9a": gag_record(0x00000005),
+        "sysdata_0b08": sysdata_decoded_slice(
+            0x706D, 32, "cat=0x10: A=0xE280 -> tx 0x714; C=0xEFC0 -> rx 0x77E; sysId 0x0b08"),
+        "sysdata_0b23": sysdata_decoded_slice(
+            0x7DA8, 32, "cat=0x10: A=0xE1A0 -> tx 0x70D; C=0xEEE0 -> rx 0x777; sysId 0x0b23"),
+        "sysdata_0e23": sysdata_decoded_slice(
+            0x1191B, 32, "cat=0x10: A=0xE1A0 -> tx 0x70D; C=0xEEE0 -> rx 0x777; cmds include 0x001003A7"),
+        "sysdata_0f4d": sysdata_decoded_slice(
+            0x35EBC, 48, "cat=0x10: A=0xE9C0 -> tx 0x74E; C=0xF700 -> rx 0x7B8; sysId 0x0f4d"),
+        "sysdata_u1_0a06": sysdata_decoded_slice(
+            0x148BB, 16, "routing owner 0x0A06 (decimal 2566), CAN 0x612, selector 1"),
+        "dsn_eps_rule": byte_slice(
+            DECODED / "DSN.BIN", 0x21FC3, 32,
+            "9X1 Steering_Control_Unit identity record"),
+        "dsn_eps_valueset": byte_slice(
+            DECODED / "DSN.BIN", 0x22177, 24,
+            "value set count=1, rule '_EPS_#000005#nein'"),
+        "readwrite_9x7_lid_rules": byte_slice(
+            V2458 / "libPORSCHE_READWRITE.so", 0x10856C, 0x90,
+            "0x3B lid>=0x100 two-byte; lid==0x0A rewrites to 0x04; 0x2E two-byte"),
+        "specf_session_stream": byte_slice(
+            V2458 / "libPORSCHE_SPECF.so", 0x3DFBB3, 32,
+            "01 02 10 40 followed by 31 01/03/02 template stream"),
+        "specf_session_alt": byte_slice(
+            V2458 / "libPORSCHE_SPECF.so", 0x3DFA1A, 20,
+            "10 03 and 10 4F session templates"),
+        "specf_tip_function": byte_slice(
+            V2458 / "libPORSCHE_SPECF.so", 0x47F14, 32,
+            "P9x1_TIP_Oil_Filling exported function bytes"),
+        "programming_entry": byte_slice(
+            V2458 / "libPORSCHE_PROGRAMMING.so", 0x1DBE8, 32,
+            "PorscheProgrammingFunc exported entry; package also contains 11 *_FLASHCMDS.BIN flash datasets"),
+        "dtcf_command_ids": byte_slice(
+            V2458 / "libPORSCHE_DTCF.so", 0x15B20, 12,
+            "PorscheReadDtc loads 0xff001407 for a callback/progress call; it is not a 18/19 wire request"),
+        "dtcf_second_command": byte_slice(
+            V2458 / "libPORSCHE_DTCF.so", 0x15B68, 16,
+            "PorscheReadDtc loads 0xff000619 as a second callback/progress path, not a DTC request frame"),
+        "dtc_read_uds_gag": gag_record(0x00300370),
+        "dtc_read_kwp_gag": gag_record(0xFF7F0006),
+        "dtc_clear_gag": gag_record(0x0000050F),
+        "dtcf_descriptor_dispatch": byte_slice(
+            V2458 / "libPORSCHE_DTCF.so", 0x15B50, 16,
+            "reads [r8+0x6866], bounds to 0xB and table-branches"),
+        "calc_ascii": byte_slice(
+            V2458 / "libPORSCHE_CALC.so", 0xA2938, 16,
+            "FormelASCIIgetValue exported implementation"),
+        "all_actinfo_index": byte_slice(
+            DECODED / "ALL_ACTINFO.BIN", 0, 0xAD,
+            "complete 14-entry platform block index (E2/G1/CAJUN/9x1/etc.); table ends at 0xAD"),
+        "comm_timeout_5000": byte_slice(
+            V2458 / "libCOMM_ABSTRACT_LAYER.so", 0x3B20E, 4,
+            "movw r0,#0x1388 = 5000 ms"),
+        "comm_timeout_8000": byte_slice(
+            V2458 / "libCOMM_ABSTRACT_LAYER.so", 0x3A97E, 4,
+            "mov.w r0,#0x1f40 = 8000 ms"),
+        "comm_timeout_16000": byte_slice(
+            V2458 / "libCOMM_ABSTRACT_LAYER.so", 0x3AE5E, 4,
+            "mov.w r0,#0x3e80 = 16000 ms"),
+    }
+
+    source_refs = {
+        "binding_probe_observed_only": source_ref("src/live-map.js", "observeProbeCandidate"),
+        "binding_requires_native_report": source_ref("src/live-map.js", "|| (report.source != null && report.source !== 'native')) {"),
+        "binding_n0_observed_static": source_ref("src/app.js", "ELM 无原生 0x100359 接口，记 observed"),
+        "restore_platform_persisted": source_ref("src/coder.js", "platform: p.platform || null"),
+        "restore_uses_write_lid_bytes": source_ref("src/coder.js", "writeLidBytes(bk.lid, bk.writeSid, bk.platform)"),
+        "actuator_measured_gate": source_ref("tools/build-actuators.py", "measured_ok = bool("),
+        "actuator_runtime_modules": source_ref("tools/build-actuators.py", "row['runtimeModules'] = runtime_modules_for("),
+        "actuator_platform_loader": source_ref("src/app.js", "loadActuatorDocForPlatform"),
+        "actuator_context_filter": source_ref("src/actuator-context.js", "export function filterActuatorsForContext"),
+        "seedkey_so_oracle": source_ref("tools/build-seedkey-provider-manifest.mjs", "seedkey-so-oracle-vectors.json"),
+        "seedkey_oracle_exec": source_ref("tools/seedkey-so-oracle.py", "o = LibOracle()"),
+        "write_proof_digest": source_ref("src/write-runtime-proof.js", "EXPECTED_FRAMES_SHA256"),
+        "dtc_format12_decode": source_ref("src/dtc.js", "const codeBytes = fmt === 1 && entryLen === 3 ? 2 : fmt === 2 && entryLen === 4 ? 3 : 0;"),
+        "dtc_request_evidence": source_ref("src/coder.js", "selectDtcReadRequest"),
+        "dtc_request_table": source_ref("src/dtc-request.js", "familyDefaults"),
+        "measure_all_platforms": source_ref("tools/build-package-runtime.py", "MEASURE_DIR = DATA / \"measure\""),
+        "measure_compound_expand": source_ref("tools/build-package-runtime.py", "def expand_dstream_name"),
+        "measure_platform_loader": source_ref("src/app.js", "loadMeasureDocForPlatform"),
+        "measure_variant_filter": source_ref("src/measure-page.js", "export function filterMeasuresForContext"),
+        "special_sequences_zero": source_ref("data/function-sequences.json", '"executable": 0'),
+        "special_map_zero": source_ref("data/special-function-map.json", '"mapped": 0'),
+        "service_session_evidence_wins": source_ref("src/coder.js", "Coder.prototype.sessionForService"),
+        "service_full_oem_sequence": source_ref("src/coder.js", "if (useOemSequence) return this._enterByOemFrames(sess, opts);"),
+        "routine2_reachable": source_ref("src/app.js", "const kind = sessionKindForFrame(raw);"),
+        "model_ambiguous_hard_gate": source_ref("src/schema.js", "if (p.modelAmbiguous === true && p.runtimeVariantVerified !== true) return false;"),
+        "runtime_dsn_variant_copy": source_ref("src/app.js", "runtimeVariantVerified: true"),
+        "autosearch_platform_target": source_ref("src/app.js", "dmeTargetForPlatform(platform)"),
+        "autosearch_broadcast_first": source_ref("src/app.js", "const obd = await coder.readVinByObd()"),
+        "kwp81_sendable": source_ref("src/oem-enter-frames.js", "0x2F, 0x2A, 0x81]);"),
+        "kwp81_mock_positive": source_ref("src/mock-adapter.js", "KWP StartCommunication"),
+        "registry_no_unresolved": source_ref("tools/verify-align431-evidence-registry.mjs", "NO_UNRESOLVED_ENTRIES"),
+        "registry_quarantine_audit": source_ref("tools/audit-align431.mjs", "quarantinedByRegistry"),
+        "programming_disabled_ui": source_ref("src/app.js", "编程/刷写尚未接入"),
+    }
+
+    rows = load_json(ROOT / "tools/align431-rows.json")
+    all_rows = rows["baselineRows"] + rows["addedRows"]
+    registry = load_json(ROOT / "data/align431-evidence-registry.json")
+
+    catalog = load_json(ROOT / "data/models-catalog.json")["models"]
+    model_variants = sum(
+        len(mod.get("variants", []))
+        for model in catalog.values() for mod in model.get("modules", [])
+    )
+    model_catalog_total = sum(model.get("total", 0) for model in catalog.values())
+
+    coding_items = coding_ambiguous = identity_records = 0
+    for path in (ROOT / "data/models").glob("*/*.json"):
+        doc = load_json(path)
+        items = doc.get("items") or []
+        coding_items += len(items)
+        coding_ambiguous += sum(1 for item in items if item.get("modelAmbiguous") is True)
+        identity_records += len(doc.get("identityRecords") or [])
+
+    measure_doc = load_json(ROOT / "data/measure.json")
+    measures = measure_doc["params"]
+    measure_index = load_json(ROOT / "data/measure/index.json")
+    measure_conflicts = defaultdict(set)
+    measure_names = defaultdict(list)
+    for item in measures:
+        measure_conflicts[(item.get("platform"), item.get("module"), item.get("name"))].add(
+            (
+                item.get("variant"), item.get("pid"), item.get("readSid"),
+                item.get("formulaId"), item.get("byte"), item.get("bit"),
+                item.get("bitsize"), item.get("unitId"),
+            )
+        )
+        measure_names[(item.get("platform"), item.get("module"), item.get("name"))].append(item)
+
+    measure_recompute = {}
+    for platform in sorted(p.name.removesuffix("_ALLDATA.BIN") for p in DECODED.glob("*_ALLDATA.BIN")):
+        blob = (DECODED / f"{platform}_ALLDATA.BIN").read_bytes()
+        parsed = builder.parse_measure_rows(platform, blob, "0" * 64, "0" * 64)
+        supported = next((row for row in parsed if row.get("codecSupported")), None)
+        measure_recompute[platform] = {
+            "parsedRows": len(parsed),
+            "codecSupportedRows": sum(1 for row in parsed if row.get("codecSupported")),
+            "firstSupported": None if supported is None else {
+                "module": supported.get("module"),
+                "variant": supported.get("variant"),
+                "name": supported.get("name"),
+                "origin": supported.get("origin"),
+            },
+        }
+
+    actuator = load_json(ROOT / "data/actuator.json")
+    actuator_items = actuator["items"]
+    act_index = load_json(ROOT / "data/actuator/index.json")
+    actuator_drivable = [
+        item for item in actuator_items
+        if item.get("form") == "2f" and item.get("did") and item.get("driveDisabled") is not True
+    ]
+
+    function_sequences = load_json(ROOT / "data/function-sequences.json")
+    special_map = load_json(ROOT / "data/special-function-map.json")
+    special_functions = load_json(ROOT / "data/special-functions.json")
+
+    identity = load_json(ROOT / "data/ident-rules.json")
+    identity_formulas = identity["formulas"]
+    identity_affected = []
+    for platform, modules in identity["platforms"].items():
+        for module, refs in modules.items():
+            bad = []
+            for ref in refs:
+                record = identity["records"].get(ref) or {}
+                for selector in record.get("selectors", []):
+                    formula = identity_formulas.get(selector.get("formula")) or {}
+                    if formula.get("ok") is not True or formula.get("codecSupported") is not True:
+                        bad.append({
+                            "formula": selector.get("formula"),
+                            "reason": formula.get("codecUnsupportedReason") or formula.get("reason") or "missing-formula",
+                        })
+            if bad:
+                identity_affected.append({
+                    "platform": platform,
+                    "module": module,
+                    "badFormulaCount": len(bad),
+                    "sample": bad[:3],
+                })
+
+    seed_manifest = load_json(ROOT / "tools/seedkey-provider-manifest.json")
+    seed_oracle = load_json(ROOT / "tools/seedkey-so-oracle-vectors.json")
+    seed_vectors = [vector for provider in seed_manifest["providers"] for vector in provider["vectors"]]
+    write_manifest = load_json(ROOT / "tools/write-expected-manifest.json")
+    oem_stats = load_json(ROOT / "data/sysdata-comm.json")["stats"]
+    models_sysids = load_json(ROOT / "data/all-model-sysids.json")["platforms"]
+    auto_dme_sysids = {}
+    for platform, entry in models_sysids.items():
+        modules = entry.get("modules") or {}
+        hit = next((name for name in modules if "DME" in name.upper() or "ECM" in name.upper()), None)
+        if hit:
+            auto_dme_sysids[platform] = {
+                "module": hit,
+                "sysId": modules[hit].get("sysId"),
+            }
+
+    evidence = {
+        "schemaVersion": 1,
+        "kind": "fullchain-zero-base-audit-evidence",
+        "baseline": {
+            "auditDate": "2026-12-22",
+            "repoHead": "442a178e4fbacbc879756662830c896bc653768b",
+            "branch": "develop",
+        },
+        "artifacts": artifacts,
+        "rawBytes": raw_evidence,
+        "sourceRefs": source_refs,
+        "metrics": {
+            "alignMatrix": {
+                "rows": len(all_rows),
+                "aRows": sum(1 for row in all_rows if row.get("verdict") == "A"),
+                "registryEntries": len(registry["entries"]),
+                "registryUnresolved": sum(1 for entry in registry["entries"] if entry.get("status") != "verified"),
+                "gatePolicy": "registry gate fails when unresolved>0; audit marks associated rows quarantined",
+            },
+            "models": {
+                "models": len(catalog),
+                "modelCatalogVariants": model_variants,
+                "modelCatalogCumulativeItems": model_catalog_total,
+                "diskVariantFiles": len(list((ROOT / "data/models").glob("*/*.json"))),
+                "diskCodingItems": coding_items,
+                "diskCodingItemsModelAmbiguous": coding_ambiguous,
+                "diskIdentityRecords": identity_records,
+            },
+            "measure": {
+                "totalCount": sum(row["count"] for row in measure_index["platforms"].values()),
+                "platforms": {p: row["count"] for p, row in measure_index["platforms"].items()},
+                "codecSupported": sum(row["codecSupported"] for row in measure_index["platforms"].values()),
+                "compoundExpanded": sum(row["compoundExpanded"] for row in measure_index["platforms"].values()),
+                "compoundUnsupported": sum(1 for item in measures if item.get("codecUnsupportedReason") == "compound-subindex-record"),
+                "legacy9x1Count": len(measures),
+                "uiNameKeys": len(measure_conflicts),
+                "conflictingSemanticKeys": sum(1 for value in measure_conflicts.values() if len({v[1:] for v in value}) > 1),
+                "recomputedFromPackage": measure_recompute,
+                "bcmHinten": {
+                    "rows": len(measure_names.get(("9X1", "BCM_hinten", "x"), [])) if False else sum(1 for item in measures if item.get("module") == "BCM_hinten"),
+                    "uniqueNames": len({item.get("name") for item in measures if item.get("module") == "BCM_hinten"}),
+                    "uniquePids": len({item.get("pid") for item in measures if item.get("module") == "BCM_hinten"}),
+                    "variants": len({item.get("variant") for item in measures if item.get("module") == "BCM_hinten"}),
+                },
+            },
+            "actuator": {
+                "count": len(actuator_items),
+                "form": dict(Counter(item.get("form") for item in actuator_items)),
+                "driveDisabled": sum(1 for item in actuator_items if item.get("driveDisabled") is True),
+                "drivable2f": len(actuator_drivable),
+                "drivable2fDefaultState": sum(1 for item in actuator_drivable if item.get("stateSrc") == "default"),
+                "drivable2fMeasuredState": sum(1 for item in actuator_drivable if item.get("stateSrc") == "measured"),
+                "itemsWithTopLevelPlatform": sum(1 for item in actuator_items if item.get("platform") is not None),
+                "platformBlockIndex": act_index["platforms"],
+            },
+            "special": {
+                "functionSymbols": function_sequences.get("count"),
+                "executable": function_sequences.get("executable"),
+                "menuFunctions": special_map.get("count"),
+                "mapped": special_map.get("mapped"),
+                "menuStatus": dict(Counter(item.get("status") for item in special_map.get("maps", []))),
+                "routineIdVerifiedFalse": sum(1 for item in special_functions.get("functions", []) if item.get("routineIdVerified") is False),
+            },
+            "identity": {
+                "platformModuleEntries": sum(len(modules) for modules in identity["platforms"].values()),
+                "affectedModuleEntries": len(identity_affected),
+                "affectedByPlatform": dict(Counter(row["platform"] for row in identity_affected)),
+                "affectedSample": identity_affected[:25],
+            },
+            "seedkey": {
+                "providers": len(seed_manifest["providers"]),
+                "unverifiable": len(seed_manifest["unverifiable"]),
+                "seedWidthDeclarations": dict(Counter(",".join(map(str, p["seedWidths"])) for p in seed_manifest["providers"])),
+                "vectorSeedLengths": dict(Counter(len(v["seed"]) // 2 for v in seed_vectors)),
+                "oracleProviders": len(seed_oracle.get("providers") or {}),
+                "oracleVectors": sum(len(row.get("vectors") or []) for row in (seed_oracle.get("providers") or {}).values()),
+                "oracleKind": "unicorn-so-replay",
+            },
+            "writeProof": {
+                "scenarioCount": len(write_manifest.get("scenarios") or {}),
+                "fixedLid": write_manifest.get("fixedTestInput", {}).get("lid"),
+            },
+            "oemSessionStats": oem_stats,
+            "programmingFlashDatasets": len(list(V2458.glob("*_FLASHCMDS.BIN"))),
+            "autoSearchDmeSysIds": auto_dme_sysids,
+            "modelAmbiguous": {
+                "allCodingItemsBlocked": coding_items == coding_ambiguous,
+                "writableCodingItems": coding_items - coding_ambiguous,
+            },
+        },
+        "findings": [
+            {
+                "id": "F-01", "severity": "P0", "topic": "address-binding", "status": "mitigated-fail-closed",
+                "summary": "Probe responses no longer create native bindings; ELM/serial records observed-static and real writes require native 0x100359 uxth==1 evidence. Adapter native acknowledgement remains unavailable.",
+                "rawEvidence": ["link_n0_branch", "link_probe_loop", "link_binding_command"],
+                "sourceEvidence": ["binding_probe_observed_only", "binding_requires_native_report", "binding_n0_observed_static"],
+            },
+            {
+                "id": "F-02", "severity": "P0", "topic": "restore-9x7-lid", "status": "fixed",
+                "summary": "Backups persist platform; restore and readback use writeLidBytes(), including 9X7 0x0A->0x04 and LID>=0x100 two-byte encoding.",
+                "rawEvidence": ["readwrite_9x7_lid_rules"],
+                "sourceEvidence": ["restore_platform_persisted", "restore_uses_write_lid_bytes"],
+            },
+            {
+                "id": "F-03", "severity": "P0", "topic": "actuator-invented-state", "status": "fixed",
+                "summary": "Default FF000000 drive states are disabled; catalog is generated for all 8 unique ALL_ACTINFO blocks and runtime projects only current platform/module/variant.",
+                "rawEvidence": ["all_actinfo_index"],
+                "sourceEvidence": ["actuator_measured_gate", "actuator_runtime_modules", "actuator_platform_loader", "actuator_context_filter"],
+            },
+            {
+                "id": "F-04", "severity": "P0", "topic": "seedkey-proof-chain", "status": "mitigated-fail-closed",
+                "summary": "All 163 providers / 880 vectors are replayed from SO machine code in Unicorn and cross-checked against JS; only proven 4-byte seeds are declared, unsupported widths fail closed.",
+                "rawEvidence": [],
+                "sourceEvidence": ["seedkey_so_oracle", "seedkey_oracle_exec"],
+            },
+            {
+                "id": "F-05", "severity": "P0", "topic": "write-proof-coverage", "status": "open",
+                "summary": "Runtime proof now has a SHA-256 digest over expected frames, but still covers only four fixed smoke scenarios and one DID/value; release remains closed.",
+                "sourceEvidence": ["write_proof_digest"],
+            },
+            {
+                "id": "F-06", "severity": "P1", "topic": "dtc-chain", "status": "partial",
+                "summary": "Format 1/2 descriptor layouts now decode; request selection uses GAG observed frames plus exact SYS_DATA frames. DTCF 0xff001407/0xff000619 are callbacks, not wire requests. Exact per-sysId clear records are absent, so fallback remains evidence-labeled.",
+                "rawEvidence": ["dtcf_command_ids", "dtcf_second_command", "dtcf_descriptor_dispatch", "dtc_read_uds_gag", "dtc_read_kwp_gag", "dtc_clear_gag"],
+                "sourceEvidence": ["dtc_format12_decode", "dtc_request_evidence", "dtc_request_table"],
+            },
+            {
+                "id": "F-07", "severity": "P1", "topic": "measurement-chain", "status": "fixed",
+                "summary": "Measurement IR covers all 14 platforms, expands DSTREAM SubIndexNum composites, and projects UI rows to the confirmed/selected variant.",
+                "sourceEvidence": ["measure_all_platforms", "measure_compound_expand", "measure_platform_loader", "measure_variant_filter"],
+            },
+            {
+                "id": "F-08", "severity": "P1", "topic": "special-functions", "status": "open",
+                "summary": "All 1595 symbols and 67 menus are quarantined/non-executable while package contains callable SPECF functions and templates",
+                "rawEvidence": ["specf_tip_function", "specf_session_stream"],
+                "sourceEvidence": ["special_sequences_zero", "special_map_zero", "arch_special_687_claim"],
+            },
+            {
+                "id": "F-09", "severity": "P1", "topic": "identity-formulas", "status": "open",
+                "summary": "530/789 platform-module identity entries reference formulas the JS codec marks malformed/missing",
+                "rawEvidence": ["calc_ascii"],
+                "sourceEvidence": [],
+            },
+            {
+                "id": "F-10", "severity": "P1", "topic": "service-session-dispatch", "status": "fixed",
+                "summary": "Per-sysId SYS_DATA evidence wins for all service kinds; ordinary service entry runs full OEM sequence; function sequences with explicit 10xx are replayed verbatim and 10 4F maps to routine2.",
+                "rawEvidence": ["specf_session_stream", "specf_session_alt"],
+                "sourceEvidence": ["service_session_evidence_wins", "service_full_oem_sequence", "routine2_reachable"],
+            },
+            {
+                "id": "F-11", "severity": "P1", "topic": "model-ownership-write-gate", "status": "partial",
+                "summary": "Static items remain fail-closed; exact runtime DSN identity can release modelAmbiguous only on an in-memory record copy. Full static MENU+JOB+ALLDATA+DSN model relation remains open.",
+                "rawEvidence": ["dsn_eps_rule", "dsn_eps_valueset"],
+                "sourceEvidence": ["model_ambiguous_hard_gate", "runtime_dsn_variant_copy"],
+            },
+            {
+                "id": "F-12", "severity": "P1", "topic": "autosearch-sysid", "status": "fixed",
+                "summary": "Auto-search first reads broadcast VIN, derives platform, then selects package-proven platform DME sysId and comm cat=0x10 CAN pair; unknown/absent platform evidence fails closed.",
+                "sourceEvidence": ["autosearch_platform_target", "autosearch_broadcast_first"],
+            },
+            {
+                "id": "F-13", "severity": "P1", "topic": "kwp-81-dropped", "status": "fixed",
+                "summary": "0x81 KWP StartCommunication is explicitly sendable and validated against positive response C1 before 1A identification.",
+                "rawEvidence": ["sysdata_0101_comm", "gag_0101_81", "gag_0101_1a9a"],
+                "sourceEvidence": ["kwp81_sendable", "kwp81_mock_positive"],
+            },
+            {
+                "id": "F-14", "severity": "P1", "topic": "gate-false-green", "status": "fixed",
+                "summary": "All 14 unresolved registry entries were resolved to package coordinates; registry gate now fails on any unresolved entry and audit quarantines associated rows.",
+                "sourceEvidence": ["registry_no_unresolved", "registry_quarantine_audit"],
+            },
+            {
+                "id": "F-15", "severity": "P1", "topic": "programming-chain", "status": "mitigated-ui-disabled",
+                "summary": "Programming UI no longer presents generic block writing as ECU flashing; the programming control flow and 11 FLASHCMDS datasets remain unimplemented.",
+                "rawEvidence": ["programming_entry"],
+                "sourceEvidence": ["programming_disabled_ui"],
+            },
+        ],
+    }
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(evidence, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}")
+    print(json.dumps(evidence["metrics"], ensure_ascii=False, indent=1)[:1200])
+
+
+if __name__ == "__main__":
+    main()

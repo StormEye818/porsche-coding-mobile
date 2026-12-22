@@ -80,8 +80,9 @@ function ok(name, condition, detail = '') {
   const autoEnd = appSource.indexOf('\n}\n', autoAt);
   const autoBody = autoAt >= 0 ? appSource.slice(autoAt, autoEnd) : '';
   ok('#14 自动搜索复用 DME 原厂序列',
-    /setOemContext\('0x0e01',\s*coder\.tx\)/.test(autoBody)
+    /setOemContext\(target\.sysId,\s*coder\.tx\)/.test(autoBody)
       && /enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(autoBody)
+      && /dmeTargetForPlatform\(platform\)/.test(autoBody)
       && !/getProtocolResolver|readModuleIdentity|detectIdentityFamily/.test(autoBody));
 }
 

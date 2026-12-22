@@ -23,10 +23,12 @@ import {
   GRADE_R,
   PROVABLE_RUNTIME,
   PROBE_FRAME,
+  BIND_REQUEST_ID,
   clear,
   reportNative,
   lookup,
   bindByRequestKey,
+  observeProbeCandidate,
   snapshot,
 } from '../src/live-map.js';
 import {
@@ -78,7 +80,11 @@ clear();
     `code=${c.code} size=${snapshot().size}`);
 
   // 绑定侧：sendFn 只回 uxth 没有原生 report → fail-closed 且不写表。
-  const b = await bindByRequestKey(RK, async () => ({ uxth: 1 }));
+  const b = await bindByRequestKey(RK, async () => ({
+    probe: { observed: true, frame: PROBE_FRAME },
+    bindingUxth: 1,
+    bindRequestId: BIND_REQUEST_ID,
+  }));
   ck('FAILCLOSED_BIND_NO_NATIVE_REPORT',
     isFailClosed(b, FAIL_CLOSED_REASON.NATIVE_REPORT_MISSING) && snapshot().size === 0,
     `code=${b.code} size=${snapshot().size}`);
@@ -111,13 +117,19 @@ clear();
   const calls = [];
   const send = async (ctx) => {
     calls.push(Object.freeze({ ...ctx }));
-    return { uxth: 1, report: { can: CAN, frameId: FRAME, source: 'native' } };
+    return {
+      probe: { observed: true, frame: PROBE_FRAME },
+      bindingUxth: 1,
+      bindRequestId: BIND_REQUEST_ID,
+      report: { can: CAN, frameId: FRAME, source: 'native' },
+    };
   };
   const b = await bindByRequestKey(RK, send);
   ck('BIND_OK_UXTH1_FRAME_MATCH',
     b.ok === true && b.state === 'bound' && b.grade === GRADE_R
       && b.binding.tx === CAN.tx && b.binding.rx === CAN.rx && b.binding.frameId === CAN.rx
-      && b.probe.frame === PROBE_FRAME && b.probe.uxth === 1,
+      && b.probe.frame === PROBE_FRAME && b.probe.bindingUxth === 1
+      && b.bindingConfirmed === true,
     `state=${b.state} frameId=${hex(b.binding?.frameId ?? -1)}`);
 
   ck('BIND_SINGLE_PROBE_FRAME_221409',
@@ -139,7 +151,9 @@ clear();
 // 注入一：回执声称已 bound（uxth=1/state=bound），但没有原生 report。
 clear();
 {
-  const r = await bindByRequestKey(RK, async () => ({ uxth: 1, ok: true, state: 'bound' }));
+  const r = await bindByRequestKey(RK, async () => ({
+    probe: { observed: true, frame: PROBE_FRAME }, bindingUxth: 1, bindRequestId: BIND_REQUEST_ID,
+  }));
   ck('INJECT_REPORT_MISSING_STILL_BOUND',
     isFailClosed(r, FAIL_CLOSED_REASON.NATIVE_REPORT_MISSING) && snapshot().size === 0,
     `code=${r.code} size=${snapshot().size}`);
@@ -149,7 +163,8 @@ clear();
 clear();
 {
   const nine = Array.from({ length: 9 }, () => ({
-    uxth: 1, probeFrame: PROBE_FRAME, report: { can: CAN, frameId: FRAME },
+    bindingUxth: 1, bindRequestId: BIND_REQUEST_ID,
+    probe: { observed: true, frame: PROBE_FRAME }, report: { can: CAN, frameId: FRAME },
   }));
   const r = await bindByRequestKey(RK, async () => nine);
   ck('INJECT_NINE_FRAMES_REJECTED',
@@ -161,7 +176,9 @@ clear();
 clear();
 {
   const r = await bindByRequestKey(RK, async () => ({
-    uxth: 2, report: { can: CAN, frameId: FRAME, source: 'native' },
+    bindingUxth: 2, bindRequestId: BIND_REQUEST_ID,
+    probe: { observed: true, frame: PROBE_FRAME },
+    report: { can: CAN, frameId: FRAME, source: 'native' },
   }));
   ck('BIND_UXTH_NOT_ONE_REJECTED',
     isFailClosed(r, FAIL_CLOSED_REASON.PROBE_UXTH_NOT_ONE) && snapshot().size === 0,
@@ -172,7 +189,9 @@ clear();
 clear();
 {
   const r = await bindByRequestKey(0x7cf, async () => ({
-    uxth: 1, report: { can: CAN, frameId: FRAME, source: 'native' },
+    bindingUxth: 1, bindRequestId: BIND_REQUEST_ID,
+    probe: { observed: true, frame: PROBE_FRAME },
+    report: { can: CAN, frameId: FRAME, source: 'native' },
   }));
   ck('INJECT_CAN_AS_REQUEST_KEY_REJECTED',
     isFailClosed(r, FAIL_CLOSED_REASON.REQUEST_KEY_REQUIRED) && snapshot().size === 0,
@@ -184,11 +203,25 @@ clear();
 {
   const badFrame = CAN.rx + 1;
   const r = await bindByRequestKey(RK, async () => ({
-    uxth: 1, report: { can: CAN, frameId: badFrame, source: 'native' },
+    bindingUxth: 1, bindRequestId: BIND_REQUEST_ID,
+    probe: { observed: true, frame: PROBE_FRAME },
+    report: { can: CAN, frameId: badFrame, source: 'native' },
   }));
   ck('INJECT_WRONG_FRAME_ID_REJECTED',
     isFailClosed(r, FAIL_CLOSED_REASON.NATIVE_REPORT_INVALID) && snapshot().size === 0,
     `code=${r.code} frameId=${hex(badFrame)} size=${snapshot().size}`);
+}
+
+// ELM 适配层：只记录探针观测，不写 native live-map、不冒充 0x100359 绑定。
+clear();
+{
+  const r = await observeProbeCandidate(RK, async () => ({
+    observed: true, report: { source: 'serial-probe', can: CAN, frameId: FRAME },
+  }));
+  ck('OBSERVE_PROBE_NOT_NATIVE_BOUND',
+    r.ok === true && r.state === 'observed' && r.bindingConfirmed === false
+      && snapshot().size === 0,
+    `state=${r.state} bindingConfirmed=${r.bindingConfirmed} nativeSize=${snapshot().size}`);
 }
 
 const failed = results.filter((r) => !r.ok).length;

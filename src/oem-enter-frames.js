@@ -6,7 +6,8 @@
  * 编码：'cat,tx,rx|flag:HEX flag:HEX ...'；flag=3 记为 '3!'（复合脚本帧，不可直接发送）。
  * - 有 10 xx 会话帧的序列：按原厂帧序进模块，会话号/容错由该帧的 flag 决定。
  * - 无会话帧的 68 个老代 sysId：原厂是 81（KWP 快初始化）+1A 识别，**不建 UDS 会话**。
- * - 非 UDS 帧（81/1800FF00/3070/A00F00FF00FF/复合脚本）：链路层或服务声明，进模块阶段跳过。
+ * - 81 是老代 KWP StartCommunication，按原厂序列显式发送（正响应 C1）；
+ *   1800FF00/3070/A00F00FF00FF/复合脚本仍按链路层或服务声明跳过。
  */
 export const OEM_ENTER_SEQS = Object.freeze({
   '0x0101': ["2,,|1:81 1:1A9A"],
@@ -936,6 +937,6 @@ export function selectOemSequence(sysId, tx = null, session = null) {
 }
 
 /** 进模块链路可直接发送的诊断 SID；其余（链路层快初始化/服务声明/复合脚本）跳过并留痕。 */
-export const OEM_SENDABLE_SID = Object.freeze([0x10, 0x1A, 0x21, 0x22, 0x23, 0x2E, 0x3B, 0x3E, 0x27, 0x31, 0x2F, 0x2A]);
+export const OEM_SENDABLE_SID = Object.freeze([0x10, 0x1A, 0x21, 0x22, 0x23, 0x2E, 0x3B, 0x3E, 0x27, 0x31, 0x2F, 0x2A, 0x81]);
 
-export const OEM_ENTER_STATS = Object.freeze({"sysIds":805,"sequences":1005,"frames":3350,"multiSequence":107,"withAddress":919,"sessionFrames":923,"skippedFrames":220,"sessionValues":{"0x86":5,"0x89":210,"0x85":2,"0x03":706},"cats":{"1":8,"2":73,"3":1,"4":6,"6":1,"16":527,"32":22,"48":45,"80":6,"96":185},"legacy81":73});
+export const OEM_ENTER_STATS = Object.freeze({"sysIds":805,"sequences":1005,"frames":3350,"multiSequence":107,"withAddress":919,"sessionFrames":923,"skippedFrames":147,"sessionValues":{"0x86":5,"0x89":210,"0x85":2,"0x03":706},"cats":{"1":8,"2":73,"3":1,"4":6,"6":1,"16":527,"32":22,"48":45,"80":6,"96":185},"legacy81":73});

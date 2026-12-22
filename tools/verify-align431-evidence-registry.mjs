@@ -250,10 +250,16 @@ function main() {
   const unresolved = entries.filter((entry) => entry.status === 'unresolved');
   assert('UNRESOLVED_FAIL_CLOSED', unresolved.every((entry) => entry.failClosed && entry.nextCarrier),
     `${unresolved.length} unresolved entries`);
+  // An unresolved registry is an open evidence gap.  It must never coexist with
+  // a green registry verdict, even when no ledger row currently points at it.
+  assert('NO_UNRESOLVED_ENTRIES', unresolved.length === 0,
+    `${unresolved.length} unresolved entries remain: ${unresolved.map((x) => x.evidenceId).join(',')}`);
   const u1 = entries.find((entry) => entry.evidenceId === 'U1');
-  const scalarsAll = scalars(registry, []);
-  assert('U1_NO_GUESSED_VALUE', !!u1 && u1.status === 'unresolved' && !scalarsAll.includes(2566) && !scalarsAll.includes('2566'),
-    'U1 value must not be registered as a standalone scalar');
+  assert('U1_DEFINITION_PROVEN', !!u1 && u1.status === 'verified'
+    && u1.e0Coord?.offset === 0x148bb
+    && /PORSCHE_SYS_DATA\.BIN$/.test(String(u1.e0Coord?.file || ''))
+    && /0x148bb/.test(String(u1.reproduceCmd || '')),
+    'U1 must resolve to the package routing owner 0x0A06 at SYS_DATA 0x148BB');
 
   let commandsOk = 0;
   for (const entry of entries) {

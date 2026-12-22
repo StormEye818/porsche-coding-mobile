@@ -1,0 +1,274 @@
+{
+ "schemaVersion": 1,
+ "kind": "dtc-requests",
+ "source": "GAG_COMMAND.GAG.bin observed 18/19/14 frames + SYS_DATA comm exact frames",
+ "artifacts": {
+  "gagCommand": {
+   "member": "GAG_COMMAND.GAG.bin",
+   "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+   "recordCount": 3139
+  },
+  "sysdataComm": {
+   "path": "data/sysdata-comm.json",
+   "sha256": "2311584bbb550872d32747013706618aba5406d91253d47eb19967fd74d9d59f",
+   "decodedSha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522"
+  }
+ },
+ "defaults": {
+  "kwpRead": {
+   "hex": "18004000",
+   "sid": "0x18",
+   "gagRecordIndex": 4,
+   "commandId": "0xFF7F0006",
+   "bodyHex": "01 04 18 00 40 00"
+  },
+  "udsRead": {
+   "hex": "190289",
+   "sid": "0x19",
+   "gagRecordIndex": 608,
+   "commandId": "0x00300370",
+   "bodyHex": "01 03 19 02 89"
+  },
+  "clear": {
+   "hex": "14FF00",
+   "sid": "0x14",
+   "gagRecordIndex": 927,
+   "commandId": "0x0000050F",
+   "bodyHex": "01 03 14 FF 00"
+  }
+ },
+ "observedRead": [
+  {
+   "hex": "18004000",
+   "sid": "0x18",
+   "gagRecordIndex": 4,
+   "commandId": "0xFF7F0006",
+   "bodyHex": "01 04 18 00 40 00"
+  },
+  {
+   "hex": "18C00010080301",
+   "sid": "0x18",
+   "gagRecordIndex": 171,
+   "commandId": "0x003001B8",
+   "bodyHex": "01 07 18 C0 00 10 08 03 01"
+  },
+  {
+   "hex": "190289",
+   "sid": "0x19",
+   "gagRecordIndex": 608,
+   "commandId": "0x00300370",
+   "bodyHex": "01 03 19 02 89"
+  },
+  {
+   "hex": "1800FF04",
+   "sid": "0x18",
+   "gagRecordIndex": 609,
+   "commandId": "0x00300371",
+   "bodyHex": "01 04 18 00 FF 04"
+  },
+  {
+   "hex": "1902AD",
+   "sid": "0x19",
+   "gagRecordIndex": 610,
+   "commandId": "0x00300372",
+   "bodyHex": "01 03 19 02 AD"
+  },
+  {
+   "hex": "18FFFF01",
+   "sid": "0x18",
+   "gagRecordIndex": 922,
+   "commandId": "0x0000050A",
+   "bodyHex": "01 04 18 FF FF 01"
+  },
+  {
+   "hex": "18FFFF02",
+   "sid": "0x18",
+   "gagRecordIndex": 923,
+   "commandId": "0x0000050B",
+   "bodyHex": "01 04 18 FF FF 02"
+  },
+  {
+   "hex": "18000000",
+   "sid": "0x18",
+   "gagRecordIndex": 930,
+   "commandId": "0x00000502",
+   "bodyHex": "01 04 18 00 00 00"
+  },
+  {
+   "hex": "18001800",
+   "sid": "0x18",
+   "gagRecordIndex": 931,
+   "commandId": "0x00000503",
+   "bodyHex": "01 04 18 00 18 00"
+  },
+  {
+   "hex": "1800FF00",
+   "sid": "0x18",
+   "gagRecordIndex": 932,
+   "commandId": "0x00000504",
+   "bodyHex": "01 04 18 00 FF 00"
+  },
+  {
+   "hex": "1802FF00",
+   "sid": "0x18",
+   "gagRecordIndex": 933,
+   "commandId": "0x00000505",
+   "bodyHex": "01 04 18 02 FF 00"
+  },
+  {
+   "hex": "19C019",
+   "sid": "0x19",
+   "gagRecordIndex": 1280,
+   "commandId": "0x00001308",
+   "bodyHex": "00 03 19 C0 19"
+  },
+  {
+   "hex": "1906000000FF",
+   "sid": "0x19",
+   "gagRecordIndex": 1669,
+   "commandId": "0x0000182A",
+   "bodyHex": "01 06 19 06 00 00 00 FF"
+  },
+  {
+   "hex": "18C00010010301",
+   "sid": "0x18",
+   "gagRecordIndex": 1851,
+   "commandId": "0x000018F2",
+   "bodyHex": "01 07 18 C0 00 10 01 03 01"
+  },
+  {
+   "hex": "19C0A0",
+   "sid": "0x19",
+   "gagRecordIndex": 1879,
+   "commandId": "0x000018DE",
+   "bodyHex": "00 03 19 C0 A0"
+  }
+ ],
+ "observedClear": [
+  {
+   "hex": "140000",
+   "sid": "0x14",
+   "gagRecordIndex": 924,
+   "commandId": "0x0000050C",
+   "bodyHex": "01 03 14 00 00"
+  },
+  {
+   "hex": "140001",
+   "sid": "0x14",
+   "gagRecordIndex": 925,
+   "commandId": "0x0000050D",
+   "bodyHex": "01 03 14 00 01"
+  },
+  {
+   "hex": "1401",
+   "sid": "0x14",
+   "gagRecordIndex": 926,
+   "commandId": "0x0000050E",
+   "bodyHex": "01 02 14 01"
+  },
+  {
+   "hex": "14FF00",
+   "sid": "0x14",
+   "gagRecordIndex": 927,
+   "commandId": "0x0000050F",
+   "bodyHex": "01 03 14 FF 00"
+  },
+  {
+   "hex": "144000",
+   "sid": "0x14",
+   "gagRecordIndex": 979,
+   "commandId": "0x00000601",
+   "bodyHex": "01 03 14 40 00"
+  },
+  {
+   "hex": "14C014",
+   "sid": "0x14",
+   "gagRecordIndex": 1207,
+   "commandId": "0x00001400",
+   "bodyHex": "00 03 14 C0 14"
+  },
+  {
+   "hex": "14",
+   "sid": "0x14",
+   "gagRecordIndex": 1254,
+   "commandId": "0x0000110F",
+   "bodyHex": "01 01 14"
+  },
+  {
+   "hex": "14000322F187",
+   "sid": "0x14",
+   "gagRecordIndex": 1843,
+   "commandId": "0x000018FA",
+   "bodyHex": "01 06 14 00 03 22 F1 87"
+  }
+ ],
+ "bySysId": {
+  "0x0501": {
+   "read": [
+    {
+     "hex": "1800FF00",
+     "commOff": "0x391F",
+     "decodedOffset": 14623,
+     "blockIndex": 1,
+     "frameIndex": 1
+    }
+   ],
+   "clear": []
+  },
+  "0x0601": {
+   "read": [
+    {
+     "hex": "1800FF00",
+     "commOff": "0x4A07",
+     "decodedOffset": 18951,
+     "blockIndex": 1,
+     "frameIndex": 1
+    }
+   ],
+   "clear": []
+  },
+  "0x0b53": {
+   "read": [
+    {
+     "hex": "18C00010010301",
+     "commOff": "0xA583",
+     "decodedOffset": 42371,
+     "blockIndex": 0,
+     "frameIndex": 0
+    }
+   ],
+   "clear": []
+  },
+  "0x0c53": {
+   "read": [
+    {
+     "hex": "18C00010080301",
+     "commOff": "0xD4A0",
+     "decodedOffset": 54432,
+     "blockIndex": 0,
+     "frameIndex": 0
+    }
+   ],
+   "clear": []
+  },
+  "0x0f53": {
+   "read": [
+    {
+     "hex": "18C00010010301",
+     "commOff": "0x38396",
+     "decodedOffset": 230294,
+     "blockIndex": 0,
+     "frameIndex": 0
+    }
+   ],
+   "clear": []
+  }
+ },
+ "stats": {
+  "observedRead": 15,
+  "observedClear": 8,
+  "sysidsWithExactRead": 5,
+  "sysidsWithExactClear": 0,
+  "fallbackBasis": "GAG_COMMAND observed frame; never an invented sub-function"
+ }
+}

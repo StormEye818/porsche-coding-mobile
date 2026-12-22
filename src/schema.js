@@ -387,7 +387,9 @@ export function canWrite(p) {
   if (!hasWriteService(p)) return false;            // 原厂写包装只打包 3B/2E —— 对齐，永远生效
   if (p.lid == null && p.did == null) return false; // 无 LID 无法构帧 —— 对齐，永远生效
   // P1-02：平台数据不能被冒充成已唯一归属某个车型的可写变体。
-  if (p.modelAmbiguous === true) return false;
+  // 静态平台记录默认无车型归属；只有当前 ECU 经包内 DSN 身份规则唯一命中
+  // module+variant 后，app 才在该运行时副本上写入 runtimeVariantVerified。
+  if (p.modelAmbiguous === true && p.runtimeVariantVerified !== true) return false;
   // P1-01：公式/类型未闭合时只能读原始字节，禁止按未知映射猜写入值。
   if (p.formulaId && (p.codecSupported !== true
       || (p.formulaDef && 'codecSupported' in p.formulaDef

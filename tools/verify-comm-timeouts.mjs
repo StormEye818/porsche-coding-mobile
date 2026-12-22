@@ -254,7 +254,7 @@ const countBad = Object.entries(mig.counts || {}).filter(([f, n]) => {
   return got !== n;
 }).map(([f, n]) => `${f}: 实得 ${(srcOf(f).match(/timeoutFor\(/g) || []).length} ≠ 表内 ${n}`);
 ok(`⑥ category ① 迁移不回退：${sites.length} 个 anchor 全在、且每文件 timeoutFor( 条数精确相等`,
-  sites.length === 19 && siteBad.length === 0 && countBad.length === 0,
+  sites.length === 20 && siteBad.length === 0 && countBad.length === 0,
   siteBad.length || countBad.length
     ? [...siteBad, ...countBad].slice(0, 3).join(' | ')
     : `${sites.length} 处 · counts=${JSON.stringify(mig.counts)}`);

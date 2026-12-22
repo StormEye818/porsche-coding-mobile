@@ -41,6 +41,7 @@ export const FAIL_CLOSED_REASON = Object.freeze({
   REQUEST_KEY_REQUIRED: 'LIVE_MAP_REQUEST_KEY_REQUIRED',
   PROBE_TRANSPORT_ERROR: 'LIVE_MAP_PROBE_TRANSPORT_ERROR',
   PROBE_UXTH_NOT_ONE: 'LIVE_MAP_PROBE_UXTH_NOT_ONE',
+  BIND_CONFIRMATION_MISSING: 'LIVE_MAP_BIND_CONFIRMATION_MISSING',
   NATIVE_REPORT_MISSING: 'LIVE_MAP_NATIVE_REPORT_MISSING',
   NATIVE_REPORT_INVALID: 'LIVE_MAP_NATIVE_REPORT_INVALID',
   FRAME_ID_MISMATCH: 'LIVE_MAP_FRAME_ID_MISMATCH',
@@ -240,19 +241,74 @@ export async function bindByRequestKey(requestKey, sendFn) {
     return failClosed(FAIL_CLOSED_REASON.PROBE_TRANSPORT_ERROR,
       { requestKey: key, error: String(e?.message || e) });
   }
-  if (!res || res.uxth !== BIND_UXTH_OK) {
+  if (!res || res.bindingUxth !== BIND_UXTH_OK
+      || Number(res.bindRequestId) !== BIND_REQUEST_ID) {
     return failClosed(FAIL_CLOSED_REASON.PROBE_UXTH_NOT_ONE,
-      { requestKey: key, uxth: res?.uxth ?? null });
+      { requestKey: key, uxth: res?.bindingUxth ?? null, bindRequestId: res?.bindRequestId ?? null });
   }
-  const report = res.report || res;
-  if (!report.can || report.frameId == null || (report.source != null && report.source !== 'native')) {
+  const probe = res.probe;
+  if (!probe || probe.observed !== true || probe.frame !== PROBE_FRAME) {
+    return failClosed(FAIL_CLOSED_REASON.BIND_CONFIRMATION_MISSING,
+      { requestKey: key });
+  }
+  const report = res.report || probe.report;
+  if (!report || !report.can || report.frameId == null
+      || (report.source != null && report.source !== 'native')) {
     return failClosed(FAIL_CLOSED_REASON.NATIVE_REPORT_MISSING, { requestKey: key });
   }
   const bound = reportNative({ ...report, requestKey: key, source: 'native' });
   if (!bound.ok) return bound;
   return {
     ...bound,
-    probe: Object.freeze({ frame: PROBE_FRAME, uxth: BIND_UXTH_OK }),
+    bindingConfirmed: true,
+    probe: Object.freeze({
+      frame: PROBE_FRAME,
+      bindRequestId: BIND_REQUEST_ID,
+      bindingUxth: BIND_UXTH_OK,
+    }),
+  };
+}
+
+/**
+ * ELM/serial adaptation: record that a candidate answered the probe without
+ * claiming the native analyzer `send(0x100359,A,2)` acknowledgement. It never
+ * writes the native live-map table.
+ */
+export async function observeProbeCandidate(requestKey, sendFn) {
+  const key = canonicalRequestKey(requestKey);
+  if (!key) return failClosed(FAIL_CLOSED_REASON.REQUEST_KEY_REQUIRED,
+    { requestKey: String(requestKey ?? '') });
+  if (typeof sendFn !== 'function') return failClosed(FAIL_CLOSED_REASON.PROBE_TRANSPORT_ERROR,
+    { requestKey: key });
+  let res = null;
+  try {
+    res = await sendFn({ requestKey: key, probeFrame: PROBE_FRAME, observeOnly: true });
+  } catch (e) {
+    return failClosed(FAIL_CLOSED_REASON.PROBE_TRANSPORT_ERROR,
+      { requestKey: key, error: String(e?.message || e) });
+  }
+  const report = res?.report;
+  if (!res || res.observed !== true || !report || report.frameId == null) {
+    return failClosed(FAIL_CLOSED_REASON.NATIVE_REPORT_MISSING, { requestKey: key });
+  }
+  const tx = Number(report.can?.tx);
+  const rx = Number(report.can?.rx);
+  const frameId = Number(report.frameId);
+  if (!Number.isInteger(tx) || tx <= 0 || tx > 0x7ff
+      || !Number.isInteger(rx) || rx <= 0 || rx > 0x7ff
+      || !Number.isInteger(frameId) || frameId !== rx) {
+    return failClosed(FAIL_CLOSED_REASON.NATIVE_REPORT_INVALID,
+      { requestKey: key, tx, rx, frameId });
+  }
+  return {
+    ok: true,
+    state: 'observed',
+    provable: PROVABLE_RUNTIME,
+    grade: GRADE_R,
+    bindingConfirmed: false,
+    requestKey: key,
+    binding: Object.freeze({ tx, rx, frameId, requestKey: key, provable: PROVABLE_RUNTIME, bindingConfirmed: false }),
+    probe: Object.freeze({ frame: PROBE_FRAME, observed: true }),
   };
 }
 

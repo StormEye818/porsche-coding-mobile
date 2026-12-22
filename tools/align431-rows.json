@@ -546,7 +546,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -615,7 +615,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -685,7 +685,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -743,7 +743,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -767,11 +767,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -812,7 +812,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -836,11 +836,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -882,7 +882,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -906,11 +906,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -965,7 +965,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -989,11 +989,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -1034,7 +1034,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -1058,11 +1058,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -1461,7 +1461,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -1530,7 +1530,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -1599,7 +1599,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -1668,7 +1668,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -1738,7 +1738,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -1808,7 +1808,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -1889,7 +1889,7 @@
     "evidenceId": "PE-01",
     "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
     "locator": "VA=0x18f00",
-    "detail": "LINK.so:0x18f00",
+    "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "26ed9c93e05bc40b61b6d698f8180ed158c5b4e2cbff99dff492c47b88e00f92",
@@ -1947,7 +1947,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -1971,11 +1971,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -2029,7 +2029,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-10",
-      "expectDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7"
+      "expectDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02"
      },
      {
       "kind": "runtimeProbeVector",
@@ -2053,11 +2053,11 @@
    "e0Coord": {
     "evidenceId": "PE-10",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=5441",
+    "locator": "offset=133",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN（decoded，440820B）comm 子表；data/sysdata-comm.json 的 stats.sessionFrames={\"0x03\":706,\"0x85\":2,\"0x86\":5,\"0x89\":210}；样例字节偏移：10 03 @0x5F49（10 03 01 00 fc 00 00 00 fd 00...）、10 8",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7",
+    "reproduceDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_IC",
@@ -2098,7 +2098,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-10",
-      "expectDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7"
+      "expectDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02"
      },
      {
       "kind": "runtimeProbeVector",
@@ -2122,11 +2122,11 @@
    "e0Coord": {
     "evidenceId": "PE-10",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=5441",
+    "locator": "offset=133",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN（decoded，440820B）comm 子表；data/sysdata-comm.json 的 stats.sessionFrames={\"0x03\":706,\"0x85\":2,\"0x86\":5,\"0x89\":210}；样例字节偏移：10 03 @0x5F49（10 03 01 00 fc 00 00 00 fd 00...）、10 8",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7",
+    "reproduceDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_IC",
@@ -2168,7 +2168,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-10",
-      "expectDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7"
+      "expectDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02"
      },
      {
       "kind": "runtimeProbeVector",
@@ -2192,11 +2192,11 @@
    "e0Coord": {
     "evidenceId": "PE-10",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=5441",
+    "locator": "offset=133",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN（decoded，440820B）comm 子表；data/sysdata-comm.json 的 stats.sessionFrames={\"0x03\":706,\"0x85\":2,\"0x86\":5,\"0x89\":210}；样例字节偏移：10 03 @0x5F49（10 03 01 00 fc 00 00 00 fd 00...）、10 8",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7",
+    "reproduceDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_IC",
@@ -2263,7 +2263,7 @@
     "evidenceId": "PE-40",
     "file": "porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
     "locator": "VA=0x0f830c",
-    "detail": "READWRITE.so:0x0f830c",
+    "detail": "**原始坐标**：SysTemReadData(TOKEN*,string)@libPORSCHE_READWRITE.so VA 0x0f830c（llvm-nm _Z14SysTemReadDataP5TOKENSs，RE-FLOWSPEC 记 0x0F830D 为 Thumb 位）；PorscheReadSysCodeData@0x0f6a51；PorscheMcrReadWriteFor9",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "e19aa6f93724617eb9bccdc0648fc4874c8bb49b7d276a8b2408f4ec056d5fb7",
@@ -4556,8 +4556,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -4577,13 +4577,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -4623,8 +4623,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -4644,13 +4644,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -4690,8 +4690,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -4711,13 +4711,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -4757,8 +4757,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -4778,13 +4778,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -4824,8 +4824,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -4845,13 +4845,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -4891,8 +4891,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -4912,13 +4912,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -4958,8 +4958,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -4979,13 +4979,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5025,8 +5025,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5046,13 +5046,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5092,8 +5092,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5113,13 +5113,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5159,8 +5159,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5180,13 +5180,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5226,8 +5226,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5247,13 +5247,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5293,8 +5293,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5314,13 +5314,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5360,8 +5360,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5381,13 +5381,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5427,8 +5427,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5448,13 +5448,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5494,8 +5494,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5515,13 +5515,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5561,8 +5561,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5582,13 +5582,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5628,8 +5628,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5649,13 +5649,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5695,8 +5695,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5716,13 +5716,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5762,8 +5762,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5783,13 +5783,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -5897,7 +5897,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5919,11 +5919,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -5964,7 +5964,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -5986,11 +5986,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -6031,7 +6031,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -6053,11 +6053,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -6098,7 +6098,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -6120,11 +6120,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -6165,7 +6165,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -6187,11 +6187,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -6232,7 +6232,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-20",
-      "expectDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a"
+      "expectDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2"
      },
      {
       "kind": "runtimeProbeVector",
@@ -6254,11 +6254,11 @@
    "e0Coord": {
     "evidenceId": "PE-20",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=3329",
+    "locator": "offset=96",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4e3e5ef60ca611395900793506765c50d47ab9b7bced18f03d24ce97f5987c2a",
+    "reproduceDigest": "69a9afab6d158cd3a13f5fe972453932b406b94cc7f5345b35c0a066a9179cc2",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_DME",
@@ -7856,8 +7856,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -7877,13 +7877,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -7923,8 +7923,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -7944,13 +7944,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -7990,8 +7990,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -8011,13 +8011,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -8057,8 +8057,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -8078,13 +8078,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -8124,8 +8124,8 @@
      },
      {
       "kind": "e0CoordVector",
-      "evidenceId": "PE-46",
-      "expectDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3"
+      "evidenceId": "PE-45",
+      "expectDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e"
      },
      {
       "kind": "runtimeProbeVector",
@@ -8145,13 +8145,13 @@
     ]
    },
    "e0Coord": {
-    "evidenceId": "PE-46",
-    "file": "data/actuator.json",
-    "locator": "offset=1306",
-    "detail": "**原始坐标**：data/actuator.json（277 处 driveDisabled 字段）；src/routine-gate.js（getRoutineGateReason）；src/schema.js drivableReason；ACCEPTANCE-MATRIX.md:103-110（94 无模板 + 7 地址歧义 + 0x051A 孤证留档）。",
+    "evidenceId": "PE-45",
+    "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+    "locator": "VA=0x047f14",
+    "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "8f6a37eec519501c3b9c21db4097e2b92db489cb8c14367dc9baf86cb6aa12c3",
+    "reproduceDigest": "19ca9127c26e557636c9360d5a4fbf80e154e611c27a3bdaed0b4c95106afb3e",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_BCM",
@@ -8818,7 +8818,7 @@
     "evidenceId": "PE-50",
     "file": "porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
     "locator": "VA=0x39510",
-    "detail": "COMM_ABSTRACT:0x39510",
+    "detail": "**原始坐标**：Set7F78Ctrl@libCOMM_ABSTRACT_LAYER.so VA 0x39510（llvm-nm 实测 00039510 T，RE-FLOWSPEC 记 0x039511 Thumb 位；逐字节拼 60 22 06 xx xx xx xx）；RE-FLOWSPEC-20261108.md §5；E1 网关捕获 9 条 7F xx 78 等待链（仅抽样，不泛化）；t",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "e8a4402998f0eab85e688742b3ef38d3968982298b06354f96abe80acf62c5e5",
@@ -8862,7 +8862,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-10",
-      "expectDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7"
+      "expectDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02"
      },
      {
       "kind": "runtimeProbeVector",
@@ -8884,11 +8884,11 @@
    "e0Coord": {
     "evidenceId": "PE-10",
     "file": "decoded/PORSCHE_SYS_DATA.BIN",
-    "locator": "offset=5441",
+    "locator": "offset=133",
     "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN（decoded，440820B）comm 子表；data/sysdata-comm.json 的 stats.sessionFrames={\"0x03\":706,\"0x85\":2,\"0x86\":5,\"0x89\":210}；样例字节偏移：10 03 @0x5F49（10 03 01 00 fc 00 00 00 fd 00...）、10 8",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "e40cb4920e3690ae4646f52402d39dfc4f894a53520890cc879c7d7dffaa7ef7",
+    "reproduceDigest": "216ce67627470b972bd6248fac815af4f65e3f39606e31a6f54a6fa888075b02",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_IC",
@@ -8929,7 +8929,7 @@
      {
       "kind": "e0CoordVector",
       "evidenceId": "PE-14",
-      "expectDigest": "4c50c6f830a476bb4e4de73d9566139c73ae4f2f63c5732d5f6a29b17b7a16b6"
+      "expectDigest": "c5e3a7394492f60bdf0b965da0f18ef82560f0dfc698cb20002b582879f106c6"
      },
      {
       "kind": "runtimeProbeVector",
@@ -8951,11 +8951,11 @@
    "e0Coord": {
     "evidenceId": "PE-14",
     "file": "porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
-    "locator": "VA=0xc2024",
-    "detail": "COMM_ABSTRACT:0xC2024",
+    "locator": "offset=794660",
+    "detail": "libCOMM_ABSTRACT_LAYER.so:fileOffset 0xC2024",
     "grade": "S",
     "provable": "static",
-    "reproduceDigest": "4c50c6f830a476bb4e4de73d9566139c73ae4f2f63c5732d5f6a29b17b7a16b6",
+    "reproduceDigest": "c5e3a7394492f60bdf0b965da0f18ef82560f0dfc698cb20002b582879f106c6",
     "sourceLedger": "docs/evidence/431-postentry-20261120.md"
    },
    "vectorId": "REPLAY_IC",
@@ -9019,7 +9019,7 @@
     "evidenceId": "PE-40",
     "file": "porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
     "locator": "VA=0x0f830c",
-    "detail": "READWRITE.so:0x0f830c",
+    "detail": "**原始坐标**：SysTemReadData(TOKEN*,string)@libPORSCHE_READWRITE.so VA 0x0f830c（llvm-nm _Z14SysTemReadDataP5TOKENSs，RE-FLOWSPEC 记 0x0F830D 为 Thumb 位）；PorscheReadSysCodeData@0x0f6a51；PorscheMcrReadWriteFor9",
     "grade": "S",
     "provable": "static",
     "reproduceDigest": "e19aa6f93724617eb9bccdc0648fc4874c8bb49b7d276a8b2408f4ec056d5fb7",

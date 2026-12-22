@@ -68,7 +68,7 @@ function dtcCodeFromWidth(bytes) {
  * @returns {{protocol:'uds'|'kwp'|'descriptor'|'unknown',
  *            dtcs:Array<{code:string,status:number}>, raw:number[], descriptorUsed:boolean}}
  */
-export function parseDtcPayload(body, descriptor = null) {
+export function parseDtcPayload(body, descriptor = null, protocolHint = null) {
   const b = Array.from(body || []);
   const unknown = (descriptorUsed = false, reason = 'unknown-format') => ({
     protocol: 'unknown', dtcs: [], records: [], raw: b, descriptorUsed, reason,
@@ -100,18 +100,26 @@ export function parseDtcPayload(body, descriptor = null) {
         hex: bytes.map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join(' '),
       });
     }
-    const protocol = b[0] === 0x58 ? 'kwp' : b[0] === 0x59 ? 'uds' : 'descriptor';
-    // The twelve format branches in PorscheReadDtc@0x15b50 have different
-    // packings (CalcDtcCount treats formats 3/4/5 differently).  Until each
-    // branch has an exact independent vector, the safe common denominator is
-    // the package descriptor's record boundary and declared count.  Do not
-    // reinterpret the bytes as "code + status" merely because a format is
-    // small.
+    const protocol = protocolHint || (b[0] === 0x58 ? 'kwp' : b[0] === 0x59 ? 'uds' : 'descriptor');
+    // The package contains only format 1 (entryLen=3) and format 2
+    // (entryLen=4).  Their packings are 2-byte DTC + status and 3-byte DTC +
+    // status respectively.  Other format branches remain boundary-only until
+    // they receive independent vectors.
+    const codeBytes = fmt === 1 && entryLen === 3 ? 2 : fmt === 2 && entryLen === 4 ? 3 : 0;
+    const dtcs = codeBytes
+      ? records.map((record) => ({
+        code: dtcCodeFromWidth(record.bytes.slice(0, codeBytes)),
+        status: record.bytes[codeBytes],
+        offset: record.offset,
+        bytes: record.bytes,
+      }))
+      : [];
+    const decoded = codeBytes > 0;
     return {
-      protocol, dtcs: [], records, raw: b, descriptorUsed: true,
-      decoded: false, format: fmt, declaredCount: hasCount ? d.count : null,
+      protocol, dtcs, records, raw: b, descriptorUsed: true,
+      decoded, format: fmt, declaredCount: hasCount ? d.count : null,
       truncated: hasCount && d.count > byLen,
-      reason: `format-${fmt}-record-boundaries-only`,
+      reason: decoded ? null : `format-${fmt}-record-boundaries-only`,
     };
   }
 

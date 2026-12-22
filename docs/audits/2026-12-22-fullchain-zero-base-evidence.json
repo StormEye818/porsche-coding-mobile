@@ -1,0 +1,1567 @@
+{
+ "artifacts": {
+  "ALL_ACTINFO_decoded": {
+   "path": "02-431-original/decoded/ALL_ACTINFO.BIN",
+   "sha256": "aa856e336d3e4de358156808fa5976200f44979fc084d68f8df32a5f8779f30c",
+   "size": 10166472
+  },
+  "ALL_ACTINFO_raw": {
+   "path": "02-431-original/porche-v24.58/V24.58/ALL_ACTINFO.BIN",
+   "sha256": "dfaf1f34fdc245a08e0f27387df380a128eb3be97ca03d1d8a47bddaa2ef5b78",
+   "size": 10166502
+  },
+  "CALC": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_CALC.so",
+   "sha256": "40a4bf4ebff5da4f5d3093e469287881a1aee876b483416ef0bdc8d9e8edc543",
+   "size": 1087328
+  },
+  "COMM": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_COMM.so",
+   "sha256": "e1fd611820be63bb2c234eadeb5d56a3aeae8c31def2b8dbc56d020c280654fc",
+   "size": 210456
+  },
+  "COMM_ABSTRACT": {
+   "path": "02-431-original/porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
+   "sha256": "cc96cd1443f373c96853cd797be6a9bf84579cdf6e7031c35dc1df423efb91da",
+   "size": 796928
+  },
+  "DRIVELINKS": {
+   "path": "02-431-original/porche-v24.58/V24.58/PORSCHE_DRIVELINKS.BIN",
+   "sha256": "1094dd6f306ae30686285776a639d0ca94b2b2b723a3f1488561fd682cb1e3bc",
+   "size": 118202
+  },
+  "DSN": {
+   "path": "02-431-original/decoded/DSN.BIN",
+   "sha256": "55e87f5aee37ac5e6a2566434c3e78b3cd3ce1fda86ce70fe9fda981d802291f",
+   "size": 674172
+  },
+  "DTCF": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_DTCF.so",
+   "sha256": "7e5f383231eee9c8402b3fd1347c8e342dc873b3496d3c55e7a22006fc0e7a89",
+   "size": 390816
+  },
+  "ENTERSYSPASSWORD": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so",
+   "sha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+   "size": 591520
+  },
+  "GAG_COMMAND": {
+   "path": "02-431-original/decoded/GAG_COMMAND.GAG.bin",
+   "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+   "size": 49883
+  },
+  "GGP": {
+   "path": "02-431-original/porche-v24.58/V24.58/PORSCHE_CN.GGP",
+   "sha256": "7caf1c27e475511e4a75db8fe92008684f5632eeb9fbb4484cbc16fa0eec7de3",
+   "size": 40899326
+  },
+  "LINK": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_LINK.so",
+   "sha256": "4ec50b08d3d864ff65eb462e64eb510f7740b2978073ba529bc6a78e48a7477d",
+   "size": 1537572
+  },
+  "MENU": {
+   "path": "02-431-original/porche-v24.58/V24.58/MENU.BIN",
+   "sha256": "a8b0a1407883b72fedaa2e0be6c818a88f5f7754c089d6d8ab6788f678b21f58",
+   "size": 35223
+  },
+  "PROGRAMMING": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
+   "sha256": "d8d7404b411de07fbb2129adfb1616fca239fd5311eabc237073d5a2a22550d6",
+   "size": 448244
+  },
+  "READWRITE": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
+   "sha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a",
+   "size": 2414420
+  },
+  "SPECF": {
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+   "sha256": "e6ac6d3aeda6ca49749489f539549156dbd1628e37a75b9570d40863e9513634",
+   "size": 4224672
+  },
+  "SYS_DATA_decoded": {
+   "path": "02-431-original/decoded/PORSCHE_SYS_DATA.BIN",
+   "sha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522",
+   "size": 440820
+  },
+  "SYS_DATA_raw": {
+   "path": "02-431-original/porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN",
+   "sha256": "9102da18191fcc2128f0507ffafc7359c77a8efd7a004c2b19f7c4854fc79f43",
+   "size": 440850
+  }
+ },
+ "baseline": {
+  "auditDate": "2026-12-22",
+  "branch": "develop",
+  "repoHead": "442a178e4fbacbc879756662830c896bc653768b"
+ },
+ "findings": [
+  {
+   "id": "F-01",
+   "rawEvidence": [
+    "link_n0_branch",
+    "link_probe_loop",
+    "link_binding_command"
+   ],
+   "severity": "P0",
+   "sourceEvidence": [
+    "binding_probe_observed_only",
+    "binding_requires_native_report",
+    "binding_n0_observed_static"
+   ],
+   "status": "mitigated-fail-closed",
+   "summary": "Probe responses no longer create native bindings; ELM/serial records observed-static and real writes require native 0x100359 uxth==1 evidence. Adapter native acknowledgement remains unavailable.",
+   "topic": "address-binding"
+  },
+  {
+   "id": "F-02",
+   "rawEvidence": [
+    "readwrite_9x7_lid_rules"
+   ],
+   "severity": "P0",
+   "sourceEvidence": [
+    "restore_platform_persisted",
+    "restore_uses_write_lid_bytes"
+   ],
+   "status": "fixed",
+   "summary": "Backups persist platform; restore and readback use writeLidBytes(), including 9X7 0x0A->0x04 and LID>=0x100 two-byte encoding.",
+   "topic": "restore-9x7-lid"
+  },
+  {
+   "id": "F-03",
+   "rawEvidence": [
+    "all_actinfo_index"
+   ],
+   "severity": "P0",
+   "sourceEvidence": [
+    "actuator_measured_gate",
+    "actuator_runtime_modules",
+    "actuator_platform_loader",
+    "actuator_context_filter"
+   ],
+   "status": "fixed",
+   "summary": "Default FF000000 drive states are disabled; catalog is generated for all 8 unique ALL_ACTINFO blocks and runtime projects only current platform/module/variant.",
+   "topic": "actuator-invented-state"
+  },
+  {
+   "id": "F-04",
+   "rawEvidence": [],
+   "severity": "P0",
+   "sourceEvidence": [
+    "seedkey_so_oracle",
+    "seedkey_oracle_exec"
+   ],
+   "status": "mitigated-fail-closed",
+   "summary": "All 163 providers / 880 vectors are replayed from SO machine code in Unicorn and cross-checked against JS; only proven 4-byte seeds are declared, unsupported widths fail closed.",
+   "topic": "seedkey-proof-chain"
+  },
+  {
+   "id": "F-05",
+   "severity": "P0",
+   "sourceEvidence": [
+    "write_proof_digest"
+   ],
+   "status": "open",
+   "summary": "Runtime proof now has a SHA-256 digest over expected frames, but still covers only four fixed smoke scenarios and one DID/value; release remains closed.",
+   "topic": "write-proof-coverage"
+  },
+  {
+   "id": "F-06",
+   "rawEvidence": [
+    "dtcf_command_ids",
+    "dtcf_second_command",
+    "dtcf_descriptor_dispatch",
+    "dtc_read_uds_gag",
+    "dtc_read_kwp_gag",
+    "dtc_clear_gag"
+   ],
+   "severity": "P1",
+   "sourceEvidence": [
+    "dtc_format12_decode",
+    "dtc_request_evidence",
+    "dtc_request_table"
+   ],
+   "status": "partial",
+   "summary": "Format 1/2 descriptor layouts now decode; request selection uses GAG observed frames plus exact SYS_DATA frames. DTCF 0xff001407/0xff000619 are callbacks, not wire requests. Exact per-sysId clear records are absent, so fallback remains evidence-labeled.",
+   "topic": "dtc-chain"
+  },
+  {
+   "id": "F-07",
+   "severity": "P1",
+   "sourceEvidence": [
+    "measure_all_platforms",
+    "measure_compound_expand",
+    "measure_platform_loader",
+    "measure_variant_filter"
+   ],
+   "status": "fixed",
+   "summary": "Measurement IR covers all 14 platforms, expands DSTREAM SubIndexNum composites, and projects UI rows to the confirmed/selected variant.",
+   "topic": "measurement-chain"
+  },
+  {
+   "id": "F-08",
+   "rawEvidence": [
+    "specf_tip_function",
+    "specf_session_stream"
+   ],
+   "severity": "P1",
+   "sourceEvidence": [
+    "special_sequences_zero",
+    "special_map_zero",
+    "arch_special_687_claim"
+   ],
+   "status": "open",
+   "summary": "All 1595 symbols and 67 menus are quarantined/non-executable while package contains callable SPECF functions and templates",
+   "topic": "special-functions"
+  },
+  {
+   "id": "F-09",
+   "rawEvidence": [
+    "calc_ascii"
+   ],
+   "severity": "P1",
+   "sourceEvidence": [],
+   "status": "open",
+   "summary": "530/789 platform-module identity entries reference formulas the JS codec marks malformed/missing",
+   "topic": "identity-formulas"
+  },
+  {
+   "id": "F-10",
+   "rawEvidence": [
+    "specf_session_stream",
+    "specf_session_alt"
+   ],
+   "severity": "P1",
+   "sourceEvidence": [
+    "service_session_evidence_wins",
+    "service_full_oem_sequence",
+    "routine2_reachable"
+   ],
+   "status": "fixed",
+   "summary": "Per-sysId SYS_DATA evidence wins for all service kinds; ordinary service entry runs full OEM sequence; function sequences with explicit 10xx are replayed verbatim and 10 4F maps to routine2.",
+   "topic": "service-session-dispatch"
+  },
+  {
+   "id": "F-11",
+   "rawEvidence": [
+    "dsn_eps_rule",
+    "dsn_eps_valueset"
+   ],
+   "severity": "P1",
+   "sourceEvidence": [
+    "model_ambiguous_hard_gate",
+    "runtime_dsn_variant_copy"
+   ],
+   "status": "partial",
+   "summary": "Static items remain fail-closed; exact runtime DSN identity can release modelAmbiguous only on an in-memory record copy. Full static MENU+JOB+ALLDATA+DSN model relation remains open.",
+   "topic": "model-ownership-write-gate"
+  },
+  {
+   "id": "F-12",
+   "severity": "P1",
+   "sourceEvidence": [
+    "autosearch_platform_target",
+    "autosearch_broadcast_first"
+   ],
+   "status": "fixed",
+   "summary": "Auto-search first reads broadcast VIN, derives platform, then selects package-proven platform DME sysId and comm cat=0x10 CAN pair; unknown/absent platform evidence fails closed.",
+   "topic": "autosearch-sysid"
+  },
+  {
+   "id": "F-13",
+   "rawEvidence": [
+    "sysdata_0101_comm",
+    "gag_0101_81",
+    "gag_0101_1a9a"
+   ],
+   "severity": "P1",
+   "sourceEvidence": [
+    "kwp81_sendable",
+    "kwp81_mock_positive"
+   ],
+   "status": "fixed",
+   "summary": "0x81 KWP StartCommunication is explicitly sendable and validated against positive response C1 before 1A identification.",
+   "topic": "kwp-81-dropped"
+  },
+  {
+   "id": "F-14",
+   "severity": "P1",
+   "sourceEvidence": [
+    "registry_no_unresolved",
+    "registry_quarantine_audit"
+   ],
+   "status": "fixed",
+   "summary": "All 14 unresolved registry entries were resolved to package coordinates; registry gate now fails on any unresolved entry and audit quarantines associated rows.",
+   "topic": "gate-false-green"
+  },
+  {
+   "id": "F-15",
+   "rawEvidence": [
+    "programming_entry"
+   ],
+   "severity": "P1",
+   "sourceEvidence": [
+    "programming_disabled_ui"
+   ],
+   "status": "mitigated-ui-disabled",
+   "summary": "Programming UI no longer presents generic block writing as ECU flashing; the programming control flow and 11 FLASHCMDS datasets remain unimplemented.",
+   "topic": "programming-chain"
+  }
+ ],
+ "kind": "fullchain-zero-base-audit-evidence",
+ "metrics": {
+  "actuator": {
+   "count": 2505,
+   "drivable2f": 53,
+   "drivable2fDefaultState": 0,
+   "drivable2fMeasuredState": 53,
+   "driveDisabled": 501,
+   "form": {
+    "2f": 320,
+    "30": 15,
+    "31": 283,
+    "container": 1,
+    "other": 1886
+   },
+   "itemsWithTopLevelPlatform": 0,
+   "platformBlockIndex": {
+    "918S": {
+     "block": "918s",
+     "blockOffset": 6955316,
+     "count": 1622,
+     "file": "data/actuator/918s.json",
+     "sha256": "71868b78daba64fff8ebc26642ac5fcf95b506e8fe28955d96000a6b0d738804"
+    },
+    "9X1": {
+     "block": "9x1",
+     "blockOffset": 4290971,
+     "count": 2505,
+     "file": "data/actuator.json",
+     "sha256": "69434d704a20f4f1d2fc6965b66dcda4ab5e6e1e57af5ef68264eb22d46534f9"
+    },
+    "9X6": {
+     "block": "9x6",
+     "blockOffset": 9270389,
+     "count": 1337,
+     "file": "data/actuator/9x6.json",
+     "sha256": "4783154bc20ba3ee43bf2e15e77a111b4b5af90f89a822be84095add79484c1c"
+    },
+    "9X7": {
+     "block": "9x7",
+     "blockOffset": 8683106,
+     "count": 1579,
+     "file": "data/actuator/9x7.json",
+     "sha256": "fca689317b470305701028e13d1e0949e55b5c445d8d13680eb9d6f7462177a7"
+    },
+    "CAJUN": {
+     "block": "cajun",
+     "blockOffset": 3246680,
+     "count": 2998,
+     "file": "data/actuator/cajun.json",
+     "sha256": "6ad5d6956c173fd129c90600ab6ca969e8d48dd9ad4ad8088646c432e878515f"
+    },
+    "E1": {
+     "block": "E1",
+     "blockOffset": 8359985,
+     "count": 677,
+     "file": "data/actuator/e1.json",
+     "sha256": "fd3f3901e4d772cbe26ca01f92e7a220a6ea77d1d7220088eb18ade78c80ff80"
+    },
+    "E2": {
+     "block": "E2",
+     "blockOffset": 173,
+     "count": 3217,
+     "file": "data/actuator/e2.json",
+     "sha256": "085e2b69c82180010bfe7847c1371933d45877a2d6a48e5e787c98517a6cfc18"
+    },
+    "G1": {
+     "block": "G1",
+     "blockOffset": 1755605,
+     "count": 2494,
+     "file": "data/actuator/g1.json",
+     "sha256": "02635ad6b0d15eb0e45b43e8c431a4ffb151fd3861a73a62ba25e7db43f4f10c"
+    }
+   }
+  },
+  "alignMatrix": {
+   "aRows": 123,
+   "gatePolicy": "registry gate fails when unresolved>0; audit marks associated rows quarantined",
+   "registryEntries": 62,
+   "registryUnresolved": 0,
+   "rows": 123
+  },
+  "autoSearchDmeSysIds": {
+   "9X1": {
+    "module": "BV_ECM_UDS",
+    "sysId": "0x0e01"
+   },
+   "9X6": {
+    "module": "9x6_DME_ME7_11_M",
+    "sysId": "0x0101"
+   },
+   "9X7": {
+    "module": "_9x7_dme_me78",
+    "sysId": "0x0501"
+   },
+   "CAJUN": {
+    "module": "BV_ECM20_FSI",
+    "sysId": "0x0f01"
+   },
+   "CS1": {
+    "module": "DME_BDE_Continental",
+    "sysId": "0x1301"
+   },
+   "E2": {
+    "module": "BV_ECM30TFS",
+    "sysId": "0x0b01"
+   },
+   "G1": {
+    "module": "BV_ECM30TFS",
+    "sysId": "0x0c01"
+   }
+  },
+  "identity": {
+   "affectedByPlatform": {
+    "992": 72,
+    "9X6": 29,
+    "9X7": 40,
+    "CAJUN": 2,
+    "E1": 42,
+    "E2": 6,
+    "E3": 104,
+    "G1": 4,
+    "G2": 90,
+    "G3": 64,
+    "J1": 77
+   },
+   "affectedModuleEntries": 530,
+   "affectedSample": [
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_ABS",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000001",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_Airbag",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x00000010",
+       "reason": "malformed_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_Alarmanlage",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F00000D",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_DME_ME7_11_M",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000002",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_DME_ME7_11_S",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000002",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_DME_ME7_2",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000002",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_DME_ME7_8",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000002",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_DME_M_5_2_2",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000002",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_Klimaanlage",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F00000E",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_Klima_GT",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F00000E",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_Kombi",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x00000451",
+       "reason": "malformed_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_PCM1",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x70000001",
+       "reason": "malformed_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_PSM",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000001",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_RDK",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x70000001",
+       "reason": "malformed_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_SitzMemo",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F00000F",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_TargaDach",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F00000B",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_Tiptronic_G40G50",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x00000010",
+       "reason": "malformed_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_Tiptronic_GTOP",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000003",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_UEB",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000009",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 2,
+     "module": "9x6_Verdeck",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x00000048",
+       "reason": "malformed_formula"
+      },
+      {
+       "formula": "0x7F000014",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_lwr",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000010",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "9x6_pdc",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x7F000011",
+       "reason": "missing_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "E1_pcm2_bose",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x70000001",
+       "reason": "malformed_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "E1_pcm2_cd_navi",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x70000001",
+       "reason": "malformed_formula"
+      }
+     ]
+    },
+    {
+     "badFormulaCount": 1,
+     "module": "E1_pcm2_cdc",
+     "platform": "9X6",
+     "sample": [
+      {
+       "formula": "0x70000001",
+       "reason": "malformed_formula"
+      }
+     ]
+    }
+   ],
+   "platformModuleEntries": 789
+  },
+  "measure": {
+   "bcmHinten": {
+    "rows": 1415,
+    "uniqueNames": 188,
+    "uniquePids": 30,
+    "variants": 17
+   },
+   "codecSupported": 523364,
+   "compoundExpanded": 346660,
+   "compoundUnsupported": 0,
+   "conflictingSemanticKeys": 635,
+   "legacy9x1Count": 73344,
+   "platforms": {
+    "918S": 28018,
+    "992": 35324,
+    "9X1": 73344,
+    "9X6": 18518,
+    "9X7": 435,
+    "CAJUN": 48919,
+    "CS1": 67788,
+    "E1": 55079,
+    "E2": 44101,
+    "E3": 38349,
+    "G1": 41472,
+    "G2": 41016,
+    "G3": 43135,
+    "J1": 37016
+   },
+   "recomputedFromPackage": {
+    "918S": {
+     "codecSupportedRows": 28005,
+     "firstSupported": {
+      "module": "Aero",
+      "name": "后扰流器，阀 1",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 4026599,
+       "formulaOriginRef": "data/express-formulas.json#0xF0005296",
+       "member": "918S_ALLDATA.BIN",
+       "nameId": "0x5000005C",
+       "nameOriginRef": "0x5000005C",
+       "rawLength": 16,
+       "rawOffset": 4026629,
+       "recordIndex": 0
+      },
+      "variant": "Aero_A1_1"
+     },
+     "parsedRows": 28018
+    },
+    "992": {
+     "codecSupportedRows": 35321,
+     "firstSupported": {
+      "module": "BV_ActuaForStrucBorneSoundUDS",
+      "name": "eSound按钮 / 状态",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 6817371,
+       "formulaOriginRef": "data/express-formulas.json#0xF000379A",
+       "member": "992_ALLDATA.BIN",
+       "nameId": "0xF00277CE",
+       "nameOriginRef": "0xF00277CE",
+       "rawLength": 16,
+       "rawOffset": 6817401,
+       "recordIndex": 0
+      },
+      "variant": "EV_ActuaForIntNoise"
+     },
+     "parsedRows": 35324
+    },
+    "9X1": {
+     "codecSupportedRows": 73309,
+     "firstSupported": {
+      "module": "ACC3",
+      "name": "调节角度 / 值",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 3603141,
+       "formulaOriginRef": "data/express-formulas.json#0xF0005263",
+       "member": "9X1_ALLDATA.BIN",
+       "nameId": "0xF0024D5E",
+       "nameOriginRef": "0xF0024D5E",
+       "rawLength": 16,
+       "rawOffset": 3603171,
+       "recordIndex": 0
+      },
+      "variant": "ACC3_BaseSys"
+     },
+     "parsedRows": 73344
+    },
+    "9X6": {
+     "codecSupportedRows": 14772,
+     "firstSupported": {
+      "module": "9x6_ABS",
+      "name": "气缸 6 延迟 / 里程",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 61646,
+       "formulaOriginRef": "data/express-formulas.json#0x70000013",
+       "member": "9X6_ALLDATA.BIN",
+       "nameId": "0x700000EE",
+       "nameOriginRef": "0x700000EE",
+       "rawLength": 16,
+       "rawOffset": 61676,
+       "recordIndex": 3555
+      },
+      "variant": "9x6_ABS_A00"
+     },
+     "parsedRows": 18518
+    },
+    "9X7": {
+     "codecSupportedRows": 432,
+     "firstSupported": {
+      "module": "_9x7_gateway",
+      "name": "读取接口/端子信息 / 端子 15（硬件 PAS）",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 823000,
+       "formulaOriginRef": "data/express-formulas.json#0x60000236",
+       "member": "9X7_ALLDATA.BIN",
+       "nameId": "0x60000BC0",
+       "nameOriginRef": "0x60000BC0",
+       "rawLength": 16,
+       "rawOffset": 823030,
+       "recordIndex": 501
+      },
+      "variant": "_9x7_gateway_BaseSys"
+     },
+     "parsedRows": 435
+    },
+    "CAJUN": {
+     "codecSupportedRows": 48649,
+     "firstSupported": {
+      "module": "ACC3",
+      "name": "调节角度 / 值",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 7177401,
+       "formulaOriginRef": "data/express-formulas.json#0xF0005263",
+       "member": "CAJUN_ALLDATA.BIN",
+       "nameId": "0xF0024D5E",
+       "nameOriginRef": "0xF0024D5E",
+       "rawLength": 16,
+       "rawOffset": 7177431,
+       "recordIndex": 0
+      },
+      "variant": "ACC3_BaseSys"
+     },
+     "parsedRows": 48919
+    },
+    "CS1": {
+     "codecSupportedRows": 67775,
+     "firstSupported": {
+      "module": "Airbag",
+      "name": "车外温度",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 8270460,
+       "formulaOriginRef": "data/express-formulas.json#0xF0000CF1",
+       "member": "CS1_ALLDATA.BIN",
+       "nameId": "0xF0009F28",
+       "nameOriginRef": "0xF0009F28",
+       "rawLength": 16,
+       "rawOffset": 8270490,
+       "recordIndex": 0
+      },
+      "variant": "Airbag_BaseSys"
+     },
+     "parsedRows": 67788
+    },
+    "E1": {
+     "codecSupportedRows": 10369,
+     "firstSupported": {
+      "module": "E1_gateway_kline",
+      "name": "否",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 110288,
+       "formulaOriginRef": "data/express-formulas.json#0x30000134",
+       "member": "E1_ALLDATA.BIN",
+       "nameId": "0x300007F1",
+       "nameOriginRef": "0x300007F1",
+       "rawLength": 16,
+       "rawOffset": 110318,
+       "recordIndex": 2261
+      },
+      "variant": "E1_gateway_kline_BaseSys"
+     },
+     "parsedRows": 55079
+    },
+    "E2": {
+     "codecSupportedRows": 43945,
+     "firstSupported": {
+      "module": "ACC3",
+      "name": "调节角度 / 值",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 1593479,
+       "formulaOriginRef": "data/express-formulas.json#0xF0005323",
+       "member": "E2_ALLDATA.BIN",
+       "nameId": "0xF0024D5E",
+       "nameOriginRef": "0xF0024D5E",
+       "rawLength": 16,
+       "rawOffset": 1593509,
+       "recordIndex": 0
+      },
+      "variant": "ACC3_BaseSys"
+     },
+     "parsedRows": 44101
+    },
+    "E3": {
+     "codecSupportedRows": 38337,
+     "firstSupported": {
+      "module": "BV_ActuaForExterNoiseUDS",
+      "name": "驾驶模式选择 / 启动值",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 12467348,
+       "formulaOriginRef": "data/express-formulas.json#0xF00001D5",
+       "member": "E3_ALLDATA.BIN",
+       "nameId": "0xF00277D4",
+       "nameOriginRef": "0xF00277D4",
+       "rawLength": 16,
+       "rawOffset": 12467378,
+       "recordIndex": 0
+      },
+      "variant": "BV_ActuaForExterNoiseUDS_BaseSys"
+     },
+     "parsedRows": 38349
+    },
+    "G1": {
+     "codecSupportedRows": 41327,
+     "firstSupported": {
+      "module": "ACC3",
+      "name": "调节角度",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 3645103,
+       "formulaOriginRef": "data/express-formulas.json#0xF0005323",
+       "member": "G1_ALLDATA.BIN",
+       "nameId": "0xA00003E4",
+       "nameOriginRef": "0xA00003E4",
+       "rawLength": 16,
+       "rawOffset": 3645133,
+       "recordIndex": 0
+      },
+      "variant": "ACC3_BaseSys"
+     },
+     "parsedRows": 41472
+    },
+    "G2": {
+     "codecSupportedRows": 41013,
+     "firstSupported": {
+      "module": "BV_ActuaForExterNoiseUDS",
+      "name": "驾驶模式选择 / 启动值",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 7270036,
+       "formulaOriginRef": "data/express-formulas.json#0xF00001D5",
+       "member": "G2_ALLDATA.BIN",
+       "nameId": "0xF00277D4",
+       "nameOriginRef": "0xF00277D4",
+       "rawLength": 16,
+       "rawOffset": 7270066,
+       "recordIndex": 0
+      },
+      "variant": "BV_ActuaForExterNoiseUDS_BaseSys"
+     },
+     "parsedRows": 41016
+    },
+    "G3": {
+     "codecSupportedRows": 43122,
+     "firstSupported": {
+      "module": "BV_ActuaForExterNoiseUDS",
+      "name": "驾驶模式选择 / 启动值",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 8700558,
+       "formulaOriginRef": "data/express-formulas.json#0xF00001D5",
+       "member": "G3_ALLDATA.BIN",
+       "nameId": "0xF00277D4",
+       "nameOriginRef": "0xF00277D4",
+       "rawLength": 16,
+       "rawOffset": 8700588,
+       "recordIndex": 0
+      },
+      "variant": "BV_ActuaForExterNoiseUDS_BaseSys"
+     },
+     "parsedRows": 43135
+    },
+    "J1": {
+     "codecSupportedRows": 36988,
+     "firstSupported": {
+      "module": "BV_ActuaForExterNoiseUDS",
+      "name": "LED按钮状态 / 状态",
+      "origin": {
+       "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "decodedOffset": 9516796,
+       "formulaOriginRef": "data/express-formulas.json#0xF00057E7",
+       "member": "J1_ALLDATA.BIN",
+       "nameId": "0xF00277CF",
+       "nameOriginRef": "0xF00277CF",
+       "rawLength": 16,
+       "rawOffset": 9516826,
+       "recordIndex": 0
+      },
+      "variant": "EV_ESoundMLBEvoS1NN_003"
+     },
+     "parsedRows": 37016
+    }
+   },
+   "totalCount": 572514,
+   "uiNameKeys": 6815
+  },
+  "modelAmbiguous": {
+   "allCodingItemsBlocked": true,
+   "writableCodingItems": 0
+  },
+  "models": {
+   "diskCodingItems": 818723,
+   "diskCodingItemsModelAmbiguous": 818723,
+   "diskIdentityRecords": 66197,
+   "diskVariantFiles": 4363,
+   "modelCatalogCumulativeItems": 1161028,
+   "modelCatalogVariants": 6410,
+   "models": 25
+  },
+  "oemSessionStats": {
+   "cmdHit": 3350,
+   "cmdMiss": 0,
+   "records": 874,
+   "sessionFrames": {
+    "0x03": 706,
+    "0x85": 2,
+    "0x86": 5,
+    "0x89": 210
+   }
+  },
+  "programmingFlashDatasets": 11,
+  "seedkey": {
+   "oracleKind": "unicorn-so-replay",
+   "oracleProviders": 163,
+   "oracleVectors": 880,
+   "providers": 163,
+   "seedWidthDeclarations": {
+    "4": 163
+   },
+   "unverifiable": 5,
+   "vectorSeedLengths": {
+    "4": 880
+   }
+  },
+  "special": {
+   "executable": 0,
+   "functionSymbols": 1595,
+   "mapped": 0,
+   "menuFunctions": 67,
+   "menuStatus": {
+    "no-impl": 3,
+    "no-seq": 64
+   },
+   "routineIdVerifiedFalse": 67
+  },
+  "writeProof": {
+   "fixedLid": 33,
+   "scenarioCount": 4
+  }
+ },
+ "rawBytes": {
+  "all_actinfo_index": {
+   "hex": "10 01 04 00 39 78 36 00 75 74 8d 00 02 04 00 39 78 36 00 75 74 8d 00 03 03 00 45 31 00 31 90 7f 00 04 04 00 39 78 37 00 62 7e 84 00 05 04 00 39 78 37 00 62 7e 84 00 06 04 00 39 78 37 00 62 7e 84 00 07 02 00 30 00 00 00 00 00 08 04 00 39 78 36 00 75 74 8d 00 09 04 00 39 78 36 00 75 74 8d 00 0a 02 00 30 00 00 00 00 00 0b 03 00 45 32 00 ad 00 00 00 0c 03 00 47 31 00 d5 c9 1a 00 0d 04 00 39 78 31 00 9b 79 41 00 0e 04 00 39 78 31 00 9b 79 41 00 0f 06 00 63 61 6a 75 6e 00 58 8a 31 00 10 05 00 39 31 38 73 00 34 21 6a 00",
+   "length": 173,
+   "meaning": "complete 14-entry platform block index (E2/G1/CAJUN/9x1/etc.); table ends at 0xAD",
+   "offset": "0x0",
+   "path": "02-431-original/decoded/ALL_ACTINFO.BIN",
+   "sha256": "aa856e336d3e4de358156808fa5976200f44979fc084d68f8df32a5f8779f30c"
+  },
+  "calc_ascii": {
+   "hex": "2d e9 f0 41 03 af 84 b0 04 46 ad 48 1d 46 16 46",
+   "length": 16,
+   "meaning": "FormelASCIIgetValue exported implementation",
+   "offset": "0xA2938",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_CALC.so",
+   "sha256": "40a4bf4ebff5da4f5d3093e469287881a1aee876b483416ef0bdc8d9e8edc543"
+  },
+  "comm_timeout_16000": {
+   "hex": "4f f4 7a 50",
+   "length": 4,
+   "meaning": "mov.w r0,#0x3e80 = 16000 ms",
+   "offset": "0x3AE5E",
+   "path": "02-431-original/porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
+   "sha256": "cc96cd1443f373c96853cd797be6a9bf84579cdf6e7031c35dc1df423efb91da"
+  },
+  "comm_timeout_5000": {
+   "hex": "41 f2 88 30",
+   "length": 4,
+   "meaning": "movw r0,#0x1388 = 5000 ms",
+   "offset": "0x3B20E",
+   "path": "02-431-original/porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
+   "sha256": "cc96cd1443f373c96853cd797be6a9bf84579cdf6e7031c35dc1df423efb91da"
+  },
+  "comm_timeout_8000": {
+   "hex": "4f f4 fa 50",
+   "length": 4,
+   "meaning": "mov.w r0,#0x1f40 = 8000 ms",
+   "offset": "0x3A97E",
+   "path": "02-431-original/porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
+   "sha256": "cc96cd1443f373c96853cd797be6a9bf84579cdf6e7031c35dc1df423efb91da"
+  },
+  "dsn_eps_rule": {
+   "hex": "03 1c 00 41 53 41 4d 4f 44 58 46 69 6c 65 49 64 65 6e 74 5f 49 64 65 6e 74 69 66 69 65 72 00 22",
+   "length": 32,
+   "meaning": "9X1 Steering_Control_Unit identity record",
+   "offset": "0x21FC3",
+   "path": "02-431-original/decoded/DSN.BIN",
+   "sha256": "55e87f5aee37ac5e6a2566434c3e78b3cd3ce1fda86ce70fe9fda981d802291f"
+  },
+  "dsn_eps_valueset": {
+   "hex": "01 00 33 00 5f 45 50 53 5f 23 30 30 30 30 30 35 23 6e 65 69 6e 00 00 00",
+   "length": 24,
+   "meaning": "value set count=1, rule '_EPS_#000005#nein'",
+   "offset": "0x22177",
+   "path": "02-431-original/decoded/DSN.BIN",
+   "sha256": "55e87f5aee37ac5e6a2566434c3e78b3cd3ce1fda86ce70fe9fda981d802291f"
+  },
+  "dtc_clear_gag": {
+   "artifact": {
+    "path": "02-431-original/decoded/GAG_COMMAND.GAG.bin",
+    "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+    "size": 49883
+   },
+   "bodyHex": "01 03 14 ff 00",
+   "commandId": "0x0000050F",
+   "containerMember": "PORSCHE_CN.GGP@0x24E974F len 0xC2DB",
+   "indexOffset": "0x1F53",
+   "payloadOffset": "0x67E1",
+   "recordIndex": 927
+  },
+  "dtc_read_kwp_gag": {
+   "artifact": {
+    "path": "02-431-original/decoded/GAG_COMMAND.GAG.bin",
+    "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+    "size": 49883
+   },
+   "bodyHex": "01 04 18 00 40 00",
+   "commandId": "0xFF7F0006",
+   "containerMember": "PORSCHE_CN.GGP@0x24E974F len 0xC2DB",
+   "indexOffset": "0x27B",
+   "payloadOffset": "0xC2CE",
+   "recordIndex": 4
+  },
+  "dtc_read_uds_gag": {
+   "artifact": {
+    "path": "02-431-original/decoded/GAG_COMMAND.GAG.bin",
+    "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+    "size": 49883
+   },
+   "bodyHex": "01 03 19 02 89",
+   "commandId": "0x00300370",
+   "containerMember": "PORSCHE_CN.GGP@0x24E974F len 0xC2DB",
+   "indexOffset": "0x155B",
+   "payloadOffset": "0xBFB0",
+   "recordIndex": 608
+  },
+  "dtcf_command_ids": {
+   "hex": "41 f2 07 46 b8 f8 00 00 cf f6 00 76",
+   "length": 12,
+   "meaning": "PorscheReadDtc loads 0xff001407 for a callback/progress call; it is not a 18/19 wire request",
+   "offset": "0x15B20",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_DTCF.so",
+   "sha256": "7e5f383231eee9c8402b3fd1347c8e342dc873b3496d3c55e7a22006fc0e7a89"
+  },
+  "dtcf_descriptor_dispatch": {
+   "hex": "46 f6 66 00 38 f8 00 10 4f f0 ff 30 50 fa 81 f0",
+   "length": 16,
+   "meaning": "reads [r8+0x6866], bounds to 0xB and table-branches",
+   "offset": "0x15B50",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_DTCF.so",
+   "sha256": "7e5f383231eee9c8402b3fd1347c8e342dc873b3496d3c55e7a22006fc0e7a89"
+  },
+  "dtcf_second_command": {
+   "hex": "40 f2 19 6a 46 f6 60 02 08 eb 02 0b 46 f6 62 05",
+   "length": 16,
+   "meaning": "PorscheReadDtc loads 0xff000619 as a second callback/progress path, not a DTC request frame",
+   "offset": "0x15B68",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_DTCF.so",
+   "sha256": "7e5f383231eee9c8402b3fd1347c8e342dc873b3496d3c55e7a22006fc0e7a89"
+  },
+  "gag_0101_1a9a": {
+   "artifact": {
+    "path": "02-431-original/decoded/GAG_COMMAND.GAG.bin",
+    "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+    "size": 49883
+   },
+   "bodyHex": "01 02 1a 9a",
+   "commandId": "0x00000005",
+   "containerMember": "PORSCHE_CN.GGP@0x24E974F len 0xC2DB",
+   "indexOffset": "0x223B",
+   "payloadOffset": "0x6489",
+   "recordIndex": 1020
+  },
+  "gag_0101_81": {
+   "artifact": {
+    "path": "02-431-original/decoded/GAG_COMMAND.GAG.bin",
+    "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc",
+    "size": 49883
+   },
+   "bodyHex": "01 01 81",
+   "commandId": "0x00000001",
+   "containerMember": "PORSCHE_CN.GGP@0x24E974F len 0xC2DB",
+   "indexOffset": "0x221B",
+   "payloadOffset": "0x6473",
+   "recordIndex": 1016
+  },
+  "link_binding_command": {
+   "hex": "40 f2 59 39 c0 f2 10 09 02 22 00 eb 88 00 41 59 48 46 98 47 80 b2 01 28",
+   "length": 24,
+   "meaning": "movw sb,#0x359; movt sb,#0x10; movs r2,#2; blx; uxth; cmp r0,#1",
+   "offset": "0x18FAA",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_LINK.so",
+   "sha256": "4ec50b08d3d864ff65eb462e64eb510f7740b2978073ba529bc6a78e48a7477d"
+  },
+  "link_n0_branch": {
+   "hex": "e1 b1 df f8",
+   "length": 4,
+   "meaning": "cbz skips only the 0xff001409 probe loop; execution continues to 0x18faa binding",
+   "offset": "0x18F62",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_LINK.so",
+   "sha256": "4ec50b08d3d864ff65eb462e64eb510f7740b2978073ba529bc6a78e48a7477d"
+  },
+  "link_probe_loop": {
+   "hex": "00 eb 81 00 51 46 01 22 50 f8 09 00",
+   "length": 12,
+   "meaning": "loop sends 0xff001409 with one-frame argument",
+   "offset": "0x18F80",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_LINK.so",
+   "sha256": "4ec50b08d3d864ff65eb462e64eb510f7740b2978073ba529bc6a78e48a7477d"
+  },
+  "programming_entry": {
+   "hex": "d0 b5 02 af 04 46 fe f7 cc e8 fe f7 d0 e8 fe f7 d4 e8 fe f7 d8 e8 1d 48 1e 49 78 44 79 44 02 68",
+   "length": 32,
+   "meaning": "PorscheProgrammingFunc exported entry; package also contains 11 *_FLASHCMDS.BIN flash datasets",
+   "offset": "0x1DBE8",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
+   "sha256": "d8d7404b411de07fbb2129adfb1616fca239fd5311eabc237073d5a2a22550d6"
+  },
+  "readwrite_9x7_lid_rules": {
+   "hex": "b6 f5 80 7f 8d f8 01 18 4f f0 3b 01 8d f8 02 18 2f db 21 1d 8d f8 00 18 8d f8 01 08 30 0a 8d f8 03 08 8d f8 04 68 68 e0 4f f6 fe 71 a5 f5 80 30 c0 f2 fe 01 88 42 26 d8 60 1d 21 1d 8d f8 00 08 b6 f5 80 7f 8d f8 01 18 4f ea 15 41 8d f8 02 18 34 db a1 1d 8d f8 00 18 8d f8 01 08 30 0a 8d f8 03 08 28 0a 8d f8 04 68 8d f8 05 08 8d f8 06 58 1f e0 0a 2e 08 bf 04 26 8d f8 03 68 01 2c 44 db 48 f0 04 00 3d e0 b5 f1 80 7f 23 db a0 1d 8d f8",
+   "length": 144,
+   "meaning": "0x3B lid>=0x100 two-byte; lid==0x0A rewrites to 0x04; 0x2E two-byte",
+   "offset": "0x10856C",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
+   "sha256": "8f5aef6bf660b0b834dd85ab55e704760a21f7dde3e9d7e46ab96c6478583c7a"
+  },
+  "specf_session_alt": {
+   "hex": "03 02 10 03 00 03 02 10 4f 00 04 03 19 02 08 00 04 03 22 f1",
+   "length": 20,
+   "meaning": "10 03 and 10 4F session templates",
+   "offset": "0x3DFA1A",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+   "sha256": "e6ac6d3aeda6ca49749489f539549156dbd1628e37a75b9570d40863e9513634"
+  },
+  "specf_session_stream": {
+   "hex": "01 02 10 40 00 01 04 31 01 04 04 00 01 04 31 03 04 04 00 01 04 31 02 04 04 00 01 04 31 01 04 41",
+   "length": 32,
+   "meaning": "01 02 10 40 followed by 31 01/03/02 template stream",
+   "offset": "0x3DFBB3",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+   "sha256": "e6ac6d3aeda6ca49749489f539549156dbd1628e37a75b9570d40863e9513634"
+  },
+  "specf_tip_function": {
+   "hex": "2d e9 f0 4f 03 af ad f5 03 7d df f8 c4 06 0d f1 e8 0b ff 21 78 44 00 68 00 68 82 90 58 46 e3 f7",
+   "length": 32,
+   "meaning": "P9x1_TIP_Oil_Filling exported function bytes",
+   "offset": "0x47F14",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+   "sha256": "e6ac6d3aeda6ca49749489f539549156dbd1628e37a75b9570d40863e9513634"
+  },
+  "sysdata_0101_comm": {
+   "hex": "02 11 f1 b0 28 02 01 00 00 00 05 00 00 00 01 0e 04 00 00 00 05 00 00 01 00 01 01 01 00 01 01 05",
+   "length": 32,
+   "meaning": "cat=2 comm record for sysId 0x0101; cmds 0x1 and 0x5",
+   "offset": "0x1318",
+   "path": "02-431-original/decoded/PORSCHE_SYS_DATA.BIN",
+   "rawContainer": "porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN",
+   "rawContainerOffset": "0x1336",
+   "rawContainerSha256": "9102da18191fcc2128f0507ffafc7359c77a8efd7a004c2b19f7c4854fc79f43",
+   "sha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522"
+  },
+  "sysdata_0b08": {
+   "hex": "10 03 01 80 e2 00 00 c0 ef 00 00 03 04 04 00 20 00 01 00 20 00 03 00 20 00 04 00 20 00 00 00 00",
+   "length": 32,
+   "meaning": "cat=0x10: A=0xE280 -> tx 0x714; C=0xEFC0 -> rx 0x77E; sysId 0x0b08",
+   "offset": "0x706D",
+   "path": "02-431-original/decoded/PORSCHE_SYS_DATA.BIN",
+   "rawContainer": "porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN",
+   "rawContainerOffset": "0x708B",
+   "rawContainerSha256": "9102da18191fcc2128f0507ffafc7359c77a8efd7a004c2b19f7c4854fc79f43",
+   "sha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522"
+  },
+  "sysdata_0b23": {
+   "hex": "10 03 01 a0 e1 00 00 e0 ee 00 00 03 04 04 00 20 00 01 00 20 00 03 00 20 00 04 00 20 00 00 00 00",
+   "length": 32,
+   "meaning": "cat=0x10: A=0xE1A0 -> tx 0x70D; C=0xEEE0 -> rx 0x777; sysId 0x0b23",
+   "offset": "0x7DA8",
+   "path": "02-431-original/decoded/PORSCHE_SYS_DATA.BIN",
+   "rawContainer": "porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN",
+   "rawContainerOffset": "0x7DC6",
+   "rawContainerSha256": "9102da18191fcc2128f0507ffafc7359c77a8efd7a004c2b19f7c4854fc79f43",
+   "sha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522"
+  },
+  "sysdata_0e23": {
+   "hex": "10 03 01 a0 e1 00 00 e0 ee 00 00 03 03 a7 03 10 00 01 00 20 00 0a 00 20 00 00 00 00 20 00 01 00",
+   "length": 32,
+   "meaning": "cat=0x10: A=0xE1A0 -> tx 0x70D; C=0xEEE0 -> rx 0x777; cmds include 0x001003A7",
+   "offset": "0x1191B",
+   "path": "02-431-original/decoded/PORSCHE_SYS_DATA.BIN",
+   "rawContainer": "porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN",
+   "rawContainerOffset": "0x11939",
+   "rawContainerSha256": "9102da18191fcc2128f0507ffafc7359c77a8efd7a004c2b19f7c4854fc79f43",
+   "sha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522"
+  },
+  "sysdata_0f4d": {
+   "hex": "10 03 01 c0 e9 00 00 00 f7 00 00 03 04 a7 03 10 00 02 00 20 00 01 00 20 00 0a 00 20 00 00 00 00 20 00 01 00 4d 0f 00 00 00 00 07 0d 00 53 57 41",
+   "length": 48,
+   "meaning": "cat=0x10: A=0xE9C0 -> tx 0x74E; C=0xF700 -> rx 0x7B8; sysId 0x0f4d",
+   "offset": "0x35EBC",
+   "path": "02-431-original/decoded/PORSCHE_SYS_DATA.BIN",
+   "rawContainer": "porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN",
+   "rawContainerOffset": "0x35EDA",
+   "rawContainerSha256": "9102da18191fcc2128f0507ffafc7359c77a8efd7a004c2b19f7c4854fc79f43",
+   "sha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522"
+  },
+  "sysdata_u1_0a06": {
+   "hex": "06 0a 00 00 01 02 01 ff 12 06 00 00 a7 02 00 00",
+   "length": 16,
+   "meaning": "routing owner 0x0A06 (decimal 2566), CAN 0x612, selector 1",
+   "offset": "0x148BB",
+   "path": "02-431-original/decoded/PORSCHE_SYS_DATA.BIN",
+   "rawContainer": "porche-v24.58/V24.58/PORSCHE_SYS_DATA.BIN",
+   "rawContainerOffset": "0x148D9",
+   "rawContainerSha256": "9102da18191fcc2128f0507ffafc7359c77a8efd7a004c2b19f7c4854fc79f43",
+   "sha256": "18dca0abdc181510beef8667146f9febac08857e05612a6bb87f8c474d7cc522"
+  }
+ },
+ "schemaVersion": 1,
+ "sourceRefs": {
+  "actuator_context_filter": {
+   "line": 16,
+   "path": "src/actuator-context.js",
+   "sha256": "8d577162768389b83ccf1679fefdb0b7e453f0603e62939e1cf4e8ba45f60ce5",
+   "text": "export function filterActuatorsForContext(items, {"
+  },
+  "actuator_measured_gate": {
+   "line": 803,
+   "path": "tools/build-actuators.py",
+   "sha256": "119684dee162d46cee1704b46166fa2a8b5659204be8b247adab693ef44fee52",
+   "text": "measured_ok = bool("
+  },
+  "actuator_platform_loader": {
+   "line": 118,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "async function loadActuatorDocForPlatform(platform) {"
+  },
+  "actuator_runtime_modules": {
+   "line": 770,
+   "path": "tools/build-actuators.py",
+   "sha256": "119684dee162d46cee1704b46166fa2a8b5659204be8b247adab693ef44fee52",
+   "text": "row['runtimeModules'] = runtime_modules_for("
+  },
+  "autosearch_broadcast_first": {
+   "line": 1565,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));"
+  },
+  "autosearch_platform_target": {
+   "line": 1583,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "const target = dmeTargetForPlatform(platform);"
+  },
+  "binding_n0_observed_static": {
+   "line": 711,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "note('ATSH/ATCRA OK → n=0 跳过探针；ELM 无原生 0x100359 接口，记 observed（未绑定确认）');"
+  },
+  "binding_probe_observed_only": {
+   "line": 277,
+   "path": "src/live-map.js",
+   "sha256": "cdf4f95efb901d82ee21f7bf47ce46dd978d767417e2f02228833bb71e8c54c2",
+   "text": "export async function observeProbeCandidate(requestKey, sendFn) {"
+  },
+  "binding_requires_native_report": {
+   "line": 256,
+   "path": "src/live-map.js",
+   "sha256": "cdf4f95efb901d82ee21f7bf47ce46dd978d767417e2f02228833bb71e8c54c2",
+   "text": "|| (report.source != null && report.source !== 'native')) {"
+  },
+  "dtc_format12_decode": {
+   "line": 108,
+   "path": "src/dtc.js",
+   "sha256": "4acbb324cdf893e5a9a469022b49be2cea3d2abb741ea1d4dbe6994a05d08faa",
+   "text": "const codeBytes = fmt === 1 && entryLen === 3 ? 2 : fmt === 2 && entryLen === 4 ? 3 : 0;"
+  },
+  "dtc_request_evidence": {
+   "line": 43,
+   "path": "src/coder.js",
+   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "text": "import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';"
+  },
+  "dtc_request_table": {
+   "line": 43,
+   "path": "src/dtc-request.js",
+   "sha256": "c32b629d9e556213aeee185bca037af6fddca30cefa23cdb87eaf51e0a54229f",
+   "text": "hex: DTC_REQUEST_TABLE.familyDefaults[resolved],"
+  },
+  "kwp81_mock_positive": {
+   "line": 631,
+   "path": "src/mock-adapter.js",
+   "sha256": "5f4d26a21adb7d1c41a80cd41013971943067012729b5e177bff847d57bede27",
+   "text": "case 0x81:   // KWP StartCommunication (老代 81 快初始化)"
+  },
+  "kwp81_sendable": {
+   "line": 940,
+   "path": "src/oem-enter-frames.js",
+   "sha256": "acb70bb84656388f90081150007e5c40552330731781f987dc94eac3937cdb83",
+   "text": "export const OEM_SENDABLE_SID = Object.freeze([0x10, 0x1A, 0x21, 0x22, 0x23, 0x2E, 0x3B, 0x3E, 0x27, 0x31, 0x2F, 0x2A, 0x81]);"
+  },
+  "measure_all_platforms": {
+   "line": 42,
+   "path": "tools/build-package-runtime.py",
+   "sha256": "dfd7a65eb4a27f3148d6de002a3f4db153b7fe7b8aca191c1140c1cc2f0f1bea",
+   "text": "MEASURE_DIR = DATA / \"measure\""
+  },
+  "measure_compound_expand": {
+   "line": 875,
+   "path": "tools/build-package-runtime.py",
+   "sha256": "dfd7a65eb4a27f3148d6de002a3f4db153b7fe7b8aca191c1140c1cc2f0f1bea",
+   "text": "def expand_dstream_name(dsid: int, depth: int = 0, seen: set[int] | None = None) -> dict:"
+  },
+  "measure_platform_loader": {
+   "line": 106,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "async function loadMeasureDocForPlatform(platform) {"
+  },
+  "measure_variant_filter": {
+   "line": 12,
+   "path": "src/measure-page.js",
+   "sha256": "fe2ea3a0461f64d7414b4927542161e508370ce177c7164ce213338c782989e3",
+   "text": "export function filterMeasuresForContext(items, {"
+  },
+  "model_ambiguous_hard_gate": {
+   "line": 392,
+   "path": "src/schema.js",
+   "sha256": "c6d25b564e3f5f022bb2736f66825e43223de3bc5ae19647f1d5576a333a5c8b",
+   "text": "if (p.modelAmbiguous === true && p.runtimeVariantVerified !== true) return false;"
+  },
+  "programming_disabled_ui": {
+   "line": 5023,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "actions = `<div class=\"hint\"><b>编程/刷写尚未接入</b><br>"
+  },
+  "registry_no_unresolved": {
+   "line": 255,
+   "path": "tools/verify-align431-evidence-registry.mjs",
+   "sha256": "97ad3399c35f97abbc7a57698f2aab5ca5e5e297fdeedd33ddec4cb4fbfda4b7",
+   "text": "assert('NO_UNRESOLVED_ENTRIES', unresolved.length === 0,"
+  },
+  "registry_quarantine_audit": {
+   "line": 60,
+   "path": "tools/audit-align431.mjs",
+   "sha256": "5f59d731f3b544be0a778bd08f2078856fb579af4938d7c096f2cc4890e664cc",
+   "text": "const quarantinedByRegistry = Boolean(evidenceId && registryUnresolvedIds.has(evidenceId));"
+  },
+  "restore_platform_persisted": {
+   "line": 2043,
+   "path": "src/coder.js",
+   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "text": "platform: p.platform || null,"
+  },
+  "restore_uses_write_lid_bytes": {
+   "line": 2185,
+   "path": "src/coder.js",
+   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "text": "const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);"
+  },
+  "routine2_reachable": {
+   "line": 5398,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "const kind = sessionKindForFrame(raw);"
+  },
+  "runtime_dsn_variant_copy": {
+   "line": 3886,
+   "path": "src/app.js",
+   "sha256": "7d04bbb23035db77db6be3797800474d7a5174567ef7bc037b89697cf614d41e",
+   "text": "runtimeVariantVerified: true,"
+  },
+  "seedkey_oracle_exec": {
+   "line": 48,
+   "path": "tools/seedkey-so-oracle.py",
+   "sha256": "d61d8d2d7f95309febe2e8908c8283da1f9fc0824fcae430f86edb7f63e3fe51",
+   "text": "o = LibOracle()"
+  },
+  "seedkey_so_oracle": {
+   "line": 42,
+   "path": "tools/build-seedkey-provider-manifest.mjs",
+   "sha256": "d6ef1c65fe076cf1826bf55dfd192fcfaa81991558479902bf6a27f9d6136e4f",
+   "text": "const SO_ORACLE_PATH = join(HERE, 'seedkey-so-oracle-vectors.json');"
+  },
+  "service_full_oem_sequence": {
+   "line": 2658,
+   "path": "src/coder.js",
+   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "text": "if (useOemSequence) return this._enterByOemFrames(sess, opts);"
+  },
+  "service_session_evidence_wins": {
+   "line": 2627,
+   "path": "src/coder.js",
+   "sha256": "54a370f03830a7a2515f58b6457c22c587006806cef839de699422c0c3dc5230",
+   "text": "Coder.prototype.sessionForService = function sessionForService(kind) {"
+  },
+  "special_map_zero": {
+   "line": 7,
+   "path": "data/special-function-map.json",
+   "sha256": "92270d874acc3ae3f51aa67b1b0738d115740935e17788b9eb34dc2e2d43149d",
+   "text": "\"mapped\": 0,"
+  },
+  "special_sequences_zero": {
+   "line": 9,
+   "path": "data/function-sequences.json",
+   "sha256": "49929011c3e2fe9fcbfc9fc49b1af5d453c36ac9ee9e56ed52aec04bdba4d589",
+   "text": "\"executable\": 0,"
+  },
+  "write_proof_digest": {
+   "line": 79,
+   "path": "src/write-runtime-proof.js",
+   "sha256": "2dc9eca0e82bc5cb91f02b3b5faddfd92853fff24f7cae963d11aa85351914c5",
+   "text": "export const EXPECTED_FRAMES_SHA256 = '94878db1f245815f3d83a9144c25561a9032dac99695c9087fa489e09ac99d6d';"
+  }
+ }
+}

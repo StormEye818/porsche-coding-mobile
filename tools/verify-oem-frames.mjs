@@ -97,7 +97,7 @@ function rebuild(sid) {
   ok('3350 帧的 flag/HEX 逐帧一致', checkedFrame === OEM_ENTER_STATS.frames,
     `checkedFrame=${checkedFrame} stats=${OEM_ENTER_STATS.frames}`);
   ok('多序列 ECU 统计与数据一致（107）', OEM_ENTER_STATS.multiSequence === 107);
-  ok('跳过帧统计与数据一致（220 条非 UDS/脚本帧）', OEM_ENTER_STATS.skippedFrames === 220,
+  ok('跳过帧统计与数据一致（147 条服务声明/脚本帧，81 已显式发送）', OEM_ENTER_STATS.skippedFrames === 147,
     `skipped=${OEM_ENTER_STATS.skippedFrames}`);
 }
 
@@ -177,8 +177,8 @@ console.log('\n[4] Coder 按原厂序列发帧');
   await c.enterSession(undefined, { oemSequence: true, skipIdent: true });
   ok('老代 0x0101 不发任何 10 xx 会话帧',
     !framesOf(m).some((f) => f.startsWith('10')), framesOf(m).join(','));
-  ok('81 快初始化帧跳过、1A9A 识别帧照发',
-    JSON.stringify(framesOf(m)) === JSON.stringify(['1A9A']), framesOf(m).join(','));
+  ok('81 快初始化帧按原厂序列先发，1A9A 识别帧随后发送',
+    JSON.stringify(framesOf(m)) === JSON.stringify(['81', '1A9A']), framesOf(m).join(','));
   ok('coder 标记 sessionless（不再回退 10 89）', c.oemSessionless === true);
 }
 {

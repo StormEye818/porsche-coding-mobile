@@ -129,7 +129,7 @@ const makeCoder = (responses = {}) => new Coder(fakeElm(responses), {
   const autoEnd = app.indexOf('\n}\n', autoAt);
   const autoBody = autoAt >= 0 ? app.slice(autoAt, autoEnd) : '';
   ok('autoSearch 使用本次原厂序列证据判定协议族并传入身份读取',
-    /const vehicleFamily = coder\.familyFromOemEvidence\(\)/.test(autoBody)
+    /vehicleFamily\s*=\s*coder\.familyFromOemEvidence\(\)/.test(autoBody)
       && /readVehicleIdentity\(vehicleFamily\)/.test(autoBody));
   ok('readVehicleIdentity 在 KWP 已知时跳过 22 服务回落请求',
     /if \(identityFamily !== 'kwp'\)/.test(coderSrc)

@@ -39,6 +39,7 @@ const SO_PATH = process.env.PORSCHE_SEEDKEY_SO
   || nativeFile('PORSCHE_ENTERSYSPASSWORD.so', { required: true });
 const EVIDENCE_DIR = process.env.PORSCHE_SEEDKEY_EVIDENCE || referencePath('analysis');
 const MANIFEST_PATH = join(HERE, 'seedkey-provider-manifest.json');
+const SO_ORACLE_PATH = join(HERE, 'seedkey-so-oracle-vectors.json');
 const SEEDKEY_SRC = join(ROOT, 'src', 'seedkey.js');
 const SCHEMA = 'seedkey-provider-binding/v1';
 const BINDING_BEGIN = '// BEGIN GENERATED SEEDKEY PROVIDER BINDINGS';
@@ -143,28 +144,30 @@ function functionSignature(data, elf, sym) {
   };
 }
 
-function buildAsapBindings(data, elf, selfcheck) {
-  const byId = new Map();
-  for (const c of selfcheck.cases || []) {
-    if (!c.ok || !c.expect_hex) continue;
-    if (!byId.has(c.id)) byId.set(c.id, []);
-    byId.get(c.id).push({ seed: c.seed_hex.toLowerCase(), key: c.expect_hex.toLowerCase() });
-  }
+function buildAsapBindings(data, elf, oracle) {
   const symbols = new Map();
   for (const sym of elf.symbols) {
-    const m = /^_Z\d+ASAP1A_CCP_ComputeKeyFromSeed_(.+)PhtS_tPt$/.exec(sym.name);
-    if (m) symbols.set(m[1], sym);
+    // 4 个历史变体符号省略了 ComputeKeyFromSeed_ 中缀；格式由 dynsym 实证。
+    const m = /^_Z\d+ASAP1A_CCP_(?:ComputeKeyFromSeed_)?(.+)PhtS_tPt$/.exec(sym.name);
+    if (m) {
+      symbols.set(m[1], sym);
+      // 少数 oracle id 保留 ASAP1A_CCP_ 前缀；两种键都指向同一个 dynsym。
+      symbols.set(`ASAP1A_CCP_${m[1]}`, sym);
+    }
   }
   const providers = [];
   const unverifiable = [];
-  for (const [variantId, vectors] of byId) {
-    const sig = functionSignature(data, elf, symbols.get(variantId));
+  for (const [id, oracleRow] of Object.entries(oracle.providers || {})) {
+    if (oracleRow.algoKind !== 'asap-variant') continue;
+    const variantId = id.replace(/^asap:/, '');
+    const exactSymbol = elf.symbols.find((s) => s.name === oracleRow.symbol) || symbols.get(variantId);
+    const sig = functionSignature(data, elf, exactSymbol);
     if (!sig) {
-      unverifiable.push({ id: `asap:${variantId}`, reason: 'SO 中无该变体的函数 VA/字节签名' });
+      unverifiable.push({ id, reason: 'SO 中无该变体的函数 VA/字节签名' });
       continue;
     }
-    // A vector is accepted only if the shipped JS reproduces it byte for byte.
-    const reproduced = vectors.every((v) => {
+    const vectors = (oracleRow.vectors || []).map((v) => ({ seed: v.seed.toLowerCase(), key: v.key.toLowerCase() }));
+    const reproduced = vectors.length > 0 && vectors.every((v) => {
       try {
         const r = computeVariantKey(variantId, hexToBytes(v.seed));
         return bytesToHex(r.key) === v.key;
@@ -173,48 +176,57 @@ function buildAsapBindings(data, elf, selfcheck) {
       }
     });
     if (!reproduced) {
-      unverifiable.push({ id: `asap:${variantId}`, reason: '落盘向量无法被包内 JS 实现复算' });
+      unverifiable.push({ id, reason: 'SO 重放向量无法被包内 JS 实现复算' });
+      continue;
+    }
+    const outLens = [...new Set(vectors.map((v) => v.key.length / 2))];
+    if (outLens.length !== 1) {
+      unverifiable.push({ id, reason: `SO 重放 outLen 不一致：${outLens.join(',')}` });
       continue;
     }
     providers.push({
-      id: `asap:${variantId}`,
+      id,
       algoKind: 'asap-variant',
       ...sig,
       artifactSha256: sha256(data),
-      seedWidths: [4],
-      outLen: vectors[0].key.length / 2,
+      seedWidths: [...new Set(vectors.map((v) => v.seed.length / 2))].sort((a, b) => a - b),
+      outLen: outLens[0],
       params: { variantId },
       vectors,
+      oracle: { kind: 'unicorn-so-replay', soSha256: oracle.artifact.sha256 },
       verified: true,
     });
   }
   return { providers, unverifiable };
 }
 
-function buildModeBindings(data, elf, modeMap, artifactSha256) {
-  const byMode = new Map();
+function buildModeBindings(data, elf, oracle, modeMap, artifactSha256) {
   let emptyAlgoCount = 0;
   for (const row of modeMap.rows || []) {
     const mode = row.psw_mode;
     if (mode == null) continue;
     if (!(row.outlen > 0) || !(row.samples || []).length) {
       emptyAlgoCount++;
-      continue;
-    }
-    if (!byMode.has(mode)) byMode.set(mode, []);
-    for (const s of row.samples) {
-      byMode.get(mode).push({ seed: s.seed.toLowerCase(), key: s.key.toLowerCase() });
     }
   }
   const dispatch = elf.symbols.find((s) => s.name === 'PORSCHESecurityModel');
-  const sig = functionSignature(data, elf, dispatch);
+  const dispatchSig = functionSignature(data, elf, dispatch);
   const providers = [];
   const unverifiable = [];
-  if (!sig) {
+  if (!dispatchSig) {
     unverifiable.push({ id: 'mode:*', reason: 'SO 中找不到 PORSCHESecurityModel 的函数 VA/字节签名' });
   } else {
-    for (const [mode, vectors] of byMode) {
-      const reproduced = vectors.every((v) => {
+    for (const [id, oracleRow] of Object.entries(oracle.providers || {})) {
+      if (oracleRow.algoKind !== 'mode-dispatch') continue;
+      const mode = Number(oracleRow.mode);
+      const exactSymbol = elf.symbols.find((s) => s.name === oracleRow.symbol);
+      const sig = functionSignature(data, elf, exactSymbol);
+      if (!sig) {
+        unverifiable.push({ id, reason: `SO 中无 ${oracleRow.symbol} 的函数 VA/字节签名` });
+        continue;
+      }
+      const vectors = (oracleRow.vectors || []).map((v) => ({ seed: v.seed.toLowerCase(), key: v.key.toLowerCase() }));
+      const reproduced = vectors.length > 0 && vectors.every((v) => {
         try {
           const s = Number.parseInt(v.seed, 16) >>> 0;
           const r = resolveKey(mode, s, {});
@@ -226,19 +238,27 @@ function buildModeBindings(data, elf, modeMap, artifactSha256) {
         }
       });
       if (!reproduced) {
-        unverifiable.push({ id: `mode:${hexVa(mode)}`, reason: '落盘 mode 向量无法被包内 JS 实现复算' });
+        unverifiable.push({ id, reason: 'SO mode 重放向量无法被包内 JS 实现复算' });
+        continue;
+      }
+      const seedWidths = [...new Set(vectors.map((v) => v.seed.length / 2))].sort((a, b) => a - b);
+      if (!seedWidths.length || seedWidths.some((w) => ![2, 4].includes(w))) {
+        unverifiable.push({ id, reason: `向量 seed 宽度非法：${seedWidths.join(',')}` });
         continue;
       }
       providers.push({
-        id: `mode:${hexVa(mode)}`,
+        id,
         algoKind: 'mode-dispatch',
         ...sig,
+        dispatchSymbol: 'PORSCHESecurityModel',
+        dispatchFunctionBytesSha256: dispatchSig.functionBytesSha256,
         artifactSha256,
-        // resolveKey accepts 2- and 4-byte seeds; oracle vectors are 4-byte.
-        seedWidths: [2, 4],
+        // 只声明真实有向量证明的 seed 宽度；没有 2 字节向量的 mode 不得自报支持 2 字节。
+        seedWidths,
         outLen: 4,
         params: { mode },
         vectors,
+        oracle: { kind: 'unicorn-so-replay', soSha256: oracle.artifact.sha256 },
         verified: true,
       });
     }
@@ -252,9 +272,11 @@ function buildModeBindings(data, elf, modeMap, artifactSha256) {
   return { providers, unverifiable };
 }
 
-function buildOtherUnverifiable(sa2Verify, selfcheck) {
+function buildOtherUnverifiable(sa2Verify, oracle, providers = []) {
   const out = [];
+  const providerIds = new Set(providers.map((p) => p.id));
   for (const r of sa2Verify.results || []) {
+    if (providerIds.has(`asap:${r.id}`)) continue;
     out.push({
       id: `nonasap:${r.id}`,
       reason: 'SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写',
@@ -263,16 +285,14 @@ function buildOtherUnverifiable(sa2Verify, selfcheck) {
   for (const [name, reasons] of [
     ['algo:A/9x7GW', '包内没有可复算的 seed/key 输入/输出向量，makeProvider 保持未绑定'],
     ['algo:B', '包内没有可复算的 seed/key 输入/输出向量，makeProvider 保持未绑定'],
-    ['mode:0x1d', 'key=seed+运行时态（TOKEN+0x408838），无法离线复算，继续拒写'],
+    ['mode:0x1d', 'state 已在 DRIVELINKS rec+4 导出，但 per-ECU state→provider 绑定尚未接线，继续拒写'],
   ]) {
     out.push({ id: name, reason: reasons });
   }
-  const idsWithVectors = new Set(
-    (selfcheck.cases || []).filter((c) => c.expect_hex).map((c) => c.id),
-  );
+  const idsWithVectors = new Set(Object.keys(oracle.providers || {}));
   out.push({
     id: 'asap:missing-oracle',
-    reason: `${idsWithVectors.size} 个变体有落盘向量；其余变体无向量，保持 fail-closed`,
+    reason: `${idsWithVectors.size} 个 provider 有 SO oracle 重放向量；其余保持 fail-closed`,
   });
   return out;
 }
@@ -318,18 +338,21 @@ function main() {
   const elf = parseElf(data);
   const artifactSha256 = sha256(data);
   const load = (name) => JSON.parse(readFileSync(join(EVIDENCE_DIR, name), 'utf8'));
-  const selfcheck = load('SEEDKEY-REGISTRY-SELFCHECK.json');
   const modeMap = load('SEEDKEY-MODE-MAP.json');
   const sa2Verify = load('SEEDKEY-SA2-VERIFY.json');
+  const oracle = JSON.parse(readFileSync(SO_ORACLE_PATH, 'utf8'));
+  if (oracle.artifact?.sha256 !== artifactSha256 || oracle.artifact?.size !== data.length) {
+    throw new Error('SO oracle artifact hash/size 不一致，拒绝生成 manifest');
+  }
 
-  const asap = buildAsapBindings(data, elf, selfcheck);
-  const modes = buildModeBindings(data, elf, modeMap, artifactSha256);
+  const asap = buildAsapBindings(data, elf, oracle);
+  const modes = buildModeBindings(data, elf, oracle, modeMap, artifactSha256);
   const providers = [...asap.providers, ...modes.providers]
     .sort((a, b) => a.id.localeCompare(b.id));
   const unverifiable = [
     ...asap.unverifiable,
     ...modes.unverifiable,
-    ...buildOtherUnverifiable(sa2Verify, selfcheck),
+    ...buildOtherUnverifiable(sa2Verify, oracle, providers),
   ].sort((a, b) => a.id.localeCompare(b.id));
 
   const manifest = {
@@ -345,6 +368,8 @@ function main() {
       selfcheck: 'SEEDKEY-REGISTRY-SELFCHECK.json',
       sa2Verify: 'SEEDKEY-SA2-VERIFY.json',
       modeMap: 'SEEDKEY-MODE-MAP.json',
+      oracle: 'seedkey-so-oracle-vectors.json',
+      oracleSha256: sha256(readFileSync(SO_ORACLE_PATH)),
       variants: 'SEEDKEY-VARIANTS.json',
       implAddrs: 'SEEDKEY-IMPL-ADDRS.json',
     },

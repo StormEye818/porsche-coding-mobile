@@ -162,8 +162,11 @@ function overlayLiveMap(root, mutate) {
   if (!mutate) return;
   const srcRel = 'src/live-map.js';
   const text = readFileSync(join(REAL_ROOT, srcRel), 'utf8');
-  const old = "if (!report.can || report.frameId == null || (report.source != null && report.source !== 'native')) {";
-  const next = "if (false && (!report.can || report.frameId == null || (report.source != null && report.source !== 'native'))) {";
+  const old = [
+    'if (!report || !report.can || report.frameId == null',
+    "      || (report.source != null && report.source !== 'native')) {",
+  ].join('\n');
+  const next = 'if (false) {';
   if (!text.includes(old)) throw new Error('注入锚点缺失：live-map report guard');
   overlayText(root, srcRel, text.replace(old, next));
 }

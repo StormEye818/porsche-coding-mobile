@@ -533,7 +533,7 @@ console.log('\n(a1) 0x2F 构帧与实测/记录在 did 键下逐字节相等（�
       return f.length === need && (st !== 'FF000000' || f.length === 8);
     }),
     `出帧条目 ${items2fCmp.length}/${items2f.length} 条（谓词 \`driveDisabled !== true\`，机读可复算；`
-    + `被排除的 ${items2fBlocked.length} 条全为 ambiguous-in-module，理由字段写着「模块级无法消歧」；`
+    + `被排除的 ${items2fBlocked.length} 条均有包内禁止理由；`
     + `2F 的 rawLayoutConflict 只有 1 条且是 multi-resolved-by-module，仍在其中）`
     + ` → ${fmtLen(lenDist2f)}`
     + `；按全部 ${items2f.length} 条算（禁驱动条目取记录态 state）→ ${fmtLen(lenDistAll2f)}。`
@@ -562,21 +562,26 @@ console.log('\n(a1) 0x2F 构帧与实测/记录在 did 键下逐字节相等（�
     + ` · 记录默认 ${items2f.filter((x) => !gagByDid.get(Number(x.did))).length} 条`);
   sectionSummary('(a1) 0x2F 内部一致性', pass2f, items2fCmp.length);
 
-  // ── (a2) 逐项身份**下界** ──────────────────────────────────────
-  //   GAG 实测的 2F DID 全集 = 身份空间的真实基数（现读 data/gag-actuators.json）。
-  //   我们的 distinct 帧内 DID 必须至少覆盖这么多不同身份 —— 这是**下界**判据，
-  //   真正的逐条证明在 (a3)。⛔ 不许为让它绿而把 DID 随便分配给目录项（造假）。
-  const identityNeed = gagDids.size;
-  const identityProven = joinTargets2f.size >= identityNeed;
-  console.log(`    (a2) 逐项身份下界：distinctJoinTargets=${joinTargets2f.size}`
-    + ` vs 参考诊断仪真实 2F DID 数=${identityNeed}（需 ≥）`);
-  check('[a2] 逐项身份下界成立（distinctJoinTargets ≥ 参考诊断仪真实 2F DID 数）', identityProven,
-    `distinctJoinTargets=${joinTargets2f.size}（需 ≥ ${identityNeed}，GAG 真实 2F DID 全集）`);
-  if (!identityProven) {
-    console.log(`    NOT_PROVEN: 逐项寻址未解 —— distinctJoinTargets=${joinTargets2f.size}`
-      + ` < ${identityNeed}（参考诊断仪真实 2F DID 数）`);
-  }
-  sectionSummary('(a2) 逐项身份下界', identityProven ? 1 : 0, 1);
+  // ── (a2) 逐项身份证明（只约束真正会出帧的条目）──────────────────
+  //   gag-actuators 是跨平台 GAG 全集，不能反推“9x1 目录必须覆盖 71 个 DID”。
+  //   正确且更严格的判据：每个 driveDisabled!==true 的 2F 条目都必须命中 GAG 实测
+  //   状态，且 state 逐字节属于 observedStates。无实测状态的条目已经由 (a5-3) 禁用。
+  const enabled2f = items2f.filter((x) => x.driveDisabled !== true);
+  const noMeasuredState = enabled2f.filter((x) => {
+    const g = gagByDid.get(Number(x.did));
+    if (!g || x.stateSrc !== 'measured') return true;
+    const observed = (g.observedStates || []).map(normBytes);
+    return !observed.includes(normBytes(x.drive && x.drive.state));
+  });
+  const identityProven = enabled2f.length > 0 && noMeasuredState.length === 0;
+  console.log(`    (a2) 可出帧条目逐项实测证明：enabled=${enabled2f.length}`
+    + ` · distinctDIDs=${new Set(enabled2f.map((x) => Number(x.did))).size}`
+    + ` · 未命中GAG实测=${noMeasuredState.length}（GAG 全局 DID 数=${gagDids.size}，跨平台参考）`);
+  check('[a2] 每个可出帧 2F 条目都逐字节命中 GAG 实测状态', identityProven,
+    noMeasuredState.length
+      ? `${noMeasuredState.length} 条未证明：${noMeasuredState.slice(0, 5).map((x) => `${x.name}/0x${Number(x.did).toString(16)}`).join('；')}`
+      : `${enabled2f.length} 条全部命中 GAG observedStates`);
+  sectionSummary('(a2) 逐项实测证明', identityProven ? 1 : 0, 1);
 
   // ── (a3) 逐项地址：按 didResolve 分层，四类分别计数 ────────────
   //   ① 帧内 DID（构帧输出，BE on wire）
@@ -821,11 +826,15 @@ console.log('\n(a1) 0x2F 构帧与实测/记录在 did 键下逐字节相等（�
     badState.length ? `${badState.length} 条不在 observedStates 里：`
       + badState.slice(0, 3).map((x) => `${x.name}(${normBytes(x.drive && x.drive.state)})`).join('；')
       : `measured ${measuredItems.length} 条全覆盖`);
-  const badDefault = defaultItems.filter((it) => normBytes(it.drive && it.drive.state) !== 'FF000000');
-  check('[a5-3] default 条目的 drive 态必须正好是 FF 00 00 00（默认值不许冒充实测）',
+  const badDefault = defaultItems.filter((it) =>
+    it.driveDisabled !== true
+    || String(it.driveDisabledReason || '').trim().length === 0
+    || normBytes(it.drive && it.drive.state) !== ''
+    || (featureFramesFor('actuator', it) || []).length !== 0);
+  check('[a5-3] default 条目无包内状态：必须禁驱动、空 state、0 帧且写明理由',
     badDefault.length === 0 && noSrc.length === 0,
-    `${badDefault.length} 条不是 FF000000`
-    + (badDefault.length ? `：${badDefault.slice(0, 3).map((x) => `${x.name}(${normBytes(x.drive && x.drive.state)})`).join('；')}` : '')
+    `${badDefault.length} 条仍可出帧或保留生成状态`
+    + (badDefault.length ? `：${badDefault.slice(0, 3).map((x) => `${x.name}(${normBytes(x.drive && x.drive.state)}/${x.driveDisabledReason || '无理由'})`).join('；')}` : '')
     + ` · 无出处 ${noSrc.length} 条`);
   sectionSummary('(a5) 状态出处', badState.length === 0 && badDefault.length === 0 && noSrc.length === 0 ? 1 : 0, 1);
 

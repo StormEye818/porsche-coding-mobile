@@ -887,19 +887,20 @@ console.log('\n[12] mode 无 case → 拒发 key（不得发 00 00 00 00）');
     c.elm.cmd = async () => resp;   // 固定应答
     return c;
   };
-  // 真车 ATCAF1：适配器已剥 PCI，应答就是纯数据 `67 09 12 34`（seed=[12 34]，非零）。
+  // 真车 ATCAF1：适配器已剥 PCI，应答就是纯数据；当前绑定 provider 声明并证明
+  // 4 字节 seed；用未列入 manifest 向量的 12 34 56 79 专测 needsKey:false 分支。
   // ⚠️ 2026-10-29：此前写成 `04 67 09 12 34`（CAF0 带 PCI），测的是旧解析口径，
   //    与真车不符 —— 换 CAF1 后 body[0] 会变成 0x04，直接误报「响应异常」。
-  const SEED_SF = '67 09 12 34';
+  const SEED_SF = '67 09 12 34 56 79';
 
   // ★ P0-02：provider 品牌化后裸 {verified:true} 在 provider 闸即被拒。
   //   「无 case（needsKey:false）」语义改由受控工厂 mintBoundProvider 的 meta 表达：
-  //   calc 对 manifest 向量照常复算（否则铸造直接抛错），仅对测试 seed 12 34 返回空 key
+  //   calc 对 manifest 向量照常复算（否则铸造直接抛错），仅对测试 seed 12 34 56 79 返回空 key
   //   —— 模拟原厂无 case 的 outLen=0 形态。
   const noCaseBound = () => {
     const base = makeResolverProvider(0x05, { ecuId: null, name: 'no-case' });
     return mintBoundProvider('mode:0x5', (seed, level) => (
-      Array.from(seed).join(',') === '18,52' ? new Uint8Array(0) : base.calc(seed, level)
+      Array.from(seed).join(',') === '18,52,86,121' ? new Uint8Array(0) : base.calc(seed, level)
     ), { name: 'no-case-bound', needsKey: false });
   };
 
@@ -1397,7 +1398,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
     const sent = [];
     c.uds = async (h) => {
       sent.push(h);
-      if (h === '170000') return { kind: 'ok', body: [0x57, 0x12, 0x34] };
+      if (h === '170000') return { kind: 'ok', body: [0x57, 0x12, 0x34, 0x56, 0x79] };
       if (h.startsWith('1740')) return { kind: 'ok', body: [0x57] };
       throw new Error('unexpected ' + h);
     };
@@ -1406,7 +1407,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
     //   对 seed 12 34 的实际输出精确比对（仍是全字节等值，未放宽容错）。
     const kwpProv = makeResolverProvider(0x05, { ecuId: null, name: 't' });
     c.seedKeyProvider = kwpProv;
-    const wantKey = Array.from(kwpProv.calc(Uint8Array.of(0x12, 0x34), 0x09))
+    const wantKey = Array.from(kwpProv.calc(Uint8Array.of(0x12, 0x34, 0x56, 0x79), 0x09))
       .map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
     const okKwp = await c.securityAccessEx({ level: 0x09, kwp: true });
     ok('KWP 取 seed 发 17 00 00', okKwp === true && sent[0] === '170000', sent.join(','));
@@ -1433,6 +1434,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
   {
     const c = new Coder(new Elm327(new FakePort(), { timeoutMs: 1 }),
       { tx: 0x6C0, rx: 0x6C8, verbose: false });
+    c.family = 'uds';
     c.address = async () => {};
     const sent = [];
     c.uds = async (h) => {
@@ -1441,7 +1443,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
       if (h.startsWith('14')) return { kind: 'ok', body: [0x54] };
       throw new Error('unexpected ' + h);
     };
-    await c.readDtc(0x02);
+    await c.readDtc();
     ok('参考诊断仪 GAG 读码用 19 02 89', sent[0] === '190289', sent.join(','));
     await c.clearDtc();
     ok('参考诊断仪 GAG 清码默认 14 FF 00（不是 14 FF FF）', sent.includes('14FF00'), sent.join(','));
@@ -1833,7 +1835,8 @@ console.log('\n[20] 真车链路：CAF1 多帧 / 寻址 / 协议分派');
 console.log('\n[15c] catalog 构帧字节（2F controlOption 必需 / 31 带 sub+params）');
 {
   const actItems = JSON.parse(readFileSync('./data/actuator.json', 'utf8')).items || [];
-  const a2f = actItems.find((x) => x.form === '2f' && Number.isInteger(x.did));
+  const a2f = actItems.find((x) => x.form === '2f' && Number.isInteger(x.did)
+    && x.driveDisabled !== true && x.stateSrc === 'measured' && String(x.drive?.state || '').trim());
   const a2fFrame = (featureFramesFor('actuator', a2f) || [])[0] || '';
   const a2fDid = Number(a2f.did).toString(16).toUpperCase().padStart(4, '0');
   const a2fState = String(a2f.drive.state).replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
@@ -1960,7 +1963,7 @@ console.log('\n[F14] 功能全集同步可达 / D-2 命名空间');
     aView?.count431?.u16LE === 767 && aView.count431.bytes === 'FF 02'
       && /不是分页规则/.test(aView.count431.note)
       && mView?.groupCap === 0 && (mView.pages || []).length === 0
-      && aView?.groupCap === 40 && aView.totalItems === 2506,
+      && aView?.groupCap === 40 && aView.totalItems === 2505,
     `measure.groupCap=${mView?.groupCap} actuator=${aView?.groupCap}`
       + ` actuator.767=${aView?.count431?.u16LE}`);
   const mPage0 = paginateMeasures(measureParams, 0, MEASURE_PAGE_SIZE);

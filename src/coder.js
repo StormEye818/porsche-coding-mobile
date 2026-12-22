@@ -40,6 +40,7 @@ import {
 import { timeoutFor, KEEPALIVE_MS, MAX_PENDING_MS } from './comm-timeouts.js';
 import { needsSegmentation } from './isotp-tx.js';
 import { assertDrivableRoutine } from './routine-gate.js';
+import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';
 
 // ═══════════════════════════════════════════════════════════════
 //  7F <sid> 78（responsePending）的默认边界与实验续等参数
@@ -925,8 +926,8 @@ export class Coder {
    *   - 序列按 cat/地址分组；同一 ECU 有多条功能序列时，选与当前绑定地址、
    *     目标会话号最吻合的一条（selectOemSequence）。
    *   - flag=1 → 原厂要求正响应；flag=0 → 尽力而为（会话/保活帧容忍无应答）。
-   *   - flag=3 复合脚本帧、81 快初始化、1800FF00 / 3070 / A00F00FF00FF 等
-   *     链路层或服务声明帧**不进模块发送**，只留痕（220 帧）。
+   *   - 81 是老代 KWP StartCommunication，按原厂序列显式发送并校验 C1；
+   *     flag=3 复合脚本帧、1800FF00 / 3070 / A00F00FF00FF 仍跳过并留痕（147 帧）。
    *   - 68 个老代 sysId 的序列只有 81 + 1A 识别、没有 10 xx：原厂不建 UDS 会话，
    *     不再错误回退 `10 89`（旧行为会给老 KWP ECU 发 UDS 帧）。
    *
@@ -2038,6 +2039,8 @@ export class Coder {
       id: p.id, lid, readSid, writeSid, session: sess,
       // 记录写入时该 ECU 是否「原厂不建 UDS 会话」，供恢复路径在上下文被清空后仍能判断。
       sessionless: this.oemSessionless === true,
+      // 9X7 的 0x3B LID 编码与通用版不同；恢复必须携带同一平台证据。
+      platform: p.platform || null,
       time: new Date().toISOString(),
       model: this.modelLabel || p.model || null,
       module: p.module || null,
@@ -2176,7 +2179,11 @@ export class Coder {
     const bytes = bk.raw.match(/.{2}/g).map((h) => parseInt(h, 16));
     const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
     const sid = bk.writeSid.toString(16).toUpperCase().padStart(2, '0');
-    const idHex = bk.lid.toString(16).toUpperCase().padStart((bk.writeSid === 0x2E) ? 4 : 2, '0');
+    if (bk.writeSid === 0x3B && !bk.platform && (bk.lid === 0x0A || bk.lid >= 0x100)) {
+      throw new CodingError('旧备份缺平台证据，无法判定 9X7 特殊 0x3B LID 编码；拒绝恢复');
+    }
+    const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);
+    const idHex = lidEnc.hex;
     // ★ 2026-11-12 全量审计修 bug：老代 KWP 备份恢复不能沿用写入时的 0x89 回退值。
     //   备份自带 sessionless 标志，即使换模块清空了 oemContext 也不会误发 UDS 会话。
     if (bk.sessionless || this.oemSessionless) {
@@ -2194,10 +2201,12 @@ export class Coder {
         `恢复写 ${sid} 响应异常：期望 ${want.toString(16)}，` +
         `实得 ${wr.body.map((b) => b.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
     }
-    const restoreHdr = bk.writeSid === 0x2E ? 3 : 2;
+    const restoreHdr = lidEnc.wide ? 3 : 2;
     const restoreIdOk = wr.body.length >= restoreHdr && (bk.writeSid === 0x2E
-      ? (wr.body[1] === ((bk.lid >> 8) & 0xff) && wr.body[2] === (bk.lid & 0xff))
-      : (wr.body[1] === (bk.lid & 0xff)));
+      ? (wr.body[1] === ((lidEnc.wireLid >> 8) & 0xff) && wr.body[2] === (lidEnc.wireLid & 0xff))
+      : (lidEnc.wide
+        ? (wr.body[1] === ((lidEnc.wireLid >> 8) & 0xff) && wr.body[2] === (lidEnc.wireLid & 0xff))
+        : (wr.body[1] === (lidEnc.wireLid & 0xff))));
     if (!restoreIdOk) throw new CodingError('恢复写回显标识符不符');
     // 回读校验
     const back = await this.readBlock(bk.lid, bk.readSid);
@@ -2374,47 +2383,41 @@ async function readDtc(subFunc = 0x02, mask = 0x89, timeoutMs = 10000) {
       || !Number.isFinite(mask) || mask < 0 || mask > 0xff) {
     throw new CodingError(`DTC 参数非法：subFunc=${subFunc} mask=${mask}`);
   }
-  // ⚠️ UDS 19 失败要回退 KWP 18（2026-10-17 审计 F6）：GAG 实测 18×10 比 19×5 更常用，
-  //    KWP 模块只发 19 会 NRC。实测形态：`18 00 40 00` / `18 00 FF 00`
-  // ★ 2026-11-05 DTC 服务定案（有据，换族回退已删）：
-  //    参考诊断仪 的 18/19 选取 = **每模块记录字段驱动的请求 ID/模板分派**
-  //    （PorscheReadDtc：0xff001407/0xff000619 族请求 ID + SearchID 模板，
-  //      记录字段 cmp 门槛；全文无硬编码 18/19 分支）；NRC 7F = 结果置空、
-  //    **零换族**（0x16710 逐指令实证）——原「19 失败换 18」是自创恢复，已删。
-  //    模板绑定数据（每 ECU ODX 记录）不在提取包 → 按族单发（数据定替代）：
-  //    KWP 族（1A/21 识别）→ 18 族，UDS 族 → 19 族（服务对 18↔58 / 19↔59，
-  //    ISO 14229 / KWP2000，src/dtc.js 应答解析同口径）。
-  // ⚠️ mask 默认 0x89 —— **参考诊断仪 真机序列 GAG 里是 `19 02 89` / `19 02 AD`，没有 `19 02 08`**
-  //    （2026-10-18 R3 复核）。此前按 REA 的 protocol_native 改成 0x08，反而偏离 参考诊断仪 实例；
-  //    0x08 不是错值，但默认必须跟 参考诊断仪 真车证据走。
-  // 按族单发（换族回退已删）：KWP 族 → 18 族，UDS 族 → 19 族。
-  const kwpFamily = this.lastReadSid === 0x1A || this.lastReadSid === 0x21;
-  if (kwpFamily) {
-    const r = await this.uds('18004000', timeoutMs, { allowEmpty: true });
-    return { ...r, dtcProtocol: 'kwp' };
+  if (subFunc !== 0x02 || mask !== 0x89) {
+    throw new CodingError('DTC 读请求由包内 GAG/SYS_DATA 证据选择，不接受未入证的 subFunc/mask');
   }
-  const r = await this.uds(`19${subFunc.toString(16).padStart(2, '0')}${mask.toString(16).padStart(2, '0')}`, timeoutMs);
-  return { ...r, dtcProtocol: 'uds' };
+  let request;
+  try {
+    request = selectDtcReadRequest({
+      sysId: this.oemSysId, family: this.family, lastReadSid: this.lastReadSid,
+    });
+  } catch (e) {
+    throw new CodingError(e.message);
+  }
+  const options = request.family === 'kwp' ? { allowEmpty: true } : undefined;
+  const r = options
+    ? await this.uds(request.hex, timeoutMs, options)
+    : await this.uds(request.hex, timeoutMs);
+  return { ...r, dtcProtocol: request.family, dtcRequest: request };
 }
 
 /** 清故障码 `14 <group>` 实测 14 FF FF / 14 00 00 */
 async function clearDtc(group = 0xFF00, timeoutMs = 15000) {
-  // ⚠️ 2026-10-18 R3：参考诊断仪 真机 GAG 的清码请求是 `14 FF 00` / `14 40 00` / `14 00 00`…
-  //    **没有 `14 FF FF`**；默认改成 参考诊断仪 实测的 `14 FF 00`。
-  //    同时修掉旧实现把 group 拼两遍（只有 0xFF 恰好拼对）的问题：现在就是 2 字节组号。
-  if (!Number.isFinite(group) || group < 0 || group > 0xffff) {
-    throw new CodingError(`清码组号 0x${Number(group).toString(16)} 超出 2 字节`);
+  let request;
+  try {
+    request = selectDtcClearRequest({
+      sysId: this.oemSysId, family: this.family, lastReadSid: this.lastReadSid, group,
+    });
+  } catch (e) {
+    throw new CodingError(e.message);
   }
-  // 兼容旧调用 `clearDtc(0xFF)`：按 参考诊断仪 的 `FF 00` 解释，而不是发成 `00 FF`。
-  const gval = group === 0xFF ? 0xFF00 : group;
-  const g = gval.toString(16).toUpperCase().padStart(4, '0');
-  const r = await this.uds(`14${g}`, timeoutMs);
+  const r = await this.uds(request.hex, timeoutMs);
   if (!r.body.length || r.body[0] !== 0x54) {
     throw new CodingError(
-      `清码 14 ${g} 响应异常：期望 54，` +
+      `清码 ${request.hex} 响应异常：期望 54，` +
       `实得 ${r.body.map((b) => b.toString(16).padStart(2, '0')).join(' ') || '(空)'}`);
   }
-  return r;
+  return { ...r, dtcRequest: request };
 }
 
 /**
@@ -2569,6 +2572,20 @@ export const SESSION_FOR_SERVICE = {
   routine2: 0x4F,   // 例程（另一会话）
 };
 
+/** Map a literal 10 xx frame back to the service kind selected by a package sequence. */
+export function sessionKindForFrame(hex) {
+  const clean = String(hex || '').replace(/\s/g, '').toUpperCase();
+  if (!/^10[0-9A-F]{2}$/.test(clean)) return null;
+  const value = Number.parseInt(clean.slice(2, 4), 16);
+  if (value === 0x89) return 'coding';
+  if (value === 0x86 || value === 0x40) return 'routine';
+  if (value === 0x4f) return 'routine2';
+  if (value === 0x85) return 'io';
+  if (value === 0x03) return 'ident';
+  if (value === 0x81) return 'reset';
+  return null;
+}
+
 /** 按服务类型进对会话 */
 /**
  * 服务种类全集（D-1 逐条取证）：coding / ident / routine / io / measure /
@@ -2597,6 +2614,28 @@ const SERVICE_KINDS = Object.freeze([
   'coding', 'ident', 'routine', 'io', 'measure', 'reset', 'routine2',
 ]);
 
+const SERVICE_SESSION_BYTES = Object.freeze({
+  coding: 0x89,
+  ident: 0x03,
+  routine: 0x86,
+  io: 0x85,
+  measure: 0x03,
+  reset: 0x81,
+  routine2: 0x4f,
+});
+
+Coder.prototype.sessionForService = function sessionForService(kind) {
+  const fallback = SESSION_FOR_SERVICE[kind] ?? 0x89;
+  const wanted = SERVICE_SESSION_BYTES[kind] ?? fallback;
+  const frames = (this.oemSequences || []).flatMap((seq) => seq.frames || []);
+  const hasWanted = frames.some((frame) => !frame.script
+    && /^10[0-9A-Fa-f]{2}$/.test(frame.hex)
+    && Number.parseInt(frame.hex.slice(2, 4), 16) === wanted);
+  if (hasWanted) return wanted;
+  if (this.oemSession != null) return this.oemSession;
+  return fallback;
+};
+
 Coder.prototype.enterSessionFor = async function (kind, opts = {}) {
   // ★ 2026-11-13 T03 D-1 收口（按字面裁定）：sessionless && opts.session == null
   //   时，**7 种 kind 一律跳过会话建立**。删掉旧的 `(coding||ident)` 白名单，
@@ -2610,11 +2649,13 @@ Coder.prototype.enterSessionFor = async function (kind, opts = {}) {
       + `（SERVICE_KINDS=${SERVICE_KINDS.length} 种全覆盖）跳过会话建立`);
     return true;
   }
-  // ★ 2026-11-12 逐 ECU 原厂会话：读写类服务按当前 ECU 证据取值；
-  //   非 sessionless 的 ECU 上，例程/IO/复位/测量仍按服务专属会话发帧
-  //   （原厂按服务切会话，不被 ECU 会话覆盖）。
-  const oemDriven = (kind === 'coding' || kind === 'ident') && this.oemSession != null;
-  const sess = oemDriven ? this.oemSession : (SESSION_FOR_SERVICE[kind] ?? 0x89);
+  // Per-ECU SYS_DATA evidence wins for every service kind.  A fixed service
+  // byte is only a fallback when the current ECU has no session evidence.
+  const sess = this.sessionForService(kind);
+  const useOemSequence = opts.session == null && opts.oemSequence !== false
+    && (opts.oemSequence === true || opts.skipIdent !== true)
+    && this.oemSession != null && (this.oemSequences?.length || 0) > 0;
+  if (useOemSequence) return this._enterByOemFrames(sess, opts);
   // 写/恢复路径传 {skipIdent:true}，不重跑识别链；opts 原样透传。
   return this.enterSession(opts.session ?? sess, opts);
 };

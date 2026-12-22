@@ -78,6 +78,7 @@ function manifestDigest(m) {
 
 const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
 const so = readFileSync(SO_PATH);
+const oracle = JSON.parse(readFileSync(join(HERE, 'seedkey-so-oracle-vectors.json'), 'utf8'));
 
 /** Independent recomputation of the manifest's own claims (no build-script reuse). */
 function manifestClaimsHold(m, artifactBytes) {
@@ -121,6 +122,18 @@ check('manifest 结构完整（有 providers / 绑定摘要）',
   && /^[0-9a-f]{64}$/.test(manifest.bindingDigest || ''),
   `providers=${manifest.providers?.length}`);
 check('manifest 全部字节/向量/摘要声明成立', manifestClaimsHold(manifest, so));
+check('manifest 向量来自 SO 机器码 Unicorn 重放',
+  oracle.artifact?.sha256 === manifest.artifact.sha256
+    && oracle.artifact?.size === manifest.artifact.size
+    && manifest.providers.every((p) => {
+      const row = oracle.providers?.[p.id];
+      return row && Array.isArray(row.vectors)
+        && row.vectors.length === p.vectors.length
+        && row.vectors.every((v, i) => v.seed.toLowerCase() === p.vectors[i].seed.toLowerCase()
+          && v.key.toLowerCase() === p.vectors[i].key.toLowerCase())
+        && p.oracle?.kind === 'unicorn-so-replay';
+    }),
+  `oracle providers=${Object.keys(oracle.providers || {}).length}`);
 check('运行时绑定表与 manifest 逐条一致',
   SEEDKEY_PROVIDER_BINDINGS.bindingDigest === manifest.bindingDigest
   && SEEDKEY_PROVIDER_BINDINGS.providers.length === manifest.providers.length

@@ -58,10 +58,12 @@
 * 本脚本**不发明** DID 分布、不白名单、不为了让门禁绿而修饰数据。
 * 0x31 的 params 只取 GAG 实测例程库（`paramsSrc: 'gag-lib'`）；记录尾字节不是载荷，
   没有实测参数就留空（`paramsSrc: 'absent'`）——**不猜测参数**。
-* 0x2F 的 controlOption/state：did 落在 GAG 实测集内 → `stateSrc: 'measured'`
-  （state 取 observedStates，controlOption 取实测值）；否则 controlOption 取记录 +2
-  （实测恒 0x03），state 用记录默认 `FF 00 00 00`（`stateSrc: 'default'`，明确标注是
-  默认值而非实测）。只有这两个取值，没有第三个"假实测"标签。
+* 0x2F 的 controlOption/state：did 落在 GAG 实测集内且 drive.controlOption 为整数、
+  drive.state 为完整偶数位十六进制时 → `stateSrc: 'measured'`；否则不生成任何状态
+  载荷（`stateSrc: 'default'`、state 为空、`driveDisabled: true`）。运行时禁止用
+  生成的 `FF 00 00 00` 代替包内观测值。
+* 每条 2F/31 的 `runtimeModules` 从 `actinfo-modules.json` 按精确
+  `(platform block, SID, address, chain)` 生成，供 UI 按当前平台/模块/变体投影。
 
 ═══ 输入解析（本脚本是**生成器**，不是门禁：没有输入就硬失败，绝不 SKIP 出空表）═══
 `--bin <path>` 显式传入  >  仓库内 `ref/decoded/ALL_ACTINFO.BIN`  >  同级
@@ -77,6 +79,7 @@
 import collections
 import hashlib
 import json
+import os
 import re
 import struct
 import sys
@@ -112,10 +115,6 @@ SID_RECORD = 0x30  # 有标识符但本目录不构帧
 # DID/RID 命名空间底线：低于它的地址要有 GAG 实测背书才算已验证
 # （2F 的 4 条 0x00xx 与 31 的 13 条 0x00xx 因此落进 unresolved，不是删除）
 ADDR_FLOOR = 0x0100
-
-DEFAULT_IO_STATE = 'FF 00 00 00'
-DEFAULT_IO_OPTION = 0x03
-
 
 def die(msg):
     """生成器的硬失败出口：打印原因 + 退出码 2（不产出任何文件）。"""
@@ -213,25 +212,32 @@ def block_of(off, blocks, table_end):
     return name
 
 
-def package_catalog(blob, blocks):
-    """从当前包的 9x1 平台块与 DSTREAM_CN 重建完整执行器目录。
+def package_catalog(blob, blocks, target_name='9x1'):
+    """从当前包的指定平台块与 DSTREAM_CN 重建完整执行器目录。
 
     扫描顺序与旧目录一致：按 9x1 段原始字节序找 chain，逐 `$` 段查
     `PORSCHE_CN.GGP!DSTREAM_CN.GAG`，以 ` / ` 连接；同名条目只保留首次出现。
     输出不依赖 git 历史或上一版 `data/actuator.json`。
     """
-    target = next((b for b in blocks if b.get('name') == '9x1'), None)
+    target = next((b for b in blocks if b.get('name') == target_name), None)
     if not target:
-        die('ALL_ACTINFO 头部缺少 9x1 平台块，无法重建执行器目录')
+        die(f'ALL_ACTINFO 头部缺少 {target_name} 平台块，无法重建执行器目录')
     later = sorted(b['ptr'] for b in blocks if b['ptr'] > target['ptr'])
     end = min(later[0], len(blob)) if later else min(len(blob), target['ptr'] + 400000)
     if target['ptr'] >= end:
-        die(f"ALL_ACTINFO 9x1 平台块范围非法：{target['ptr']:#x}..{end:#x}")
+        die(f"ALL_ACTINFO {target_name} 平台块范围非法：{target['ptr']:#x}..{end:#x}")
 
     seen_names = set()
     items = []
-    for match in CHAIN_RE.finditer(blob[target['ptr']:end]):
+    segment = blob[target['ptr']:end]
+    for match in CHAIN_RE.finditer(segment):
         chain = match.group().decode('ascii')
+        absolute = target['ptr'] + match.start()
+        # A name record is [u16 len][chain\0], not an arbitrary hex-looking byte
+        # sequence inside a command payload.
+        if (absolute < 2 or u16(blob, absolute - 2) != len(chain) + 1
+                or absolute + len(chain) >= len(blob) or blob[absolute + len(chain)] != 0):
+            continue
         origins = []
         texts = []
         for token in chain.split('$'):
@@ -258,9 +264,9 @@ def package_catalog(blob, blocks):
             'nameOrigins': origins,
         })
     if not items:
-        die('ALL_ACTINFO 9x1 平台块未解析出任何执行器记录')
+        die(f'ALL_ACTINFO {target_name} 平台块未解析出任何执行器记录')
     return items, {
-        'block': '9x1',
+        'block': target_name,
         'blockOffset': target['ptr'],
         'blockEnd': end,
         'uniqueNameFirstOccurrence': len(items),
@@ -571,10 +577,25 @@ def resolve_address(row, chain, sid_tag, real_addrs, mod_idx):
     return 'ambiguous' if resolve == 'ambiguous-in-module' else 'multi-unjudged'
 
 
+def runtime_modules_for(chain, sid_tag, addr, block, mod_idx):
+    """Exact module tags for this item in the catalog's platform block.
+
+    The UI must not expose an actuator just because the platform matches.  Keep
+    the package record mapping here so runtime projection uses the same
+    `(SID, address, chain)` key as the ambiguity resolver above.
+    """
+    prefix = f'{block}/'
+    return sorted(
+        tag for tag in mod_idx.get((sid_tag, addr, chain), set())
+        if tag.startswith(prefix)
+    )
+
+
 # 驱动禁用的三条理由（互不覆盖，可能同时成立 → 用「；」拼）
 PARAMS_MULTI_REASON = '参数有多个包内候选，需模块上下文才能定型'
 PARAMS_NONE_REASON = '包内无该 (sub,rid) 的 31 模板，原厂记录里也未出现过'
 ADDR_AMBIG_REASON = '该功能在本模块内有两个候选地址，模块级无法消歧'
+STATE_UNMEASURED_REASON = '包内无该 DID 的实测 IO 状态，禁止使用生成的默认 FF 00 00 00'
 
 
 def apply_drive_gate(row, reasons):
@@ -621,14 +642,16 @@ def resolve_params_31(rid, sub, grout, seq_tab):
 
 
 def main():
+    target_block = os.environ.get('ACTUATOR_BLOCK', '9x1')
+    out_path = Path(os.environ['ACTUATOR_OUT']) if os.environ.get('ACTUATOR_OUT') else OUT
     blob_path, bin_resolver = resolve_bin(sys.argv[1:])
     blob = blob_path.read_bytes()
     blocks, table_end = parse_index(blob)
     recs = scan_records(blob)
     ref_root = resolve_reference_root(required=True)
 
-    # 正本 = 当前包内 9x1 平台块 + DSTREAM_CN；不读 git 历史或上一版产物。
-    catalog, catalog_stats = package_catalog(blob, blocks)
+    # 正本 = 当前包内指定平台块 + DSTREAM_CN；不读 git 历史或上一版产物。
+    catalog, catalog_stats = package_catalog(blob, blocks, target_block)
     gact = json.loads((ROOT / 'data' / 'gag-actuators.json').read_text())
     gmap = {it['did']: it for it in gact['items']}
     grout = json.loads((ROOT / 'data' / 'gag-routines.json').read_text()).get('routines', {})
@@ -661,6 +684,7 @@ def main():
 
     block_counter = {}
     stat = collections.defaultdict(int)   # 计数器（key 含 did:/rid:/params: 等前缀）
+    target_block = catalog_stats['block']
 
     for it in catalog:
         chain = it['chain']
@@ -743,6 +767,8 @@ def main():
                  'inGag': a in gmap, 'count': votes[a]}
                 for a in order
             ]
+            row['runtimeModules'] = runtime_modules_for(
+                chain, '2F', addr, target_block, mod_idx)
             # didResolve（**结构标签** + 模块判决，口径见文件头 §7）：
             #   single-address            单址：同 (block,chain,sid) 下所有规范记录给同一 id
             #   multi-resolved-by-module  多址但两候选的模块集不相交 → 按模块可唯一确定
@@ -772,20 +798,29 @@ def main():
                                    'addr': f'0x{addr:04X}', 'resolve': row['didResolve'],
                                    'reason': 'addr-below-floor-namespace'})
             g = gmap.get(addr)
-            if g:
-                # stateSrc 只有两个取值：measured（该 DID 在 GAG 实测集里，state 取自 observedStates）
-                # / default（无实测，record 默认 FF 00 00 00）。不再有第三个"假实测"标签。
+            measured_state = str(((g or {}).get('drive') or {}).get('state') or '').strip()
+            measured_opt = ((g or {}).get('drive') or {}).get('controlOption')
+            measured_ok = bool(
+                g
+                and isinstance(measured_opt, int)
+                and re.fullmatch(r'(?:[0-9A-Fa-f]{2})(?: [0-9A-Fa-f]{2})*', measured_state)
+            )
+            if measured_ok:
+                # stateSrc 只有两个取值：measured（该 DID 的 drive.state/controlOption
+                # 都有 GAG 实测值）/ default（无完整实测，运行时 fail-closed）。
                 stat['gagMeasured'] += 1
-                row['drive'] = {'controlOption': g['drive'].get('controlOption', DEFAULT_IO_OPTION),
-                                'state': g['drive'].get('state', DEFAULT_IO_STATE)}
+                row['drive'] = {'controlOption': measured_opt, 'state': measured_state.upper()}
                 row['release'] = {'controlOption': g['release'].get('controlOption', 0),
                                   'state': g['release'].get('state', '')}
                 row['stateSrc'] = 'measured'
             else:
                 stat['recordDefault'] += 1
-                row['drive'] = {'controlOption': cmd[OFF_OPT], 'state': DEFAULT_IO_STATE}
+                # 记录头的 controlOption 有包内字节，但状态载荷没有；不能拿生成的
+                # FF 00 00 00 冒充原厂请求。保留 controlOption 供审计，运行时 fail-closed。
+                row['drive'] = {'controlOption': cmd[OFF_OPT], 'state': ''}
                 row['release'] = {'controlOption': 0, 'state': ''}
                 row['stateSrc'] = 'default'
+                apply_drive_gate(row, [STATE_UNMEASURED_REASON])
 
         elif sid == SID_ROUTINE:
             stat['routine'] += 1
@@ -802,6 +837,8 @@ def main():
                 {'rid': a, 'ridHex': f'0x{a:04X}', 'inGagLib': a in gag_rids, 'count': votes[a]}
                 for a in order
             ]
+            row['runtimeModules'] = runtime_modules_for(
+                chain, '31', addr, target_block, mod_idx)
             # ── 地址判定（与 2F 同一套；含模块目录判"能否按模块拆开"）──
             res31 = resolve_address(row, chain, '31', real_rids, mod_idx)
             stat[f'rid:{res31}'] = stat.get(f'rid:{res31}', 0) + 1
@@ -941,7 +978,21 @@ def main():
                         'commandMatchesDeclared': bool(cmd) and preceding == cmd,
                     })
         if not chosen:
-            actuator_missing.append({'name': row.get('name'), 'chain': row.get('chain')})
+            if target_block == '9x1':
+                actuator_missing.append({'name': row.get('name'), 'chain': row.get('chain')})
+            else:
+                row['provenanceMissing'] = True
+                row['e0Coord'] = None
+                row['provenance'] = {
+                    'artifactSha256': raw_sha,
+                    'decodedSha256': decoded_sha,
+                    'member': 'ALL_ACTINFO.BIN',
+                    'rawContainerHeaderBytes': 30,
+                    'recordCount': 0,
+                    'records': [],
+                }
+                if row.get('form') in ('2f', '31'):
+                    apply_drive_gate(row, ['ALL_ACTINFO 未定位到该条原始命令块，禁止驱动'])
             continue
         declared_cmd = str(row.get('ctrlBytes') or '').replace(' ', '').upper()
         records = []
@@ -975,6 +1026,9 @@ def main():
     if actuator_missing:
         die(f'{len(actuator_missing)} 条执行器目录项无 ALL_ACTINFO 字节坐标，拒绝出库；'
             f'样本: {actuator_missing[:3]}')
+    missing_total = sum(1 for row in items if row.get('provenanceMissing') is True)
+    if missing_total:
+        stat['provenanceMissing'] = missing_total
 
     # ── 统计（全部现算，写进 source.stats 供门禁独立复核）──
     f2f = [i for i in items if i.get('form') == '2f']
@@ -1118,8 +1172,10 @@ def main():
                  '给出不同地址，两种形态并列在 rawLayoutCandidates（含 cmdRaw 原始字节），'
                  '**取值未改动**；另一形态的读数**不进入候选地址列表** —— 它不是另一个 ECU 的拷贝，'
                  '所以 single-address 与 rawLayoutConflict=true 可以并存。'
+                 'runtimeModules = 当前 platform 块内按精确 (SID, address, chain) 匹配到的模块标签；'
+                 '运行时只投影当前模块/已选变体。'
                  'stateSrc 只有 measured（did 命中 GAG 71 实测集，state 取自 observedStates）/'
-                 ' default（无实测，记录默认 FF 00 00 00），两者不可混标。'
+                 ' default（无完整实测，state 为空且 driveDisabled），两者不可混标。'
                  '0x31 的 params 取两个源：gag-lib（GAG 实测例程库）/ specf-seq（包内 function-sequences 的 '
                  '31 模板）；paramsSrc ∈ {gag-lib, specf-seq, specf-seq-empty, no-template} 四值，'
                  'paramsResolved ∈ {unique, multi, none} 三值。paramsResolved=multi 的条目 params 留空但 '
@@ -1143,7 +1199,7 @@ def main():
             'reproduce': ('python3 tools/build-actuators.py --bin <ALL_ACTINFO.BIN>'
                           '（bin 只记相对路径 ' + BIN_REL + '；用 sha256 认文件，不认绝对路径）'),
             'catalog': {
-                'rule': ('ALL_ACTINFO 9x1 平台块按字节序扫描 chain；逐 token 查 '
+                'rule': (f'ALL_ACTINFO {target_block} 平台块按字节序扫描 chain；逐 token 查 '
                          'PORSCHE_CN.GGP!DSTREAM_CN.GAG；按名称首次出现去重；'
                          '不读取 git 历史或上一版 actuator.json'),
                 **catalog_stats,
@@ -1192,7 +1248,8 @@ def main():
         },
         'items': items,
     }
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n')
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n')
 
     print(f"actuator.json: {len(items)} 项 · 平台块 {len(block_counter)} 个 "
           f"{dict(sorted(block_counter.items(), key=lambda x: -x[1]))}")

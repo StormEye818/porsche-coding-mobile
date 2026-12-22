@@ -205,6 +205,21 @@ for (const s of samples) {
       && x.bytes.length === s.descriptor.entryLen), true);
 }
 
+// 包内真实布局：format 1 + 3 字节/条 = 2B DTC + status；
+// format 2 + 4 字节/条 = 3B DTC + status。其余组合仍只切记录。
+const packed1 = parseDtcPayload(
+  [0x59, 0x02, 0x89, 0xC1, 0x11, 0x2F, 0x04, 0x12, 0x08],
+  { entryLen: 3, headerLen: 3, format: 1, count: null });
+same('DTC_PACKED_FORMAT1_DECODED', packed1.decoded, true);
+same('DTC_PACKED_FORMAT1_CODES', packed1.dtcs.map((x) => x.code).join(','), 'U0111,P0412');
+same('DTC_PACKED_FORMAT1_STATUS', packed1.dtcs.map((x) => x.status).join(','), '47,8');
+const packed2 = parseDtcPayload(
+  [0x59, 0x02, 0x89, 0x00, 0xC7, 0x31, 0x04, 0x12, 0x08, 0x2F, 0x47],
+  { entryLen: 4, headerLen: 3, format: 2, count: null });
+same('DTC_PACKED_FORMAT2_DECODED', packed2.decoded, true);
+same('DTC_PACKED_FORMAT2_CODES', packed2.dtcs.map((x) => x.code).join(','), 'P00C731,P12082F');
+same('DTC_PACKED_FORMAT2_STATUS', packed2.dtcs.map((x) => x.status).join(','), '4,71');
+
 const unknownSample = parseDtcPayload(FORMAT2_BODY,
   { entryLen: 3, headerLen: 3, format: 13, count: null });
 same('DTC_UNKNOWN_FORMAT_PROTOCOL', unknownSample.protocol, 'unknown');
@@ -223,7 +238,8 @@ same('DTC_FALLBACK_KWP_FLAG', fallbackKwp.descriptorUsed, false);
 
 record('DTC_CALLSITE_DESCRIPTOR',
   /descriptorFromTable|selectDtcDescriptor/.test(appSrc)
-  && /parseDtcPayload\(r\.body,\s*descriptor\)/.test(appSrc)
+  && /const normalized\s*=\s*dtcProtocol === 'uds'/.test(appSrc)
+  && /parseDtcPayload\(normalized,\s*descriptor,\s*dtcProtocol\)/.test(appSrc)
   && !/entryLen:\s*3/.test(appSrc));
 record('DTC_CALLSITE_HONESTY',
   appSrc.includes('缺少包内 DTC descriptor') && appSrc.includes('不做固定 3B 猜测'));

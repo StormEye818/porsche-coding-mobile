@@ -129,7 +129,7 @@ if (!process.argv.includes('--refill')) {
     '  if (typeof enumeratePages !== "function" || typeof featureFramesFor !== "function")',
     '    throw new Error("app 运行时缺 __pcEnumeratePages/__pcFeatureFramesFor");',
     //   真的枚举全量分组并挂到 window，不是只 fetch 完就放着。
-    //   measure 49370（UI 过滤后分页）/ actuator 2506，差集=0。
+    //   measure 73344（UI 过滤后分页）/ actuator 2505，差集=0。
     '  const measure = enumeratePages(catalog.sources["measure.json"], "params");',
     '  const actuator = enumeratePages(catalog.sources["actuator.json"], "items");',
     '  window.__featureCatalog = catalog;',
@@ -206,6 +206,8 @@ if (!process.argv.includes('--refill')) {
     'model-bindings.json',    // 构建期模型归属证据；已编译为 src/model-platform-table.js +
                               //   data/model-map.json，运行时零 fetch
     'module-family.json',     // 旧静态协议统计；不再参与运行时裁决，仅保留给离线验收工具
+    'gag-actuators.json',     // 构建期输入（tools/build-actuators.py）；运行时只消费生成的 actuator.json
+    'dtc-requests.json',      // 构建期证据；已编译为 src/dtc-request-table.js，运行时零 fetch
   ]);
   // ★ T04-c 任务 3：功能全集「零 fetch」数据源的运行时可达清单。
   //   src/special-catalog.js 的 FEATURE_DATA_SOURCES 与本数组同源等长；
@@ -320,7 +322,6 @@ if (!process.argv.includes('--refill')) {
     ['ecu-part-map.json', 'ECU 零件号映射'],
     ['express-formulas.json', '公式定义与原始字节坐标（app 运行时 fetch）'],
     ['function-sequences.json', '功能序列（建链/会话帧序）'],
-    ['gag-actuators.json', 'GAG 实测 2F 帧'],
     ['ident-rules.json', '模块作用域身份规则'],
     ['ident-registry.json', '识别串→家族注册表'],
     ['identity.json', '身份裁决表'],

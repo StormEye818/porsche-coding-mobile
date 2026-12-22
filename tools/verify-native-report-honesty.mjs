@@ -26,7 +26,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  FAIL_CLOSED_REASON, clear, snapshot, bindByRequestKey, PROBE_FRAME,
+  FAIL_CLOSED_REASON, clear, snapshot, observeProbeCandidate, PROBE_FRAME,
 } from '../src/live-map.js';
 import { frameIdsOf, parseRespAuto } from '../src/coder.js';
 import { classifyProbe } from '../src/sweep.js';
@@ -93,9 +93,9 @@ function extractProbeSource() {
   return end < 0 ? null : APP_SRC.slice(start, end + 1);
 }
 
-/** 抽取 tryAddr 内 `bindByRequestKey(rkInput(rk), async () => { ... })` 的 sendFn 全文。 */
+/** 抽取 tryAddr 内 `observeProbeCandidate(rkInput(rk), async () => { ... })` 的 sendFn 全文。 */
 function extractSendSource() {
-  const marker = 'bindByRequestKey(rkInput(rk), async () =>';
+  const marker = 'observeProbeCandidate(rkInput(rk), async () =>';
   const at = APP_SRC.indexOf(marker);
   if (at < 0) return null;
   const arrow = APP_SRC.indexOf('async () =>', at);
@@ -169,45 +169,45 @@ async function honestyCheck(probeCode, sendCode) {
   add('PROBE_OBSERVED_FRAME_GUARD_PRESENT', probeCode.includes('NO_OBSERVED_FRAME_ID'));
   add('BIND_OBSERVED_FRAME_GUARD_PRESENT', sendCode.includes('NO_OBSERVED_FRAME_ID'));
 
-  /** 单场景真执行：probe + 真实 bindByRequestKey，返回可断言形状。 */
+  /** 单场景真执行：probe + 真实 observeProbeCandidate，返回可断言形状。 */
   const behave = async (raw) => {
     clear();
     const probe = await makeProbe(probeCode, raw)(ROW);
-    const notes = [];
-    const bound = await bindByRequestKey(RK, makeSend(sendCode, raw, notes));
-    return { probe, bound, size: snapshot().size, notes };
+    const send = makeSend(sendCode, raw, []);
+    const observed = await observeProbeCandidate(RK, async () => send());
+    return { probe, observed, size: snapshot().size };
   };
 
   // ① 有 body、无帧 ID → probe uxth=0 / reason 明确；绑定链 fail-closed 且不写表。
   const noId = await behave(RAW_NO_ID);
   add('PROBE_BODY_WITHOUT_FRAME_ID_FAILS',
-    noId.probe?.uxth === 0 && noId.probe?.reason === 'NO_OBSERVED_FRAME_ID',
-    `uxth=${noId.probe?.uxth ?? '-'} reason=${noId.probe?.reason ?? '-'}`);
+    noId.probe?.observed === false && noId.probe?.reason === 'NO_OBSERVED_FRAME_ID',
+    `observed=${noId.probe?.observed ?? '-'} reason=${noId.probe?.reason ?? '-'}`);
   add('BIND_BODY_WITHOUT_FRAME_ID_FAILCLOSED',
-    noId.bound?.ok === false && noId.bound?.code === FAIL_CLOSED_REASON.PROBE_UXTH_NOT_ONE
+    noId.observed?.ok === false && noId.observed?.code === FAIL_CLOSED_REASON.NATIVE_REPORT_MISSING
       && noId.size === 0,
-    `ok=${noId.bound?.ok ?? '-'} code=${noId.bound?.code ?? '-'} size=${noId.size}`);
+    `ok=${noId.observed?.ok ?? '-'} code=${noId.observed?.code ?? '-'} size=${noId.size}`);
 
   // ② 帧 ID 存在但不等于候选 rx → 不绑定。
   const wrong = await behave(RAW_WRONG_ID);
   add('PROBE_WRONG_FRAME_ID_REJECTED',
-    wrong.probe?.uxth === 0 && wrong.probe?.frameId === undefined,
-    `ids=${JSON.stringify(frameIdsOf(RAW_WRONG_ID))} uxth=${wrong.probe?.uxth ?? '-'}`);
+    wrong.probe?.observed === false && wrong.probe?.report?.frameId === undefined,
+    `ids=${JSON.stringify(frameIdsOf(RAW_WRONG_ID))} observed=${wrong.probe?.observed ?? '-'}`);
   add('BIND_WRONG_FRAME_ID_FAILCLOSED',
-    wrong.bound?.ok === false && wrong.size === 0,
-    `ok=${wrong.bound?.ok ?? '-'} code=${wrong.bound?.code ?? '-'} size=${wrong.size}`);
+    wrong.observed?.ok === false && wrong.size === 0,
+    `ok=${wrong.observed?.ok ?? '-'} code=${wrong.observed?.code ?? '-'} size=${wrong.size}`);
 
   // ③ 帧 ID == rx 且有 body → 可进入绑定链（不是把门禁变成全拒）。
   const good = await behave(RAW_MATCH);
-  add('PROBE_OBSERVED_FRAME_MATCH_BOUND',
-    good.probe?.uxth === 1 && good.probe?.source === 'native'
-      && good.probe?.frameId === ROW.rx && !!good.probe?.body,
-    `uxth=${good.probe?.uxth ?? '-'} frameId=${hex(good.probe?.frameId ?? -1)} body=${good.probe?.body ?? '-'}`);
-  add('BIND_OBSERVED_FRAME_MATCH_BOUND',
-    good.bound?.ok === true && good.bound?.state === 'bound'
-      && good.bound?.binding?.frameId === ROW.rx && good.bound?.binding?.rx === ROW.rx
-      && good.size === 1,
-    `state=${good.bound?.state ?? '-'} frameId=${hex(good.bound?.binding?.frameId ?? -1)} size=${good.size}`);
+  add('PROBE_OBSERVED_FRAME_MATCH',
+    good.probe?.observed === true && good.probe?.report?.source === 'serial-probe'
+      && good.probe?.report?.frameId === ROW.rx && !!good.probe?.body,
+    `observed=${good.probe?.observed ?? '-'} frameId=${hex(good.probe?.report?.frameId ?? -1)}`);
+  add('OBSERVE_MATCH_NOT_NATIVE_BOUND',
+    good.observed?.ok === true && good.observed?.state === 'observed'
+      && good.observed?.binding?.frameId === ROW.rx && good.observed?.binding?.rx === ROW.rx
+      && good.observed?.bindingConfirmed === false && good.size === 0,
+    `state=${good.observed?.state ?? '-'} nativeSize=${good.size}`);
 
   return { checks, ok: checks.every((c) => c.ok) };
 }
@@ -244,8 +244,8 @@ ck('INJECT_BEHAVIOR_TURNS_GATE_RED',
   clear();
   const fake = await makeProbe(injectedProbe, RAW_NO_ID)(ROW);
   ck('INJECT_FAKE_NATIVE_REPORT_REPRODUCED',
-    fake?.uxth === 1 && fake?.frameId === ROW.rx,
-    `uxth=${fake?.uxth ?? '-'} frameId=${hex(fake?.frameId ?? -1)}`);
+    fake?.observed === true && fake?.report?.frameId === ROW.rx,
+    `observed=${fake?.observed ?? '-'} frameId=${hex(fake?.report?.frameId ?? -1)}`);
 }
 
 /* ───────────────── 阶段 B 边界不被回拉 ───────────────── */

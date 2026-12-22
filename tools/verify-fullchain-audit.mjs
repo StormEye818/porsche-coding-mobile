@@ -124,7 +124,9 @@ const P_KWP = { ...P_UDS, readSid: 0x21, writeSid: 0x3b };
 // ── ① BUG-1：flag=0 会话无正响应不卡写流程 ─────────────────────
 console.log('\n[1] BUG-1：原厂 flag=0 会话（尽力而为）不得被 strictSession 卡死');
 {
-  const m = new MockAdapter({ latencyMs: 0, hooks: {
+  // 当前绑定 provider 只声明并证明 4 字节 seed；模拟器也按同一宽度给 seed，
+  // 不再用旧默认 2 字节 seed 让未声明宽度静默通过。
+  const m = new MockAdapter({ latencyMs: 0, seedBytes: [0x12, 0x34, 0x56, 0x78], hooks: {
     uds: (cmd) => (cmd.toUpperCase().startsWith('1003') ? 'NO DATA' : undefined),
   } });
   const c = mkCoder(m, 'uds', 0x755, 0x7bf);
@@ -144,9 +146,8 @@ console.log('\n[1] BUG-1：原厂 flag=0 会话（尽力而为）不得被 stric
   const expWrite = '2E0021'
     + before.map((b, i) => (i === 0 ? v : b))
       .map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join('');
-  // ★ P0-02：key 帧期望值由当前绑定 provider 对 Mock 默认 seed（12 34）动态复算，
-  //   不再硬编码旧裸 fixture 的常量 1234。
-  const kExp = Buffer.from(c.seedKeyProvider.calc(Uint8Array.of(0x12, 0x34), 0x09))
+  // ★ P0-02：key 帧期望值由当前绑定 provider 对本次明确注入的 4 字节 seed 动态复算。
+  const kExp = Buffer.from(c.seedKeyProvider.calc(Uint8Array.of(0x12, 0x34, 0x56, 0x78), 0x09))
     .toString('hex').toUpperCase();
   ok('写帧序列仍为 会话→备份→安全→写→回读（业务载荷层，不以帧数常量判定）',
     f.length === 7 && f[0] === '3E00' && f[1] === '1003' && f[2] === '220021'
@@ -204,7 +205,7 @@ console.log('\n[2] BUG-2：68 个老代 KWP sysId 的所有写入口不建 UDS �
   }
   // ★ 2026-11-13 T03 D-1 行为断言（推翻旧「服务专属会话保留」错误断言）：
   //   sessionless 老代 KWP（0x0101）的 117 条原厂进模块序列里 10xx 会话帧 = 0，
-  //   原厂序列原文 = [1:81, 1:1A9A]；向它发 10 40 是误发 UDS 会话帧的 bug。
+  //   原厂序列原文 = [1:81, 1:1A9A]；81 必须显式发送，向它发 10 40 才是误发会话帧。
   //   证据坐标：src/oem-enter-frames.js:OEM_SESSIONLESS_SYSIDS_SET（68 键对象）
   //   / 117 条序列 10xx=0 / 例程导出.bin 的 1040×87 属新代 UDS 命令段。
   const m3 = new MockAdapter({ latencyMs: 0 });
@@ -371,14 +372,16 @@ console.log('\n[4] 审计其余修复回归');
   // ★ QA R2 / 必改7：原来命中的是 src/coder.js:22 的**注释**。改为实跑：
   //   needsKey:false 的 provider 在非零 seed 下两处入口都必须拒写且不发 27 0A。
   {
-    const mSec = new MockAdapter({ latencyMs: 0, seedBytes: [0x12, 0x34] });
+    // 用未列入 manifest 向量的 4 字节 seed，专门验证 needsKey:false 分支；
+    // 不用 2 字节 seed，因为 provider 已诚实声明只支持 4 字节。
+    const mSec = new MockAdapter({ latencyMs: 0, seedBytes: [0x12, 0x34, 0x56, 0x79] });
     const cSec = new Coder(new Elm327(mSec, { timeoutMs: 2000 }), { tx: 0x7e0, rx: 0x7e8 });
     // ★ P0-02：裸 {verified:true} 在 provider 闸被拒。needsKey:false 语义改由受控工厂
     //   mintBoundProvider 的 meta 表达（brand 仍成立、向量照常复算）；
-    //   calc 仅对测试 seed 12 34 返回空 key（= 原厂无 case 的 outLen=0 形态）。
+    //   calc 仅对本次测试的 4 字节 seed 返回空 key（= 原厂无 case 的 outLen=0 形态）。
     const baseNoCase = makeResolverProvider(0x05, { ecuId: null, name: 'no-case' });
     cSec.seedKeyProvider = mintBoundProvider('mode:0x5', (seed, level) => (
-      Array.from(seed).join(',') === '18,52' ? new Uint8Array(0) : baseNoCase.calc(seed, level)
+      Array.from(seed).join(',') === '18,52,86,121' ? new Uint8Array(0) : baseNoCase.calc(seed, level)
     ), { name: 'no-case', needsKey: false });
     mSec.txLog.length = 0;
     let msgA = '';
@@ -789,8 +792,8 @@ console.log('\n[7] 修复②：绑定后身份裁决（22F19E/1A9B + identMatch�
     rv.items.length === 79 && nr.length === 16
       && rv.items.every((x) => Array.isArray(x.byteCoords) && x.byteCoords.length > 0),
     `RID=${rv.items.length} noRid=${nr.length}`);
-  ok('FEATURE_SET_TOPJSON 执行器 2506/2506 全量可枚举、顶层 json 差集=0',
-    aEnum.total === 2506 && aEnum.diff === 0
+  ok('FEATURE_SET_TOPJSON 执行器 2505/2505 全量可枚举、顶层 json 差集=0',
+    aEnum.total === 2505 && aEnum.diff === 0
       && actuator.view.pages.every((p) => p.count <= actuator.view.groupCap),
     `${aEnum.items.length}/${aEnum.total} 条 / ${aEnum.pages} 组`);
   ok('FEATURE_SET_TRUNC500 menu-tree 已切为 variant-neutral，彻底移除车型复制 itemIds',

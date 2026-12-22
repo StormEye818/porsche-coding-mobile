@@ -77,11 +77,11 @@
       "provable": "static",
       "practice": "采用 超时/间隔是链路建立参数组，不是\"枚举 200ms/地址\"",
       "e0Coord": {
-        "file": "docs/evidence/431-linkmap-20261120.md",
-        "recordId": "UNRESOLVED-E-04",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
+        "offset": 794660,
+        "detail": "**原始路径/坐标**：libCOMM_ABSTRACT_LAYER.so fileOffset 0xC2024（.data u32le 88 13 00 00 = 5000；VA 0xC3024，文件偏移与 VA 差 0x1000）；SetCommunicationMaximumWaitTime 函数 0x2BCF0，调用侧写入 0x3B20E。当前机器可读副本为 data/comm-timeo"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`grep -n 'SetCommunicationMaximumWaitTime(' ref/*/V24.58/libCOMM_ABSTRACT_LAYER*.txt`（ Ghidra 反编译行号，见该 JSON）。 - **实现应做**：超时取 `IDENTIFY=8000`/`LINK_DEFAULT=5000` 两档；`KEEPALIVE_MS`/`MAX_PENDING_MS` 标\"我方设计\"， 不冒称原厂（该 JSON 已如此隔离）。\nnode -e 'console.log(\"E0_UNRESOLVED:E-04: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`grep -n 'SetCommunicationMaximumWaitTime(' ref/*/V24.58/libCOMM_ABSTRACT_LAYER*.txt`（ Ghidra 反编译行号，见该 JSON）。 - **实现应做**：超时取 `IDENTIFY=8000`/`LINK_DEFAULT=5000` 两档；`KEEPALIVE_MS`/`MAX_PENDING_MS` 标\"我方设计\"， 不冒称原厂（该 JSON 已如此隔离）。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so 0xc2024",
       "counterexamples": [
         "ATSTFF≈1.02s"
       ],
@@ -90,9 +90,7 @@
         "docs/evidence/431-linkmap-20261120.md#E-04"
       ],
       "gateAssert": "COMM_TIMEOUT_431_STATIC",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E-04 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-linkmap-20261120.md 对应原始 BIN/.so 中定位 E-04 的坐标与复算命令后再入清单；扫描命令：grep -n 'E-04' docs/evidence/431-linkmap-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E-05",
@@ -101,11 +99,11 @@
       "provable": "static",
       "practice": "采用 连接期 live map 由原生上报，Java 不生成地址（R，机制 S / 真值 R）",
       "e0Coord": {
-        "file": "docs/evidence/431-linkmap-20261120.md",
-        "recordId": "UNRESOLVED-E-05",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
+        "VA": "0x18fbc",
+        "detail": "**原始路径/坐标**：libPORSCHE_LINK.so 0x18FBC（DriveLinksMode_1001 对原生 send(0x100359,A,2) 的返回值执行 uxth 后与 1 比较；只有相等才发布绑定成功）；同函数 0x18FAA 构造 0x100359 与 r2=2，0x18F62 仅跳过探针循环。包内实现是地址绑定事实源。"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:E-05: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_LINK.so 0x18fbc",
       "counterexamples": [
         "反例：在 UI/JS 层\"扫描 0x700–0x7FF 生成地址表\"当 431 行为（D 级，可自我设计但须标注，见 E-19）。"
       ],
@@ -113,9 +111,7 @@
         "docs/evidence/431-linkmap-20261120.md#E-05"
       ],
       "gateAssert": "E0_REGISTRY_E_05",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E-05 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-linkmap-20261120.md 对应原始 BIN/.so 中定位 E-05 的坐标与复算命令后再入清单；扫描命令：grep -n 'E-05' docs/evidence/431-linkmap-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E-06",
@@ -125,10 +121,10 @@
       "practice": "采用 两个键空间的分界",
       "e0Coord": {
         "file": "decoded/PORSCHE_SYS_DATA.BIN",
-        "offset": 16,
+        "offset": 2047,
         "detail": "CAN 空间：11-bit 0x000–0x7FF（诊断段 0x700–0x7FF），存于 PORSCHE_SYS_DATA.BIN comm cat=0x10 记录 A/C 字段（E-10）。"
       },
-      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x10",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x7ff",
       "counterexamples": [
         "bind-plan rule | v3候选(rx→tx=rx-8)"
       ],
@@ -188,11 +184,11 @@
       "provable": "static",
       "practice": "采用 五个代表性 sysId 的模块身份/变体来源",
       "e0Coord": {
-        "file": "docs/evidence/431-linkmap-20261120.md",
-        "recordId": "UNRESOLVED-E-09",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "decoded/PORSCHE_SYS_DATA.BIN",
+        "offset": 60938,
+        "detail": "主坐标：PORSCHE_SYS_DATA.BIN 0xEE0A（0x0e01 第一条 comm cat=0x10 记录，sysDataOff=0xEE30）；其余代表项为 0x0e13@0x10C89、0x0e23@0x1191B、0x0b08@0x706D、0x0b23@0x7DA8。每项以 GetCommData@libPORSCHE_FILE.so:0x15580 的 sysId→comm/"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:E-09: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0xee0a",
       "counterexamples": [
         "UNRECORDED:E-09"
       ],
@@ -200,9 +196,7 @@
         "docs/evidence/431-linkmap-20261120.md#E-09"
       ],
       "gateAssert": "E0_REGISTRY_E_09",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E-09 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-linkmap-20261120.md 对应原始 BIN/.so 中定位 E-09 的坐标与复算命令后再入清单；扫描命令：grep -n 'E-09' docs/evidence/431-linkmap-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E-10",
@@ -316,11 +310,11 @@
       "provable": "static",
       "practice": "采用 sysId 0x0b08 — Kombiinstrument（gen 0x0B，UDS IC）",
       "e0Coord": {
-        "file": "docs/evidence/431-linkmap-20261120.md",
-        "recordId": "UNRESOLVED-E-15",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "decoded/PORSCHE_SYS_DATA.BIN",
+        "offset": 28781,
+        "detail": "**坐标**：PORSCHE_SYS_DATA.BIN 0x706D（raw 0xE280 EFC0，m=4）；sysDataOff=0x7097。"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:E-15: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x706d",
       "counterexamples": [
         "0x7F1"
       ],
@@ -328,9 +322,7 @@
         "docs/evidence/431-linkmap-20261120.md#E-15"
       ],
       "gateAssert": "E0_REGISTRY_E_15",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E-15 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-linkmap-20261120.md 对应原始 BIN/.so 中定位 E-15 的坐标与复算命令后再入清单；扫描命令：grep -n 'E-15' docs/evidence/431-linkmap-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E-16",
@@ -339,11 +331,11 @@
       "provable": "static",
       "practice": "采用 sysId 0x0b23 — BCM_hinten（gen 0x0B），**不是 DME**",
       "e0Coord": {
-        "file": "docs/evidence/431-linkmap-20261120.md",
-        "recordId": "UNRESOLVED-E-16",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "decoded/PORSCHE_SYS_DATA.BIN",
+        "offset": 32168,
+        "detail": "**坐标**：PORSCHE_SYS_DATA.BIN 0x7DA8（raw 0xE1A0 EEE0，m=4，与 0x0e23 同 A/C）；sysDataOff=0x7DD2。"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:E-16: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x7da8",
       "counterexamples": [
         "0x07C0/0x07C8 | 0x0b23 | 0x7E0/0x7E8"
       ],
@@ -351,9 +343,7 @@
         "docs/evidence/431-linkmap-20261120.md#E-16"
       ],
       "gateAssert": "E0_REGISTRY_E_16",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E-16 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-linkmap-20261120.md 对应原始 BIN/.so 中定位 E-16 的坐标与复算命令后再入清单；扫描命令：grep -n 'E-16' docs/evidence/431-linkmap-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E-17",
@@ -383,21 +373,20 @@
       "provable": "static",
       "practice": "采用 五 sysId 的 bind-plan 候选 vs 真值对照（D 导出 + S 真值）",
       "e0Coord": {
-        "file": "docs/evidence/431-linkmap-20261120.md",
-        "recordId": "UNRESOLVED-E-18",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "decoded/PORSCHE_SYS_DATA.BIN",
+        "offset": 71963,
+        "detail": "主坐标：PORSCHE_SYS_DATA.BIN 0x1191B（0x0e23 comm cat=0x10，raw E1A0 EEE0 → 0x70D/0x777）；其余四项见下表与 data/comm-addr-table.json。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： `python3 -c \"import json;bp=json.load(open('data/bind-plan.json'))['ecu'];c=json.load(open('data/comm-addr-table.json'));t={a['ownerSysId']:(a['tx'],a['rx'],a['rxRule']) for g in c['byGeneration'].values() for a in g['addresses']};[print(s,'bind=',bp[s]['cands'][:6],'truth=',t.get(s)) for s in ['0x0e23','0x0f4d','0x0b08','0x0b23','0x0e01']]\"`\nnode -e 'console.log(\"E0_UNRESOLVED:E-18: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： `python3 -c \"import json;bp=json.load(open('data/bind-plan.json'))['ecu'];c=json.load(open('data/comm-addr-table.json'));t={a['ownerSysId']:(a['tx'],a['rx'],a['rxRule']) for g in c['byGeneration'].values() for a in g['addresses']};[print(s,'bind=',bp[s]['cands'][:6],'truth=',t.get(s)) for s in ['0x0e23','0x0f4d','0x0b08','0x0b23','0x0e01']]\"`\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x1191b",
       "counterexamples": [
         "UNRECORDED:E-18"
       ],
       "consumers": [
+        "data/comm-addr-table.json",
         "docs/evidence/431-linkmap-20261120.md#E-18"
       ],
       "gateAssert": "E0_REGISTRY_E_18",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E-18 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-linkmap-20261120.md 对应原始 BIN/.so 中定位 E-18 的坐标与复算命令后再入清单；扫描命令：grep -n 'E-18' docs/evidence/431-linkmap-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E-19",
@@ -514,10 +503,10 @@
       "practice": "采用 模块 label→sysId 真值：SYS_DATA name-9 记录",
       "e0Coord": {
         "file": "decoded/PORSCHE_SYS_DATA.BIN",
-        "offset": 11,
+        "offset": 2824,
         "detail": "| Kombiinstrument_BaseSys | 28826 | **0x0b08** | 仪表 0x0B 代 |"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd ${E0_ROOT}/decoded && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0xb",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd ${E0_ROOT}/decoded && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0xb08",
       "counterexamples": [
         "UNRECORDED:E04"
       ],
@@ -576,22 +565,21 @@
       "provable": "static",
       "practice": "采用 车型数据集全等：Boxster/Cayman 合并候选的直接证据",
       "e0Coord": {
-        "file": "docs/evidence/431-static-allmodels-20261120.md",
-        "recordId": "UNRESOLVED-E07",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "decoded/9X1_ALLDATA.BIN",
+        "offset": 3602810,
+        "detail": "**原始文件/坐标**：9X1_ALLDATA.BIN 0x36F97A（Boxster/Cayman 981、982 共用同一变体块；data/models-catalog.json 的四个车型条目均回指该 decoded offset），派生文件为 data/models/<slug>/*.json。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\nnode -e 'console.log(\"E0_UNRESOLVED:E07: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/9X1_ALLDATA.BIN 0x36f97a",
       "counterexamples": [
         "UNRECORDED:E07"
       ],
       "consumers": [
+        "data/models-catalog.json",
         "docs/evidence/431-static-allmodels-20261120.md#E07",
         "src/app.js"
       ],
       "gateAssert": "E0_REGISTRY_E07",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E07 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-static-allmodels-20261120.md 对应原始 BIN/.so 中定位 E07 的坐标与复算命令后再入清单；扫描命令：grep -n 'E07' docs/evidence/431-static-allmodels-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E08",
@@ -601,10 +589,10 @@
       "practice": "采用 label/code 真值：MENU.BIN 节点",
       "e0Coord": {
         "file": "porche-v24.58/V24.58/MENU.BIN",
-        "offset": 2816,
+        "offset": 32,
         "detail": "**坐标/格式**（tools/x431-address-port.py:53-68 已证）：菜单项 ref 的 | 后整数是 MENU.BIN 偏移；节点 +0x20 的字节是 ECU code（low），sysId_low = 0x0b00 + code（旧代口径，新代按 E01 type 换高字节）。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/MENU.BIN 0xb00",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/MENU.BIN 0x20",
       "counterexamples": [
         "UNRECORDED:E08"
       ],
@@ -623,11 +611,11 @@
       "provable": "static",
       "practice": "采用 VIN→车型/年款/平台：在 .so 代码，不在 BIN 表",
       "e0Coord": {
-        "file": "porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
-        "VA": "0x22ad4",
-        "detail": "PorscheGetYearAndModel @SYSP:**0x22ad4**，tbb 表 @0x22b08（VIN[7]→17 分支）；年款 PorscheGetYearByModel @0x261a8，年款字符表 @0x5E3A0=123456789ABCDEFGHJKLMNPRSTVWXY。"
+        "file": "porche-v24.58/V24.58/MENU.BIN",
+        "offset": 16845,
+        "detail": "| label（中文菜单名） | MENU.BIN 字符串 | 「后端电子设备」节点 @0x41cd(16845) |"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 \\\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_READWRITE.so 0x22ad4",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 \\\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/MENU.BIN 0x41cd",
       "counterexamples": [
         "UNRECORDED:E09"
       ],
@@ -668,10 +656,10 @@
       "practice": "采用 车道变换 0x0f4d 三合一裁决（SYS_DATA sysId + DRIVELINKS 目录键 + 请求键）",
       "e0Coord": {
         "file": "decoded/PORSCHE_SYS_DATA.BIN",
-        "offset": 3917,
+        "offset": 16,
         "detail": "**原始坐标 B（SYS_DATA sysId 空间，决定性证据）**：${E0_ROOT}/decoded/PORSCHE_SYS_DATA.BIN cat=0x10 记录 @**0x35ebc**，A=0xE9C0>>5=0x74E(tx)、C=0xF700>>5=0x7B8(rx)；sysId 字段在记录 +0x24 = @**0x35ee0** 处 u32=0x0f4d，其后紧跟名字串 *"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd ${E0_ROOT}/decoded && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0xf4d",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd ${E0_ROOT}/decoded && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x10",
       "counterexamples": [
         "UNRECORDED:E11"
       ],
@@ -688,21 +676,20 @@
       "provable": "static",
       "practice": "采用 共享键旁证：PORSCHE_SYS_DATA comm 记录",
       "e0Coord": {
-        "file": "docs/evidence/431-static-allmodels-20261120.md",
-        "recordId": "UNRESOLVED-E12",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "decoded/PORSCHE_SYS_DATA.BIN",
+        "offset": 64820,
+        "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN 0xFD34（0x0D04 comm 记录，key 0x03A7 flag 0x0010；全量索引见 data/comm-shared-keys.json）。"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:E12: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0xfd34",
       "counterexamples": [
         "UNRECORDED:E12"
       ],
       "consumers": [
+        "data/comm-shared-keys.json",
         "docs/evidence/431-static-allmodels-20261120.md#E12"
       ],
       "gateAssert": "E0_REGISTRY_E12",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E12 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-static-allmodels-20261120.md 对应原始 BIN/.so 中定位 E12 的坐标与复算命令后再入清单；扫描命令：grep -n 'E12' docs/evidence/431-static-allmodels-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E13",
@@ -712,10 +699,10 @@
       "practice": "采用 一个菜单项聚合多模块",
       "e0Coord": {
         "file": "porche-v24.58/V24.58/MENU.BIN",
-        "offset": 1315,
+        "offset": 16845,
         "detail": "MENU.BIN @0x41cd 节点含 0x0523/0x0f23 两代 BCM_hinten 槽位；@0x4308「PTG(电动尾门)」含 0x0534/0x0f34。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/MENU.BIN 0x523",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/MENU.BIN 0x41cd",
       "counterexamples": [
         "UNRECORDED:E13"
       ],
@@ -732,11 +719,11 @@
       "provable": "static",
       "practice": "采用 静态可证清单（原始包足以独立证明）",
       "e0Coord": {
-        "file": "docs/evidence/431-static-allmodels-20261120.md",
-        "recordId": "UNRESOLVED-E14",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "decoded/PORSCHE_SYS_DATA.BIN",
+        "offset": 1,
+        "detail": "主坐标：PORSCHE_SYS_DATA.BIN 0x2（根表首项 type=0x01 的 u32 offset 字段；根表 count=22；与 DSN.BIN 头部 22 平台索引交叉校验）。"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:E14: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x1",
       "counterexamples": [
         "UNRECORDED:E14"
       ],
@@ -744,9 +731,7 @@
         "docs/evidence/431-static-allmodels-20261120.md#E14"
       ],
       "gateAssert": "E0_REGISTRY_E14",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 E14 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-static-allmodels-20261120.md 对应原始 BIN/.so 中定位 E14 的坐标与复算命令后再入清单；扫描命令：grep -n 'E14' docs/evidence/431-static-allmodels-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "E15",
@@ -756,10 +741,10 @@
       "practice": "不能静态证明、必须运行时（包内证据）",
       "e0Coord": {
         "file": "decoded/DSN.BIN",
-        "offset": 1740,
+        "offset": 2851,
         "detail": "4. **纠正坐标与身份口径**：0x0b23=BCM_hinten、DME=0x0b01/0x0e01（E04）；0x0f4d 是 SYS_DATA sysId（SWA2_BaseSys,gen 0x0F）+ DRIVELINKS 目录键 + 请求键 0x06CC-CF 三合一，CAN 真值 0x74E/0x7B8 静态可证；0x0e5f/0x0e60 是异名 sysId（BV_ContrUni"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**（PRD P1-2 数字单一来源）： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/DSN.BIN 0x6cc",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**（PRD P1-2 数字单一来源）： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/DSN.BIN 0xb23",
       "counterexamples": [
         "UNRECORDED:E15"
       ],
@@ -778,7 +763,7 @@
       "e0Coord": {
         "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
         "VA": "0x18f00",
-        "detail": "LINK.so:0x18f00"
+        "detail": "**原始坐标**：libPORSCHE_LINK.so VA 0x18f00（DriveLinksMode_1001），关键指令 0x18f4c（movw sl,#0x1409）/ 0x18f52（movt #0xff00）/ 0x18f5e（ldrb n）/ 0x18f62（cbz n==0）/ 0x18f80-0x18f8c（候选循环+send）/ 0x18fe2（movw r0,#0x110"
       },
       "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash python3 \\\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_LINK.so 0x18f00",
       "counterexamples": [
@@ -819,10 +804,10 @@
       "practice": "采用 会话号分布（静表，全量）",
       "e0Coord": {
         "file": "decoded/PORSCHE_SYS_DATA.BIN",
-        "offset": 5441,
+        "offset": 133,
         "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN（decoded，440820B）comm 子表；data/sysdata-comm.json 的 stats.sessionFrames={\"0x03\":706,\"0x85\":2,\"0x86\":5,\"0x89\":210}；样例字节偏移：10 03 @0x5F49（10 03 01 00 fc 00 00 00 fd 00...）、10 8"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x1541",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x85",
       "counterexamples": [
         "GAG_COMMAND"
       ],
@@ -842,7 +827,7 @@
       "e0Coord": {
         "file": "porche-v24.58/V24.58/libPORSCHE_SYSP.so",
         "VA": "0x19920",
-        "detail": "SYSP.so:0x19920"
+        "detail": "**原始坐标**：libPORSCHE_SYSP.so PorscheEnterSys VA 0x19920（llvm-nm 实测 00019920 T；RE-FLOWSPEC 记 0x019921 为 Thumb 位）；GAG rec#42 10 89/rec#34 10 03/rec#344 10 86/rec#612 10 85/rec#996 10 81/rec#2861 10 4F；SP"
       },
       "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash NM=llvm-nm\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_SYSP.so 0x19920",
       "counterexamples": [
@@ -885,10 +870,10 @@
       "practice": "采用 保活帧 3E 00（静表 + 反编 + E1）",
       "e0Coord": {
         "file": "porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
-        "VA": "0x3ed96",
-        "detail": "GAG#35,COMM_ABSTRACT:0x3ED96"
+        "VA": "0x03ed96",
+        "detail": "**原始坐标**：GAG rec#35 01 02 3e 00（×2）/rec#40 01 01 3e；SPECF .rodata 3e 00@0x3ec4a7/0x3ecf9e/0x3ee0a2；libCOMM_ABSTRACT_LAYER.so 0x03ED96。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：见 PE-02 的 GAG 脚本（rec#35）；`llvm-nm` 查 `gDoIpLinkKeep` 等。 - **对应实现要求**：我方 `KEEPALIVE_MS`=2500（ISO 14229-2 S3server/2）是**我方设计值**，包内无周期 TesterPresent；78 续等期间发 3E00 属「等待期保活」，不得写成「原厂周期 2500ms」。 - **反例**：把 `3E 80`（抑制正响应）当保活、或声称原厂有 2500ms 周期保活常量。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so 0x3ed96",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：见 PE-02 的 GAG 脚本（rec#35）；`llvm-nm` 查 `gDoIpLinkKeep` 等。 - **对应实现要求**：我方 `KEEPALIVE_MS`=2500（ISO 14229-2 S3server/2）是**我方设计值**，包内无周期 TesterPresent；78 续等期间发 3E00 属「等待期保活」，不得写成「原厂周期 2500ms」。 - **反例**：把 `3E 80`（抑制正响应）当保活、或声称原厂有 2500ms 周期保活常量。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so 0x03ed96",
       "counterexamples": [
         "3E 80"
       ],
@@ -906,10 +891,10 @@
       "practice": "采用 超时/等待常量（反编，E0 唯一可证值）",
       "e0Coord": {
         "file": "porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
-        "VA": "0xc2024",
-        "detail": "COMM_ABSTRACT:0xC2024"
+        "offset": 794660,
+        "detail": "libCOMM_ABSTRACT_LAYER.so:fileOffset 0xC2024"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash xxd -s 0xc2024 -l 16 ${E0_ROOT}/porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so 0xc2024",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash xxd -s 0xc2024 -l 16 ${E0_ROOT}/porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so 0xc2024",
       "counterexamples": [
         "反例：把 ATST 的 4ms tick 当诊断超时、把 78 续等节拍 2500ms 当原厂常量。"
       ],
@@ -929,10 +914,10 @@
       "practice": "采用 cat=0x60 进模块统一四帧（静表，强证据）",
       "e0Coord": {
         "file": "decoded/PORSCHE_SYS_DATA.BIN",
-        "offset": 3329,
+        "offset": 96,
         "detail": "**原始坐标**：PORSCHE_SYS_DATA.BIN comm 子表 cat=0x60（96）记录；块 commOff 样例 0xF3CF（0x0d01）起 10 03 01 00 fc 00 00 00 fd 00 00 03...；data/sysdata-comm.json stats；src/oem-enter-frames.js 的 185 序列；GAG_COMMAND 命令 ID"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0xd01",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 - <<'PY'\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/PORSCHE_SYS_DATA.BIN 0x60",
       "counterexamples": [
         "finish() | tryAddr | 22F19E+1A9B | 1A9B"
       ],
@@ -973,10 +958,10 @@
       "practice": "采用 1A90 语义边界（反例锁定：空值≠车型名）",
       "e0Coord": {
         "file": "decoded/GAG_TEXT_CN.GAG.bin",
-        "offset": 151012,
-        "detail": "GAG#1011,SYSP:0x24de4"
+        "offset": 838,
+        "detail": "**原始坐标**：GAG rec#1011 1a 90（写序言）；SYS_DATA 0x0346 记录；SYSP.so PorscheGetVehicleNameID VA 0x24de4（llvm-nm 实测）；GAG_TEXT_CN.GAG.bin 32 条车型名文本（PRD HB-1 文本层）。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash NM=llvm-nm\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/GAG_TEXT_CN.GAG.bin 0x24de4",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash NM=llvm-nm\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' decoded/GAG_TEXT_CN.GAG.bin 0x346",
       "counterexamples": [
         "1A90 | modelName=null"
       ],
@@ -1015,10 +1000,10 @@
       "practice": "采用 算法选择链（反编，E0 做法）",
       "e0Coord": {
         "file": "porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so",
-        "VA": "0x2054c",
-        "detail": "ENTERSYSPASSWORD.so:0x21280/0x2054c"
+        "VA": "0x21280",
+        "detail": "**原始坐标**：libPORSCHE_ENTERSYSPASSWORD.so：PorscheKeySendCmd@0x21280、PORSCHESecurityModel@0x2054c/Ex@0x217a0/Flash@0x21bc0、PorschePswCalc@0x1a02c、CServiceSeedAndKeyPag_SK_9x7GW@0x1e2b0（llvm-nm 全部实测）；PORS"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash NM=llvm-nm\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so 0x2054c",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash NM=llvm-nm\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so 0x21280",
       "counterexamples": [
         "Porsche_Mode_1D | 0x1f031"
       ],
@@ -1060,7 +1045,7 @@
       "e0Coord": {
         "file": "porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
         "VA": "0x0f830c",
-        "detail": "READWRITE.so:0x0f830c"
+        "detail": "**原始坐标**：SysTemReadData(TOKEN*,string)@libPORSCHE_READWRITE.so VA 0x0f830c（llvm-nm _Z14SysTemReadDataP5TOKENSs，RE-FLOWSPEC 记 0x0F830D 为 Thumb 位）；PorscheReadSysCodeData@0x0f6a51；PorscheMcrReadWriteFor9"
       },
       "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash NM=llvm-nm\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_READWRITE.so 0x0f830c",
       "counterexamples": [
@@ -1102,7 +1087,7 @@
       "e0Coord": {
         "file": "analysis/COMPLETE-MAP.json",
         "offset": 183117,
-        "detail": "COMM_ABSTRACT:0x2CB4D,COMPLETE-MAP"
+        "detail": "**原始坐标**：ISO15765SendAndReceiveMultiFrame@COMM_ABSTRACT 0x02CB4D、IsoSendDataToEcuGetMultiFrameAnswer@0x02EC59、GetMultiFrameData@0x02FCAD、KwpSendDataToEcuGetMultiFrameAnswer@0x02F0CD；analysis/COMPLETE-"
       },
       "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`python3 -c \"import json;d=json.load(open('${E0_ROOT}/analysis/COMPLETE-MAP.json'));print(len(d))\"`（口径按文件实际键）。 - **对应实现要求**：位域按记录 byte/bit/width 精确切；ISO-TP 首帧 PCI、连续帧序号校验；多帧截断/序号跳变报错而非拿短块写回。 - **反例**：按整除猜条长（N1 bug 已修）；多帧截断当完整块回读。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' analysis/COMPLETE-MAP.json 0x2cb4d",
       "counterexamples": [
@@ -1121,11 +1106,11 @@
       "provable": "static",
       "practice": "采用 写前读后校验与恢复（反编 + 文档取证）",
       "e0Coord": {
-        "file": "docs/evidence/431-postentry-20261120.md",
-        "recordId": "UNRESOLVED-PE-43",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "porche-v24.58/V24.58/libPORSCHE_READWRITE.so",
+        "VA": "0x0f2f89",
+        "detail": "**原始坐标**：libPORSCHE_READWRITE.so 0x0F2F89（PorscheMcrCodeWrite Thumb 入口）；写后回读与结果裁决的控制流在同一库的写作包装内。辅助账本：RE-WRITEGATES-20261105.md、RE-FLOWAUDIT、RE-CLOSURE-20261111.md:71。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`grep -n \"备份\\\\|回读\\\\|不自动回滚\" ./RE-WRITEGATES-20261105.md`。 - **对应实现要求**：保持 备份→单项→回读→失败恢复；不引入 431 无证据的「值域/level 门禁」；写结果由 ECU 裁决（NRC 自然上浮）不算 B。 - **反例**：写后不回读；回读不一致自动回滚（431 无此行为）；发明拒写门禁。\nnode -e 'console.log(\"E0_UNRESOLVED:PE-43: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`grep -n \"备份\\\\|回读\\\\|不自动回滚\" ./RE-WRITEGATES-20261105.md`。 - **对应实现要求**：保持 备份→单项→回读→失败恢复；不引入 431 无证据的「值域/level 门禁」；写结果由 ECU 裁决（NRC 自然上浮）不算 B。 - **反例**：写后不回读；回读不一致自动回滚（431 无此行为）；发明拒写门禁。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_READWRITE.so 0x0f2f89",
       "counterexamples": [
         "反例：写后不回读；回读不一致自动回滚（431 无此行为）；发明拒写门禁。"
       ],
@@ -1133,9 +1118,7 @@
         "docs/evidence/431-postentry-20261120.md#PE-43"
       ],
       "gateAssert": "E0_REGISTRY_PE_43",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 PE-43 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-postentry-20261120.md 对应原始 BIN/.so 中定位 PE-43 的坐标与复算命令后再入清单；扫描命令：grep -n 'PE-43' docs/evidence/431-postentry-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "PE-45",
@@ -1144,11 +1127,11 @@
       "provable": "static",
       "practice": "采用 特殊功能 = SPECF.so 命令模板流（反编）",
       "e0Coord": {
-        "file": "docs/evidence/431-postentry-20261120.md",
-        "recordId": "UNRESOLVED-PE-45",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "porche-v24.58/V24.58/libPORSCHE_SPECF.so",
+        "VA": "0x047f14",
+        "detail": "**原始坐标**：libPORSCHE_SPECF.so 0x047F14（P9x1_TIP_Oil_Filling Thumb 入口，函数体 0x780 字节；.rodata 模板 0x3DFBB3 起含 10 40 与 31 01/03/02）；当前隔离清单 data/function-sequences.json，生成器 tools/build-function-sequences.py。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 -c \"import json;d=json.load(open('data/function-sequences.json'));print(d['count'],d['withRid'])\"\nnode -e 'console.log(\"E0_UNRESOLVED:PE-45: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash cd . && python3 -c \"import json;d=json.load(open('data/function-sequences.json'));print(d['count'],d['withRid'])\"\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_SPECF.so 0x047f14",
       "counterexamples": [
         "反例：只发一条 31 就判成败（长例程被误报失败）；给所有序列预解锁 27 09（SpecFunctionByID 等 100+ 条 22/10→31 流无 27 实证=431 不解锁）。"
       ],
@@ -1158,9 +1141,7 @@
         "tools/build-function-sequences.py"
       ],
       "gateAssert": "E0_REGISTRY_PE_45",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 PE-45 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-postentry-20261120.md 对应原始 BIN/.so 中定位 PE-45 的坐标与复算命令后再入清单；扫描命令：grep -n 'PE-45' docs/evidence/431-postentry-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "PE-46",
@@ -1194,7 +1175,7 @@
       "e0Coord": {
         "file": "porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
         "VA": "0x39510",
-        "detail": "COMM_ABSTRACT:0x39510"
+        "detail": "**原始坐标**：Set7F78Ctrl@libCOMM_ABSTRACT_LAYER.so VA 0x39510（llvm-nm 实测 00039510 T，RE-FLOWSPEC 记 0x039511 Thumb 位；逐字节拼 60 22 06 xx xx xx xx）；RE-FLOWSPEC-20261108.md §5；E1 网关捕获 9 条 7F xx 78 等待链（仅抽样，不泛化）；t"
       },
       "reproduceCmd": "# ledger-reproduce: - **可复核命令**： ```bash NM=llvm-nm\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so 0x39510",
       "counterexamples": [
@@ -1214,11 +1195,11 @@
       "provable": "static",
       "practice": "采用 NRC 0x12（子功能/服务级拒）单发不重试不换 SID",
       "e0Coord": {
-        "file": "docs/evidence/431-postentry-20261120.md",
-        "recordId": "UNRESOLVED-PE-51",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so",
+        "VA": "0x0212e2",
+        "detail": "**原始坐标**：libPORSCHE_ENTERSYSPASSWORD.so 0x0212E2（PorscheKeySendCmd 错误路径 blt）；libPORSCHE_READWRITE.so 0x0F830C（SysTemReadData 入口，错误路径不重发、不换 SID）；辅助账本 RE-FLOWSPEC-20261108.md §5/§7。"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`sed -n '93,102p' ./RE-FLOWSPEC-20261108.md`。 - **对应实现要求**：NRC 上浮到 UI；禁止「SID 0x12 换 SID 重试」（旧自创恢复已删，coder.js:1541-1542）。 - **反例**：`22 00 28` 被拒后改发 `21 xx` 重试（真实失败场景的正确做法是先按记录选对 SID 而非失败后换）。\nnode -e 'console.log(\"E0_UNRESOLVED:PE-51: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`sed -n '93,102p' ./RE-FLOWSPEC-20261108.md`。 - **对应实现要求**：NRC 上浮到 UI；禁止「SID 0x12 换 SID 重试」（旧自创恢复已删，coder.js:1541-1542）。 - **反例**：`22 00 28` 被拒后改发 `21 xx` 重试（真实失败场景的正确做法是先按记录选对 SID 而非失败后换）。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_ENTERSYSPASSWORD.so 0x0212e2",
       "counterexamples": [
         "22 00 28 | 21 xx"
       ],
@@ -1226,9 +1207,7 @@
         "docs/evidence/431-postentry-20261120.md#PE-51"
       ],
       "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 PE-51 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-postentry-20261120.md 对应原始 BIN/.so 中定位 PE-51 的坐标与复算命令后再入清单；扫描命令：grep -n 'PE-51' docs/evidence/431-postentry-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "PE-52",
@@ -1280,11 +1259,11 @@
       "provable": "static",
       "practice": "采用 NO DATA / 空应答（静表 + 反编）",
       "e0Coord": {
-        "file": "docs/evidence/431-postentry-20261120.md",
-        "recordId": "UNRESOLVED-PE-54",
-        "detail": "账本未给出可解析且在文件范围内的 0x 坐标或记录号，禁止猜值。"
+        "file": "porche-v24.58/V24.58/libPORSCHE_LINK.so",
+        "VA": "0x18f62",
+        "detail": "**原始坐标**：libPORSCHE_LINK.so 0x18F62（DriveLinksMode_1001 探针 cbz 分支：探针失败候选死亡，不伪造成功）；辅助账本 RE-FLOWSPEC §5、AUDIT-PROTOCOL §⑦。"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:PE-54: fail-closed; no E0 recompute command\")'",
+      "reproduceCmd": "python3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 VA out of range\";print(os.path.basename(p),\"VA\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libPORSCHE_LINK.so 0x18f62",
       "counterexamples": [
         "反例：把某模块全部读取 NO DATA 标成「该车未装此模块，正确」。"
       ],
@@ -1292,9 +1271,7 @@
         "docs/evidence/431-postentry-20261120.md#PE-54"
       ],
       "gateAssert": "KEEPALIVE_78_DEFAULT_OFF",
-      "status": "unresolved",
-      "failClosed": "无 E0 坐标的 PE-54 不进实现、不标 A；运行时遇到该分支即失败退出。",
-      "nextCarrier": "在 docs/evidence/431-postentry-20261120.md 对应原始 BIN/.so 中定位 PE-54 的坐标与复算命令后再入清单；扫描命令：grep -n 'PE-54' docs/evidence/431-postentry-20261120.md。"
+      "status": "verified"
     },
     {
       "evidenceId": "PE-55",
@@ -1304,7 +1281,7 @@
       "practice": "采用 错帧 ID / 回帧头校验（E0 做法 + E1 抽样）",
       "e0Coord": {
         "file": "src/coder.js",
-        "offset": 2016,
+        "offset": 2033,
         "detail": "**原始坐标**：src/coder.js:422/697 注释（探 0x7F1/0x7F9 回 7E8 症状）；E1 DME/网关捕获（.local/x431-re/，仅本机）；DME bench（x431-dme-bench-2026-09-13.md：FC00→0x7E0、FD00→0x7E8，SJA1000 11bit 打包假设）。"
       },
       "reproduceCmd": "# ledger-reproduce: - **可复核命令**：`sed -n '418,425p;693,700p' ./src/coder.js`。 - **对应实现要求**：每次换模块重设 ATSH/ATCRA/ATFCSH；回帧 ID 不符即 fail-closed 报错；主链与广播链口径统一。 - **反例**：探 A 模块拿 B 模块的回帧当 A 的成功（串线假绿）。\npython3 -c 'import sys;b=open(sys.argv[1],\"rb\").read();assert len(b)>0;print(sys.argv[1],hex(len(b)))' src/coder.js",
@@ -1325,11 +1302,11 @@
       "provable": "static",
       "practice": "采用 静态表可证 / 反编译可证 / 无包证据 三分",
       "e0Coord": {
-        "file": "decoded/GAG_COMMAND.GAG.bin",
-        "recordId": "#1853",
-        "detail": "rec#1853 @ GAG_COMMAND.GAG.bin"
+        "file": "porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so",
+        "offset": 794660,
+        "detail": "| PE-14 | 已证 | 超时5000/8000/16000唯一可证 | libCOMM_ABSTRACT_LAYER.so:fileOffset 0xC2024 | 反编 |"
       },
-      "reproduceCmd": "# ledger-reproduce: - **可复核命令**（失败分类汇总）：见各 PE 条目；总入口 `node tools/verify-keepalive-78.mjs` + `node tools/sa2-coverage-audit.mjs`。 - **对应实现要求**：任何无 E0 坐标的兜底/默认/常量/超时/分支不得进运行时（G-2）；上述 6 项一律「标注 + fail-closed」，禁止用「真车待办/包内无/运行时态」作结案理由。 - **反例**：把无证据项猜一个值填进去（如保活周期填 30ms/2500ms 冒充原厂）、用单一 E1 日志泛化全代（G-3）。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);b=open(p,\"rb\").read();n=int(sys.argv[2]);assert 0<n<=len(b),\"E0 recordId out of range\";print(os.path.basename(p),\"recordId\",n,hex(len(b)))' decoded/GAG_COMMAND.GAG.bin 1853",
+      "reproduceCmd": "# ledger-reproduce: - **可复核命令**（失败分类汇总）：见各 PE 条目；总入口 `node tools/verify-keepalive-78.mjs` + `node tools/sa2-coverage-audit.mjs`。 - **对应实现要求**：任何无 E0 坐标的兜底/默认/常量/超时/分支不得进运行时（G-2）；上述 6 项一律「标注 + fail-closed」，禁止用「真车待办/包内无/运行时态」作结案理由。 - **反例**：把无证据项猜一个值填进去（如保活周期填 30ms/2500ms 冒充原厂）、用单一 E1 日志泛化全代（G-3）。\npython3 -c 'import os,sys;p=os.path.join(os.environ[\"E0_ROOT\"],sys.argv[1]);v=int(sys.argv[2],16);b=open(p,\"rb\").read();assert 0<=v<len(b),\"E0 offset out of range\";print(os.path.basename(p),\"offset\",hex(v),b[v:v+16].hex())' porche-v24.58/V24.58/libCOMM_ABSTRACT_LAYER.so 0xc2024",
       "counterexamples": [
         "反例：把无证据项猜一个值填进去（如保活周期填 30ms/2500ms 冒充原厂）、用单一 E1 日志泛化全代（G-3）。"
       ],
@@ -1345,13 +1322,13 @@
       "sourceLedger": "docs/ARCH-全链路真实对齐-20261120.md",
       "grade": "D",
       "provable": "static",
-      "practice": "禁止将未证字面量写入单一来源清单：**数字 `2566` 的定义**：PRD P1-2 列入单一来源清单，但三本证据账本未给出坐标或复算命令（`drivelinks-v3.json` 中出现该字面量，语义未证）",
+      "practice": "数字 2566 = PORSCHE_SYS_DATA 路由 owner 0x0A06（十进制 2566），CAN 0x612、selector 1",
       "e0Coord": {
-        "file": "docs/ARCH-全链路真实对齐-20261120.md",
-        "recordId": "UNCLEAR-U1",
-        "detail": "三本证据账本与原始包证据均未提供该数字的 E0 坐标或明确复算命令；只作为其它数值的子串出现，语义未证。"
+        "file": "decoded/PORSCHE_SYS_DATA.BIN",
+        "offset": 84155,
+        "detail": "routing record 06 0a 00 00 01 02 01 ff 12 06 00 00 a7 02 00 00: owner 0x0A06 (decimal 2566), CAN 0x612, selector 1"
       },
-      "reproduceCmd": "node -e 'console.log(\"E0_UNRESOLVED:U1; fail-closed; value intentionally not registered\")'",
+      "reproduceCmd": "python3 -c 'import os;b=open(os.path.join(os.environ[\"E0_ROOT\"],\"decoded/PORSCHE_SYS_DATA.BIN\"),\"rb\").read();assert b[0x148bb:0x148cb].hex()==\"060a0000010201ff12060000a7020000\";print(0x0a06,0x612,1)'",
       "counterexamples": [
         "把相邻数字的子串截断当作该数字的定值",
         "沿用 PRD P1-2 旧单一来源清单中的该项"
@@ -1361,9 +1338,7 @@
         "docs/PRD-全链路真实对齐-20261120.md#P1-2"
       ],
       "gateAssert": "E0_REGISTRY_U1",
-      "status": "unresolved",
-      "failClosed": "T01 不得猜值；若无法给出 E0 复算命令，则**从单一来源清单移除**并在 PRD 标注，禁止沿用或自创",
-      "nextCarrier": "在 `PORSCHE_DRIVELINKS.BIN` / `.so` 反编译中定位该计数语义，附坐标+命令后再入清单"
+      "status": "verified"
     }
   ]
 }

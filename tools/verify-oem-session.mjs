@@ -176,11 +176,11 @@ console.log('\n[4] Coder 逐 ECU 会话行为');
     && !framesOf(m).includes('1089'), framesOf(m).join(','));
 }
 {
-  const { m, c } = mk([{ req: '1040', resp: '7E8 02 50 40' }]);
+  const { m, c } = mk([{ req: '1003', resp: '7E8 02 50 03' }]);
   c.setOemContext('0x0e13');
   await c.enterSessionFor('routine', { family: 'kwp', skipIdent: true });
-  ok("服务专属会话（10 40）不被 ECU 会话覆盖", framesOf(m).includes('1040')
-    && !framesOf(m).includes('1003'), framesOf(m).join(','));
+  ok('服务会话按当前 ECU 的 SYS_DATA 证据选择（PASM 用 10 03，不硬发 10 40）',
+    framesOf(m).includes('1003') && !framesOf(m).includes('1040'), framesOf(m).join(','));
 }
 {
   const { m, c } = mk([{ req: '1003', resp: '7E8 02 50 03' }]);

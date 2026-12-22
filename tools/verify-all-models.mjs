@@ -237,7 +237,7 @@ console.log('\n[H] 2026-11-11 原厂对齐改造回归');
   ok('读 VIN 无 looksVin/looksLikePartNo 自创防御层',
     !/const looksVin\s*=/.test(coder) && !/looksLikePartNo\(/.test(coder));
   ok('autoSearch 使用 DME 原厂序列，不再自创协议预探测',
-    /async function autoSearch[\s\S]{0,4000}setOemContext\('0x0e01',\s*coder\.tx\)[\s\S]{0,300}enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(app));
+    /async function autoSearch[\s\S]{0,4000}readVinByObd\(\)[\s\S]{0,4000}dmeTargetForPlatform\(platform\)[\s\S]{0,800}setOemContext\(target\.sysId,\s*coder\.tx\)[\s\S]{0,300}enterSession\(undefined,\s*\{\s*family:\s*null,\s*oemSequence:\s*true\s*\}\)/.test(app));
   ok('VIN 只按长度判完整/前缀（无 ISO 正则校验代码）',
     !/\.test\(vin\)[\s\S]{0,40}WP\[01\]/.test(app));
   // ② 年款三档 + 显示串全等 + 平台参数

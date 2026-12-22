@@ -1,5 +1,25 @@
 # 当前状态与待办
 
+> **2026-12-22 全链路零基线复核与修复**：见
+> [`2026-12-22 全链路零基线审计`](./audits/2026-12-22-fullchain-zero-base-audit.md)
+> 与机读证据。当前仍**不能开放真车写入**，`Coder.writeRelease=false` 保持关闭。
+> 已落地：地址探针不再伪造原生绑定（真实写入在缺 `0x100359` 回执时拒写）；9X7 恢复 LID；
+> 执行器默认状态禁用并覆盖 ALL_ACTINFO 8 个唯一平台块、按当前平台/模块/变体投影；
+> 163 个 seed/key provider 的 880 条向量由包内 SO 在 Unicorn 中重放；DTC format 1/2 解码与
+> GAG/SYS_DATA 请求证据；测量 14 平台/572,514 行与 compound 子项展开；逐 ECU 服务会话、
+> 老代 KWP `81`、平台化自动搜索；registry 未决项 14→0 且门禁对未决 fail-closed。
+> 仍未闭合：F-05 写证明仍仅四个固定烟测场景；F-08 特殊功能 0 executable；F-09 CALC 公式
+> VM；F-11 完整静态车型→变体关系；F-15 编程/刷写状态机。详见审计报告顶部状态表。
+> 本轮架构决策记录：[ADR 0010](./adr/0010-native-binding-write-eligibility.md)
+> 原生绑定写入资格、[ADR 0011](./adr/0011-so-oracle-seedkey-proof.md) SO seed/key 重放、
+> [ADR 0012](./adr/0012-evidence-registry-quarantine-gate.md) 证据 registry 隔离门禁、
+> [ADR 0013](./adr/0013-platform-scoped-diagnostic-ir.md) 平台域诊断 IR、
+> [ADR 0014](./adr/0014-evidence-driven-service-sessions.md) 证据驱动态会话与自动搜索。
+> **实车验收边界**：当前仅有 981/982 Cayman 可做真车验证；其他车型只做包内静态字节、
+> 模拟与回放对齐，不得标成真车已验证。**#6 是例外：#6 继续等待 981/982 Boxster 实车，
+> Boxster 见面机会较少也不能用 Cayman 硬顶结果或离线推理替代关闭**；敞篷/软顶专属项
+> 保持 open，直到取得 Boxster 只读样本。
+
 > 最后核对：2026-12-21，`develop`（本批基于 `c3439249`；零基线审计后的 P0-01/P0-03、
 > P1-01～P1-06、P2-01/P2-02 修复已落入工作树，真实链路写发布保持关闭）。12-15
 > 真车复测：issue #3 整组 NRC31 已消除并关闭（981 三模块），残留块转入 #6；见
@@ -113,7 +133,7 @@
   ASCII/UNICODE2/UTF8/bytefield、有符号与浮点类型；写路径做物理值→原始值→再解码
   round-trip，未知类型/多义文本映射保持 raw-only 并拒绝写入。
 - **P1-02（模型归属）**：`data/model-map.json` 不再使用 `isDefault` 吸收规则；
-  运行时只保留 14 个平台 canonical 目录、2,589 个变体和 518,203 条记录，全量标记
+  运行时只保留 14 个平台 canonical 目录、4,363 个变体文件和 818,723 条编码记录，全量标记
   `modelAmbiguous:true`（平台可证、平台内车型→变体仍不唯一），`canWrite()` 实际为 0。
 - **P1-03（静态/派生地址分离）**：`data/bind-plan.json` 只保留 `commCat10` 静态 pair；
   派生候选独立到 `data/bind-plan-derived.json`（`notForRuntime:true`）。623 个 sysId
@@ -125,37 +145,36 @@
 - **P1-05（DTC）**：`tools/export-dtc-table.py` 从 `PORSCHE_CN.GGP!TCODE_CN.GAG`
   重建 50,870 条 code/description 并保留 raw/decoded 坐标；`tools/export-dtc-descriptors.py`
   从包内 sysData 读取真实 8 字节 descriptor（643 sysId / 597 default / 46 变体消歧）。
-  运行时只按 `entryLen/headerLen/count` 切记录，未建立独立语义向量的 format 一律
-  `decoded:false` 显示原始记录；无 descriptor 时不猜固定 3B 记录。
+  运行时按 `entryLen/headerLen/count` 切记录；包内实际存在的 format 1（3B/条：2B DTC+
+  status）与 format 2（4B/条：3B DTC+status）已解码，其余 format 仍只显示原始记录；
+  无 descriptor 时不猜固定 3B 记录。
 - **P1-06（包内重建与 provenance）**：`tools/package_container.py` 按 `libDEVICEID.so`
   `keygen@0x70D4 / andr_memfread@0x7758` 重算 YZJM 并全量字节比较；模型、测量、DTC、
   actuator 与 `coding-v2` 平台索引均带原始/解码 SHA、偏移和记录坐标。
-  `tools/build-actuators.py` 的执行器目录现在由当前 `ALL_ACTINFO.BIN` 的 `9x1` 字节块
+  `tools/build-actuators.py` 的执行器目录现在由当前 `ALL_ACTINFO.BIN` 的 8 个唯一平台块
   和 `DSTREAM_CN` 独立重建（不读取 git 历史或上一版 `data/actuator.json`），逐条保留
-  名称组件 origin 与 2,506 条唯一名称首次出现顺序。
+  名称组件 origin；9x1 兼容文件为 2,505 条，并按精确模块映射投影。
 - **P2-01（默认 78）**：默认 `engineeringKeepalive=false`；收到 `7F xx 78` 时原请求
   只发一次、不补 `3E00`，以 `CodingError(nrc=0x78)` 和回读核验收口；只有显式工程开关
   才启用旧 `OUR_DESIGN` 续等。
-- **P2-02（测量页）**：`data/measure.json` 全量 49,370 条进入运行时，移除数据层
-  `view.groupCap`/`pages` 截断；`src/measure-page.js` 按 30 条稳定分页，页面显示类型、
-  公式、精度、单位和原始坐标。
+- **P2-02（测量页）**：14 个平台的 572,514 条测量 IR 全部生成（`data/measure/<platform>.json`；
+  9X1 保留 `data/measure.json` 兼容别名），DSTREAM compound 名称已按子项展开；移除数据层
+  `view.groupCap`/`pages` 截断，页面按当前/已选变体投影并由 `src/measure-page.js` 30 条稳定分页。
 - 新回归入口 `node tools/verify-p0-reset-fixes.mjs` 已接入 `npm test`。
 - 新回归入口 `node tools/verify-p1-p2-reset-fixes.mjs` 已接入 `npm test`，覆盖上述
   P1/P2 数据、包内字节复算与消费者行为。
 
 仍未闭合：
 
-- **P0-02 剩余证据绑定**：provider 目前仍以显式 `verified:true` 为该层契约；函数 VA、
-  签名哈希、seed 宽度和包内输入/输出向量的强制绑定尚未覆盖全部生产 provider，归入
-  P1-06 的统一包内 IR 一起完成。
-- **P0-04 剩余包内期望帧绑定**：运行授权已经不再信任静态布尔，但期望帧仍由当前模板
-  形态常量给出；从原始 SO/GAG 字节生成并校验期望帧的 package-proof 输入尚未重建，
-  同归 P1-06。
+- **P0-02 剩余证据绑定**：163 个 provider 的 880 条向量已由包内 SO 的 Unicorn 重放生成；
+  未证明的 seed 宽度、2 字节入口、mode 0x1D 与未列出的 provider 继续 fail-closed。
+- **P0-04 剩余包内期望帧绑定**：期望帧已从 GAG/SO 原始字节生成并加 SHA-256 摘要校验，
+  但仅覆盖四个固定烟测场景/单 LID，不能作为全量写发布授权；F-05 保持 open。
 
 边界说明：
 
-- P1-05 当前只建立 descriptor 边界/count/原始记录闭合；12 个 format 分支在各自独立
-  输入/输出向量落盘前保持 `decoded:false`，不得写成“12 种 DTC 语义已全部解析完成”。
+- P1-05 只对包内实际存在的 format 1/2 完成解码；其余 format 分支仍只保留记录边界，
+  不得写成“12 种 DTC 语义已全部解析完成”。
 - P1-02 的 `modelAmbiguous` 是安全姿态：平台归属已验证，但平台内具体车型→变体尚未
   唯一证明，因此不能据此开放写入。
 
@@ -163,15 +182,18 @@
 
 ## 1. 当前产品问题
 
-旧产品 issue 表中的 #6 仍有效，但不能替代上述零基线审计结论。以下 4 项
+旧产品 issue 表中的 #6 仍有效，但不能替代上述零基线审计结论。以下 issue
 已登记为 GitHub issue：
 
 | ID | 问题 | 当前状态 | 验收边界 |
 |---|---|---|---|
-| #17 | 当前真车编码写入保持 fail-closed：`modelAmbiguous` 使 `canWrite()` 恒 false + `Coder.writeRelease=false` | P2；2026-12-17 登记（状态跟踪） | 日志无写类 SID、车端未变化；解锁需消除 modelAmbiguous、关闭 #8/#9 并经审计显式开启 `writeRelease=true` 与真车验收；不得绕过闸门 |
+| #17 | 真实车辆编码写入保持 fail-closed：#8/#9/#24 未闭合与发布闸跟踪 | P2；2026-12-17 登记，2026-12-22 更新状态跟踪 | 真实传输层 `Coder.writeRelease=false`；静态 `modelAmbiguous` 仍存在，运行时精确 DSN 副本解锁不等于开放真车；解锁需关闭 #8/#9/#24、完成独立写发布评审后再显式变更发布闸 |
+| #24 | F-11：闭合静态车型→变体归属与 `modelAmbiguous` 写资格闸 | P1；2026-12-22 新开（阻塞写发布） | 从 `MENU+JOB+ALLDATA+DSN` 生成显式关系并保留原始字节坐标；静态多义/缺失继续 fail-closed；不改写 `writeRelease` 闸门绕过 |
+| #25 | F-08：特殊功能 SPECF 控制流与模板闭合（1,595 符号 / 67 菜单） | P1；2026-12-22 新开（完整链路缺口） | 函数 VA/字节范围/分支/模板/参数来源逐项闭合；未证明项继续隔离；不得用关键词或裸 `31` 猜命令 |
+| #26 | F-09：CALC 身份公式 VM（530/789 平台模块条目受影响） | P1；2026-12-22 新开（跨平台身份缺口） | 覆盖 ASCII/HEX/位运算/COMPUCODE/SPECALC 等公式族；单条坏公式只隔离对应 record/variant；981/982 Cayman 身份路径不得回归 |
 | #22 | 进入 BCM_hinten 预读全部 65 个 readBlocks，约一分钟；应拆分编码/身份读块并按需读取 | P2；2026-12-21 981 实车只读复验通过：进入 0 编码块；版本信息首次 36 块，重开复用 0 帧，显式重试只重读 23 失败块；编码分组按组读 1 块、同组重进 0 帧；断开重连旧缓存拒绝、重进重新读取；脱敏证据已落盘，待 PR 合并后关闭；982 可选跨平台复验 | 进入模块 0 个编码读块；具体分组只读该组唯一块并缓存；版本信息首次读 36 个身份唯一块，重开不自动重试，显式重试只读未完成块；连接变化后旧缓存不得复用；编码值、读写回滚和分类失败保持回归 |
 | #19 | 981 DME 身份裁决日志仍报 mismatch，自动搜索仍向 KWP DME 发 22 服务请求 | P3；2026-12-21 981 实车只读复验通过：自动搜索 `kwp`、零 `221102/221101`、`1A90` VIN 成功；手动 DME DSN 规则首命中且无 mismatch；`2151` 回 NRC12 为既有 ECU 行为；脱敏证据已落盘，待 PR 合并后关闭 | 身份裁决日志与变体分派一致；KWP DME 自动搜索不发 22 请求；UDS DME 仍走 `1003/22F1A2`；不改写闸门与 `data/` |
-| #6 | 981 三模块残留块 NRC22/NRC33：BCM_hinten 6 块（装备未安装：天窗/敞篷车顶液压/玻璃车顶）、BCM_vorne 3 块 NRC22 + 12 块 NRC33（安全访问拒绝，0x02E4–0x02EC 等）；2026-12-21 另观察到 BCM_hinten 版本信息 36 块中 23 块失败（20×NRC22 + 3×NRC72） | P2；2026-12-21 更新：等待一台可用 981/982 Boxster 实车只读复核；Cayman 硬顶结果不替代敞篷/软顶车型证据；身份/版本记录侧失败待并入核对；日志已按 NRC 汇总编码分组（path[0]）与身份子部件的 DID 数 | 在 Boxster 上复测敞篷相关与未决 NRC22/NRC33 块，区分装备未装、会话/只读安全访问前置和其它 ECU 条件，再决定代码与提示 |
+| #6 | 981 三模块残留块 NRC22/NRC33：BCM_hinten 6 块（装备未安装：天窗/敞篷车顶液压/玻璃车顶）、BCM_vorne 3 块 NRC22 + 12 块 NRC33（安全访问拒绝，0x02E4–0x02EC 等）；2026-12-21 另观察到 BCM_hinten 版本信息 36 块中 23 块失败（20×NRC22 + 3×NRC72） | P2；**继续等待 981/982 Boxster 实车只读复核，保持 open**；Cayman 硬顶结果只能作为旁证，不能关闭敞篷/软顶专属项；Boxster 实车机会较少时继续挂着，不用离线推理替代真车证据 | 取得 Boxster 实车后复测敞篷相关与未决 NRC22/NRC33 块，区分装备未装、会话/条件限制和其它 ECU 条件，再决定代码与提示 |
 
 已关闭：
 

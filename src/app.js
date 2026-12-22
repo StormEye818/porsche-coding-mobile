@@ -14,7 +14,7 @@
  */
 import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
-import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems } from './coder.js';
+import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems, sessionKindForFrame } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
 import { decodePhysical, rawFieldBytes } from './value-codec.js';
@@ -42,12 +42,16 @@ import {
   outcomeText,
   summarizeReadAttempt,
 } from './read-diagnostics.js';
-import { MEASURE_PAGE_SIZE, paginateMeasures } from './measure-page.js';
+import { MEASURE_PAGE_SIZE, filterMeasuresForContext, paginateMeasures } from './measure-page.js';
+import { filterActuatorsForContext } from './actuator-context.js';
 import { makeProvider, pickVariant, seedKeyProviderVerified } from './seedkey.js';
 import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom, selectVariantAfterRead } from './variant.js';
 import { evaluateIdentityRules } from './identity-rules.js';
 import { MODULE_TO_ECUID as MODULE_TO_ECUID_MAP, MODULE_TO_ECUID_LEGACY, SYSTEM_TO_ECUID } from './module-ecu-map.js';
-import { sysIdForModule, modulesForSysId, planSysIdFor, platformInfoFor } from './model-sysid-map.js';
+import {
+  sysIdForModule, modulesForSysId, planSysIdFor, platformInfoFor,
+  dmeTargetForPlatform, commAddressForSysId,
+} from './model-sysid-map.js';
 import { WRITE_ALIGNMENT, WRITE_GATE, writeProfileFromAlignment, setWriteGateMode, setRuntimeWriteProof } from './write-alignment.js';
 import { verifyWriteBehaviorRuntime } from './write-runtime-proof.js';
 import { setRoutineGateItems, assertDrivableRoutine } from './routine-gate.js';
@@ -97,6 +101,30 @@ function bindPlanFor(sysId) {
   return bindPlan.ecu?.[String(sysId).toLowerCase()] || null;
 }
 
+const measurePlatformCache = new Map();
+/** Load the platform-scoped measurement pool; 9X1 keeps the legacy top-level alias. */
+async function loadMeasureDocForPlatform(platform) {
+  const code = String(platform || '').toUpperCase();
+  if (!code) return null;
+  if (measurePlatformCache.has(code)) return measurePlatformCache.get(code);
+  const doc = code === '9X1'
+    ? await fetch('data/measure.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    : await fetch(`data/measure/${code}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (doc) measurePlatformCache.set(code, doc);
+  return doc;
+}
+const actuatorPlatformCache = new Map();
+/** Load the actuator catalog for the current platform; 9X1 keeps the legacy alias. */
+async function loadActuatorDocForPlatform(platform) {
+  const code = String(platform || '').toUpperCase();
+  if (!code) return null;
+  if (actuatorPlatformCache.has(code)) return actuatorPlatformCache.get(code);
+  const url = code === '9X1' ? 'data/actuator.json' : `data/actuator/${code.toLowerCase()}.json`;
+  const doc = await fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (doc) actuatorPlatformCache.set(code, doc);
+  return doc;
+}
+
 /**
  * SYS_DATA comm 表 → 逐 ECU 原厂会话（2026-11-12 已落地，不再是「只提示未对齐」）。
  *
@@ -141,34 +169,32 @@ if (typeof globalThis !== 'undefined' && !globalThis.__PORSCHE_LIVE_MAP_REPORT__
 
 /**
  * 链路边界：候选行静态选定后，每候选只发 1 帧探针。
- * 返回的 `uxth` 等价于原厂 `send(0x100359, A, 2)` 的回执；
- * `can/frameId` 只来自适配器实际看到的回帧，JS 不臆造。
+ * ELM/串口只能观测 `221409` 探针应答，不能执行原厂参考仪的原生
+ * `send(0x100359,A,2)`；因此这里只返回 observed，绝不伪造 binding uxth。
  */
 async function nativeProbeForRow(row) {
   const elm = coder && coder.elm;
-  if (!elm) return { uxth: 0 };
+  if (!elm) return { observed: false };
   try {
     await atCmdOk(elm, `ATSH${hx(row.tx)}`, 1200, { requireOk: true });
     await atCmdOk(elm, `ATCRA${hx(row.rx)}`, 1200, { requireOk: true });
-  } catch { return { uxth: 0 }; }
+  } catch { return { observed: false }; }
   let raw = '';
   try { raw = String(await elm.cmd(PROBE_FRAME, 800, { noDelay: true }) || '').trim(); }
-  catch { return { uxth: 0 }; }
+  catch { return { observed: false }; }
   const ids = frameIdsOf(raw);
   const body = Array.from(parseRespAuto(raw, PROBE_FRAME, 0x22).body || [])
     .map((x) => x.toString(16).padStart(2, '0')).join('');
   // ★ 阶段 C：请求键→CAN 绑定的真值只能来自原生回帧上报。有 body 但 frameIdsOf
   //   解析不出帧 ID（或帧 ID ≠ 本行 rx）时，绝不拿静态 row.rx 冒充观测帧 ID。
-  if (classifyProbe(row, ids, body) !== 'alive') return { uxth: 0 };
+  if (classifyProbe(row, ids, body) !== 'alive') return { observed: false };
   const frameId = ids.length ? ids.find((id) => id === row.rx) : undefined;
   if (!Number.isInteger(frameId) || frameId !== row.rx) {
-    return { uxth: 0, reason: 'NO_OBSERVED_FRAME_ID' };
+    return { observed: false, reason: 'NO_OBSERVED_FRAME_ID' };
   }
   return {
-    uxth: 1,
-    source: 'native',
-    frameId,
-    can: { tx: row.tx, rx: row.rx },
+    observed: true,
+    report: { source: 'serial-probe', frameId, can: { tx: row.tx, rx: row.rx } },
     body,
   };
 }
@@ -194,13 +220,13 @@ async function sweepAndMap(vin, menuModules) {
   for (const row of rows) {
     if (probeAbort) break;
     if (typeof updateLoading === 'function') {
-      updateLoading('正在按原厂静态行探测', `${live.length} 个已绑定 · 请求键 ${row.requestKey}`);
+      updateLoading('正在按原厂静态行探测', `${live.length} 个候选应答 · 请求键 ${row.requestKey}`);
     }
-    // ★ 绑定入参是请求键（低 16 位显式声明 kind），不是 CAN 数值。
-    const result = await bindByRequestKey(rkInput(row.requestKey),
+    // ELM 只能观测探针，不能伪造原生 0x100359 的绑定确认。
+    const result = await observeProbeCandidate(rkInput(row.requestKey),
       () => nativeProbeForRow(row));
     if (!result.ok) {
-      log(`  · 请求键 ${row.requestKey} 绑定失败：${result.code}`, 'warn');
+      log(`  · 请求键 ${row.requestKey} 探针观测失败：${result.code}`, 'warn');
       continue;
     }
     const rec = result.binding;
@@ -212,6 +238,7 @@ async function sweepAndMap(vin, menuModules) {
       sysId: row.sysId,
       provable: PROVABLE_RUNTIME,
       grade: GRADE_R,
+      bindingConfirmed: false,
     });
   }
   if (typeof hideLoading === 'function') hideLoading();
@@ -223,10 +250,11 @@ async function sweepAndMap(vin, menuModules) {
     return liveMap;
   }
   liveMap = { vin: vin || '', model: currentModel || '', ts: Date.now(),
-    state: 'bound', ok: true, provable: PROVABLE_RUNTIME, grade: GRADE_R,
+    state: 'observed', ok: true, bindingConfirmed: false,
+    provable: PROVABLE_RUNTIME, grade: GRADE_R,
     evidenceIds: LIVE_MAP_EVIDENCE_IDS, live, map };
-  if (!probeAbort) saveLiveCache(liveMap);
-  log(`  · 原厂静态行探测完成：${rows.length} 行 → ${live.length} 个原生上报绑定`
+  log(`  · 静态行探针观测完成：${rows.length} 行 → ${live.length} 个候选应答`
+    + '（未执行原生 0x100359 绑定确认，不写 native live-map 缓存）'
     + ` · 识别出 ${Object.keys(map).length} 个模块 · ${((Date.now() - t0) / 1000).toFixed(1)}s`, 'ok');
   return liveMap;
 }
@@ -333,7 +361,7 @@ import { identMatch, identityAdjudicate, twinKeysFor,
   identityPhaseFrames, identityKeysFromModuleIdent } from './probe.js';
 import { sweepPlan, classifyProbe, moduleFromIdent, identityFromNameAndPart,
   buildModuleMap, cacheFresh } from './sweep.js';
-import { failClosed, bindByRequestKey, nativeReporter, clear as clearLiveMap,
+import { failClosed, observeProbeCandidate, nativeReporter, clear as clearLiveMap,
   LIVE_MAP_EVIDENCE_IDS, PROBE_FRAME, GRADE_R, PROVABLE_RUNTIME } from './live-map.js';
 
 /**
@@ -634,7 +662,7 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
     const menu = (modelsCatalog?.models?.[currentModel]?.modules || []).map((m) => m.module);
     const lm = await ensureLiveMap(state.vin || '', menu).catch(() => null);
     // R 级上报缺失 → fail-closed，不用静态 CAN 兜底、不把 NO DATA 当成功。
-    if (lm && lm.state && lm.state !== 'bound') {
+    if (lm && lm.state && !['bound', 'observed'].includes(lm.state)) {
       log(`  ${label} live map fail-closed（${lm.code || lm.reason}）：${lm.nextCarrier || ''}`, 'warn');
       return null;
     }
@@ -678,10 +706,12 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
       const finish = async (hit) => hit;
       const rk = p.requestKey || null;
       if (bindDirect) {
-        // n==0：原厂 cbz 分支跳过探针循环，直接按请求键做链路层绑定（0 探针帧）。
-        note(`ATSH/ATCRA OK → n=0 链路绑定（0 探针帧，原厂cbz 分支）`);
-        return await finish({ tx: p.tx, rx: p.rx, cmd: '', ident: '', confidence: 'bound',
-          requestKey: rk });
+        // n==0 只跳过 0xFF001409 探针循环；原厂参考仪仍执行 send(0x100359,A,2)。
+        // ELM 没有该原生接口，只能记为 observed-static，不能标为 bound。
+        note('ATSH/ATCRA OK → n=0 跳过探针；ELM 无原生 0x100359 接口，记 observed（未绑定确认）');
+        return await finish({ tx: p.tx, rx: p.rx, cmd: '', ident: '',
+          confidence: 'observed-static', bindingConfirmed: false,
+          requestKey: rk, provable: PROVABLE_RUNTIME });
       }
       if (!rk) {
         // 无请求键：绑定入参缺失 → fail-closed，绝不拿 CAN 当请求键凑一个。
@@ -692,22 +722,22 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
       const cmds = probeChainFor();
       for (let ci = 0; ci < cmds.length; ci++) {
         const cmd = cmds[ci];
-        // ★ 绑定入参 = 请求键；每候选仅 `probeChainFor` 的 1 帧，uxth==1 才算成功。
-        const result = await bindByRequestKey(rkInput(rk), async () => {
+        // ELM 只能观测探针；不能把探针应答伪造成 0x100359 的 binding uxth。
+        const result = await observeProbeCandidate(rkInput(rk), async () => {
           let raw = '';
           try { raw = String(await coder.elm.cmd(cmd, 2000) || '').trim(); }
-          catch { return { uxth: 0 }; }
+          catch { return { observed: false }; }
           const ids = frameIdsOf(raw);
           if (ids.length && !ids.includes(p.rx)) {
             note(`${cmd} → 回帧 ID ${ids.map((x) => '0x' + x.toString(16).toUpperCase()).join('/')}`
               + ` ≠ 0x${hex(p.rx)}（应答方不是该候选，丢弃）`);
-            return { uxth: 0 };
+            return { observed: false };
           }
           const pr = parseRespAuto(raw, String(cmd).replace(/[^0-9A-Fa-f]/g, ''),
             parseInt(String(cmd).slice(0, 2), 16) & 0xff);
           const body = Array.from(pr.body || [])
             .map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join('');
-          if (!body) { note(`${cmd} → 无应答${raw ? `（${raw.slice(0, 16)}）` : ''}`); return { uxth: 0 }; }
+          if (!body) { note(`${cmd} → 无应答${raw ? `（${raw.slice(0, 16)}）` : ''}`); return { observed: false }; }
           // ★ E0 阶段分离（11-23 进不去模块根因的撤回）：探针 221409 由
           //   `DriveLinksMode_1001@LINK:0x18f8c blx` 发出，返回值在 `0x18f8e ldr`
           //   被立即覆盖 —— 探针应答不判 uxth；uxth 只判绑定帧 0x100359 的回执。
@@ -722,15 +752,17 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
           const frameId = ids.length ? ids.find((x) => x === p.rx) : undefined;
           if (!Number.isInteger(frameId) || frameId !== p.rx) {
             note(`${cmd} → 无可解析的原生回帧 ID，不绑定（有 body 也不是原生上报）`);
-            return { uxth: 0, reason: 'NO_OBSERVED_FRAME_ID' };
+            return { observed: false, reason: 'NO_OBSERVED_FRAME_ID' };
           }
           note(`${cmd} → [${ids.map((x) => hex(x)).join('/')}] ${body.slice(0, 24)}`);
-          return { uxth: 1, source: 'native',
-            frameId, can: { tx: p.tx, rx: p.rx }, body };
+          return { observed: true, report: {
+            source: 'serial-probe', frameId, can: { tx: p.tx, rx: p.rx },
+          }, body };
         });
-        if (!result.ok) { note(`${cmd} → ${result.code}（无原生上报，不绑）`); continue; }
-        return await finish({ tx: p.tx, rx: p.rx, cmd, ident: '', confidence: 'bound',
-          requestKey: result.binding.requestKey, provable: PROVABLE_RUNTIME });
+        if (!result.ok) { note(`${cmd} → ${result.code}（探针未观测到，跳过）`); continue; }
+        return await finish({ tx: p.tx, rx: p.rx, cmd, ident: '', confidence: 'observed',
+          bindingConfirmed: false, requestKey: result.binding.requestKey,
+          provable: PROVABLE_RUNTIME });
       }
     } catch (e) { note(`异常 ${e.message || e}`); }
     return null;
@@ -828,6 +860,12 @@ function writeProfileFor(sys, model, addr, family) {
 function writeDeniedReason() {
   if (!coder || !coder.diagProfile?.verified) {
     return coder?.diagProfile?.reason || '当前 ECU 写流未验证，保持只读';
+  }
+  // 原厂参考仪的请求键→CAN 绑定由原生 send(0x100359,A,2) 的 uxth==1 确认。
+  // ELM/串口探针只能证明候选有应答，不能替代该回执；模拟模式显式例外。
+  if (state.currentAddr && state.currentAddr.provable !== 'sim'
+      && state.currentAddr.bindingConfirmed !== true) {
+    return '当前地址仅有静态/探针观测，未取得原生 0x100359 绑定回执；拒绝真实写入';
   }
   return null;
 }
@@ -1521,28 +1559,49 @@ async function autoSearch(opts = {}) {
     return;
   }
   try {
-    // 自动搜索固定回到已知 DME 物理地址，随后执行 DME 原厂进模块序列。
-    await coder.setAddress(0x7E0, 0x7E8, 'DME', { family: null });
-    coder.setOemContext('0x0e01', coder.tx);
-    await coder.enterSession(undefined, { family: null, oemSequence: true });
-    const vehicleFamily = coder.familyFromOemEvidence();
-    if (vehicleFamily) log(`  自动搜索协议证据：${vehicleFamily}`, 'info');
-    const idn = await coder.readVehicleIdentity(vehicleFamily);
+    // 平台未知前只发公共 OBD 广播 VIN 请求（0x7DF，包内 PorscheReadVehicleVin 首选）；
+    // 不用 9X1 的 sysId/0x0e01 或 0x7E0 当全平台通用身份。平台确定后再查该平台的
+    // DME sysId 与 comm cat=0x10 静态地址对。
+    const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));
+    const idn = {
+      name: '', vin: obd?.vin || '', nameSrc: '', vinSrc: obd?.vin ? obd.src : '',
+      steps: obd?.vin ? [`OBD 广播 ${obd.src} → ${obd.vin}`] : [],
+    };
+    if (obd?.vin) {
+      log(`  OBD 广播读到 VIN（${obd.src}）：${obd.vin}`, 'ok');
+    } else {
+      log(`  OBD 广播未取到 VIN（尝试 ${(obd?.tried || []).join(' / ') || '—'}`
+        + `${obd?.err ? '；' + obd.err : ''}）；平台未定，不猜 DME 0x0e01/0x7E0`, 'info');
+    }
+    const preGuess = idn.vin ? guessModelFromVin(idn.vin) : null;
+    const prePlatforms = preGuess
+      ? [...new Set([preGuess.vehName, ...(preGuess.models || []).map((m) => platformInfoFor(m)?.platform)].filter(Boolean))]
+      : [];
+    const platform = prePlatforms.length === 1 ? prePlatforms[0] : null;
+    let vehicleFamily = null;
+    if (platform) {
+      const target = dmeTargetForPlatform(platform);
+      const pair = target ? commAddressForSysId(target.sysId) : null;
+      if (target && pair) {
+        log(`  自动搜索目标平台 ${platform} → DME sysId ${target.sysId} @ 0x${pair.tx.toString(16).toUpperCase()}/0x${pair.rx.toString(16).toUpperCase()}`, 'info');
+        await coder.setAddress(pair.tx, pair.rx, 'DME', { family: null });
+        coder.setOemContext(target.sysId, coder.tx);
+        await coder.enterSession(undefined, { family: null, oemSequence: true });
+        vehicleFamily = coder.familyFromOemEvidence();
+        if (vehicleFamily) log(`  自动搜索协议证据：${vehicleFamily}`, 'info');
+        const dmeIdn = await coder.readVehicleIdentity(vehicleFamily);
+        idn.steps.push(...dmeIdn.steps);
+        if (!idn.vin && dmeIdn.vin) { idn.vin = dmeIdn.vin; idn.vinSrc = dmeIdn.vinSrc; }
+        idn.name = dmeIdn.name || idn.name;
+        idn.nameSrc = dmeIdn.nameSrc || idn.nameSrc;
+      } else {
+        log(`  平台 ${platform} 无包内唯一 DME sysId/CAN 地址对，保持广播 VIN 结果，不猜地址`, 'warn');
+      }
+    } else if (idn.vin) {
+      log('  VIN 未唯一落到单一平台，保持广播结果，不猜 DME 地址', 'warn');
+    }
     for (const s of idn.steps) log('  ' + s, 'info');
     let vin = idn.vin || '';
-    // 主链读不到 VIN 时，补一条 OBD 广播读（21 09 05 → 09 02）。
-    // 这是**适配层扩展**：原厂由 VCI 盒按「一对多」发 21 09 05，目的 CAN ID 不在包内；
-    // 我方只能用标准 OBD 功能地址 0x7DF，并只认 61 09 05/49 02 + 17 位 VIN 的严格正响应。
-    if (!vin) {
-      const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));
-      if (obd?.vin) {
-        vin = obd.vin;
-        log(`  OBD 通道读到 VIN（${obd.src}）：${vin}`, 'ok');
-      } else {
-        log(`  OBD 通道未取到 VIN（尝试 ${(obd?.tried || []).join(' / ') || '—'}`
-          + `${obd?.err ? '；' + obd.err : ''}）`, 'info');
-      }
-    }
     const nameFromCar = idn.name || '';
     if (nameFromCar) state.modelDesignation = nameFromCar.slice(0, 32);
 
@@ -3812,7 +3871,27 @@ async function enterSystem(sys) {
       //   identityRecords = pools[0] 身份/版本记录（writable:false，全只读）；
       //   codingReadBlocks / identityReadBlocks 由 readBlocks 的来源拆分，
       //   进入模块不读编码块；编码分组按组读取，身份/版本页首次打开时读取。
-      items = got.items || [];
+      // 静态数据保持 modelAmbiguous；仅当前 ECU 已由包内 DSN 规则唯一命中
+      // module+variant 时，给该变体的运行时副本加逐车证据，解除数据层写闸。
+      const selected = state.selectedVariant?.[mod] || null;
+      const verifiedByPackage = state.identityVerdict?.verdict === 'match'
+        && !!state.identityVerdict?.recordRef
+        && state.currentAddr?.state === 'verified'
+        && !!selected;
+      items = (got.items || []).map((p) => (
+        verifiedByPackage && p.variant === selected
+          ? {
+            ...p,
+            modelAmbiguous: false,
+            runtimeVariantVerified: true,
+            runtimeVariantEvidence: {
+              variant: selected,
+              recordRef: state.identityVerdict.recordRef,
+              identityRule: state.identityVerdict.identityRule || '',
+            },
+          }
+          : p
+      ));
       identityRecords = got.identityRecords || [];
       codingReadBlocks = got.codingReadBlocks || [];
       identityReadBlocks = got.identityReadBlocks || [];
@@ -4727,6 +4806,7 @@ async function backupAllCoding(allItems, sysLabel) {
           id: 'backup', lid, readSid: actualReadSid, blockReadSid: actualReadSid,
           writeSid: p.writeSid, session: coder.resolveSession(),
           sessionless: coder.oemSessionless === true,
+          platform: p.platform || null,
           model: currentModel || null, module: p.module || null, sysLabel: coder.ecuName || sysLabel || null,
           tx: coder.tx, rx: coder.rx,
           time: new Date().toISOString(),
@@ -4797,6 +4877,9 @@ async function restoreCoding(sysLabel) {
       const sidHex = writeSid.toString(16).toUpperCase().padStart(2, '0');
       // ⚠️ LID 位宽随 SID **与平台**（schema.js writeLidBytes，参考诊断仪两个写包装逐指令实证）：
       //    通用版 0x3B 只取低字节；9x7 版 0x3B pid>=0x100 取 2B BE、pid==0x0A 改写 0x04。
+      if (writeSid === 0x3B && !b.platform && (b.lid === 0x0A || b.lid >= 0x100)) {
+        throw new Error('旧备份缺平台证据，无法判定 9X7 特殊 0x3B LID 编码；拒绝恢复');
+      }
       const lidEnc = writeLidBytes(b.lid, writeSid, b.platform);
       const lidHex = lidEnc.hex;
       try {
@@ -4846,6 +4929,7 @@ $('btnBackup').onclick = async () => {;
       id: 'backup', lid, readSid: actualReadSid, blockReadSid: actualReadSid,
       writeSid: p.writeSid, session: coder.resolveSession(),
       sessionless: coder.oemSessionless === true,
+        platform: p.platform || null,
       model: currentModel || null, module: p.module || null, sysLabel: coder.ecuName || null,
       tx: coder.tx, rx: coder.rx,
       time: new Date().toISOString(),
@@ -4929,26 +5013,16 @@ async function showSysExtra(f) {
   // 版本信息页面自己渲染 paramBox，不需要先塞「暂不支持」再覆盖（会闪一下）。
   if (kind === 'identity') { await renderIdentity(sys); return; }
   let actions = '';
+  let actuatorContext = null;
   if (kind === 'dtc') {
     actions = `<div class="acts">
       <button id="xReadDtc" class="primary">读故障码</button>
       <button id="xClearDtc">清故障码</button></div>
       <div id="dtcResult" class="dtcList"></div>`;
   } else if (kind === 'program') {
-    // 只生成 HTML；按钮 handler 统一在 `$('paramBox').innerHTML = ...` **之后**绑定。
-    // ⚠️ 2026-10-18 审计：此前 HTML 和 handler 都写在这个分支里，而 handler 在
-    //    paramBox.innerHTML 赋值**之前**执行 → `$('xProgRead')` 恒为 null，
-    //    点「编程」直接抛 TypeError，后面的 `$('xProgWrite')` 也不会绑定。
-    //    这也是「编程」功能一直不可用的根因。
-    actions = `<label>编程块 LID（十六进制）</label>
-      <input id="xProgLid" placeholder="如 9A">
-      <div class="acts">
-      <button id="xProgRead" class="primary">读当前值</button>
-      <button id="xProgWrite">写入</button>
-      <button id="xProgVerify">校验</button></div>
-      <div class="hint">读写 SID <b>按记录</b>（prefix[0]/[1]：KWP 21/3B · UDS 22/2E），不做协议族一刀切 ——<br>
-      需先进入模块（记录自带 SID）；无记录时按规格未覆盖，拒绝操作。<br>
-      编程按标准流程：<b>读当前值 → 修改 → 写入 → 回读校验</b>。高风险，请先备份。</div>`;
+    actions = `<div class="hint"><b>编程/刷写尚未接入</b><br>
+      原厂编程链需要预编程、擦除/分块刷写和后编程状态机。
+      当前通用编码块读写不等于 ECU 刷写，已禁用。</div>`;
   } else if (kind === 'special') {
     // ★ 特殊功能（只列「本平台确认可执行」的项）
     //
@@ -5044,18 +5118,16 @@ async function showSysExtra(f) {
     }
     actions = html;
   } else if (kind === 'measure') {
-    const measureData = await fetch('data/measure.json').then(r => r.ok ? r.json() : null).catch(() => null);
-    const modNamesM = (sys.modules || []).map((x) => String(x));
-    const sysNormM = (sys.label || '').toLowerCase().replace(/[^a-z0-9一-鿿]/g, '');
     const modelPlatform = platformForModel(currentModel);
-    const measures = (!modelPlatform ? [] : (measureData?.params || [])).filter((m) => {
-      if (m.platform && m.platform !== modelPlatform) return false;
-      const mn = String(m.module || '');
-      if (modNamesM.includes(mn)) return true;
-      const n2 = mn.toLowerCase().replace(/[^a-z0-9]/g, '');
-      return n2 && sysNormM && (n2.includes(sysNormM) || sysNormM.includes(n2));
+    const measureData = await loadMeasureDocForPlatform(modelPlatform);
+    const measures = filterMeasuresForContext(measureData?.params || [], {
+      platform: modelPlatform,
+      modules: sys.modules || [],
+      systemLabel: sys.label || '',
+      selectedVariants: state.selectedVariant || {},
     });
-    const pageKey = `${f.id || ''}|${currentModel || ''}|${modNamesM.join(',')}`;
+    const pageKey = `${f.id || ''}|${currentModel || ''}|${(sys.modules || []).join(',')}|`
+      + JSON.stringify(state.selectedVariant || {});
     if (measurePageKey !== pageKey) {
       measurePageKey = pageKey;
       measurePage = 0;
@@ -5094,10 +5166,31 @@ async function showSysExtra(f) {
     //   按名称路径分组；DID 只是执行细节不是标题。ALL_ACTINFO 记录实锤两类：
     //   ① 2F 驱动项（记录 ctrl 字节含 2F 形态）= 可驱动/回位；
     //   ② 状态/信息项（其他形态）= 目录项（不发 2F）。
-    //   实测 2F 快查（GAG 71 DID）折叠保留作兑底，手动 DID 保留。
-    const act = await fetch('data/actuator.json').then(r => r.ok ? r.json() : null).catch(() => null);
-    const gact = await fetch('data/gag-actuators.json').then(r => r.ok ? r.json() : null).catch(() => null);
-    const all = (act?.items || []);
+    //   目录只按当前平台 + 当前模块/已选变体投影；跨平台 GAG 快查与手动 DID 已移除。
+    const modelPlatform = platformForModel(currentModel);
+    const act = await loadActuatorDocForPlatform(modelPlatform);
+    const actPlatform = String(act?.platform || '').toUpperCase();
+    if (!modelPlatform || !actPlatform || actPlatform !== String(modelPlatform).toUpperCase()) {
+      actions = `<div class="hint">当前车型平台 ${esc(modelPlatform || '未识别')} 没有包内执行器块，已禁用执行。</div>`;
+      $('paramBox').innerHTML = `<div class="hint">${kindLabel(f)} · ${esc(sys.label || '')}</div>${actions}`;
+      return;
+    }
+    const all = filterActuatorsForContext(act?.items || [], {
+      documentPlatform: act?.platform || '',
+      platform: modelPlatform,
+      modules: Array.isArray(sys.modules) ? sys.modules.map(String) : [],
+      selectedVariants: state.selectedVariant || {},
+    });
+    actuatorContext = {
+      byDid: new Map(all.filter((a) => a.form === '2f' && Number.isFinite(Number(a.did)))
+        .map((a) => [Number(a.did), a])),
+      routines: all.filter((a) => a.form === '31' && Number.isFinite(Number(a.rid))),
+    };
+    if (!all.length) {
+      actions = `<div class="hint">当前模块 ${esc((sys.modules || []).join(' / ') || '未识别')} 在平台 ${esc(modelPlatform)} 的包内执行器目录中没有精确证据，已禁用执行。</div>`;
+      $('paramBox').innerHTML = `<div class="hint">${kindLabel(f)} · ${esc(sys.label || '')}</div>${actions}`;
+      return;
+    }
     const drive = all.filter((a) => a.form === '2f' && a.did);
     const info = all.filter((a) => !(a.form === '2f' && a.did));
     const grp = (list) => {
@@ -5126,7 +5219,7 @@ async function showSysExtra(f) {
         <div class="siName">${esc(a.name)}</div>
         <div class="siMeta">${esc(m.line)}${m.notes.map((n) => `<div style="color:var(--warn,#c56);margin-top:2px">⚠ ${esc(n)}</div>`).join('')}</div>
         ${a.form === '2f' && a.did ? `<div class="siActs"${disStyle}>
-          <button class="actOn" data-did="${a.did}" data-state="${esc((a.drive && a.drive.state) || 'FF 00 00 00')}"${dis}>驱动</button>
+          <button class="actOn" data-did="${a.did}" data-state="${esc((a.drive && a.drive.state) || '')}"${dis}>驱动</button>
           <button class="actOff" data-did="${a.did}"${dis}>回位</button>
         </div>` : ''}
         ${a.form === '31' && a.rid != null ? `<div class="siActs"${disStyle}>
@@ -5151,23 +5244,6 @@ async function showSysExtra(f) {
     actHtml += sect('驱动项目（2F IOControl）', drive);
     actHtml += sect('例程项目（31 执行）', routine);
     actHtml += sect('状态 / 信息项目（目录项）', info, 40);
-    const quick = (gact?.items || []);
-    actHtml += `<details style="margin-top:12px"><summary class="hint">实测 2F 快查（GAG ${quick.length} DID）+ 手动 DID</summary>
-      <div class="specialList" style="margin-top:8px">${quick.slice(0, 40).map((a) => `
-        <div class="specialItem">
-          <div class="siName">${esc(a.name)}</div>
-          <div class="siMeta">DID ${esc(a.didHex || '0x' + Number(a.did).toString(16).toUpperCase().padStart(4, '0'))} · drive: ctrl 0x03 + ${esc(a.drive.state)}</div>
-          <div class="siActs">
-            <button class="actOn" data-did="${a.did}" data-state="${esc(a.drive.state)}">驱动</button>
-            <button class="actOff" data-did="${a.did}">回位</button>
-          </div>
-        </div>`).join('')}</div>
-      <div class="hint" style="margin-top:8px">手动 DID（十六进制，最多 4 位）</div>
-      <div class="siActs">
-        <input id="xDid" value="045B" placeholder="如 045B" style="width:96px">
-        <button id="xActOn" class="primary">驱动</button>
-        <button id="xActOff">回位</button>
-      </div></details>`;
     actions = actHtml;
   } else {
     actions = `<div class="hint">暂不支持</div>`;
@@ -5304,7 +5380,11 @@ async function showSysExtra(f) {
       //   自带显式参数，是独立 caller，不是 actuator 记录「猜参数」的场景。
       //   预扫曾误伤 186/687 条功能序列（158 条带参数）。判据统一交给
       //   coder.runRoutine 发帧前的参数敏感闸，逐帧按 params 判断。
-      await coder.enterSessionFor('routine');
+      // 原厂功能序列若自带 10 xx，先逐字节执行该帧，不再预发固定 10 40；
+      // 无显式会话帧时才按当前 sysId 证据选择例程会话。
+      if (!cmds.some((c) => /^10[0-9A-F]{2}$/i.test(c.replace(/\s/g, '')))) {
+        await coder.enterSessionFor('routine');
+      }
       // ★ 2026-11-06 代码级对齐：**不再序列外无条件预解锁**——参考诊断仪 的脚本自带
       //   安全访问步（27 03×356 出现在 31 前），不带 27 的例程流（SpecFunctionByID 等
       //   100+ 条 22/10→31）就是不解锁直接跑。序列里的 27/17 由下面按命令字节原样执行。
@@ -5314,7 +5394,11 @@ async function showSysExtra(f) {
         done += 1;
         updateLoading(`执行「${label}」`, `${done} / ${cmds.length}　${raw.slice(0, 20)}`);
         try {
-          if (sid === 0x31) {
+          if (sid === 0x10) {
+            const kind = sessionKindForFrame(raw);
+            log(`  会话帧 ${raw}${kind ? `（${kind}）` : ''} 按功能序列原样执行`, 'info');
+            await coder.uds(raw, timeoutFor('REQUEST'), { allowEmpty: false });
+          } else if (sid === 0x31) {
             const sub = parseInt(raw.slice(2, 4), 16);
             const rid = parseInt(raw.slice(4, 8), 16);
             const params = raw.slice(8);
@@ -5449,7 +5533,7 @@ async function showSysExtra(f) {
       const idx = parseInt(b.dataset.idx);
       // ⚠️ 下标必须对上**过滤后**列表（2026-10-17 审计 F4）：data-idx 是过滤后下标，
       //    之前却拿去查全量 params[idx] → 显示的名字和读的值必然不对应。
-      const measureData = await fetch('data/measure.json').then(r => r.ok ? r.json() : null).catch(() => null);
+      const measureData = await loadMeasureDocForPlatform(platformForModel(currentModel));
       const allM = measureData?.params || [];
       const wantId = b.dataset.id;
       const m = wantId ? allM.find((x) => x.id === wantId) : allM[idx];
@@ -5489,13 +5573,18 @@ async function showSysExtra(f) {
   const runAct = async (b, controlOption, label) => {
     if (!needLink()) return;
     try {
-      // ⚠️ DID 直接来自按钮 data-did（GAG 实测值），不再从 actuator.json 查（那个没 DID）
       const did = parseInt(b.dataset.did, 10);
       if (!Number.isFinite(did)) throw new Error('缺少 DID');
-      const state = b.dataset.state || '';
+      const item = actuatorContext?.byDid?.get(did);
+      if (!item || item.form !== '2f' || item.driveDisabled === true) {
+        throw new Error('当前模块的包内执行器目录未授权该 DID');
+      }
+      if (item.stateSrc !== 'measured') throw new Error('没有包内实测状态，拒绝驱动');
+      const state = String(item.drive?.state || '').replace(/ /g, '').toUpperCase();
+      if (!/^(?:[0-9A-F]{2})+$/.test(state)) throw new Error('包内实测状态不完整，拒绝驱动');
       await coder.enterSessionFor('io');
       // 0x03 = shortTermActivate（驱动）；0x00 = returnControlToECU（回位）
-      const st = controlOption === 0x03 ? (state.replace(/ /g, '') || 'FF000000') : '';
+      const st = controlOption === 0x03 ? state : '';
       const r = await coder.ioControl(did, controlOption, st);
       if (r?.kind === 'nrc') throw new Error(`NRC 0x${r.code?.toString(16)}`);
       toast('ok', `执行器${label}成功`, `DID 0x${Number(did).toString(16).toUpperCase()}`);
@@ -5522,6 +5611,12 @@ async function showSysExtra(f) {
         const rid = parseInt(b.dataset.rid, 10);
         const sub = parseInt(b.dataset.sub, 10) || 1;
         const params = (b.dataset.params || '').replace(/ /g, '');
+        const normParams = (value) => String(value || '').replace(/\s/g, '').toUpperCase();
+        const authorized = actuatorContext?.routines?.some((item) =>
+          Number(item.rid) === rid && Number(item.sub || 1) === sub
+          && normParams(item.params) === normParams(params)
+          && item.driveDisabled !== true);
+        if (!authorized) throw new Error('当前模块的包内执行器目录未授权该例程');
         // 执行侧闸：DOM 的 disabled 可被脚本绕过，这里在发任何帧之前独立拦一次（空参数才拦）
         assertDrivableRoutine(sub, rid, params, { onDeny: (msg) => toast('err', '已禁用驱动', msg) });
         const ridHex = rid.toString(16).toUpperCase().padStart(4, '0');
@@ -5557,7 +5652,15 @@ async function showSysExtra(f) {
           ? descriptorFromTable(window.__dtcDescriptors, sidD, selectedD)
           : null;
         if (!descriptor) descriptor = selectDtcDescriptor(window.__dtcDescriptors, sidD, '');
-        const parsed = parseDtcPayload(r.body, descriptor);
+        // 原厂参考仪在进入 DTCF 之前已剥掉 59<sub><mask> / 58<count> 协议头；
+        // 包内 descriptor.headerLen=0 表示接收的是归一化后的 DTC 记录区。
+        const wireBody = Array.from(r.body || []);
+        const dtcProtocol = r.dtcProtocol || (wireBody[0] === 0x59 ? 'uds' : wireBody[0] === 0x58 ? 'kwp' : null);
+        const normalized = dtcProtocol === 'uds' && wireBody[0] === 0x59 && wireBody[1] === 0x02 && wireBody.length >= 3
+          ? wireBody.slice(3)
+          : dtcProtocol === 'kwp' && wireBody[0] === 0x58 && wireBody.length >= 2
+            ? wireBody.slice(2) : wireBody;
+        const parsed = parseDtcPayload(normalized, descriptor, dtcProtocol);
         const dtcs = parsed.dtcs;
         const escD = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
         if (!parsed.decoded) {
@@ -5627,6 +5730,7 @@ async function showSysExtra(f) {
       }
     };
   } else if (kind === 'program') {
+    if (!$('xProgLid')) return;
     // ★ 任务清单③（2026-11-08）：读写 SID 按**编码记录**（prefix[0]/[1]，同 ECU 混族），
     //   删除「按协议族一刀切」的勾选派发。无记录 = 按规格未覆盖，拒绝操作（不猜 SID）。
     //   ⚠️ 配对表补默认已删（覆盖审计②）：写 SID 只认记录 writeSid（参考诊断仪 直接用记录字段发帧）；
@@ -5770,19 +5874,6 @@ async function showSysExtra(f) {
       const blk = await coder.readBlock(lid, readSid);
       return `块 ${blk.length} 字节已回读`;
     });
-  } else if (kind === 'actuator') {
-    $('xActOn').onclick = () => run(async () => {
-      await coder.enterSessionFor('io');
-      const did = parseInt($('xDid').value, 16);
-      const r = await coder.ioControl(did, 0x03, 'FF000000');
-      return r.body.map((b) => b.toString(16).padStart(2, '0')).join(' ');
-    }, '驱动执行器');
-    $('xActOff').onclick = () => run(async () => {
-      await coder.enterSessionFor('io');
-      const did = parseInt($('xDid').value, 16);
-      const r = await coder.ioControl(did, 0x00, '');
-      return r.body.map((b) => b.toString(16).padStart(2, '0')).join(' ');
-    }, '执行器回位');
   }
 }
 

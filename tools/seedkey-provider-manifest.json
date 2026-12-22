@@ -11,6 +11,8 @@
     "selfcheck": "SEEDKEY-REGISTRY-SELFCHECK.json",
     "sa2Verify": "SEEDKEY-SA2-VERIFY.json",
     "modeMap": "SEEDKEY-MODE-MAP.json",
+    "oracle": "seedkey-so-oracle-vectors.json",
+    "oracleSha256": "ed165ae0b8f4cc75c460a6aa762ff2572d5f0a91a0ccfaf1029ad57922189903",
     "variants": "SEEDKEY-VARIANTS.json",
     "implAddrs": "SEEDKEY-IMPL-ADDRS.json"
   },
@@ -53,6 +55,10 @@
           "key": "ad5e4ceb"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -93,6 +99,10 @@
           "key": "ffffffff"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -133,6 +143,10 @@
           "key": "00008465"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -173,6 +187,10 @@
           "key": "000030d7"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -213,6 +231,10 @@
           "key": "3cb2d393"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -253,6 +275,10 @@
           "key": "ef2f4bdd"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -293,6 +319,10 @@
           "key": "eca1f6f7"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -333,6 +363,10 @@
           "key": "42514251"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -373,6 +407,10 @@
           "key": "76d1ff"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -413,6 +451,10 @@
           "key": "00005a10"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -453,6 +495,10 @@
           "key": "00003496"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -493,6 +539,10 @@
           "key": "00017f12"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -533,6 +583,10 @@
           "key": "b33bdc40"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -573,6 +627,10 @@
           "key": "e265c4d5"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -613,6 +671,10 @@
           "key": "0000000b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -653,6 +715,10 @@
           "key": "00003039"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -693,6 +759,10 @@
           "key": "0000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -733,6 +803,10 @@
           "key": "bd2b9195"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -773,6 +847,10 @@
           "key": "0000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -813,6 +891,10 @@
           "key": "c07ae41b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -853,6 +935,10 @@
           "key": "0ab00cd0"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -893,6 +979,10 @@
           "key": "c586ee53"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -933,6 +1023,10 @@
           "key": "c138f16c"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -973,6 +1067,10 @@
           "key": "ffff"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1013,6 +1111,10 @@
           "key": "6ed9eba1"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1053,6 +1155,10 @@
           "key": "0001275c"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1093,6 +1199,10 @@
           "key": "00011677"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1133,6 +1243,10 @@
           "key": "9e7c9e7c"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1173,6 +1287,10 @@
           "key": "ad5e4ceb"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1213,6 +1331,10 @@
           "key": "00000000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1253,6 +1375,10 @@
           "key": "0000b016"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1293,6 +1419,10 @@
           "key": "00bc842f"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1333,6 +1463,10 @@
           "key": "00009ce8"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1373,6 +1507,10 @@
           "key": "000054a9"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1413,6 +1551,10 @@
           "key": "37481635"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1453,6 +1595,10 @@
           "key": "00d887f2"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1493,6 +1639,10 @@
           "key": "7ffffffe"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1533,6 +1683,10 @@
           "key": "a304e6b5"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1573,6 +1727,10 @@
           "key": "32197022"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1613,6 +1771,10 @@
           "key": "000054a9"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1653,6 +1815,10 @@
           "key": "00009ce8"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1693,6 +1859,10 @@
           "key": "55d4b2ef"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1733,6 +1903,10 @@
           "key": "100c9d41"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1773,6 +1947,10 @@
           "key": "00000000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1813,6 +1991,10 @@
           "key": "00000457"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1853,6 +2035,10 @@
           "key": "00011170"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1893,6 +2079,10 @@
           "key": "00011170"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1933,6 +2123,10 @@
           "key": "00000000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -1973,6 +2167,10 @@
           "key": "2a969fa9"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2013,6 +2211,10 @@
           "key": "a17c6d44"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2053,6 +2255,10 @@
           "key": "0000062b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2093,6 +2299,186 @@
           "key": "b10af268"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
+      "verified": true
+    },
+    {
+      "id": "asap:ASAP1A_CCP_AerodContrUnitUDS_Marquardt_3",
+      "algoKind": "asap-variant",
+      "symbol": "_Z40ASAP1A_CCP_AerodContrUnitUDS_Marquardt_3PhtS_tPt",
+      "functionVa": "0x267ac",
+      "fileOffset": "0x267ac",
+      "functionLength": 140,
+      "functionBytesSha256": "1447acbcd21158331a32cd7fea672e4354875d8931156dce66ea483c145d7683",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "variantId": "ASAP1A_CCP_AerodContrUnitUDS_Marquardt_3"
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "33044ec7"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6d9adf3a"
+        },
+        {
+          "seed": "80000001",
+          "key": "dce0bf94"
+        },
+        {
+          "seed": "01020304",
+          "key": "738ce82c"
+        },
+        {
+          "seed": "00000000",
+          "key": "69b6d6c6"
+        }
+      ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
+      "verified": true
+    },
+    {
+      "id": "asap:ASAP1A_CCP_BV_TirePressMonit1UDS_RDKHUF_21",
+      "algoKind": "asap-variant",
+      "symbol": "_Z42ASAP1A_CCP_BV_TirePressMonit1UDS_RDKHUF_21PhtS_tPt",
+      "functionVa": "0x2672c",
+      "fileOffset": "0x2672c",
+      "functionLength": 128,
+      "functionBytesSha256": "5d8d51031aee8bcdd9fa9753050f53b7c79c567d3c6b8cb99be6a6ccc99ac311",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "variantId": "ASAP1A_CCP_BV_TirePressMonit1UDS_RDKHUF_21"
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "07932cae"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "0332d1f2"
+        },
+        {
+          "seed": "80000001",
+          "key": "02c76b5e"
+        },
+        {
+          "seed": "01020304",
+          "key": "10280c6a"
+        },
+        {
+          "seed": "00000000",
+          "key": "0007dc2a"
+        }
+      ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
+      "verified": true
+    },
+    {
+      "id": "asap:ASAP1A_CCP_DashBoardUDS_LGE_21",
+      "algoKind": "asap-variant",
+      "symbol": "_Z30ASAP1A_CCP_DashBoardUDS_LGE_21PhtS_tPt",
+      "functionVa": "0x266ac",
+      "fileOffset": "0x266ac",
+      "functionLength": 128,
+      "functionBytesSha256": "7bd022cda17d79b29b2c9caf6f0b4acc80ab0bb20f9b4a187ac8c64e45686eea",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "variantId": "ASAP1A_CCP_DashBoardUDS_LGE_21"
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "4c8df722"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "1818c86d"
+        },
+        {
+          "seed": "80000001",
+          "key": "817fae04"
+        },
+        {
+          "seed": "01020304",
+          "key": "6b046cc6"
+        },
+        {
+          "seed": "00000000",
+          "key": "98f884e6"
+        }
+      ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
+      "verified": true
+    },
+    {
+      "id": "asap:ASAP1A_CCP_MUTI001_Delphi_21",
+      "algoKind": "asap-variant",
+      "symbol": "_Z28ASAP1A_CCP_MUTI001_Delphi_21PhtS_tPt",
+      "functionVa": "0x26838",
+      "fileOffset": "0x26838",
+      "functionLength": 132,
+      "functionBytesSha256": "16c45e4e4c552e6771e45d7bf0b64a285e489701bfdb5ba2b7234a2258bbac81",
+      "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
+      "seedWidths": [
+        4
+      ],
+      "outLen": 4,
+      "params": {
+        "variantId": "ASAP1A_CCP_MUTI001_Delphi_21"
+      },
+      "vectors": [
+        {
+          "seed": "12345678",
+          "key": "71414853"
+        },
+        {
+          "seed": "ffffffff",
+          "key": "6b930f72"
+        },
+        {
+          "seed": "80000001",
+          "key": "7292e2f2"
+        },
+        {
+          "seed": "01020304",
+          "key": "01a83744"
+        },
+        {
+          "seed": "00000000",
+          "key": "11a3bf68"
+        }
+      ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2133,6 +2519,10 @@
           "key": "00007702"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2173,6 +2563,10 @@
           "key": "00000c42"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2213,6 +2607,10 @@
           "key": "09f45f7e"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2253,6 +2651,10 @@
           "key": "58a96a58"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2293,6 +2695,10 @@
           "key": "1de25412"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2333,6 +2739,10 @@
           "key": "399a1143"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2373,6 +2783,10 @@
           "key": "854ac50a"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2413,6 +2827,10 @@
           "key": "00002111"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2453,6 +2871,10 @@
           "key": "0000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2493,6 +2915,10 @@
           "key": "c585ee53"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2533,6 +2959,10 @@
           "key": "0000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2573,6 +3003,10 @@
           "key": "00004e89"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2613,6 +3047,10 @@
           "key": "0001d6c6"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2653,6 +3091,10 @@
           "key": "0000772f"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2693,6 +3135,10 @@
           "key": "c585ee53"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2733,6 +3179,10 @@
           "key": "c7bd646a"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2773,6 +3223,10 @@
           "key": "1e8b24a1"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2813,6 +3267,10 @@
           "key": "01020304"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2853,6 +3311,10 @@
           "key": "0000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2893,6 +3355,10 @@
           "key": "b60d9cfb"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2933,6 +3399,10 @@
           "key": "00006d43"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -2973,6 +3443,10 @@
           "key": "00006a2e"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3013,6 +3487,10 @@
           "key": "00004e87"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3053,6 +3531,10 @@
           "key": "00000000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3093,6 +3575,10 @@
           "key": "00006d43"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3133,6 +3619,10 @@
           "key": "00009b26"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3173,6 +3663,10 @@
           "key": "00000000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3213,6 +3707,10 @@
           "key": "7feafcb2"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3253,6 +3751,10 @@
           "key": "0002997f"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3293,6 +3795,10 @@
           "key": "089331ba"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3333,6 +3839,10 @@
           "key": "713e2285"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3373,6 +3883,10 @@
           "key": "32197022"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3413,6 +3927,10 @@
           "key": "aa34bb06"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3453,6 +3971,10 @@
           "key": "828d3781"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3493,6 +4015,10 @@
           "key": "5a28fc08"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3533,6 +4059,10 @@
           "key": "e52beec1"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3573,6 +4103,10 @@
           "key": "e52beec1"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3613,6 +4147,10 @@
           "key": "0391ba08"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3653,6 +4191,10 @@
           "key": "0391ba08"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3693,6 +4235,10 @@
           "key": "69b6d6c6"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3733,6 +4279,10 @@
           "key": "ec23deea"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3773,6 +4323,10 @@
           "key": "09f45f7e"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3813,6 +4367,10 @@
           "key": "58a96a58"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3853,6 +4411,10 @@
           "key": "e7768171"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3893,6 +4455,10 @@
           "key": "50a294ba"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3933,6 +4499,10 @@
           "key": "85468546"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -3973,6 +4543,10 @@
           "key": "b9eb825d"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4013,6 +4587,10 @@
           "key": "0007dc2a"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4053,6 +4631,10 @@
           "key": "03a716ea"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4093,6 +4675,10 @@
           "key": "0000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4133,6 +4719,10 @@
           "key": "00002fc9"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4173,6 +4763,10 @@
           "key": "00012637"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4213,6 +4807,10 @@
           "key": "3aca77a0"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4253,6 +4851,10 @@
           "key": "0ef00560"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4293,6 +4895,10 @@
           "key": "0000770b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4333,6 +4939,10 @@
           "key": "0000623d"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4373,6 +4983,10 @@
           "key": "00002622"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4413,6 +5027,10 @@
           "key": "0000db19"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4453,6 +5071,10 @@
           "key": "2a838abf"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4493,6 +5115,10 @@
           "key": "00004ec0"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4533,6 +5159,10 @@
           "key": "88396f7d"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4573,6 +5203,10 @@
           "key": "000336f1"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4613,6 +5247,10 @@
           "key": "ffff"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4653,6 +5291,10 @@
           "key": "00004e87"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4693,6 +5335,10 @@
           "key": "649b5612"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4733,6 +5379,10 @@
           "key": "05d0206c"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4773,6 +5423,10 @@
           "key": "03a716ea"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4813,6 +5467,10 @@
           "key": "7e93b8b2"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4853,6 +5511,10 @@
           "key": "7df874f0"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4893,6 +5555,10 @@
           "key": "04b1caf4"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4933,6 +5599,10 @@
           "key": "399a1143"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -4973,6 +5643,10 @@
           "key": "00000000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -5013,6 +5687,10 @@
           "key": "00000000"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -5053,6 +5731,10 @@
           "key": "9522fd0c"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -5093,6 +5775,10 @@
           "key": "bd6a9b25"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -5133,6 +5819,10 @@
           "key": "7a7df5b6"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -5173,6 +5863,10 @@
           "key": "d2a7f7c8"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
@@ -5213,19 +5907,24 @@
           "key": "12345678"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x22",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_22",
+      "functionVa": "0x1f106",
+      "fileOffset": "0x1f106",
+      "functionLength": 32,
+      "functionBytesSha256": "d0f299507df06d8f59fa90e6ae4c2ce1cd4d283bac3cab1dfc67e8f57ca65f3d",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5258,19 +5957,24 @@
           "key": "c9318b53"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x23",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_23",
+      "functionVa": "0x1f126",
+      "fileOffset": "0x1f126",
+      "functionLength": 32,
+      "functionBytesSha256": "2d2db4229c5d94d18d11e22982afd0f514bde77f8c158ea2c4a9623553252c2d",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5303,19 +6007,24 @@
           "key": "9481e59d"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x27",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_27",
+      "functionVa": "0x1f192",
+      "fileOffset": "0x1f192",
+      "functionLength": 24,
+      "functionBytesSha256": "c99704c17cc46a33b380367a9d3140e1556139377bfa968bd7e52b756dc6ee2e",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5372,19 +6081,24 @@
           "key": "65b7ddf3"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x2a",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_2A",
+      "functionVa": "0x1f2d4",
+      "fileOffset": "0x1f2d4",
+      "functionLength": 8,
+      "functionBytesSha256": "7b418477a5d1eac3be6bbc34eb68655e406c1a8741236b4bb86425c8afa56b07",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5417,19 +6131,24 @@
           "key": "010233db"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x2e",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_2E",
+      "functionVa": "0x1f408",
+      "fileOffset": "0x1f408",
+      "functionLength": 8,
+      "functionBytesSha256": "b478020cd9714a66bfaa5d738c0fd0b27cbe06b7b387837582f606226eca106e",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5462,19 +6181,24 @@
           "key": "0103197b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x2f",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_2F",
+      "functionVa": "0x1f410",
+      "fileOffset": "0x1f410",
+      "functionLength": 8,
+      "functionBytesSha256": "421f996bacc30befa8fb9e339d3c8bed9e77ae5c2f20a6133d44432789acb416",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5531,19 +6255,24 @@
           "key": "010257ad"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x3",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_3",
+      "functionVa": "0x1e7a6",
+      "fileOffset": "0x1e7a6",
+      "functionLength": 22,
+      "functionBytesSha256": "73726152b1efaa5a8c007d595ea290979482365819a26a9acdd1ffc653ffba8a",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5576,19 +6305,24 @@
           "key": "0e60532e"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x3a",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_3A",
+      "functionVa": "0x1f744",
+      "fileOffset": "0x1f744",
+      "functionLength": 32,
+      "functionBytesSha256": "09c34e49b4fbb39785c021310e709197b1a67368b85b1b597321faa0cf44cc4d",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5621,19 +6355,24 @@
           "key": "9ff17c33"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x3c",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_3C",
+      "functionVa": "0x1f7da",
+      "fileOffset": "0x1f7da",
+      "functionLength": 32,
+      "functionBytesSha256": "f65cbc8c6f6cce62987c98c4889e3b4bbf48954c0046e64d42e4c2fdbb592baa",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5666,19 +6405,24 @@
           "key": "1f2f69f7"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x3e",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_3E",
+      "functionVa": "0x1f812",
+      "fileOffset": "0x1f812",
+      "functionLength": 8,
+      "functionBytesSha256": "1b9a6194cdb3a43fa5b2d9c02e276652533c5e6f25e2faf611e7e03fd74eb7a6",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5735,19 +6479,24 @@
           "key": "0102518b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x3f",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_3F",
+      "functionVa": "0x1f81a",
+      "fileOffset": "0x1f81a",
+      "functionLength": 6,
+      "functionBytesSha256": "9a39254c7d653cae37486c66a0ac4724a1b0cb2185ab2589c5cc9d1a41a1fa7d",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5780,19 +6529,24 @@
           "key": "01020f46"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x40",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_40",
+      "functionVa": "0x1f820",
+      "fileOffset": "0x1f820",
+      "functionLength": 8,
+      "functionBytesSha256": "eeba05faeb72a74b5801c38a11dccb484d2e89728bc49debcdb14097263a511f",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5825,19 +6579,24 @@
           "key": "01027a06"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x43",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_43",
+      "functionVa": "0x1f900",
+      "fileOffset": "0x1f900",
+      "functionLength": 6,
+      "functionBytesSha256": "cfcb26bc7c9cba6c9253cfd85129875768e23b46fa6049e3f1dc3a7237a63a1c",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5870,19 +6629,24 @@
           "key": "0102092f"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x46",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_46",
+      "functionVa": "0x1f916",
+      "fileOffset": "0x1f916",
+      "functionLength": 8,
+      "functionBytesSha256": "feb1023cc30aee7807837386c2f92a2c72c38c6de72972549b82e2b55c082872",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5915,19 +6679,24 @@
           "key": "010251c4"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x4b",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_4B",
+      "functionVa": "0x1fa46",
+      "fileOffset": "0x1fa46",
+      "functionLength": 34,
+      "functionBytesSha256": "a9bb5b2218fbb076ce9d46ee557a6effabf16a2781817d1b42035e6d63c35e6e",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -5960,19 +6729,24 @@
           "key": "189246c4"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x4d",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_4D",
+      "functionVa": "0x1fad8",
+      "fileOffset": "0x1fad8",
+      "functionLength": 12,
+      "functionBytesSha256": "4eb24e83982a0df7dbc8f5e6728ee3cd380b1658e4234fb7464d874606d61872",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6005,19 +6779,24 @@
           "key": "01da8af6"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x4e",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_4E",
+      "functionVa": "0x1fae4",
+      "fileOffset": "0x1fae4",
+      "functionLength": 8,
+      "functionBytesSha256": "592fe2020e893b484721b2bd98be8a3cdfa6517e192db3c836fc8241e50016a6",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6050,19 +6829,24 @@
           "key": "01025d14"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x5",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_5",
+      "functionVa": "0x1e7c6",
+      "fileOffset": "0x1e7c6",
+      "functionLength": 24,
+      "functionBytesSha256": "a1b4fc7f819dc0c86f34696930e25d537b35dba6c4a5e3a9326501ae34b4d056",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6119,19 +6903,24 @@
           "key": "dba20f1b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x51",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_51",
+      "functionVa": "0x1fba0",
+      "fileOffset": "0x1fba0",
+      "functionLength": 8,
+      "functionBytesSha256": "74d558a7dca21d1474fbb9f85e6552c8990160c2ce8aaaddbad6e8b0c843da57",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6188,19 +6977,24 @@
           "key": "01027047"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x52",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_52",
+      "functionVa": "0x1fba8",
+      "fileOffset": "0x1fba8",
+      "functionLength": 8,
+      "functionBytesSha256": "24df369d7add680d71c11b668ebd21d6471504864888a95eb57e2695c88d60a8",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6233,19 +7027,24 @@
           "key": "01027a0f"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x61",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_61",
+      "functionVa": "0x1fd90",
+      "fileOffset": "0x1fd90",
+      "functionLength": 4,
+      "functionBytesSha256": "76d59d6d9421e19b173777c42cccb8e6fc4961b2c88888b625fea6bf5a05c9bb",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6278,19 +7077,24 @@
           "key": "0102030f"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x62",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_62",
+      "functionVa": "0x1fd94",
+      "fileOffset": "0x1fd94",
+      "functionLength": 8,
+      "functionBytesSha256": "f5269f15dd09f0d01df6069bb7dfaf25f08c83adc74d5f2a3820cd55861f2bfa",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6323,19 +7127,24 @@
           "key": "010232cd"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x64",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_64",
+      "functionVa": "0x1fda4",
+      "fileOffset": "0x1fda4",
+      "functionLength": 10,
+      "functionBytesSha256": "8862d5e050759f836f589f4efb13d0373405e794960ff6a9150c93fb00e2d03a",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6368,19 +7177,24 @@
           "key": "01032a60"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x66",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_66",
+      "functionVa": "0x1fef0",
+      "fileOffset": "0x1fef0",
+      "functionLength": 12,
+      "functionBytesSha256": "0aa5bc3ec46cd14dfd251038e33d2ffe23047b2920352666f3468c8f21f99c03",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6413,19 +7227,24 @@
           "key": "010539f5"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x6b",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_6B",
+      "functionVa": "0x1ffe2",
+      "fileOffset": "0x1ffe2",
+      "functionLength": 6,
+      "functionBytesSha256": "32dc873818f940a1afad0a3930a06fdc34cefeca52325971182be8ee727d2672",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6458,19 +7277,24 @@
           "key": "0102075b"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x6c",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_6C",
+      "functionVa": "0x1ffe8",
+      "fileOffset": "0x1ffe8",
+      "functionLength": 10,
+      "functionBytesSha256": "d8f1259766072c68c5db16e513e3fb7be05babed0b0e3af44af435e4004b84d3",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6527,19 +7351,24 @@
           "key": "01031474"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x6d",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_6D",
+      "functionVa": "0x1fff2",
+      "fileOffset": "0x1fff2",
+      "functionLength": 32,
+      "functionBytesSha256": "5140cff02089c7db5c25f4de1f473e327c804d4be8426f968f7a59fd81e7f7c4",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6572,19 +7401,24 @@
           "key": "47db2b15"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x74",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_74",
+      "functionVa": "0x2033c",
+      "fileOffset": "0x2033c",
+      "functionLength": 28,
+      "functionBytesSha256": "616a5f2f63023fa8d454dff9e14cfc6ab4b56d75af8782f020e9fc905c98bb05",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6617,19 +7451,24 @@
           "key": "de9c36fd"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     },
     {
       "id": "mode:0x90",
       "algoKind": "mode-dispatch",
-      "symbol": "PORSCHESecurityModel",
-      "functionVa": "0x2054c",
-      "fileOffset": "0x2054c",
-      "functionLength": 2532,
-      "functionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
+      "symbol": "Porsche_Mode_90",
+      "functionVa": "0x204e8",
+      "fileOffset": "0x204e8",
+      "functionLength": 8,
+      "functionBytesSha256": "a1935a1a03a0dd0d75f87f7322631ce81ea9c97fe5917c218c8a13ee10a72ac0",
+      "dispatchSymbol": "PORSCHESecurityModel",
+      "dispatchFunctionBytesSha256": "109903b622e4959e17c550f46d0894ea53678764836b3a29d1b22c9bd2675553",
       "artifactSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2",
       "seedWidths": [
-        2,
         4
       ],
       "outLen": 4,
@@ -6662,6 +7501,10 @@
           "key": "01022926"
         }
       ],
+      "oracle": {
+        "kind": "unicorn-so-replay",
+        "soSha256": "fcba8457442a932ce520cdfea717462e9ff60d732e54421705a240897ea755b2"
+      },
       "verified": true
     }
   ],
@@ -6675,217 +7518,17 @@
       "reason": "包内没有可复算的 seed/key 输入/输出向量，makeProvider 保持未绑定"
     },
     {
-      "id": "asap:ASAP1A_CCP_AerodContrUnitUDS_Marquardt_3",
-      "reason": "SO 中无该变体的函数 VA/字节签名"
-    },
-    {
-      "id": "asap:ASAP1A_CCP_BV_TirePressMonit1UDS_RDKHUF_21",
-      "reason": "SO 中无该变体的函数 VA/字节签名"
-    },
-    {
-      "id": "asap:ASAP1A_CCP_DashBoardUDS_LGE_21",
-      "reason": "SO 中无该变体的函数 VA/字节签名"
-    },
-    {
-      "id": "asap:ASAP1A_CCP_MUTI001_Delphi_21",
-      "reason": "SO 中无该变体的函数 VA/字节签名"
-    },
-    {
       "id": "asap:missing-oracle",
-      "reason": "134 个变体有落盘向量；其余变体无向量，保持 fail-closed"
+      "reason": "163 个 provider 有 SO oracle 重放向量；其余保持 fail-closed"
     },
     {
       "id": "mode:0x1d",
-      "reason": "key=seed+运行时态（TOKEN+0x408838），无法离线复算，继续拒写"
+      "reason": "state 已在 DRIVELINKS rec+4 导出，但 per-ECU state→provider 绑定尚未接线，继续拒写"
     },
     {
       "id": "mode:no-key",
       "reason": "1 条 outlen=0（原厂无 case/不需 key）不是可复算算法，保持 fail-closed"
-    },
-    {
-      "id": "nonasap:918Aero",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:918BKV",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:918TBF",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:Actuator_for_Exterior_Noise_UDS",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:Allrad_Gen1",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:BatteCM",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:BatteCM_OBC72",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:BedienSG_vo_MSB_21",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:BedienSG_vo_MSB_3",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:BMS2",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:CentralElectricsUDS_BCM1",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:CentrModulComfoSysteUDS_BCM2",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E2_RDK3_3",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_Airbag",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_Climatronic",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_EBKV",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_EFP",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_hi_MSB",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_hi_MSB2",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_ICM_Mode1",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_ICM_Mode1_1",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_ICM_Mode2",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_ICM_Mode2_1",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_MASG1",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_MASG2",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_OBC1",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_OBC2",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_PACCh",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_PDCC",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_PSM",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_PTM",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_RDK",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:E3_vo_MSB",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:Frontkamera_Others",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:G2_BVS",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:G2_EPS",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:G2_GQS_ZF_21",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:G2_RearAxleSteer",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:G2_SoundMLB",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:G2_vo_MSB_3",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:G2_VTS",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:J1_BMS_800V_DRX_21",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:OverTheAir_21",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:PDK2_21",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:PDK2_21_TOP",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
-    },
-    {
-      "id": "nonasap:RealTopview",
-      "reason": "SA2 有 oracle 但包内 JS computeNonAsapKey 尚不能复算，拒写"
     }
   ],
-  "bindingDigest": "19baedd6269ab185818b566b9b7621e6c884c4f9d325fb02587610d3659a124a"
+  "bindingDigest": "7b80ee3ce03164b891a6a9b08bae46ecec6166050fcb692405b194bbd0171db0"
 }

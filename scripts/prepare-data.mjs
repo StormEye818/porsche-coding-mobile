@@ -1,8 +1,8 @@
 /**
  * prepare-data.mjs — 从压缩源还原超大运行期数据 data/measure.json。
  *
- * 背景：data/measure.json 解压后 111,205,589 字节，超过 GitHub 单文件 100 MiB 硬限。
- * 仓库只跟踪确定性 gzip 包 data/measure.json.gz（5.1 MiB），
+ * 背景：data/measure.json 解压后 100,909,545 字节，超过 GitHub 单文件 100 MiB 硬限。
+ * 仓库只跟踪确定性 gzip 包 data/measure.json.gz（约 4.6 MiB），
  * postinstall / sync 时按原字节还原 data/measure.json（.gitignore 排除）。
  *
  * 运行：
@@ -20,8 +20,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GZ_PATH = path.join(ROOT, 'data', 'measure.json.gz');
 const OUT_PATH = path.join(ROOT, 'data', 'measure.json');
-const EXPECT_SIZE = 111205589;
-const EXPECT_SHA256 = '4a6ca16946a586c179e41f6dc972c98f4036a7c5c36c6901f2349b020da7187a';
+const EXPECT_SIZE = 100909545;
+const EXPECT_SHA256 = '082b243d7943e794bab9a950531071922f589ba60a50195bf9b8ad88c97faf54';
 
 function sha256File(file) {
   const h = crypto.createHash('sha256');

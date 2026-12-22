@@ -628,6 +628,8 @@ export class MockAdapter extends Emitter {
         return this.#frame([0x54]);
       case 0x11:   // ECUReset
         return this.#frame([0x51, bytes[1]]);
+      case 0x81:   // KWP StartCommunication (老代 81 快初始化)
+        return this.#frame([0xC1]);
       case 0x30:
       case 0x32:
       case 0x33:

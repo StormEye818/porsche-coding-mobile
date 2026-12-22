@@ -380,7 +380,7 @@ function buildManifest({ gagPath = GAG_PATH, soPath = SO_PATH, sysdataPath = SYS
       return entry;
     });
   }
-  return {
+  const manifest = {
     schemaVersion: 1,
     generatedBy: 'tools/verify-write-proof-binding.mjs --emit',
     purpose: 'Issue #9 / P0-04：写流 runtime proof 的期望帧逐字节绑定到 431 原始包',
@@ -409,6 +409,8 @@ function buildManifest({ gagPath = GAG_PATH, soPath = SO_PATH, sysdataPath = SYS
     },
     scenarios,
   };
+  manifest.expectedFramesSha256 = sha256(Buffer.from(JSON.stringify(expectedFramesOf(manifest)), 'utf8'));
+  return manifest;
 }
 
 /** 从 manifest 取期望帧数组（供运行时 proof / 门禁共用，不依赖 GAG 文件）。 */
@@ -429,6 +431,10 @@ function verifyManifestByteSources(manifest, { gagPath = GAG_PATH, soPath = SO_P
   const so = fs.readFileSync(soPath);
   const sysdata = fs.readFileSync(sysdataPath);
   const seedkeyRaw = fs.readFileSync(SEEDKEY_MANIFEST_PATH);
+  const expectedFramesSha = sha256(Buffer.from(JSON.stringify(expectedFramesOf(manifest)), 'utf8'));
+  if (manifest.expectedFramesSha256 !== expectedFramesSha) {
+    failures.push('manifest expectedFramesSha256 与 scenarios 期望帧不符');
+  }
   if (sha256(gag) !== manifest.artifacts.GAG_COMMAND.sha256) failures.push('GAG_COMMAND.GAG.bin SHA-256 不符（原始包被改）');
   if (sha256(so) !== manifest.artifacts.READWRITE_SO.sha256) failures.push('libPORSCHE_READWRITE.so SHA-256 不符（原始包被改）');
   if (sha256(sysdata) !== manifest.artifacts.PORSCHE_SYS_DATA.sha256) failures.push('sysdata-comm.json SHA-256 不符');
@@ -526,12 +532,16 @@ function verifyEmbedded(manifest, proofPath = PROOF_PATH) {
   const b = src.indexOf(EMBED_END);
   if (a < 0 || b <= a) return { ok: false, failures: ['write-runtime-proof.js 内嵌期望帧块缺失'] };
   const block = src.slice(a + EMBED_BEGIN.length, b).trim();
-  const m = block.match(/^export const EXPECTED_FRAMES = ([\s\S]+);$/);
-  if (!m) return { ok: false, failures: ['内嵌期望帧声明格式非法'] };
+  const m = block.match(/^export const EXPECTED_FRAMES = ([\s\S]+?);\s*export const EXPECTED_FRAMES_SHA256 = '([0-9a-f]{64})';$/);
+  if (!m) return { ok: false, failures: ['内嵌期望帧/摘要声明格式非法'] };
   let embedded = null;
   try { embedded = JSON.parse(m[1]); } catch (e) { return { ok: false, failures: [`内嵌期望帧 JSON 非法：${e.message}`] }; }
   const want = expectedFramesOf(manifest);
   const failures = [];
+  const wantDigest = sha256(Buffer.from(JSON.stringify(want), 'utf8'));
+  if (m[2] !== wantDigest || m[2] !== manifest.expectedFramesSha256) {
+    failures.push('内嵌期望帧 SHA-256 与 manifest 不符');
+  }
   for (const name of Object.keys(want)) {
     if (JSON.stringify(embedded[name]) !== JSON.stringify(want[name])) {
       failures.push(`${name} 内嵌期望帧与 manifest 不符`);
@@ -547,8 +557,10 @@ function emit(manifest) {
   const b = src.indexOf(EMBED_END);
   if (a < 0 || b <= a) throw new Error('内嵌期望帧标记不存在，无法重生');
   const frames = expectedFramesOf(manifest);
+  const framesSha256 = sha256(Buffer.from(JSON.stringify(frames), 'utf8'));
   const next = src.slice(0, a + EMBED_BEGIN.length)
     + '\nexport const EXPECTED_FRAMES = ' + JSON.stringify(frames, null, 2) + ';\n'
+    + `export const EXPECTED_FRAMES_SHA256 = '${framesSha256}';\n`
     + src.slice(b);
   fs.writeFileSync(PROOF_PATH, next, 'utf8');
   console.log(`已重生 tools/write-expected-manifest.json 与 src/write-runtime-proof.js 内嵌期望帧（${Object.values(frames).flat().length} 帧）`);
@@ -608,6 +620,12 @@ async function main() {
   const proof = await verifyWriteBehaviorRuntime();
   check('runtime proof verified（13 项 + 逐帧绑定全 A）',
     proof.verified === true, proof.error || `${proof.checks?.length} 项`);
+  const wantDigest = sha256(Buffer.from(JSON.stringify(expectedFramesOf(manifest)), 'utf8'));
+  check('runtime proof 绑定期望帧 SHA-256（manifest = embedded = proof）',
+    proof.frameBinding?.digestOk === true
+    && proof.frameBinding.expectedFramesSha256 === wantDigest
+    && proof.frameBinding.computedExpectedSha256 === wantDigest,
+    wantDigest.slice(0, 16) + '…');
   const captured = Object.fromEntries(Object.entries(proof.frames || {}).map(([k, v]) => [k, v]));
   const cmp = framesBindingsReport(captured, expectedFramesOf(manifest));
   for (const f of cmp.failures) console.error(`  ✗ ${f}`);
