@@ -55,9 +55,10 @@ function ok(name, condition, detail = '') {
       && !/enterHints0/.test(appSource), JSON.stringify({ frame: probeFrame, probeCall }));
   const directPlan = { bindDirect: true, pairs: [{ tx: '0x0712', rx: '0x077C' }] };
   const directCandidate = { tx: 0x0712, rx: 0x077C, state: 'candidate' };
-  ok('#13 bindDirect=true 的唯一候选仍可直进',
+  ok('#13 bindDirect=true 只表唯一候选；真车入口仍必须取得请求键绑定证明',
     tableUniqueAddress(directCandidate, directPlan) === directCandidate
-      && addressNeedsProbe({ address: directCandidate, shortlistCount: 1, plan: directPlan }) === false);
+      && addressNeedsProbe({ address: directCandidate, shortlistCount: 1, plan: directPlan }) === false
+      && /const needProbe = !simActive && addr\?\.bindingConfirmed !== true/.test(appSource));
   ok('#13 已实测地址优先于静态计划',
     addressNeedsProbe({ address: { tx: 0x0712, rx: 0x077C, state: 'measured' }, plan }) === false);
   ok('#13 app 不再猜 EPS 地址 0x730/0x738',

@@ -7,13 +7,13 @@
  *   - 静态 CAN 表在 PORSCHE_SYS_DATA.BIN：cat=0x10 comm 表 <<5 编码（@0x5F49=0x7E0/0x7E8）
  *     + 全局路由表 u32 直存；请求键→CAN 的静态映射已证（旧「三次负扫描 0 命中」结论已撤销，
  *     当时候扫的是 DRIVELINKS.BIN 且按 raw CAN 搜，见深度取证总计划 §10）。
- *   - native showAddress（R 级上报）仅用于选**哪条候选真的应答**，不是 CAN 地址来源；
- *     JS 只登记原生观察到的结果，不自行生成/换算地址。
- *   - 拿不到原生上报 → fail-closed：带 reason + nextCarrier + R 级标注；不把 D 级
- *     「0x700–0x7FF / 200ms 全段枚举」当参考诊断仪做法，也不把未观察候选当已绑定。
- *   - 绑定只认 `uxth == 1`（DriveLinksMode_1001 @LINK:0x18f00 `cmp #1`），
- *     每候选只 1 帧 `22 14 09`（`0xFF001409`），n==0 跳过探针循环；
- *     NRC / 无名应答都不算绑定成功。
+ *   - 绑定证明分两层：native `send(0x100359,A,2)` 的 `uxth==1` 回执，或
+ *     OUR_DESIGN `adapter-request-key-roundtrip`（包内请求键行 + ATSH/ATCRA 成功
+ *     + 实际 22 14 09 回帧 ID==rx）；两种来源不得互相冒充。
+ *   - native 上报仍只登记原生观察结果；拿不到任何完整绑定证明 → fail-closed，
+ *     不把未观察候选或静态 CAN 当已绑定。
+ *   - 原厂 n==0 跳过探针循环后仍执行绑定；ELM/串口补做一次只读 roundtrip，
+ *     并在结果里明确标 `adapter-request-key-roundtrip`。
  *
  * 本模块只描述「上报进来怎么存、查不到怎么失败」；候选行的静态选取在 sweep.js。
  */
@@ -30,6 +30,8 @@ export const PROBE_REQUEST_ID = 0xff001409;
 export const BIND_REQUEST_ID = 0x100359;
 export const BIND_COMPLETE_FRAME = '221102';
 export const BIND_UXTH_OK = 1;
+export const BINDING_SOURCE_NATIVE = 'native-0x100359';
+export const BINDING_SOURCE_ADAPTER = 'adapter-request-key-roundtrip';
 
 /** 请求键空间标志（E-06）。 */
 export const REQUEST_KEY_FLAG_PRIMARY = 0x00300000;
@@ -45,6 +47,7 @@ export const FAIL_CLOSED_REASON = Object.freeze({
   NATIVE_REPORT_MISSING: 'LIVE_MAP_NATIVE_REPORT_MISSING',
   NATIVE_REPORT_INVALID: 'LIVE_MAP_NATIVE_REPORT_INVALID',
   FRAME_ID_MISMATCH: 'LIVE_MAP_FRAME_ID_MISMATCH',
+  ADAPTER_PROOF_INVALID: 'LIVE_MAP_ADAPTER_PROOF_INVALID',
 });
 export const NEXT_CARRIER =
   '原生诊断上报接口未就绪（候选真应答选择：请求键→本次应答 CAN）；'
@@ -171,6 +174,8 @@ export function reportNative(report) {
     rx,
     frameId,
     requestKey: key,
+    source: BINDING_SOURCE_NATIVE,
+    bindingConfirmed: true,
     can: Object.freeze({ tx, rx, provable: PROVABLE_RUNTIME }),
   });
   bindings.set(key, rec);
@@ -305,10 +310,89 @@ export async function observeProbeCandidate(requestKey, sendFn) {
     state: 'observed',
     provable: PROVABLE_RUNTIME,
     grade: GRADE_R,
+    addressingOk: res.addressingOk === true,
     bindingConfirmed: false,
     requestKey: key,
     binding: Object.freeze({ tx, rx, frameId, requestKey: key, provable: PROVABLE_RUNTIME, bindingConfirmed: false }),
     probe: Object.freeze({ frame: PROBE_FRAME, observed: true }),
+  };
+}
+
+/**
+ * OUR_DESIGN adapter binding proof.
+ *
+ * ELM/serial cannot call the native analyzer's `send(0x100359,A,2)`. This
+ * proof is accepted only as a separately named adapter roundtrip: the
+ * request-key row must come from runtime bind-plan truth/commCat10, ATSH and
+ * ATCRA must both acknowledge, the single 22 14 09 probe must be observed, and
+ * its real frame ID must equal the row's rx. It never writes the native table.
+ */
+export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {
+  const key = canonicalRequestKey(rawRequestKey);
+  if (!key) return failClosed(FAIL_CLOSED_REASON.REQUEST_KEY_REQUIRED,
+    { requestKey: String(rawRequestKey ?? '') });
+
+  const rowKey = canonicalRequestKey(evidence.rowRequestKey);
+  const planSource = String(evidence.planSource || '');
+  if (!rowKey || rowKey !== key || !['truth', 'commCat10'].includes(planSource)
+      || !String(evidence.e0Coord || '').trim()) {
+    return failClosed(FAIL_CLOSED_REASON.REQUEST_KEY_REQUIRED,
+      { requestKey: key, rowRequestKey: rowKey, planSource });
+  }
+
+  const plannedTx = Number(evidence.planned?.tx);
+  const plannedRx = Number(evidence.planned?.rx);
+  const observedTx = Number(evidence.observed?.tx);
+  const observedRx = Number(evidence.observed?.rx);
+  const frameId = Number(evidence.observed?.frameId);
+  const idsOk = (n) => Number.isInteger(n) && n > 0 && n <= 0x7ff;
+  const frameOk = idsOk(plannedTx) && idsOk(plannedRx)
+    && plannedTx === observedTx && plannedRx === observedRx
+    && idsOk(frameId) && frameId === observedRx;
+  const probeOk = evidence.probeObserved === true
+    && String(evidence.probeFrame || '').toUpperCase() === PROBE_FRAME;
+  if (evidence.addressingOk !== true || !probeOk) {
+    return failClosed(FAIL_CLOSED_REASON.BIND_CONFIRMATION_MISSING,
+      { requestKey: key, addressingOk: evidence.addressingOk === true, probeOk });
+  }
+  if (!frameOk) {
+    return failClosed(FAIL_CLOSED_REASON.ADAPTER_PROOF_INVALID,
+      { requestKey: key, plannedTx, plannedRx, observedTx, observedRx, frameId });
+  }
+
+  const proof = Object.freeze({
+    design: 'OUR_DESIGN',
+    requestKey: key,
+    rowRequestKey: rowKey,
+    planSource,
+    e0Coord: String(evidence.e0Coord),
+    plannedCan: Object.freeze({ tx: plannedTx, rx: plannedRx }),
+    observedCan: Object.freeze({ tx: observedTx, rx: observedRx }),
+    frameId,
+    addressingOk: true,
+    probeFrame: PROBE_FRAME,
+    probeObserved: true,
+  });
+  const binding = Object.freeze({
+    tx: observedTx,
+    rx: observedRx,
+    frameId,
+    requestKey: key,
+    source: BINDING_SOURCE_ADAPTER,
+    bindingConfirmed: true,
+    provable: PROVABLE_RUNTIME,
+    can: Object.freeze({ tx: observedTx, rx: observedRx, provable: PROVABLE_RUNTIME }),
+    proof,
+  });
+  return {
+    ok: true,
+    state: 'bound',
+    provable: PROVABLE_RUNTIME,
+    grade: GRADE_R,
+    bindingConfirmed: true,
+    requestKey: key,
+    binding,
+    evidenceIds: LIVE_MAP_EVIDENCE_IDS,
   };
 }
 

@@ -1705,9 +1705,10 @@ console.log('\n[20] 真车链路：CAF1 多帧 / 寻址 / 协议分派');
      && !/st === 'candidate'[\s\S]{0,600}return confirm/.test(app));
   ok('身份验证通过后提升 verified',
      /state\.currentAddr = \{ \.\.\.addr, state: 'verified'/.test(app));
-  ok('探测命中静默采纳（识别串匹配，RE-FLOWSPEC §1.6）',
-     /识别串匹配命中（静默采纳/.test(app) && !/confirm\(`在 0x/.test(app)
-     && !/存活候选/.test(app) && !/confidence: 'alive'/.test(app));
+  ok('F-01：探测命中必须取得 adapter 绑定证明，不再把 observed/识别串静默采纳',
+     /confidence: 'adapter-bound', bindingConfirmed: true/.test(app)
+     && /probed\.bindingConfirmed[\s\S]{0,160}adapter roundtrip/.test(app)
+     && !/识别串匹配命中（静默采纳/.test(app));
   ok('探测候选序=表行序+可取消（终审①，无深度盲扫）',
      /probeAbort/.test(app) && !/深度扫描/.test(app) && /candsAux/.test(app));
   ok('探测挡掉 rx 溢出（probeList 同源）', /rx > 0x7FF/.test(app + readFileSync('./src/probe.js', 'utf8')));

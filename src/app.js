@@ -196,6 +196,7 @@ async function nativeProbeForRow(row) {
   }
   return {
     observed: true,
+    addressingOk: true,
     report: { source: 'serial-probe', frameId, can: { tx: row.tx, rx: row.rx } },
     body,
   };
@@ -224,14 +225,30 @@ async function sweepAndMap(vin, menuModules) {
     if (typeof updateLoading === 'function') {
       updateLoading('正在按原厂静态行探测', `${live.length} 个候选应答 · 请求键 ${row.requestKey}`);
     }
-    // ELM 只能观测探针，不能伪造原生 0x100359 的绑定确认。
+    // ELM 不能伪造原生 0x100359；探针观测后再做请求键行 roundtrip 证明。
     const result = await observeProbeCandidate(rkInput(row.requestKey),
       () => nativeProbeForRow(row));
     if (!result.ok) {
       log(`  · 请求键 ${row.requestKey} 探针观测失败：${result.code}`, 'warn');
       continue;
     }
-    const rec = result.binding;
+    const confirmed = confirmAdapterRequestKey(rkInput(row.requestKey), {
+      rowRequestKey: row.requestKey,
+      planSource: row.source,
+      e0Coord: row.e0Coord,
+      addressingOk: result.addressingOk === true,
+      probeObserved: true,
+      probeFrame: PROBE_FRAME,
+      planned: { tx: row.tx, rx: row.rx },
+      observed: {
+        tx: result.binding.tx, rx: result.binding.rx, frameId: result.binding.frameId,
+      },
+    });
+    if (!confirmed.ok) {
+      log(`  · 请求键 ${row.requestKey} adapter 绑定证明失败：${confirmed.code}`, 'warn');
+      continue;
+    }
+    const rec = confirmed.binding;
     live.push({
       tx: rec.tx, rx: rec.rx, frameId: rec.frameId,
       requestKey: rec.requestKey,
@@ -240,7 +257,9 @@ async function sweepAndMap(vin, menuModules) {
       sysId: row.sysId,
       provable: PROVABLE_RUNTIME,
       grade: GRADE_R,
-      bindingConfirmed: false,
+      bindingConfirmed: true,
+      bindingSource: rec.source,
+      bindingProof: rec.proof,
     });
   }
   if (typeof hideLoading === 'function') hideLoading();
@@ -252,11 +271,12 @@ async function sweepAndMap(vin, menuModules) {
     return liveMap;
   }
   liveMap = { vin: vin || '', model: currentModel || '', ts: Date.now(),
-    state: 'observed', ok: true, bindingConfirmed: false,
+    state: 'bound', ok: true, bindingConfirmed: true,
+    bindingSource: BINDING_SOURCE_ADAPTER,
     provable: PROVABLE_RUNTIME, grade: GRADE_R,
     evidenceIds: LIVE_MAP_EVIDENCE_IDS, live, map };
   log(`  · 静态行探针观测完成：${rows.length} 行 → ${live.length} 个候选应答`
-    + '（未执行原生 0x100359 绑定确认，不写 native live-map 缓存）'
+    + '（adapter-request-key-roundtrip；未伪造 native 0x100359 回执）'
     + ` · 识别出 ${Object.keys(map).length} 个模块 · ${((Date.now() - t0) / 1000).toFixed(1)}s`, 'ok');
   return liveMap;
 }
@@ -375,8 +395,9 @@ import { identMatch, identityAdjudicate, twinKeysFor,
   identityPhaseFrames, identityKeysFromModuleIdent } from './probe.js';
 import { sweepPlan, classifyProbe, moduleFromIdent, identityFromNameAndPart,
   buildModuleMap, cacheFresh } from './sweep.js';
-import { failClosed, observeProbeCandidate, nativeReporter, clear as clearLiveMap,
-  LIVE_MAP_EVIDENCE_IDS, PROBE_FRAME, GRADE_R, PROVABLE_RUNTIME } from './live-map.js';
+import { failClosed, observeProbeCandidate, confirmAdapterRequestKey, nativeReporter,
+  clear as clearLiveMap, LIVE_MAP_EVIDENCE_IDS, PROBE_FRAME, GRADE_R, PROVABLE_RUNTIME,
+  BINDING_SOURCE_ADAPTER, BINDING_SOURCE_NATIVE } from './live-map.js';
 
 /**
  * ECU 物理地址表（CAN 请求/应答 ID）。
@@ -715,22 +736,20 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         }
         return null;
       }
-      // ★ 探针阶段只有「应答即绑」，不发身份帧；finish() 内不发任何帧。
+      // ★ 探针阶段不发身份帧；只有 row+ATSH/ATCRA+实际回帧 ID 全部闭合后，
+      //   confirmAdapterRequestKey() 才建立 adapter roundtrip 证明。
       //   身份裁决在 enterSystem 之后按 cat=0x60 四帧 3E00→22F19E→22F1A2→1003 做。
       const finish = async (hit) => hit;
       const rk = p.requestKey || null;
-      if (bindDirect) {
-        // n==0 只跳过 0xFF001409 探针循环；原厂参考仪仍执行 send(0x100359,A,2)。
-        // ELM 没有该原生接口，只能记为 observed-static，不能标为 bound。
-        note('ATSH/ATCRA OK → n=0 跳过探针；ELM 无原生 0x100359 接口，记 observed（未绑定确认）');
-        return await finish({ tx: p.tx, rx: p.rx, cmd: '', ident: '',
-          confidence: 'observed-static', bindingConfirmed: false,
-          requestKey: rk, provable: PROVABLE_RUNTIME });
-      }
       if (!rk) {
         // 无请求键：绑定入参缺失 → fail-closed，绝不拿 CAN 当请求键凑一个。
         note('请求键缺失 → fail-closed（绑定入参必须是请求键）');
         return null;
+      }
+      if (bindDirect) {
+        // 原厂 n==0 跳过探针后仍执行 send(0x100359,A,2)；ELM 无该原生接口，
+        // 因此补做一次只读 221409 roundtrip，但不冒充 native uxth 回执。
+        note('原厂 n=0 跳过候选探针；ELM 补做只读请求键 roundtrip 确认');
       }
       void probeCmd;
       const cmds = probeChainFor();
@@ -774,9 +793,27 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
           }, body };
         });
         if (!result.ok) { note(`${cmd} → ${result.code}（探针未观测到，跳过）`); continue; }
-        return await finish({ tx: p.tx, rx: p.rx, cmd, ident: '', confidence: 'observed',
-          bindingConfirmed: false, requestKey: result.binding.requestKey,
-          provable: PROVABLE_RUNTIME });
+        const confirmed = confirmAdapterRequestKey(rkInput(rk), {
+          rowRequestKey: p.requestKey,
+          planSource: p.source,
+          e0Coord: p.e0Coord,
+          addressingOk: true,
+          probeObserved: true,
+          probeFrame: cmd,
+          planned: { tx: p.tx, rx: p.rx },
+          observed: {
+            tx: result.binding.tx, rx: result.binding.rx, frameId: result.binding.frameId,
+          },
+        });
+        if (!confirmed.ok) {
+          note(`${cmd} → adapter roundtrip 证明失败：${confirmed.code}`);
+          continue;
+        }
+        return await finish({ tx: p.tx, rx: p.rx, cmd, ident: '',
+          confidence: 'adapter-bound', bindingConfirmed: true,
+          bindingSource: confirmed.binding.source,
+          bindingProof: confirmed.binding.proof,
+          requestKey: confirmed.requestKey, provable: PROVABLE_RUNTIME });
       }
     } catch (e) { note(`异常 ${e.message || e}`); }
     return null;
@@ -875,11 +912,14 @@ function writeDeniedReason() {
   if (!coder || !coder.diagProfile?.verified) {
     return coder?.diagProfile?.reason || '当前 ECU 写流未验证，保持只读';
   }
-  // 原厂参考仪的请求键→CAN 绑定由原生 send(0x100359,A,2) 的 uxth==1 确认。
-  // ELM/串口探针只能证明候选有应答，不能替代该回执；模拟模式显式例外。
-  if (state.currentAddr && state.currentAddr.provable !== 'sim'
-      && state.currentAddr.bindingConfirmed !== true) {
-    return '当前地址仅有静态/探针观测，未取得原生 0x100359 绑定回执；拒绝真实写入';
+  // 请求键→CAN 只接受 native 0x100359 回执或独立的 adapter roundtrip 证明；
+  // 仅有探针应答不能授权写入，模拟模式显式例外。
+  if (state.currentAddr && state.currentAddr.provable !== 'sim') {
+    const source = state.currentAddr.bindingSource || state.currentAddr.binding?.source;
+    const provenSource = source === BINDING_SOURCE_NATIVE || source === BINDING_SOURCE_ADAPTER;
+    if (state.currentAddr.bindingConfirmed !== true || !provenSource) {
+      return '当前地址未取得可验证的请求键绑定证明（native 0x100359 或 adapter roundtrip）；拒绝真实写入';
+    }
   }
   return null;
 }
@@ -3412,11 +3452,10 @@ async function enterSystem(sys) {
   // ★ 终审③⑤（2026-11-05）：新鲜解析（无缓存/无手工兜底）；探测命中=文本匹配**静默采纳**
   //   （参考诊断仪 进模块无确认弹窗，TEXT_CN UI 文本库实证）；解析失败=物理下限终态（通讯失败）。
   const shortlistCount = (entry0?.cands || []).length + (entry0?.candsAux || []).length;
-  const needProbe = addressNeedsProbe({
-    address: addr,
-    shortlistCount,
-    plan: addressPlan,
-  });
+  // 真车任何入口都必须带可验证绑定证明；表唯一/measured 也不能绕开请求键确认。
+  const needProbe = !simActive && addr?.bindingConfirmed !== true
+    ? true
+    : addressNeedsProbe({ address: addr, shortlistCount, plan: addressPlan });
   if (simActive) {
     // ★ 阶段 B 短路点：模拟模式在此整体退出真车链（probeAddressFor → bindByRequestKey →
     //   live-map fail-closed）。模拟车没有原生发现上报，套真车 R 级 gate 只会得到
@@ -3446,16 +3485,16 @@ async function enterSystem(sys) {
     {
       // ★ 阶段 B：本分支现在**只在真车模式**执行（模拟已在上方短路）。
       //   保留原探测/绑定/fail-closed 链不动，真车 gate 不放宽。
-      log(`  ${sys.label} 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…`, 'info');
+      log(`  ${sys.label} 候选解析：按包内请求键行执行单帧 22 14 09 绑定确认…`, 'info');
       const probed = await probeAddressFor(sys.label, addr?.probeCmd, {
         variantNames: varNames, modRecords: modRecs, modules: sys.modules, sys,
         otherLabels: (modelsCatalog?.models?.[currentModel]?.modules || []).map((m) => m.module),
       });
       if (probed) {
         addr = { ...probed, state: 'probed',
-          note: probed.confidence === 'bound'
-            ? (probed.ident ? `单帧绑定（回帧含识别串「${String(probed.ident).slice(0, 16)}」）` : '单帧绑定（n=0 直绑，回帧来自该地址）')
-            : '识别串匹配命中（静默采纳，NRC/无名应答不算候选）' };
+          note: probed.bindingConfirmed
+            ? '请求键→包内CAN行→实际回帧ID 的 adapter roundtrip 绑定确认'
+            : '识别串匹配命中（未取得绑定证明）' };
         log(`  ✅ ${sys.label} → 0x${probed.tx.toString(16).toUpperCase()}/0x${probed.rx.toString(16).toUpperCase()}`
           + (probed.ident ? `（识别串「${probed.ident}」）` : ''), 'ok');
       } else {

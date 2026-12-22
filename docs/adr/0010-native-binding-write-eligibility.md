@@ -6,7 +6,9 @@
 
 ## Status
 
-Accepted（2026-12-22；写入发布仍保持关闭，独立发布验收未完成）
+Accepted（2026-12-22）；**原生分支继续有效，适配器路径由
+[ADR 0018](./0018-request-key-binding-proof-for-adapter-transports.md) 补充**。
+写入发布仍保持关闭，独立发布验收未完成。
 
 ## 背景与包内证据
 
@@ -69,3 +71,5 @@ Accepted（2026-12-22；写入发布仍保持关闭，独立发布验收未完�
 
 - ADR 0006：分离读取完整性与写入资格；本 ADR 是其写入资格规则的安全收紧。
 - ADR 0008：协议族仍由本次连接的作用域化在线正响应裁决；本 ADR 不改变协议族裁决。
+- ADR 0018：新增 `adapter-request-key-roundtrip` 分层证明；它不冒充本 ADR 的 native
+  `0x100359` 回执，且真实写入仍受 `Coder.writeRelease=false` 控制。
