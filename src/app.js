@@ -14,6 +14,7 @@
  */
 import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
+import { createObdReadiness } from './obd-readiness.js';
 import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems, sessionKindForFrame } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
@@ -1295,6 +1296,7 @@ try {
 let currentParam = null;
 let simMode = false;
 let simMock = null;   // 模拟适配器（进模块时喂识别串用，2026-11-04）
+const obdReadiness = createObdReadiness();
 let modelsCatalog = null;
 let currentModel = null;
 const loadedVariants = new Map();   // 缓存已加载的变体
@@ -1307,6 +1309,38 @@ const state = {
   identityUnresolved: false,  // 身份/变体未识别 → fail-closed：不自动兜底装备变体、拒写
   identityVerdict: null,      // 本次进模块的身份裁决结果 {verdict,text,frames,...}；null=尚未裁决
 };
+
+function modelSelectionBlockReason() {
+  return obdReadiness.modelSelectionBlockReason();
+}
+
+/** 业务入口二次闸：先于 coder/地址/会话判断，因此不会误报“未连接适配器”或发诊断帧。 */
+function denyModelSelectionIfBlocked() {
+  const reason = modelSelectionBlockReason();
+  if (!reason) return false;
+  toast('warn', '车型选择尚未就绪', reason);
+  log(`  车型选择被连接前置条件拦截：${reason}`, 'warn');
+  return true;
+}
+
+function inManualSelectionFlow() {
+  return stack.some((s) => s?.level === 'top'
+    && (s.source === 'manual' || s.data?.kind === 'manual'));
+}
+
+/** 顶栏搜索按钮与当前导航项共用一个就绪判定。 */
+function refreshModelSelectionControls() {
+  const reason = modelSelectionBlockReason();
+  try {
+    const b = $('sbSearch');
+    if (b) {
+      b.disabled = !!reason;
+      b.setAttribute('aria-disabled', reason ? 'true' : 'false');
+      b.title = reason || '自动搜索';
+    }
+  } catch {}
+  if (tree) renderNav();
+}
 
 // ★ 2026-12-09 独立 QA：身份裁决为这些值时「本模块身份未确认」→ fail-closed 拒写（见 doWrite）。
 //   match / twin-match 放行；null（本次未走身份裁决）不拦，保持既有路径兼容。
@@ -1343,7 +1377,12 @@ logcatSink = createConsoleLogcatSink({
 $('btnDoctor').onclick = async () => {;
   beginLogTrace();
   invalidateConnectionReadSession();
+  // 真车初始化一开始立即失效旧状态；模拟→真车同样在第一个 await 前完成失效。
+  obdReadiness.beginSelfTest();
+  simMode = false;
+  refreshModelSelectionControls();
   $('btnDoctor').disabled = true;
+  $('btnSim').disabled = true;
   // ⚠️ 自检期间屏蔽其它操作（2026-10-22）：此前用户在自检中点「自动搜索」，
   //    coder 还没建（doctor.run() 才返回），误报「未连接适配器」——
   //    日志里「自动搜索」夹在 L3✅ 和 L4❌ 中间就是这个时序。
@@ -1362,7 +1401,6 @@ $('btnDoctor').onclick = async () => {;
       elm = null;
     }
     coder = null;
-    simMode = false;
     await new Promise((r) => setTimeout(r, 400));   // 给 EA 栈一点释放时间
     // ★ 2026-11-18 通道分流：首页「选择接头类型」直接决定传输通道
     //   （iOS×vLinker→MFi；iOS×ELM327/OBDKey→BLE；安卓×任意→蓝牙 SPP/BLE，永不碰 MfiSerial）。
@@ -1379,6 +1417,7 @@ $('btnDoctor').onclick = async () => {;
     // ⚠️ 从模拟模式切到真车时必须清 simMode（2026-10-18 审计）：
     //    否则 enterSystem 仍走「模拟地址 0x7E0」，所有模块都被当成 DME。
     simMode = false;
+    const initialized = obdReadiness.completeSelfTest(r);
     elm = doctor.elm;
     if (elm) {
       coder = new Coder(elm, { tx: 0x7E0, rx: 0x7E8, ecuName: 'DME' });
@@ -1390,21 +1429,25 @@ $('btnDoctor').onclick = async () => {;
       if (_vk) log(`seed/key 变体：${_vk.variant}/${_vk.algo}（seed ${_vk.seedBytes}B）`, 'info');
       else log('seed/key 将在进模块时按模块解析（mode 表→名字分发）', 'info');
     }
-    $('linkBadge').textContent = r.fail === 0 ? '已连接' : `${r.fail} 层失败`;
-    $('linkBadge').className = 'badge ' + (r.fail === 0 ? 'ok' : 'warn');
+    const selfTestFailureText = r.fail > 0 ? `${r.fail} 层失败` : '必需层未完成';
+    $('linkBadge').textContent = initialized.trueCarReady ? '已连接' : selfTestFailureText;
+    $('linkBadge').className = 'badge ' + (initialized.trueCarReady ? 'ok' : 'warn');
     $('btnDisc').disabled = false;
     $('btnScan').disabled = false;
-    if (r.fail === 0) {
+    if (initialized.trueCarReady) {
       toast('ok', '连接就绪', '可以选模块读写了');
     } else {
-      toast('warn', `连接完成，但 ${r.fail} 层失败`,
-        '看下方日志逐层排查；协议锁定失败就无法读写');
+      toast('warn', `连接初始化未完成：${selfTestFailureText}`,
+        '自动搜索和手动选择保持禁用；请按日志逐层排查后重新自检，或改用模拟模式');
     }
   } catch (e) {
+    obdReadiness.completeSelfTest(null);
     toast('err', '自检异常', e.message);
   }
   $('btnDoctor').disabled = false;
+  $('btnSim').disabled = false;
   if (coder) { $('btnDisc').disabled = false; $('btnScan').disabled = false; }
+  refreshModelSelectionControls();
 };
 
 // ★ 系统扫描（2026-11-05 终审：「地址扫描」→ 参考诊断仪「系统扫描」法，TEXT_CN UI 文本库实证：
@@ -1453,6 +1496,8 @@ $('btnSim').onclick = async () => {;
   if (coder && simMode) {
     // 已在模拟 → 退出
     doctor = elm = coder = null; simMode = false; simMock = null;
+    obdReadiness.invalidate();
+    refreshModelSelectionControls();
     clearLogTrace();
     $('linkBadge').textContent = '未连接';
     $('linkBadge').className = 'badge';
@@ -1464,6 +1509,8 @@ $('btnSim').onclick = async () => {;
   }
   // ⚠️ 真车 → 模拟 前必须释放真实 EA 会话（2026-10-18 审计）：
   //    此前直接覆盖 elm/coder，真实串口一直挂着，下一次连接会创建失败（僵尸会话）。
+  obdReadiness.invalidate();
+  refreshModelSelectionControls();
   if (doctor) { try { await doctor.close(); } catch {} doctor = null; }
   if (elm && typeof elm.close === 'function') { try { await elm.close(); } catch {} }
   elm = null; coder = null;
@@ -1488,6 +1535,8 @@ $('btnSim').onclick = async () => {;
   coder.onProgress = (m) => log(m, 'info');
   // 模拟模式固定用已确认变体（保证离线回归可跑）；真车按 ECU 家族选
   coder.seedKeyProvider = makeProvider({ variant: '9x7GW', algo: 'A' });
+  obdReadiness.enterSimulation();
+  refreshModelSelectionControls();
   $('linkBadge').textContent = '模拟中';
   $('linkBadge').className = 'badge warn';
   $('btnDisc').disabled = false; $('btnScan').disabled = true;
@@ -1503,10 +1552,13 @@ try { const _bb = $('btnBack'); if (_bb) _bb.onclick = () => goBack(); } catch {
 
 $('btnDisc').onclick = async () => {;
   invalidateConnectionReadSession();
+  obdReadiness.invalidate();
+  refreshModelSelectionControls();
   if (doctor) { try { await doctor.close(); } catch {} }
   if (elm && typeof elm.close === 'function') { try { await elm.close(); } catch {} }
   doctor = elm = coder = null;
   simMode = false;
+  simMock = null;
   clearLogTrace();
   $('linkBadge').textContent = '未连接';
   $('linkBadge').className = 'badge';
@@ -1565,6 +1617,9 @@ function decodeVinYear(vin, modelId = null) {
 
 // ---------- 自动搜索（读 VIN / 车名 判车型年款）----------
 async function autoSearch(opts = {}) {
+  // 单一口径：真车仅 L1-L4 全部通过后允许；模拟 Adapter 建好后允许。
+  // 此闸必须早于 coder/地址判断，禁止初始化中误报“未连接适配器”或发任何诊断帧。
+  if (denyModelSelectionIfBlocked()) return;
   logModuleId = 'none';
   log('—— 自动搜索：读 VIN / 车名 ——', 'info');
   if (!coder) {
@@ -1979,7 +2034,7 @@ _sbBind('sbHome', () => {
   renderNav();
 });
 _sbBind('sbDoctor', () => { try { $('btnDoctor')?.click(); } catch {} });
-_sbBind('sbSearch', () => { try { $('btnScan')?.click(); } catch {} });
+_sbBind('sbSearch', () => { autoSearch(); });
 _sbBind('sbLog', () => {
   try { document.querySelector('.log')?.scrollIntoView({ behavior: 'smooth' }); } catch {}
 });
@@ -2285,11 +2340,23 @@ function topLevelItems() {
   //    特殊功能实际是**模块级**页面（需要模块地址/会话），顶层没有可执行的落点 —— 死入口。
   //    先不显示，等有「系统 → 模块地址」映射后再接。
   const offlineKinds = new Set(['autosearch', 'manual']);
+  const blocked = modelSelectionBlockReason();
   return t.filter((x) => offlineKinds.has(x.kind)).map((x) => ({
     kind: 'top', raw: x,
     lbl: x.label || x.id,
     meta: describeTop(x),
+    disabled: !!blocked,
+    disabledReason: blocked || null,
   }));
+}
+
+/** 连接状态变化后，导航栈里的手动选择分支也必须重新失效，不能只靠入口当次渲染。 */
+function modelSelectionItemDisabledReason(it) {
+  const reason = modelSelectionBlockReason();
+  if (!reason) return null;
+  if (it?.kind === 'top' && ['autosearch', 'manual'].includes(it.raw?.kind)) return reason;
+  if (inManualSelectionFlow() && ['group', 'model'].includes(it?.kind)) return reason;
+  return null;
 }
 
 function describeTop(x) {
@@ -2774,10 +2841,17 @@ function renderNav() {
   }
   for (const it of items) {
     const d = document.createElement('div');
-    d.className = 'item';
+    const disabledReason = modelSelectionItemDisabledReason(it);
+    d.className = 'item' + (disabledReason ? ' disabled' : '');
     d.innerHTML = `<div class="lbl">${it.cnt != null ? `<span class="cnt">${it.cnt}</span>` : ''}${it.lbl}</div>
       ${it.meta ? `<div class="meta">${it.meta}</div>` : ''}`;
-    d.onclick = () => onSelect(it);
+    if (disabledReason) {
+      d.setAttribute('aria-disabled', 'true');
+      d.title = disabledReason;
+    } else {
+      d.setAttribute('aria-disabled', 'false');
+      d.onclick = () => onSelect(it);
+    }
     list.appendChild(d);
   }
   // ★ 2026-11-06 修复（用户实测 bug① 复发）：检索词恢复必须在**尾段条目渲染完之后**——
@@ -4069,6 +4143,10 @@ async function onSelect(it) {
   // ★ 只吞「程序化导航后 800ms 内到达且无 pointer 事件」的合成点击（ghost-click）；
   //   真点击带 pointerdown（≤300ms 前）一律放行——旧 500ms 全吞会吃掉用户/自动化的快速连点。
   if (Date.now() - _navLockTs < 800 && Date.now() - _lastPointerTs > 300) return;
+  // manual 入口和导航栈中残留的手动选择分支都做业务层二次校验。
+  const enteringManual = it.kind === 'top' && it.raw?.kind === 'manual';
+  const continuingManual = inManualSelectionFlow() && ['group', 'model'].includes(it.kind);
+  if ((enteringManual || continuingManual) && denyModelSelectionIfBlocked()) return;
   // ruleGroup: 规则编码分组点击
   if (it.kind === 'ruleGroup') {
     await readBlocksForItems(it.raw.items || []);
@@ -4267,6 +4345,8 @@ async function onSelect(it) {
 }
 
 function pushModel(m) {
+  // 自动搜索确认框期间可能发生断开/重连；程序化落定车型前再校验一次。
+  if (denyModelSelectionIfBlocked()) return false;
   // 自动搜索命中：直接压入该车型
   // ⚠️ 必须用**树里的真 model 对象**（带 functions/modules），不能用 VIN 码表 stub
   //    （stub 只有 {code,label}，fnItems(m) 会读 m.functions || [] → 0 项 → 进不了系统选择）。
@@ -4290,6 +4370,7 @@ function pushModel(m) {
   if (g) stack.push({ level: 'group', title: g.label, data: g });
   stack.push({ level: 'model', title: m.label, data: real });
   renderNav();
+  return true;
 }
 
 $('searchIn').oninput = renderNav;

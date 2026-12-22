@@ -63,6 +63,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .item{background:var(--btn);border:1px solid var(--line);border-radius:11px;
   padding:11px 12px;cursor:pointer;transition:.12s}
 .item:active{transform:scale(.985);border-color:var(--acc)}
+.item.disabled{opacity:.42;cursor:not-allowed}
+.item.disabled:active{transform:none;border-color:var(--line)}
 .item .lbl{font-size:15px;font-weight:500}
 .item .meta{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.5}
 .item.sel{border-color:var(--acc);background:rgba(200,16,46,.1)}
@@ -310,7 +312,7 @@ body.native-rail header { margin-right: 0; }
   <div class="sb-section sb-actions">
     <button id="sbHome" class="sb-btn sb-icon" title="首页">⌂</button>
     <button id="sbDoctor" class="sb-btn sb-icon" title="连接自检">⚡</button>
-    <button id="sbSearch" class="sb-btn sb-icon" title="自动搜索">🔍</button>
+    <button id="sbSearch" class="sb-btn sb-icon" title="请先完成连接自检" disabled aria-disabled="true">🔍</button>
   </div>
   <div class="sb-section sb-bottom">
     <button id="sbLog" class="sb-btn sb-icon" title="日志">📋</button>
