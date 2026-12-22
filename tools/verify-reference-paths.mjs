@@ -75,16 +75,21 @@ try {
   mkdirSync(join(temporaryRef, 'analysis'), { recursive: true });
   copyFileSync(join(ROOT, 'tools', 'reference-paths.mjs'), join(temporaryRepo, 'tools', 'reference-paths.mjs'));
   copyFileSync(join(ROOT, 'tools', 'reference_paths.py'), join(temporaryRepo, 'tools', 'reference_paths.py'));
+  // Relocation probes must resolve the synthetic sibling package. Inheriting a
+  // caller-provided PORSCHE_REF_ROOT/E0_ROOT would mask that layout check.
+  const relocatedEnv = { ...process.env };
+  delete relocatedEnv.PORSCHE_REF_ROOT;
+  delete relocatedEnv.E0_ROOT;
   const relocatedJs = spawnSync(process.execPath, ['--input-type=module', '-e', `
     import { REFERENCE_ROOT } from ${JSON.stringify(new URL('./reference-paths.mjs', `file://${join(temporaryRepo, 'tools', 'placeholder')}`).href)};
     process.stdout.write(REFERENCE_ROOT || '');
-  `], { cwd: temporaryRepo, encoding: 'utf8' });
+  `], { cwd: temporaryRepo, encoding: 'utf8', env: relocatedEnv });
   const relocatedPy = spawnSync('python3', ['-c', `
 import sys
 sys.path.insert(0, 'tools')
 from reference_paths import REF_ROOT
 print(REF_ROOT or '', end='')
-`], { cwd: temporaryRepo, encoding: 'utf8' });
+`], { cwd: temporaryRepo, encoding: 'utf8', env: relocatedEnv });
   const expected = realpathSync(temporaryRef);
   check('RELOCATED_PACKAGE_JS', relocatedJs.status === 0 && relocatedJs.stdout.trim() === expected,
     relocatedJs.stderr.trim() || relocatedJs.stdout.trim());
