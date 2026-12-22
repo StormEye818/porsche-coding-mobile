@@ -98,6 +98,7 @@ porsche-coder/
 │   ├── oem-enter-frames.js     原厂进模块帧序
 │   ├── oem-session-table.js    逐 ECU 会话表
 │   ├── write-alignment.js      写入路径对齐与运行时证据
+│   ├── programming-ir.js       431 编程离线 IR、分块计算与回放状态机
 │   ├── seedkey-*.js            安全访问算法和分发
 │   ├── elm327.js               ELM327 AT 命令与诊断消息
 │   ├── port-channel.js         平台与接头类型分流

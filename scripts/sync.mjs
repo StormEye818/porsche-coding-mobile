@@ -208,6 +208,7 @@ if (!process.argv.includes('--refill')) {
     'module-family.json',     // 旧静态协议统计；不再参与运行时裁决，仅保留给离线验收工具
     'gag-actuators.json',     // 构建期输入（tools/build-actuators.py）；运行时只消费生成的 actuator.json
     'dtc-requests.json',      // 构建期证据；已编译为 src/dtc-request-table.js，运行时零 fetch
+    'programming-ir.json',    // F-15/#27 离线编程 IR 与回放状态机证据；运行时零 fetch、真实执行关闭
   ]);
   // ★ T04-c 任务 3：功能全集「零 fetch」数据源的运行时可达清单。
   //   src/special-catalog.js 的 FEATURE_DATA_SOURCES 与本数组同源等长；

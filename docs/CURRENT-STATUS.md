@@ -13,8 +13,8 @@
 > 与关系图完全闭合的内存副本才通过写资格。F-09 已把 107 个 DSN 引用公式全部接入
 > 受限 CALC/SYSP VM（789/789 平台模块条目、`0x7F/0x8F/0xFF01` 分派和 SO 回放向量）；
 > F-05 写流运行证明已扩展为 18 场景 / 141 帧，覆盖 5 类全部可写记录（818,674 条写记录）与
-> 短/长数据、批量、恢复事务，独立 `.so` 副本反例已接入；仍未闭合：F-08 特殊功能 0 executable（#25）；
-> F-15 编程/刷写状态机（#27）。
+> 短/长数据、批量、恢复事务，独立 `.so` 副本反例已接入；F-15 编程数据链和离线状态机
+> 已闭合（#27），真实编程执行仍关闭；仍未闭合：F-08 特殊功能 0 executable（#25）。
 > 详见审计报告顶部状态表。
 > 本轮架构决策记录：[ADR 0010](./adr/0010-native-binding-write-eligibility.md)
 > 原生绑定写入资格、[ADR 0011](./adr/0011-so-oracle-seedkey-proof.md) SO seed/key 重放、
@@ -23,7 +23,8 @@
 > [ADR 0014](./adr/0014-evidence-driven-service-sessions.md) 证据驱动态会话与自动搜索、
 > [ADR 0015](./adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)
 > 平台域归属与运行时变体证明分离、[ADR 0016](./adr/0016-calc-formula-vm-and-record-isolation.md)
-> CALC 身份公式 VM 与记录级隔离。
+> CALC 身份公式 VM 与记录级隔离、[ADR 0017](./adr/0017-package-bound-programming-ir-and-offline-state-machine.md)
+> 包内编程 IR 与离线状态机。
 > **实车验收边界**：当前仅有 981/982 Cayman 可做真车验证；其他车型只做包内静态字节、
 > 模拟与回放对齐，不得标成真车已验证。**#6 是例外：#6 继续等待 981/982 Boxster 实车，
 > Boxster 见面机会较少也不能用 Cayman 硬顶结果或离线推理替代关闭**；敞篷/软顶专属项
@@ -34,6 +35,14 @@
 > 或模拟切真车时立即失效旧状态；只有 L1–L4 必需层全部通过才恢复真车入口，模拟模式在
 > Adapter/Coder 建立后直接放行。UI 禁用与 `autoSearch`/`onSelect`/`pushModel` 业务二次
 > 拒绝共用 `src/obd-readiness.js` 单一口径；拦截发生在任何车辆诊断帧之前。
+
+> **2026-12-22 F-15/#27 编程数据链与离线状态机**：`LSCWHL` 全量解析 11 份
+> `*_FLASHCMDS.BIN`（1,526 个 zlib XML 成员；1,522 解析、4 个同成员按
+> 775:50 精确隔离），覆盖 3,089 条 FlashRule、1,409 条 Action、28,378 条
+> DiagService；`libPORSCHE_PROGRAMMING.so` 的 5 个导出入口和 18 个命令/头模板
+> 逐字节绑定。`src/programming-ir.js` 仅执行 `offline-replay` 状态机，覆盖
+> Pre → Erase/Flash → Post、响应门、清理路径和负变异；真实编程执行保持关闭，
+> `Coder.writeRelease=false` 不变。决策见 ADR 0017。
 
 > **2026-12-22 F-11/#24 包内关系闭合**：`data/model-variant-relations.json` 已由当前
 > `MENU.BIN`、`model-bindings.json`、14 个 `*_ALLDATA.BIN`、`DSN.BIN` 和解密
@@ -257,15 +266,17 @@
 | #17 | 真实车辆编码写入保持 fail-closed：#25/#27 写类边界与发布闸跟踪 | P2；2026-12-22 更新。已关闭 #8/#9/#24/#26 旧口径，当前跟踪 #25/#27 写类边界、F-01 原生回执边界与 #6 待实车项 | 真实传输层 `Coder.writeRelease=false`；#8/#9/#24/#26 已闭合且不得回归；完成独立写发布评审前不得变更发布闸 |
 | #24 | F-11：闭合静态车型→变体归属与 `modelAmbiguous` 写资格闸 | P1；2026-12-22 修复：关系图与运行时严格证明落地，包内/离线及 981 Cayman 实车只读复核通过；`writeRelease=false` 保持关闭 | 25 车型/14 平台/740 模块/4,363 变体/818,723 编码/66,197 身份全量坐标闭合；3,582 DSN + 628 JOB 变体选择器；4 个无平台车型与任何关系/DSN 冲突继续 fail-closed |
 | #25 | F-08：特殊功能 SPECF 控制流与模板闭合（1,595 符号 / 67 菜单） | P1；2026-12-22 新开（完整链路缺口） | 函数 VA/字节范围/分支/模板/参数来源逐项闭合；未证明项继续隔离；不得用关键词或裸 `31` 猜命令 |
-| #27 | F-15：编程/刷写状态机与 11 份 `*_FLASHCMDS.BIN` 数据链（`libPORSCHE_PROGRAMMING.so`） | P1；2026-12-22 新开。P0 止损（编程页隐藏入口 + `Coder.writeRelease=false`）已落地并由 #17 跟踪，核心状态机未实现 | 解析 `FLASHFILEINFO/DATABLOCK/SEGMENT/SECURITY`，绑定 5 个 SO 导出入口与原始字节坐标；正例/边界/负变异向量；未闭合前不得以通用 `3B/2E` 冒充刷写，不做真实刷写验收 |
+| #27 | F-15：编程/刷写状态机与 11 份 `*_FLASHCMDS.BIN` 数据链（`libPORSCHE_PROGRAMMING.so`） | P1；2026-12-22 修复并关闭：11 份容器/1,526 成员/3,089 规则/1,409 Action 全量入 IR；5 个 SO 导出与 18 个模板字节绑定；离线 Pre→Erase/Flash→Post 状态机及正反向量闭合；4 个坏 XML 成员精确隔离；完整 `npm test` 退出码 0 | 真实编程执行仍关闭、`Coder.writeRelease=false`；不以通用 `3B/2E` 冒充刷写；不做 981/982 Cayman 真实刷写验收 |
 | #26 | F-09：CALC 身份公式 VM（原 530/789 平台模块条目受影响） | P1；2026-12-22 修复并关闭：107/107 DSN 公式具备 `identityRuleSupported`，789/789 模块条目无公式缺口；981 Cayman 实车只读回归通过；`0x8F000002` 的外部 `03022123` 回执保持显式输入边界 | 表达式/位运算/ASCII/HEX/`0x7F`/`0x8F`/`0xFF01` 与 SO 回放闭合；单条公式缺失或不可用只隔离对应 selector/record/rule；981/982 Cayman DSN 路径零回归；真实写入闸不变 |
-| #28 | OBD 初始化完成前禁止自动搜索与手动选择（模拟模式除外） | P3；2026-12-22 已实施。独立就绪状态与 L1–L4 完整通过判据落地；UI 禁用和自动搜索/手动选择/程序化落定三层拒绝对齐；与 #27 后统一回归 | 初始化中、失败、断开、退出模拟和切换真车均失效旧状态；阻挡路径零诊断帧；模拟 Adapter/Coder 建立后立即放行 |
+| #28 | OBD 初始化完成前禁止自动搜索与手动选择（模拟模式除外） | P3；2026-12-22 修复并关闭。独立就绪状态与 L1–L4 完整通过判据落地；UI 禁用和自动搜索/手动选择/程序化落定三层拒绝对齐；与 #27 一起完成完整 `npm test`，退出码 0 | 初始化中、失败、断开、退出模拟和切换真车均失效旧状态；阻挡路径零诊断帧；模拟 Adapter/Coder 建立后立即放行 |
 | #22 | 进入 BCM_hinten 预读全部 65 个 readBlocks，约一分钟；应拆分编码/身份读块并按需读取 | P2；**2026-12-21 已随 PR #23 合并（`0af33115`）关闭**。981 实车只读复验：进入 0 编码块；版本信息首次 36 块，重开复用 0 帧，显式重试只重读 23 失败块；编码分组按组读 1 块、同组重进 0 帧；断开重连旧缓存拒绝、重进重新读取。2026-12-22 补充复核：版本信息 36 块（13 成功 / 23 失败），`0x04A1` / `0x04A0` 各 1 块、复进 0 帧，VIN 帧已脱敏 | 进入模块 0 个编码读块；具体分组只读该组唯一块并缓存；版本信息首次读 36 个身份唯一块，重开不自动重试，显式重试只读未完成块；连接变化后旧缓存不得复用；编码值、读写回滚和分类失败保持回归 |
 | #19 | 981 DME 身份裁决日志仍报 mismatch，自动搜索仍向 KWP DME 发 22 服务请求 | P3；**2026-12-21 已随 PR #23 合并（`0af33115`）关闭**。自动搜索 `kwp`、零 `221102/221101`、`1A90` VIN 成功；手动 DME DSN 规则首命中且无 mismatch；`2151` 回 NRC12 为既有 ECU 行为 | 身份裁决日志与变体分派一致；KWP DME 自动搜索不发 22 请求；UDS DME 仍走 `1003/22F1A2`；不改写闸门与 `data/` |
 | #6 | 981 三模块残留块 NRC22/NRC33：BCM_hinten 6 块（装备未安装：天窗/敞篷车顶液压/玻璃车顶）、BCM_vorne 3 块 NRC22 + 12 块 NRC33（安全访问拒绝，0x02E4–0x02EC 等）；2026-12-21 另观察到 BCM_hinten 版本信息 36 块中 23 块失败（20×NRC22 + 3×NRC72） | P2；**继续等待 981/982 Boxster 实车只读复核，保持 open**；Cayman 硬顶结果只能作为旁证，不能关闭敞篷/软顶专属项；Boxster 实车机会较少时继续挂着，不用离线推理替代真车证据 | 取得 Boxster 实车后复测敞篷相关与未决 NRC22/NRC33 块，区分装备未装、会话/条件限制和其它 ECU 条件，再决定代码与提示 |
 
 已关闭：
 
+- #27 / F-15 编程数据链与离线状态机：11 份 `LSCWHL` 共 1,526 个 zlib XML 成员，1,522 个解析、4 个同名坏 XML 按 775:50 隔离；3,089 条 FlashRule、1,409 条 Action、28,378 条 DiagService 全量入 [programming-ir.json](../data/programming-ir.json)。`libPORSCHE_PROGRAMMING.so` 5 个导出入口与 18 个命令/头模板逐字节绑定；离线状态机覆盖 Pre→Erase/Flash→Post 正例、清理与负向边界；ADR 0017 与 `verify-programming-ir` 35/35 通过。真实编程执行继续关闭，`Coder.writeRelease=false` 不变。
+- #28 OBD 初始化前置门：自动搜索/手动选择改由独立 `src/obd-readiness.js` 状态控制；L1–L4 全部成功才放行真车，模拟 Adapter/Coder 建立后放行；连接自检开始、失败、断开、退出模拟和切换真车均失效旧状态；UI 与 `autoSearch/onSelect/pushModel` 双层拦截；`verify-obd-init-gate` 19/19 通过。
 - #20 / 协议族裁决通用化：按 431 核心结构删除固定 `1A9F/22F1A2` 预探测和静态定族路径，进入模块直接执行各 sysId 的 `OEM_ENTER_SEQS`；地址候选发现只使用原厂 `221409` 单帧，`n=0` 直接绑定（DME 直绑不发，PASM/EPS 各发一帧）；2026-12-21 981 实车只读复验 DME/PASM/EPS 通过——DME `1089 → 1A9F → 1089`、PASM `3E00 → 22F19E → 22F1A2 → 22F1DF → 1003`、EPS `3E00 → 22F1A2 → 22F19E → 22F1DF → 1003`，读取分别 45/45、8/8、15/15，全程无写类 SID。见 [验收记录](./realcar/2026-12-21-981-oem-recipe-reaccept.md)。
 - #13 / 模块身份规则收口：简单规则与 `#` 组合规则统一进入 DSN 引擎，删除 `module-family` 过滤，按 `moduleOrder → record → variant → rule` 首命中；2026-12-21 新 APK 实车 EPS `_EPS_#000005#nein` → `0x21FC3` → `EPS_A2_3`，15/15 成功。见 [验收记录](./realcar/2026-12-21-981-oem-recipe-reaccept.md)。
 - #21 / 模块逆向闭合台账：保持关闭（`NOT_PLANNED`）。当前 `dsn-module-sysids` 已证明 9X1 的 56 条 DSN 模块引用 = 48 个运行时模块 + 8 个 `sysIdLow=0x00` 的无独立 sysId 子模块（`RaceApp` + 7 个 `BV_*OBD`），`unresolved=[]`；如需把多份生成物汇总成单张审计矩阵，另开低优先级文档 Issue，不重开本项。

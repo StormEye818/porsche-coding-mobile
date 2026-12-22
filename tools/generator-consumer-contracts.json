@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "阶段F：git tracked 的 37 个 tools/build-*/tools/export-* 生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
-  "countExpected": 37,
+  "countExpected": 38,
   "runtimeCountedTypes": [
     "nodeFunction",
     "gateCommand"
@@ -528,6 +528,17 @@
         "expectLine": "ZERO_BASE_P0_FIXES_PASS"
       },
       "evidence": "生成器从 GAG_COMMAND 与 SYS_DATA comm 原始字节导出观测读/清码帧和 runtime table；零基线门禁对比 dtc-requests.json 与运行时表并执行选择器反例。"
+    },
+    {
+      "generator": "tools/build-programming-ir.py",
+      "artifact": "data/programming-ir.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-programming-ir.mjs",
+        "expectExit": 0,
+        "expectLine": "编程 IR / 状态机门禁：35 通过 / 0 失败"
+      },
+      "evidence": "编程生成器从 11 份 LSCWHL FLASHCMDS 与 libPORSCHE_PROGRAMMING.so 重新解包 XML、绑定五个导出与帧模板；门禁实跑 IR 校验、源字节复算及离线状态机正反向量。"
     }
   ],
   "externalExpected": 3,

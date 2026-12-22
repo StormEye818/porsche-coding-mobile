@@ -314,14 +314,21 @@
   {
    "id": "F-15",
    "rawEvidence": [
-    "programming_entry"
+    "programming_entry",
+    "programming_pre_templates",
+    "programming_flash_templates",
+    "programming_security_header",
+    "programming_flashcmds_header"
    ],
    "severity": "P1",
    "sourceEvidence": [
-    "programming_disabled_ui"
+    "programming_disabled_ui",
+    "programming_ir_generator",
+    "programming_ir_state_machine",
+    "programming_ir_gate"
    ],
-   "status": "mitigated-ui-disabled",
-   "summary": "Programming UI no longer presents generic block writing as ECU flashing; the programming control flow and 11 FLASHCMDS datasets remain unimplemented.",
+   "status": "fixed-offline-only",
+   "summary": "All 11 LSCWHL FLASHCMDS artifacts (1526 members, 3089 rules, 1409 actions, 28378 diag services) and 5 programming SO exports are byte-bound in the IR. An offline-replay Pre->Erase/Flash->Post state machine passes positive, cleanup and negative vectors. Four malformed XML members are quarantined at line 775 column 50; real ECU programming remains disabled.",
    "topic": "programming-chain"
   }
  ],
@@ -821,6 +828,18 @@
    }
   },
   "programmingFlashDatasets": 11,
+  "programmingIR": {
+   "actions": 1409,
+   "artifacts": 11,
+   "diagServices": 28378,
+   "members": 1526,
+   "parsed": 1522,
+   "quarantined": 4,
+   "realExecutionEnabled": false,
+   "rules": 3089,
+   "soExports": 5,
+   "templates": 19
+  },
   "seedkey": {
    "oracleKind": "unicorn-so-replay + unicorn-so-replay-security-model-state",
    "oracleProviders": 204,
@@ -1043,6 +1062,38 @@
    "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
    "sha256": "d8d7404b411de07fbb2129adfb1616fca239fd5311eabc237073d5a2a22550d6"
   },
+  "programming_flash_templates": {
+   "hex": "01 08 34 00 41 00 00 00 09 24 00 00 00 00",
+   "length": 14,
+   "meaning": "flash header template; start low byte and 24-bit compressed size patched by EraseAndFlashBlock",
+   "offset": "0x667C8",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
+   "sha256": "d8d7404b411de07fbb2129adfb1616fca239fd5311eabc237073d5a2a22550d6"
+  },
+  "programming_flashcmds_header": {
+   "hex": "4c 53 43 57 48 4c 00 01 00 00 f1 27 00 00 74 00",
+   "length": 16,
+   "meaning": "LSCWHL v1 member count=116, data start=10225; 88-byte entries then independent zlib streams",
+   "offset": "0x0",
+   "path": "02-431-original/porche-v24.58/V24.58/9X1_FLASHCMDS.BIN",
+   "sha256": "c8fd6b68fdeceb02da3bc562e885be60bfc8cac8ada2d6a6c6734d30adbf31a4"
+  },
+  "programming_pre_templates": {
+   "hex": "03 02 10 01 00 03 02 10 03 00 05 04 31 01 02 03 00 06 05 85 02 ff ff ff 00 04 03 28 01 01 00 03 02 10 02 00 04 03 22 04",
+   "length": 40,
+   "meaning": "six raw query arrays passed to PorscheSendCommandByIDEX by PreProgramming",
+   "offset": "0x61B5F",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
+   "sha256": "d8d7404b411de07fbb2129adfb1616fca239fd5311eabc237073d5a2a22550d6"
+  },
+  "programming_security_header": {
+   "hex": "01 18 31 01 02 02",
+   "length": 6,
+   "meaning": "security header 01 18 31 01 02 02; followed by 20-byte FW-SIGNATURE value",
+   "offset": "0x61C72",
+   "path": "02-431-original/porche-v24.58/V24.58/libPORSCHE_PROGRAMMING.so",
+   "sha256": "d8d7404b411de07fbb2129adfb1616fca239fd5311eabc237073d5a2a22550d6"
+  },
   "readwrite_9x7_lid_rules": {
    "hex": "b6 f5 80 7f 8d f8 01 18 4f f0 3b 01 8d f8 02 18 2f db 21 1d 8d f8 00 18 8d f8 01 08 30 0a 8d f8 03 08 8d f8 04 68 68 e0 4f f6 fe 71 a5 f5 80 30 c0 f2 fe 01 88 42 26 d8 60 1d 21 1d 8d f8 00 08 b6 f5 80 7f 8d f8 01 18 4f ea 15 41 8d f8 02 18 34 db a1 1d 8d f8 00 18 8d f8 01 08 30 0a 8d f8 03 08 28 0a 8d f8 04 68 8d f8 05 08 8d f8 06 58 1f e0 0a 2e 08 bf 04 26 8d f8 03 68 01 2c 44 db 48 f0 04 00 3d e0 b5 f1 80 7f 23 db a0 1d 8d f8",
    "length": 144,
@@ -1157,9 +1208,9 @@
    "text": "measured_ok = bool("
   },
   "actuator_platform_loader": {
-   "line": 119,
+   "line": 120,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "async function loadActuatorDocForPlatform(platform) {"
   },
   "actuator_runtime_modules": {
@@ -1169,21 +1220,21 @@
    "text": "row['runtimeModules'] = runtime_modules_for("
   },
   "autosearch_broadcast_first": {
-   "line": 1578,
+   "line": 1633,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));"
   },
   "autosearch_platform_target": {
-   "line": 1596,
+   "line": 1651,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "const target = dmeTargetForPlatform(platform);"
   },
   "binding_n0_observed_static": {
-   "line": 724,
+   "line": 725,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "note('ATSH/ATCRA OK → n=0 跳过探针；ELM 无原生 0x100359 接口，记 observed（未绑定确认）');"
   },
   "binding_probe_observed_only": {
@@ -1259,9 +1310,9 @@
    "text": "def expand_dstream_name(dsid: int, depth: int = 0, seen: set[int] | None = None) -> dict:"
   },
   "measure_platform_loader": {
-   "line": 107,
+   "line": 108,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "async function loadMeasureDocForPlatform(platform) {"
   },
   "measure_variant_filter": {
@@ -1271,10 +1322,28 @@
    "text": "export function filterMeasuresForContext(items, {"
   },
   "programming_disabled_ui": {
-   "line": 5087,
+   "line": 5168,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
-   "text": "actions = `<div class=\"hint\"><b>编程/刷写尚未接入</b><br>"
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "text": "actions = `<div class=\"hint\"><b>编程/刷写数据链已建模，真实执行未发布</b><br>"
+  },
+  "programming_ir_gate": {
+   "line": 296,
+   "path": "tools/verify-programming-ir.mjs",
+   "sha256": "bac99c067a29427f16fe83ffdb1ba7a580c86e674f06cf7edc90ffc9946abb5b",
+   "text": "console.log(`\\n===== 编程 IR / 状态机门禁：${pass} 通过 / 0 失败 =====`);"
+  },
+  "programming_ir_generator": {
+   "line": 213,
+   "path": "tools/build-programming-ir.py",
+   "sha256": "df7a31d8db17227d4805a060984a685f33e480c4d6d848e97473f7d427e847ea",
+   "text": "def parse_lscwhl(path: Path):"
+  },
+  "programming_ir_state_machine": {
+   "line": 240,
+   "path": "src/programming-ir.js",
+   "sha256": "4554bae99226ddef39108dcec0e56f5a5bdc2792dc8544958710d2d8242d8419",
+   "text": "export async function runProgrammingStateMachine(ir, input, io) {"
   },
   "registry_no_unresolved": {
    "line": 255,
@@ -1301,21 +1370,21 @@
    "text": "const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);"
   },
   "routine2_reachable": {
-   "line": 5462,
+   "line": 5543,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "const kind = sessionKindForFrame(raw);"
   },
   "runtime_dsn_variant_copy": {
-   "line": 3954,
+   "line": 4028,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "runtimeVariantVerified: true,"
   },
   "runtime_relation_verify": {
-   "line": 3924,
+   "line": 3998,
    "path": "src/app.js",
-   "sha256": "5f40f141305b7ddbc37051c7709161858dadf855fac07e30b1760cacc83b67ae",
+   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
    "text": "const checked = verifyRuntimeRelation({"
   },
   "runtime_variant_proof_gate": {
@@ -1363,7 +1432,7 @@
   "write_proof_digest": {
    "line": 223,
    "path": "src/write-runtime-proof.js",
-   "sha256": "d68de46110b7786b6162b97a1c0cc8988ab5c7870a6b1037cbe9021cb7a5f4b6",
+   "sha256": "7f86796f9e44ff95f8083940c1d3fd37bd3ce8daf9514787a95d2710a2fa4c95",
    "text": "export const EXPECTED_FRAMES_SHA256 = '7f5e276cbc2954e6279b3978af94d5a8c826fde0caab8d19335d0d9bd01664f7';"
   }
  }

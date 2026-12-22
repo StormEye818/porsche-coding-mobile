@@ -201,6 +201,18 @@ def main() -> None:
         "programming_entry": byte_slice(
             V2458 / "libPORSCHE_PROGRAMMING.so", 0x1DBE8, 32,
             "PorscheProgrammingFunc exported entry; package also contains 11 *_FLASHCMDS.BIN flash datasets"),
+        "programming_pre_templates": byte_slice(
+            V2458 / "libPORSCHE_PROGRAMMING.so", 0x61B5F, 40,
+            "six raw query arrays passed to PorscheSendCommandByIDEX by PreProgramming"),
+        "programming_flash_templates": byte_slice(
+            V2458 / "libPORSCHE_PROGRAMMING.so", 0x667C8, 14,
+            "flash header template; start low byte and 24-bit compressed size patched by EraseAndFlashBlock"),
+        "programming_security_header": byte_slice(
+            V2458 / "libPORSCHE_PROGRAMMING.so", 0x61C72, 6,
+            "security header 01 18 31 01 02 02; followed by 20-byte FW-SIGNATURE value"),
+        "programming_flashcmds_header": byte_slice(
+            V2458 / "9X1_FLASHCMDS.BIN", 0, 16,
+            "LSCWHL v1 member count=116, data start=10225; 88-byte entries then independent zlib streams"),
         "dtcf_command_ids": byte_slice(
             V2458 / "libPORSCHE_DTCF.so", 0x15B20, 12,
             "PorscheReadDtc loads 0xff001407 for a callback/progress call; it is not a 18/19 wire request"),
@@ -272,7 +284,10 @@ def main() -> None:
         "kwp81_mock_positive": source_ref("src/mock-adapter.js", "KWP StartCommunication"),
         "registry_no_unresolved": source_ref("tools/verify-align431-evidence-registry.mjs", "NO_UNRESOLVED_ENTRIES"),
         "registry_quarantine_audit": source_ref("tools/audit-align431.mjs", "quarantinedByRegistry"),
-        "programming_disabled_ui": source_ref("src/app.js", "编程/刷写尚未接入"),
+        "programming_disabled_ui": source_ref("src/app.js", "真实执行未发布"),
+        "programming_ir_generator": source_ref("tools/build-programming-ir.py", "def parse_lscwhl"),
+        "programming_ir_state_machine": source_ref("src/programming-ir.js", "export async function runProgrammingStateMachine"),
+        "programming_ir_gate": source_ref("tools/verify-programming-ir.mjs", "编程 IR / 状态机门禁"),
     }
 
     rows = load_json(ROOT / "tools/align431-rows.json")
@@ -373,6 +388,7 @@ def main() -> None:
     seed_oracle = load_json(ROOT / "tools/seedkey-so-oracle-vectors.json")
     seed_vectors = [vector for provider in seed_manifest["providers"] for vector in provider["vectors"]]
     write_manifest = load_json(ROOT / "tools/write-expected-manifest.json")
+    programming_ir = load_json(ROOT / "data/programming-ir.json")
     calc_vectors = load_json(ROOT / "tools/calc-formula-so-vectors.json")
     oem_stats = load_json(ROOT / "data/sysdata-comm.json")["stats"]
     models_sysids = load_json(ROOT / "data/all-model-sysids.json")["platforms"]
@@ -498,6 +514,18 @@ def main() -> None:
             },
             "oemSessionStats": oem_stats,
             "programmingFlashDatasets": len(list(V2458.glob("*_FLASHCMDS.BIN"))),
+            "programmingIR": {
+                "artifacts": len(programming_ir["artifacts"]),
+                "members": programming_ir["summary"]["members"],
+                "parsed": programming_ir["summary"]["parsed"],
+                "quarantined": programming_ir["summary"]["quarantined"],
+                "rules": programming_ir["summary"]["rules"],
+                "actions": programming_ir["summary"]["actions"],
+                "diagServices": programming_ir["summary"]["diagServices"],
+                "soExports": len(programming_ir["programmingSo"]["exports"]),
+                "templates": len(programming_ir["programmingSo"]["templates"]),
+                "realExecutionEnabled": programming_ir["programmingSo"]["stateMachine"]["ourDesign"]["realExecutionEnabled"],
+            },
             "autoSearchDmeSysIds": auto_dme_sysids,
             "modelVariantOwnership": {
                 "allCodingItemsRequireOwnership": coding_items == coding_ownership_required,
@@ -588,10 +616,10 @@ def main() -> None:
                 "sourceEvidence": ["registry_no_unresolved", "registry_quarantine_audit"],
             },
             {
-                "id": "F-15", "severity": "P1", "topic": "programming-chain", "status": "mitigated-ui-disabled",
-                "summary": "Programming UI no longer presents generic block writing as ECU flashing; the programming control flow and 11 FLASHCMDS datasets remain unimplemented.",
-                "rawEvidence": ["programming_entry"],
-                "sourceEvidence": ["programming_disabled_ui"],
+                "id": "F-15", "severity": "P1", "topic": "programming-chain", "status": "fixed-offline-only",
+                "summary": "All 11 LSCWHL FLASHCMDS artifacts (1526 members, 3089 rules, 1409 actions, 28378 diag services) and 5 programming SO exports are byte-bound in the IR. An offline-replay Pre->Erase/Flash->Post state machine passes positive, cleanup and negative vectors. Four malformed XML members are quarantined at line 775 column 50; real ECU programming remains disabled.",
+                "rawEvidence": ["programming_entry", "programming_pre_templates", "programming_flash_templates", "programming_security_header", "programming_flashcmds_header"],
+                "sourceEvidence": ["programming_disabled_ui", "programming_ir_generator", "programming_ir_state_machine", "programming_ir_gate"],
             },
         ],
     }

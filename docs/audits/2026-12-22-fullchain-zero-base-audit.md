@@ -15,7 +15,8 @@
 [ADR 0013](../adr/0013-platform-scoped-diagnostic-ir.md)、
 [ADR 0014](../adr/0014-evidence-driven-service-sessions.md)、
 [ADR 0015](../adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)、
-[ADR 0016](../adr/0016-calc-formula-vm-and-record-isolation.md)。
+[ADR 0016](../adr/0016-calc-formula-vm-and-record-isolation.md)、
+[ADR 0017](../adr/0017-package-bound-programming-ir-and-offline-state-machine.md)。
 
 对应 GitHub issue：#8（F-04 seed/key 剩余，已关闭）、#9（F-05 写证明扩展，已关闭）、
 #24（F-11 静态车型→变体归属）、#25（F-08 SPECF 控制流）、#26（F-09 CALC 公式 VM）、
@@ -37,7 +38,7 @@
 | F-12 | 已修 | 自动搜索先发 OBD 广播 VIN，平台确定后才查该平台 DME sysId 与 `comm cat=0x10` CAN 对；无包内地址对的平台不猜 `0x0e01/0x7E0`。 |
 | F-13 | 已修 | `0x81` KWP StartCommunication 加入可发帧集合并校验 `C1`；`0x0101` 实发序列恢复为 `81 → 1A9A`。 |
 | F-14 | 已修 | 14 条 registry unresolved 全部回填包内坐标，`REGISTRY_UNRESOLVED=0`；registry gate 对未决项返回非零，audit 将关联未决行隔离为 `quarantined`。 |
-| F-15 | 已止损/未实现（#27，P1） | 编程页明确显示“编程/刷写尚未接入”，不再以通用块读写冒充刷写；`FLASHCMDS`/编程 SO 状态机仍待实现。 |
+| F-15 | 包内数据链/离线状态机闭合（#27 已关闭） | 11 份 `LSCWHL`、1,526 个 zlib XML 成员、3,089 条 FlashRule、1,409 条 Action、28,378 条 DiagService 全量入 IR；5 个 SO 导出与 18 个命令/头模板逐字节绑定；离线 Pre→Erase/Flash→Post 状态机、响应门、清理与负变异闭合；4 个坏 XML 成员按 775:50 精确隔离。真实编程执行仍关闭。 |
 
 ### 关键统计校正
 
@@ -324,6 +325,21 @@
 
 **修复：** 把编程单独建模为包内 XML/flash 数据驱动状态机：解析 `FLASHFILEINFO/DATABLOCK/SEGMENT/SECURITY`，按 `PreProgramming -> Erase/Flash -> PostProgramming` 执行，并把每个块/参数绑定到原始 `FLASHCMDS`、编程 SO 函数 VA 和真车回放。该链在证据闭合前应与 DTC/特殊功能一样明确标为未完成。
 
+**2026-12-22 修复结果（#27）：** `tools/build-programming-ir.py` 从原始包重算全部
+11 份 `FLASHCMDS` 与 `libPORSCHE_PROGRAMMING.so`。容器解析得到 1,526 个成员，
+1,522 个 XML 严格解析成功；`E3/G2/G3/J1` 中同名
+`A6542EC238630DB9D90DFE17EECB4E71.BIN` 因未转义引号在第 775 行第 50 列失败，
+4 份均保留原 offset/length 并隔离。IR 还保存 3,089 条规则、1,409 条 Action、
+28,378 条诊断服务及 741 个控制原语成员的来源。
+
+SO 五个入口均有 VA/size/原始函数 SHA；`PorscheProgrammingFunc` 的 `TOKEN+0x63D == 0x10`
+分派、Pre 的 6 个查询 + final 帧、flashEntireData 的 `ERASE` 分支、Erase/Flash 的
+8/14/下载/3/26 字节模板、Post 的 1 秒等待与 doPostFlashing 都由原始指令和 `.rodata`
+坐标证明。`src/programming-ir.js` 只接受离线回放，正向覆盖完整链路，负向覆盖非 UDS、
+未知 TYPE、缺 security/data、Pre/Post 响应门失败、Flash 失败后 Post 清理、模板变异和
+0 长度尾帧隔离。门禁 `tools/verify-programming-ir.mjs` 真读 IR、原包并执行状态机。
+真实 ECU 编程没有开放，`Coder.writeRelease=false` 不变。
+
 ## 文档与实现的口径漂移
 
 - `README.md` 和 `docs/USER-GUIDE.md` 把 DTC、数据流、执行器、特殊功能描述为可用功能；当前分别是“原始记录不解码”“仅 9X1”“跨平台混用且有默认载荷”“0 executable”。
@@ -336,7 +352,7 @@
 
 ### Phase 0：保持只读并停用以下能力
 
-继续令 `Coder.writeRelease=false`；F-04/F-05 已关闭，但 F-01 原生绑定回执、F-08/F-15 等写类边界与独立写发布评审未完成。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
+继续令 `Coder.writeRelease=false`；F-04/F-05/F-15（离线链）已关闭，但 F-01 原生绑定回执、F-08 特殊功能写类边界与独立写发布评审未完成。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
 
 ### Phase 1：先修可能写错对象的 P0
 

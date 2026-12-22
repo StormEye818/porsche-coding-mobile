@@ -71,6 +71,14 @@
 
 恢复和批量操作同样必须经过写服务、安全访问和回读校验，不能绕过结构闸门。
 
+### 编程/刷写
+
+编程链已按 431 的 11 份 `FLASHCMDS` 和 `libPORSCHE_PROGRAMMING.so` 建立离线 IR 与
+Pre → Erase/Flash → Post 状态机，但 `src/programming-ir.js` 只接受
+`offline-replay`，不导入车辆传输。真实 ECU 编程仍未发布，`Coder.writeRelease=false`
+继续生效。未知 block TYPE、越界 start/size、缺安全数据、超长 security 和会生成零长度
+下载尾帧的边界全部在本项目侧 fail-closed；不能把离线回放当作真实刷写成功。
+
 ## seed/key
 
 安全访问模式、seed/key 宽度和算法由当前模块记录与平台决定。

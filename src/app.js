@@ -5165,9 +5165,9 @@ async function showSysExtra(f) {
       <button id="xClearDtc">清故障码</button></div>
       <div id="dtcResult" class="dtcList"></div>`;
   } else if (kind === 'program') {
-    actions = `<div class="hint"><b>编程/刷写尚未接入</b><br>
-      原厂编程链需要预编程、擦除/分块刷写和后编程状态机。
-      当前通用编码块读写不等于 ECU 刷写，已禁用。</div>`;
+    actions = `<div class="hint"><b>编程/刷写数据链已建模，真实执行未发布</b><br>
+      11 份 FLASHCMDS、5 个编程 SO 入口及离线 Pre → Erase/Flash → Post 状态机已闭合。
+      独立写发布评审完成前不会向真实 ECU 发送编程帧。</div>`;
   } else if (kind === 'special') {
     // ★ 特殊功能（只列「本平台确认可执行」的项）
     //
