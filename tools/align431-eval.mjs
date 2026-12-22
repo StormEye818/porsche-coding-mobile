@@ -119,12 +119,14 @@ export function sortedKeys(obj) {
 /**
  * Resolve the source-package root without embedding a machine-specific home
  * directory. The standalone workspace keeps it under porsche-mapper/ref; the
- * handoff keeps the same bytes in 02-431-original beside 01-repo.
+ * handoff keeps the same bytes in 02-431-original beside 01-repo. Honor the
+ * same configured-root priority as reference-paths.mjs / reference_paths.py.
  * @param {string} realRoot repository root
  * @returns {string} selected source-package root
  */
 export function resolveE0Root(realRoot) {
   const candidates = [
+    process.env.PORSCHE_REF_ROOT,
     process.env.E0_ROOT,
     join(realRoot, '..', 'porsche-mapper', 'ref'),
     join(realRoot, '..', '02-431-original'),

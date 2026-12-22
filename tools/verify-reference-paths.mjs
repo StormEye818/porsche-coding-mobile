@@ -58,11 +58,17 @@ sys.path.insert(0, 'tools')
 from reference_paths import REF_ROOT
 print(REF_ROOT or '', end='')
 `], { cwd: ROOT, encoding: 'utf8' });
+const alignProbe = spawnSync(process.execPath, ['--input-type=module', '-e', `
+  import { E0_ROOT } from ${JSON.stringify(new URL('./align431-eval.mjs', import.meta.url).href)};
+  process.stdout.write(E0_ROOT || '');
+`], { cwd: ROOT, encoding: 'utf8' });
 const jsRoot = jsProbe.stdout.trim();
 const pyRoot = pyProbe.stdout.trim();
 check('RESOLVER_JS_EXIT', jsProbe.status === 0, jsProbe.stderr.trim());
 check('RESOLVER_PY_EXIT', pyProbe.status === 0, pyProbe.stderr.trim());
 check('RESOLVER_JS_PY_AGREE', Boolean(jsRoot) && jsRoot === pyRoot, `js=${jsRoot} py=${pyRoot}`);
+check('RESOLVER_ALIGN431_JS_AGREE', Boolean(jsRoot) && jsRoot === alignProbe.stdout.trim(),
+  `js=${jsRoot} align=${alignProbe.stdout.trim()}`);
 check('RESOLVER_SELECTS_HANDOFF_REFERENCE', existsSync(join(jsRoot, 'decoded'))
   && existsSync(join(jsRoot, 'analysis')), jsRoot);
 
