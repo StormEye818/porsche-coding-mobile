@@ -81,7 +81,32 @@ import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';
 export { KEEPALIVE_MS, MAX_PENDING_MS };
 /** 保活帧：UDS TesterPresent（suppressPosRspMsgIndicationBit=0，要正响应）。 */
 const KEEPALIVE_FRAME = '3E00';
-const WRITE_CLASS_SIDS = new Set([0x11, 0x14, 0x17, 0x27, 0x2e, 0x2f, 0x31, 0x3b]);
+// OUR_DESIGN：普通编码写、特殊功能/服务性副作用、编程/刷写分别发布。
+// 同一个开关不得把三类能力一起放行。
+export const WRITE_DOMAIN = Object.freeze({
+  CODING: 'coding',
+  SPECIAL: 'special',
+  PROGRAMMING: 'programming',
+});
+const WRITE_DOMAIN_LABELS = Object.freeze({
+  [WRITE_DOMAIN.CODING]: '普通编码写',
+  [WRITE_DOMAIN.SPECIAL]: '特殊功能',
+  [WRITE_DOMAIN.PROGRAMMING]: '编程/刷写',
+});
+const WRITE_SID_DOMAINS = new Map([
+  [0x2e, WRITE_DOMAIN.CODING],
+  [0x3b, WRITE_DOMAIN.CODING],
+  [0x2f, WRITE_DOMAIN.SPECIAL],
+  [0x31, WRITE_DOMAIN.SPECIAL],
+  [0x11, WRITE_DOMAIN.SPECIAL],
+  [0x14, WRITE_DOMAIN.SPECIAL],
+  [0x34, WRITE_DOMAIN.PROGRAMMING],
+  [0x36, WRITE_DOMAIN.PROGRAMMING],
+  [0x37, WRITE_DOMAIN.PROGRAMMING],
+]);
+// 17/27 是跨域安全访问前置，无法仅靠 SID 判域；调用方必须显式传 domain。
+const CROSS_DOMAIN_SECURITY_SIDS = new Set([0x17, 0x27]);
+const WRITE_CLASS_SIDS = new Set([...WRITE_SID_DOMAINS.keys(), ...CROSS_DOMAIN_SECURITY_SIDS]);
 /** ISO-TP/ELM 单次收帧的最小窗口（与旧实现的下限一致）。 */
 const MIN_RECV_WINDOW_MS = 500;
 
@@ -676,9 +701,11 @@ export class Coder {
     // ★ 78 续等总上限（实例默认，单次调用可用 { maxPendingMs } 覆盖）。
     this.maxPendingMs = MAX_PENDING_MS;
     this.seedKeyProvider = null;   // ← 算法插槽
-    // 全链路审计写发布闸：真实端口默认不发送写类 SID；离线模拟端口仍可演练。
-    // 产品发布只有在审计结论允许后才能显式置 true，不能从 diagProfile 自动推导。
+    // OUR_DESIGN：三分域写发布闸，默认全部关闭；Mock 仍只用于离线证明/回放。
+    // writeRelease 保留兼容名，只授权普通编码写域。
     this.writeRelease = false;
+    this.specialWriteRelease = false;
+    this.programmingWriteRelease = false;
     this.protocol = 6;             // CAN 11bit/500k（保时捷实证）。link-doctor 锁定后可覆盖
     this.backups = [];
     this.lastIdent = '';          // 1A 9F/1A 94/1A 92 的 ASCII 识别串（自动选变体用）
@@ -727,18 +754,46 @@ export class Coder {
   }
 
   /**
-   * Reject write-class services before they reach adapter traffic.
-   * Mock ports are offline simulators; real transports stay read-only until a
-   * full-chain audit release decision explicitly opens writeRelease.
+   * 真实传输发帧前按能力域拦截。
+   * - 未显式 domain：写类 SID 按包内域映射；17/27 拒绝要求调用方声明；读/会话帧放行。
+   * - 显式 domain：会话/读帧也先校验该域，保证特殊序列入口关闭时零诊断帧。
+   * - Mock 只服务离线模拟/回放，不构成真实写入授权。
    */
-  assertWriteRelease(operation = 'write', sid = null) {
-    if (this.writeRelease === true) return;
+  assertWriteRelease(operation = 'write', sid = null, domain = null) {
+    const explicitDomain = domain != null;
+    if (explicitDomain && !Object.hasOwn(WRITE_DOMAIN_LABELS, domain)) {
+      throw new CodingError(`写发布闸：未知写入域 ${String(domain)}，拒绝发帧`);
+    }
+    const sidByte = sid == null ? null : (sid & 0xff);
+    if (!explicitDomain && CROSS_DOMAIN_SECURITY_SIDS.has(sidByte)) {
+      throw new CodingError(
+        `写发布闸：安全访问 SID 0x${sidByte.toString(16).padStart(2, '0')} 是跨域前置，`
+        + '调用方必须显式声明 coding/special/programming 域，拒绝发帧',
+      );
+    }
+    const sidDomain = sidByte == null ? null : WRITE_SID_DOMAINS.get(sidByte) || null;
+    if (explicitDomain && sidDomain && sidDomain !== domain) {
+      throw new CodingError(
+        `写发布闸：SID 0x${sidByte.toString(16).padStart(2, '0')} 属于「${WRITE_DOMAIN_LABELS[sidDomain]}」域，`
+        + `调用却声明为「${WRITE_DOMAIN_LABELS[domain]}」域，拒绝跨域冒用`,
+      );
+    }
+    const resolved = explicitDomain
+      ? domain
+      : (sidByte == null ? WRITE_DOMAIN.CODING : sidDomain);
+    if (!explicitDomain && sidByte != null && !WRITE_CLASS_SIDS.has(sidByte)) return;
     if (this.elm?.mock === true || this.elm?.port?.mock === true) return;
-    if (sid != null && !WRITE_CLASS_SIDS.has(sid & 0xff)) return;
-    const shown = sid == null ? 'unknown' : '0x' + (sid & 0xff).toString(16).padStart(2, '0');
+    const released = resolved === WRITE_DOMAIN.CODING ? this.writeRelease === true
+      : resolved === WRITE_DOMAIN.SPECIAL ? this.specialWriteRelease === true
+        : resolved === WRITE_DOMAIN.PROGRAMMING ? this.programmingWriteRelease === true
+          : false;
+    if (released) return;
+    const shown = sidByte == null ? 'unknown' : '0x' + sidByte.toString(16).padStart(2, '0');
+    const label = WRITE_DOMAIN_LABELS[resolved] || resolved;
     throw new CodingError(
-      `全链路审计写发布闸：${operation} 属于写类服务（SID ${shown}），`
-      + '真实链路当前保持只读；完成全链审计并显式发布前不得发送。',
+      `全链路审计写发布闸：${operation} 属于「${label}」域`
+      + `（domain=${resolved}，SID ${shown}），该域真实链路当前保持关闭；`
+      + '完成该域审计并显式发布前不得发送。',
     );
   }
 
@@ -1478,12 +1533,13 @@ export class Coder {
    */
   async uds(payloadHex, timeoutMs = timeoutFor('REQUEST'), {
     allowEmpty = false, pendingWait = false, anyRx = false, maxPendingMs = null,
+    domain = null,
   } = {}) {
     const firstSid = Number.parseInt(
       String(payloadHex || '').replace(/[^0-9A-Fa-f]/g, '').slice(0, 2), 16,
     );
     if (Number.isFinite(firstSid)) {
-      this.assertWriteRelease(`uds ${String(payloadHex || '').slice(0, 8)}`, firstSid);
+      this.assertWriteRelease(`uds ${String(payloadHex || '').slice(0, 8)}`, firstSid, domain);
     }
     // ★ 2026-11-11 原厂对齐（CODE-AUDIT §4.2 偏离⑨）：回帧 ID 硬校验。
     //   原厂的链路层用 SetAddress/UpdateCanFilterId 做 CAN 过滤，**只可能收到该 ECU 的帧**；
@@ -1838,12 +1894,12 @@ export class Coder {
    * 安全访问（0x27 09/0A）
    * @throws MissingSeedKeyError  未配置算法时
    */
-  async securityAccess(level = 0x09, kwp = false) {
+  async securityAccess(level = 0x09, kwp = false, { domain = null } = {}) {
+    this.assertWriteRelease('securityAccess', kwp ? 0x17 : 0x27, domain);
     if (!this.seedKeyProvider) throw new MissingSeedKeyError(this.ecuName);
     if (!seedKeyProviderVerified(this.seedKeyProvider)) {
       throw new CodingError('seed/key provider 未验证（verified !== true），拒绝执行安全访问');
     }
-    this.assertWriteRelease('securityAccess', kwp ? 0x17 : 0x27);
     await this.address();
     // ⚠️ SID 跟协议族走：UDS 用 27，KWP 用 17（审计 #25 —— 此前写死 27）
     const sidHex = kwp ? '17' : '27';
@@ -1856,7 +1912,8 @@ export class Coder {
     //    裸 `27 09` 可能吃 NRC 0x13。与 securityAccessEx 保持同一口径：
     //    KWP `17 00 00`；UDS level 0x09 带 `0100`；其他 level 无实测证据→裸发。
     const seedTail = kwp ? '00' : (level === 0x09 ? '0100' : '');
-    const s = await this.uds(`${sidHex}${lv.toString(16).padStart(2, '0')}${seedTail}`, timeoutFor('SHORT'));
+    const s = await this.uds(`${sidHex}${lv.toString(16).padStart(2, '0')}${seedTail}`,
+      timeoutFor('SHORT'), { domain });
     // ⚠️ 先校验正响应 SID，再切 seed（与 securityAccessEx 同口径）：
     //    地址错/串线时可能拿到别的正响应，直接 slice 会把垃圾当 seed。
     const wantSeedSid = kwp ? 0x57 : 0x67;
@@ -1907,7 +1964,8 @@ export class Coder {
     //    这条在 securityAccess()/securityAccessEx() 两处都必须一致。
     const keySub = kwp ? 0x40 : (lv + 1);
     const kHex = kArr.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const kr = await this.uds(`${sidHex}${keySub.toString(16).padStart(2, '0')}${kHex}`, timeoutFor('REQUEST'));
+    const kr = await this.uds(`${sidHex}${keySub.toString(16).padStart(2, '0')}${kHex}`,
+      timeoutFor('REQUEST'), { domain });
     const wantKeySid = kwp ? 0x57 : 0x67;
     if (!kr.body.length || kr.body[0] !== wantKeySid) {
       throw new CodingError(
@@ -1956,7 +2014,7 @@ export class Coder {
     if (!dryRun && !this.diagProfile?.verified) {
       throw new CodingError(`当前 ECU 写流未验证，保持只读：${this.diagProfile?.reason || '缺少当前进程的运行验证'}`);
     }
-    if (!dryRun) this.assertWriteRelease('applyChange');
+    if (!dryRun) this.assertWriteRelease('applyChange', null, WRITE_DOMAIN.CODING);
     if (!canWrite(p)) {
       throw new CodingError(`参数 ${p?.name || p?.id || '(未命名)'} 未通过写入定义闸：` +
         `${runtimeVariantProofError(p) || '写服务、LID 或公式未闭合'}，拒绝写入`);
@@ -2100,7 +2158,7 @@ export class Coder {
     //       判据 = 读 SID：`22`→UDS、`21`/`1A`→KWP（55 条 21↔3B 项是 KWP 设备）。
     //       此前写死 27，KWP 项会 NRC 或吃满尝试计数（2026-10-16 复查 P6）。
     const isKwp = readSid !== 0x22;   // 22 = UDS；21 / 1A = KWP
-    await this.securityAccessEx({ level: secLevel, kwp: isKwp });
+    await this.securityAccessEx({ level: secLevel, kwp: isKwp, domain: WRITE_DOMAIN.CODING });
 
     // 6. 写入（SID 与读成对，不再写死 3B）
     const hex = after.map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -2113,7 +2171,9 @@ export class Coder {
     const lidHex = lidEnc.hex;
     const wr = await this.uds(
       `${writeSid.toString(16).toUpperCase().padStart(2, '0')}` +
-      `${lidHex}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });
+      `${lidHex}${hex}`, timeoutFor('REQUEST'), {
+        pendingWait: true, domain: WRITE_DOMAIN.CODING,
+      });
     // 正响应 SID = 写 SID + 0x40（3B→7B / 2E→6E）。地址错/串线时不能拿别的正响应当写成功。
     const wantWriteSid = (writeSid + 0x40) & 0xff;
     if (!wr.body.length || wr.body[0] !== wantWriteSid) {
@@ -2167,6 +2227,7 @@ export class Coder {
   /** 恢复备份（用备份里记录的 LID/SID，不猜） */
   async _restore(bk) {
     // ⚠️ 恢复也要走完整写入序列（审计 #18）：进会话 + 安全访问 + 回读校验。
+    this.assertWriteRelease('restore', null, WRITE_DOMAIN.CODING);
     if (!bk || typeof bk.raw !== 'string' || !bk.raw.length
         || bk.raw.length % 2 || !/^[0-9a-fA-F]+$/.test(bk.raw)) {
       throw new CodingError('备份原始块为空或不是偶数位十六进制，无法恢复');
@@ -2194,8 +2255,12 @@ export class Coder {
       await this.enterSession(bk.session ?? 0x89, { skipIdent: true });
     }
     const kwpRestore = bk.readSid !== 0x22;
-    await this.securityAccessEx({ level: kwpRestore ? 0x00 : 0x09, kwp: kwpRestore });
-    const wr = await this.uds(`${sid}${idHex}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });
+    await this.securityAccessEx({
+      level: kwpRestore ? 0x00 : 0x09, kwp: kwpRestore, domain: WRITE_DOMAIN.CODING,
+    });
+    const wr = await this.uds(`${sid}${idHex}${hex}`, timeoutFor('REQUEST'), {
+      pendingWait: true, domain: WRITE_DOMAIN.CODING,
+    });
     const want = (Number.parseInt(sid, 16) + 0x40) & 0xff;
     if (!wr.body.length || wr.body[0] !== want) {
       throw new CodingError(
@@ -2243,6 +2308,7 @@ export class Coder {
  * 会话：实测多在 `10 86` / `10 4F` 下执行。
  */
 async function routineControl(subFunc, routineId, params = '', timeoutMs = 15000) {
+  this.assertWriteRelease('routineControl', 0x31, WRITE_DOMAIN.SPECIAL);
   if (!Number.isFinite(subFunc) || subFunc < 0 || subFunc > 0xff) {
     throw new CodingError(`例程子功能 0x${Number(subFunc).toString(16)} 超出 1 字节`);
   }
@@ -2251,7 +2317,7 @@ async function routineControl(subFunc, routineId, params = '', timeoutMs = 15000
   }
   const rid = routineId.toString(16).toUpperCase().padStart(4, '0');
   const sf = subFunc.toString(16).toUpperCase().padStart(2, '0');
-  const r = await this.uds(`31${sf}${rid}${params}`, timeoutMs);
+  const r = await this.uds(`31${sf}${rid}${params}`, timeoutMs, { domain: WRITE_DOMAIN.SPECIAL });
   // 正响应 SID 必须是 71（31 + 0x40）；串线/错地址时可能拿到别的正响应。
   if (!r.body.length || r.body[0] !== 0x71) {
     throw new CodingError(
@@ -2278,6 +2344,7 @@ async function pollRoutineResults(routineId, {
   maxMs = 30000, intervalMs = 1500, allowNrc = [0x21, 0x23, 0x24, 0x78],
   onPoll = null, shouldStop = null,
 } = {}) {
+  this.assertWriteRelease('pollRoutineResults', 0x31, WRITE_DOMAIN.SPECIAL);
   const deadline = Date.now() + maxMs;
   let polls = 0;
   let last = null;
@@ -2285,7 +2352,8 @@ async function pollRoutineResults(routineId, {
     if (shouldStop && shouldStop()) return { done: false, result: null, nrc: last, polls, aborted: true };
     polls += 1;
     try {
-      const r = await this.uds(`3103${routineId.toString(16).toUpperCase().padStart(4, '0')}`, timeoutFor('REQUEST'));
+      const r = await this.uds(`3103${routineId.toString(16).toUpperCase().padStart(4, '0')}`,
+        timeoutFor('REQUEST'), { domain: WRITE_DOMAIN.SPECIAL });
       if (!r.body.length || r.body[0] !== 0x71) {
         throw new CodingError(
           `例程结果 31 03 响应异常：期望 71，` +
@@ -2322,6 +2390,7 @@ async function runRoutine(subFunc, routineId, params = '', opts = {}) {
   // ★ 2026-11-17 执行侧驱动闸：必须在任何 `31` 帧之前问策略。
   //   UI 的 disabled 只是提示，挡不住脚本绕过；catalog 侧 featureFramesFor 的闸
   //   也管不到这条路径。这里抛错时 routineControl 根本不会被调用（txLog 保持空）。
+  this.assertWriteRelease('runRoutine', null, WRITE_DOMAIN.SPECIAL);
   assertDrivableRoutine(subFunc, routineId, params, { fromSequence: opts.fromSequence === true });
   const { poll = true, ...pollOpts } = opts;
   try {
@@ -2357,6 +2426,7 @@ Object.assign(Coder.prototype, { pollRoutineResults, runRoutine });
  * 会话：实测多在 `10 85` 下执行。
  */
 async function ioControl(did, controlOption = 0x03, state = '', timeoutMs = timeoutFor('REQUEST')) {
+  this.assertWriteRelease('ioControl', 0x2F, WRITE_DOMAIN.SPECIAL);
   if (!Number.isFinite(did) || did < 0 || did > 0xffff) {
     throw new CodingError(`执行器 DID 0x${Number(did).toString(16)} 超出 2 字节`);
   }
@@ -2365,7 +2435,7 @@ async function ioControl(did, controlOption = 0x03, state = '', timeoutMs = time
   }
   const d = did.toString(16).toUpperCase().padStart(4, '0');
   const co = controlOption.toString(16).toUpperCase().padStart(2, '0');
-  const r = await this.uds(`2F${d}${co}${state}`, timeoutMs);
+  const r = await this.uds(`2F${d}${co}${state}`, timeoutMs, { domain: WRITE_DOMAIN.SPECIAL });
   if (!r.body.length || r.body[0] !== 0x6f) {
     throw new CodingError(
       `执行器 2F ${d} 响应异常：期望 6F，` +
@@ -2404,6 +2474,7 @@ async function readDtc(subFunc = 0x02, mask = 0x89, timeoutMs = 10000) {
 
 /** 清故障码 `14 <group>` 实测 14 FF FF / 14 00 00 */
 async function clearDtc(group = 0xFF00, timeoutMs = 15000) {
+  this.assertWriteRelease('clearDtc', 0x14, WRITE_DOMAIN.SPECIAL);
   let request;
   try {
     request = selectDtcClearRequest({
@@ -2412,7 +2483,7 @@ async function clearDtc(group = 0xFF00, timeoutMs = 15000) {
   } catch (e) {
     throw new CodingError(e.message);
   }
-  const r = await this.uds(request.hex, timeoutMs);
+  const r = await this.uds(request.hex, timeoutMs, { domain: WRITE_DOMAIN.SPECIAL });
   if (!r.body.length || r.body[0] !== 0x54) {
     throw new CodingError(
       `清码 ${request.hex} 响应异常：期望 54，` +
@@ -2430,12 +2501,14 @@ async function clearDtc(group = 0xFF00, timeoutMs = 15000) {
  *   27 B6 + 1B key
  *   17 xx            （KWP）
  */
-async function securityAccessEx({ level = 0x09, keyBytes = null, kwp = false, key = null } = {}) {
+async function securityAccessEx({
+  level = 0x09, keyBytes = null, kwp = false, key = null, domain = null,
+} = {}) {
+  this.assertWriteRelease('securityAccessEx', kwp ? 0x17 : 0x27, domain);
   if (!this.seedKeyProvider && key == null) throw new MissingSeedKeyError(this.ecuName);
   if (!seedKeyProviderVerified(this.seedKeyProvider)) {
     throw new CodingError('seed/key provider 未验证（verified !== true），拒绝执行安全访问');
   }
-  this.assertWriteRelease('securityAccessEx', kwp ? 0x17 : 0x27);
   await this.address();
   // ⚠️ KWP 的 level 和 UDS 不是一套（GAG 实测只有 17 / 17 00 / 17 40 / 17 00 00 / 17 40 00，
   //    **没有 17 09**）。`securityAccess()` 里早做了这个归一，`securityAccessEx()` 之前漏了 ——
@@ -2452,7 +2525,9 @@ async function securityAccessEx({ level = 0x09, keyBytes = null, kwp = false, ke
   //    其他 level（0x04/0x02/0xB6…）没有实测尾参证据，保持裸发，不猜。
   const seedTail = kwp ? '00' : (level === 0x09 ? '0100' : '');
   // 取 seed
-  const s = await this.uds(`${reqSid}${lvHex}${seedTail}`, timeoutFor('SHORT'), { allowEmpty: true });
+  const s = await this.uds(`${reqSid}${lvHex}${seedTail}`, timeoutFor('SHORT'), {
+    allowEmpty: true, domain,
+  });
   // ⚠️ 校验取 seed 的正响应 SID（57 = KWP / 67 = UDS）。
   //    此前不校验：地址错、模块串线、回显没剔干净时，拿到的「seed」其实是别的报文，
   //    照样拿去算 key 并发出去 —— 白吃一次安全尝试计数，还看不出根因。
@@ -2530,7 +2605,8 @@ async function securityAccessEx({ level = 0x09, keyBytes = null, kwp = false, ke
   // ⚠️ KWP 的 key 子功能是 0x40（实测 `17 40` / `17 40 00`），不是 lv+1（`17 01`）。
   //    与 securityAccess() 保持一致；UDS 才是 level+1。
   const keySub = kwp ? 0x40 : (lv + 1);
-  const kr = await this.uds(`${reqSid}${keySub.toString(16).toUpperCase().padStart(2, '0')}${kHex}`, timeoutFor('REQUEST'));
+  const kr = await this.uds(`${reqSid}${keySub.toString(16).toUpperCase().padStart(2, '0')}${kHex}`,
+    timeoutFor('REQUEST'), { domain });
   // 发 key 也要校验正响应 SID（2026-10-18 审计）：地址错/串线时可能拿到别的正响应，
   // 不能仅凭「没抛 NRC」就宣布解锁成功。
   const wantKeySid = kwp ? 0x57 : 0x67;
@@ -2745,9 +2821,12 @@ Coder.prototype.runWritePrologue = async function (mode = 'ident') {
  * 真要恢复试错（例如在台架上对已知 ECU），必须显式传 `allowBrute: true`
  * 并自行承担锁死风险。
  */
-Coder.prototype.securityAccessAuto = async function ({ profile = null, kwp = false, allowBrute = false } = {}) {
+Coder.prototype.securityAccessAuto = async function ({
+  profile = null, kwp = false, allowBrute = false, domain = null,
+} = {}) {
+  this.assertWriteRelease('securityAccessAuto', kwp ? 0x17 : 0x27, domain);
   if (profile) {
-    await this.securityAccessEx(profile);
+    await this.securityAccessEx({ ...profile, domain });
     return profile;
   }
   if (!allowBrute) {
@@ -2764,7 +2843,7 @@ Coder.prototype.securityAccessAuto = async function ({ profile = null, kwp = fal
     try {
       this._say(`  尝试安全访问 ${prof.name} …`);
       await this.securityAccessEx({
-        level: prof.level, keyBytes: prof.keyBytes, kwp: prof.kwp,
+        level: prof.level, keyBytes: prof.keyBytes, kwp: prof.kwp, domain,
       });
       this._say(`  ✅ 用 ${prof.name} 解锁`);
       return prof;

@@ -7,7 +7,8 @@
 ## 本轮修复进展（工作树，持续更新）
 
 下表是零基线问题在原审计基线上的当前处置状态；审计基线原文保留在下方，便于逐项对照。
-真实写入发布闸 `Coder.writeRelease=false` 仍未打开。
+真实写入发布闸仍未打开：`Coder.writeRelease=false`、`specialWriteRelease=false`、
+`programmingWriteRelease=false`。
 
 对应架构决策：[ADR 0010](../adr/0010-native-binding-write-eligibility.md)、
 [ADR 0011](../adr/0011-so-oracle-seedkey-proof.md)、
@@ -16,22 +17,24 @@
 [ADR 0014](../adr/0014-evidence-driven-service-sessions.md)、
 [ADR 0015](../adr/0015-platform-domain-ownership-and-runtime-variant-proof.md)、
 [ADR 0016](../adr/0016-calc-formula-vm-and-record-isolation.md)、
-[ADR 0017](../adr/0017-package-bound-programming-ir-and-offline-state-machine.md)。
+[ADR 0017](../adr/0017-package-bound-programming-ir-and-offline-state-machine.md)、
+[ADR 0018](../adr/0018-request-key-binding-proof-for-adapter-transports.md)、
+[ADR 0019](../adr/0019-write-release-domains.md)。
 
 对应 GitHub issue：#8（F-04 seed/key 剩余，已关闭）、#9（F-05 写证明扩展，已关闭）、
 #24（F-11 静态车型→变体归属）、#25（F-08 SPECF 控制流）、#26（F-09 CALC 公式 VM）、
-#27（F-15 编程/刷写状态机）、#17（真实写入 fail-closed 总跟踪）；F-06 清码限制保留为审计待办。
+#27（F-15 编程/刷写状态机）、#29（F-01 请求键绑定）、#17（真实写入 fail-closed 总跟踪）；F-06 清码限制保留为审计待办。
 
 | 编号 | 当前状态 | 已落地的包内证据与代码结果 |
 |---|---|---|
-| F-01 | 已止损/fail-closed | ELM/串口探针只记 `observed`，不再伪造 native `uxth=1`；真实写入必须取得原生 `0x100359` 绑定回执，当前适配器没有该回执时拒写。 |
+| F-01 | 代码已修（#29，待 981/982 只读实车复核） | native `0x100359` 与 `adapter-request-key-roundtrip` 分层；ELM/串口须闭合包内请求键行、行内 CAN 对、ATSH/ATCRA、221409 实际观测与 `frameId==rx`；不得伪造 native，n==0/table/measured 均不能绕过。 |
 | F-02 | 已修 | 备份保存 `platform`；正常写、恢复、回显统一走 `writeLidBytes()`，9X7 `0x0A→0x04` 与 `>=0x100` 两字节 LID 已有回归。 |
 | F-03 | 已修 | `FF 00 00 00` 默认状态全部禁用；ALL_ACTINFO 的 8 个唯一平台块（14 个索引项）全部生成目录；`runtimeModules` 按精确 `(平台, 模块, SID, 地址, chain)` 投影，UI 移除跨平台 GAG 快查和手动 DID。 |
 | F-04 | 已修（#8 已关闭） | 204 providers / 1208 向量由 `libPORSCHE_ENTERSYSPASSWORD.so` 在 Unicorn 中逐项重放并写入 `tools/seedkey-so-oracle-vectors.json`：134 ASAP + 67 mode-dispatch + 3 个 0x1D state；覆盖 DRIVELINKS 实际使用的 57 个 mode 与 3 个 rec+4 state。JS 与 SO 对拍修正 `mode:0x2C/0x36`，`modeVerified=true` 为 966/1070；只声明有证据的 4 字节 seed，遗留 `algo:A/9x7GW`/`algo:B/9x7GW` 与未证宽度继续拒绝。 |
 | F-05 | 已修（#9 已关闭） | 写流运行证明扩展为 18 场景 / 141 帧、14 个记录场景；覆盖 5 类 818,674 条可写记录（UDS 2E DID16、KWP 3B LID8 含 read 21/1A、9X7 宽 LID 与 0x0A→0x04）、短/分段/长数据、批量与恢复事务。独立 `.so` 副本与记录级变异均转红；`Coder.writeRelease=false` 不变。 |
 | F-06 | 部分修复 | 已按包内实际格式 1/2 解码 `2B DTC+status` / `3B DTC+status`；请求改为 GAG 观测帧 + SYS_DATA 逐 sysId 精确帧选择。纠正：`0xFF001407/0xFF000619` 是回调/进度参数，不是 `18/19` 线上帧。包内没有逐 sysId 清码精确记录，清码仍标 GAG 观测来源。 |
 | F-07 | 已修 | 测量 IR 覆盖 14 平台（572,514 行，523,364 行可编解码）；DSTREAM `SubIndexNum=N#...` 复合名按子项 ID 展开（346,660 条）；UI 按平台文件加载并按当前/已选变体投影。 |
-| F-08 | 未闭合 | 1,595 符号/67 菜单仍 quarantine，不宣称可执行；SPECF 控制流可执行轨迹生成尚未完成。 |
+| F-08 | 分域闸已修，控制流仍未闭合 | 1,595 符号/67 菜单仍 quarantine，不宣称可执行；coding/special/programming 三域开关隔离、`17/27` 显式域和特殊入口首帧前拒绝已落地（ADR 0019，门禁 22/22）；SPECF 控制流轨迹生成尚未完成。 |
 | F-09 | 包内公式闭合并有 SO 向量 | 107 个 DSN 引用公式全部编译为受限 CALC/SYSP IR；9 个表达式、24 个 SYSP 特殊分支和 1 个空脚本逐项有包内字节坐标；789/789 平台模块条目无公式缺口；107 个公式中 106 个只依赖既有响应，`0x8F000002` 的 `03022123` 活体回执由 `runtimeCommands` 显式输入并仅在对应 selector 缺失时隔离；`tools/calc-formula-so-vectors.json` 与门禁 `verify-calc-formula-vm` 通过。 |
 | F-10 | 已修 | `sysId + operation + 当前地址` 的 SYS_DATA 会话证据优先；普通服务路径执行完整原厂序列；功能序列显式 `10xx` 原样执行，`10 4F` 映射 `routine2`，不再有固定服务会话覆盖证据。 |
 | F-11 | 包内关系闭合 | 25 车型中 21 个平台由 SYSP+MENU 精确证明、4 个保持未决；14 个 ALLDATA 平台的 4,363 变体/818,723 编码/66,197 身份记录建立逐记录坐标关系图；DSN/JOB 选择器分别链接。静态记录使用显式平台域归属而非 `modelAmbiguous:true`，当前 ECU 的 DSN `recordRef` 与关系图完全一致时才在内存副本上放行 `canWrite()`。 |
@@ -115,7 +118,7 @@
 - F-12（非 9X1 自动搜索）、F-13（老代 KWP）、F-02（9X7 恢复）继续按包内字节和模拟验收，
   标为真车未验证；F-09 的公式引擎由包内 SO 向量、静态 DSN 回放和模拟闭环验收，
   `0x8F000002` 的活体命令回执不是公式算法缺口。
-- F-04/#8 与 F-05/#9 已闭合；981/982 Cayman 范围内仍阻断写发布的是 F-01 原生绑定回执、
+- F-04/#8、F-05/#9 已闭合，F-01/#29 代码已闭合但待 981/982 只读实车复核；981/982 Cayman 范围内仍阻断写发布的是 F-08 特殊功能控制流、
   F-03 中 9X1 默认状态边界、F-06、F-07 的 9X1 跨变体问题、F-08、F-10、F-11 和 F-15。
 
 ## 独立输入与可复算性
@@ -157,6 +160,20 @@
 结果是：当前 live-map 的“原生绑定”实际上是 JS 根据探针应答生成的，和 431 的两步语义不同。F-01 在写入闸释放后会变成跨候选/跨 ECU 写入风险。
 
 **修复：** 把地址发现拆成 431 同构的三步：源行候选 → 单帧探针 → 仅以原生 `send(0x100359, candidate, 2)` 的 `uxth==1` 建立绑定。`n==0` 也必须执行绑定确认；探针应答只能证明“可达”，不能替代绑定回执。禁止把 JS 推断值填入 `source:'native'` 字段。
+
+**2026-12-22 修复结果（#29 / ADR 0018）：** 保留 native `send(0x100359,A,2)`
+为独立 `native-0x100359` 证据；没有原生桥的 ELM/串口使用单独命名的
+`adapter-request-key-roundtrip`（OUR_DESIGN）。该证明要求请求键来自 runtime
+bind-plan 的 `truth/commCat10` 行并带原始坐标，计划 CAN 对等于观测 CAN 对，
+`ATSH/ATCRA` 均成功，实际观测 `221409`，且回帧 `frameId==rx`。
+`reportNative()` 仍只接受 native 回执，adapter proof 不写 native live-map；
+`writeDeniedReason()` 只接受两种明确来源。`n==0`、table/measured 不能绕开确认；
+缺请求键、CAN 冒充请求键、行不一致、寻址失败、非 221409、错 frameId 均 fail-closed。
+真实写入仍受 `Coder.writeRelease=false` 与独立发布评审约束。
+
+adapter proof 与 #2 / ADR-0004 的 ISO-TP 流控修复互补：F-01 只证明请求键与 CAN
+应答方的地址绑定，不证明长应答能收到连续帧。`221409` 单帧绑定成功后，`22F1A2`、
+seed/key 或回读仍需流控链成立；流控失败时不得把绑定证明当作读取或写入完成。
 
 ### F-02 9X7 恢复路径丢失特殊 LID 编码
 
@@ -240,6 +257,11 @@
 但 `docs/ARCH-全链路真实对齐-20261120.md:390` 仍写“SPECF 687 功能原样执行”，README 和用户指南也宣传特殊功能。安全 quarantine 可以是当前策略，不能把它当作全链对齐，也不能继续对外描述为已实现。
 
 **修复：** 用符号表 + 函数控制流图 + 命令模板表建立 `function -> 可执行轨迹`，每个轨迹带函数 VA、字节范围、分支条件、模板偏移和参数来源；只有轨迹闭合且能对包内输入复算的功能才进入 UI。未证明项显示为“未支持”，文档同步降级。
+
+> 2026-12-22 分域写闸更新：`#25` 要求的 `coding/special/programming` 发布隔离已落地为
+> ADR 0019 与 `tools/verify-write-domain-gates.mjs`。三个开关默认全关且互不放行；
+> `17/27` 必须显式声明域；特殊入口在首个会话帧前检查 `special`，关闭时零诊断帧。
+> 这不闭合 F-08 本体：1,595 个符号/67 个菜单仍为 0 executable，控制流与模板轨迹继续 open。
 
 ### F-09 身份规则：530/789 个模块被不支持的公式卡死
 
@@ -352,11 +374,11 @@ SO 五个入口均有 VA/size/原始函数 SHA；`PorscheProgrammingFunc` 的 `T
 
 ### Phase 0：保持只读并停用以下能力
 
-继续令 `Coder.writeRelease=false`；F-04/F-05/F-15（离线链）已关闭，但 F-01 原生绑定回执、F-08 特殊功能写类边界与独立写发布评审未完成。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
+继续令三个写发布开关保持 `false`；F-04/F-05/F-15（离线链）已关闭，F-01/#29 代码已修但待只读实车复核，F-08 特殊功能控制流闭合与独立写发布评审未完成。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
 
 ### Phase 1：先修可能写错对象的 P0
 
-1. 重写地址绑定状态机，执行 `0x100359` 的 `uxth==1` 绑定；`n==0` 不跳绑定。
+1. **已完成（#29）**：native `0x100359` 与 adapter roundtrip 分层，n==0/table/measured 均执行绑定确认；见 ADR 0018。
 2. 备份持久化 `platform/wireLid/wide`，`_restore` 与恢复页统一走 `writeLidBytes()`。
 3. 执行器只消费包内状态；没有状态/模板的项 fail-closed；按平台/模块索引。
 4. 建立 SO 离线重放器，重新生成 seed/key provider manifest，所有 2/4 字节 seed 均有 SO 输入/输出向量。
@@ -384,7 +406,10 @@ SO 五个入口均有 VA/size/原始函数 SHA；`PorscheProgrammingFunc` 的 `T
 从 `MENU + JOB + ALLDATA + DSN` 生成 `model -> platform -> module -> variant -> record` 的显式关系，区分静态关系与运行时身份证明；禁止用永久 `modelAmbiguous:true` 替代证明，也禁止删除闸门来“修复”。只有同时满足静态关系、当前身份裁决、地址绑定、写入帧、回读结果时才允许开放单项写发布。
 
 本阶段包内部分已完成（2026-12-22）：关系图、运行时消费者、反例门禁和 ADR 0015
-均已落地；F-05/#9 已关闭，`Coder.writeRelease=false` 不变，真实发布仍需原生绑定证据与独立写发布评审。
+均已落地；F-05/#9 已关闭，F-01/#29 代码与门禁已落地待只读实车复核，三个写发布开关默认关闭不变，真实发布仍需 F-08 控制流闭合与独立写发布评审。
+
+同日 #25 分域闸门已按 ADR 0019 落地：普通编码、特殊功能、未来编程三个开关互不放行，
+`17/27` 显式域，特殊入口关闭时零诊断帧。F-08 可执行控制流仍未完成，独立写发布评审仍未进行。
 
 ### Phase 5：重做门禁
 

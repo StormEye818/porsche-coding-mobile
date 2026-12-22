@@ -94,7 +94,7 @@ bash scripts/install-device.sh
 
 ## 安全摘要
 
-- **当前真实车辆默认只读**：`Coder.writeRelease` 默认关闭，真实端口在发帧前拒绝写类服务；模拟模式可以体验完整写入与回读流程，但不构成真车写入能力证明。
+- **当前真实车辆默认只读**：普通编码 `writeRelease`、特殊功能 `specialWriteRelease` 和编程 `programmingWriteRelease` 默认全部关闭，三者互不放行；`17/27` 必须显式声明调用域，特殊入口关闭时零诊断帧。模拟模式可以体验离线回写与回读，但不构成真车写入能力证明。
 - **模型归属 fail-closed**：当前模型记录保持 `modelAmbiguous` 且零可写；即使页面展示设码项，`canWrite()` 和记录级闸门仍会拒绝真实写入。
 - 运行时要具备车型、模块记录、合法地址、会话家族和当前运行时证据；只读项、缺标识符、位宽/值域非法、写服务不支持，或身份裁决为 `mismatch/truncated/unknown` 时拒绝写入。
 - seed/key 按模块记录选择算法；provider 必须显式 `verified === true`。算法不可用、参数不匹配或需要猜测 key 时拒写，不猜 key、不发全零 key、不做暴力尝试。

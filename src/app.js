@@ -15,7 +15,7 @@
 import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
 import { createObdReadiness } from './obd-readiness.js';
-import { Coder, CodingError, MissingSeedKeyError, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems, sessionKindForFrame } from './coder.js';
+import { Coder, CodingError, MissingSeedKeyError, WRITE_DOMAIN, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems, sessionKindForFrame } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
 import { decodePhysical, rawFieldBytes } from './value-codec.js';
@@ -4835,12 +4835,13 @@ function showSub(s) {
     const risk = s.risk === 'high' ? '高风险功能，请确认车辆状态安全' : '';
     toast('info', `${verb}「${s.label || s.id}」`, risk || '已进入例程会话');
     try {
+      coder.assertWriteRelease('菜单例程', null, WRITE_DOMAIN.SPECIAL);
       await coder.enterSessionFor('routine');   // ← 10 40（执行流实证，2026-11-06 纠正）
       if (coder.seedKeyProvider) {
         // ⚠️ 2026-11-10 修：此前写死 kwp:false → KWP 模块的例程被发 `27 09`（应为 `17 00`），
         //    必然 NRC，还白吃一次安全尝试计数。按最近一次读服务判族（22=UDS / 21,1A=KWP）。
         const kwpRoutine = coder.lastReadSid != null && coder.lastReadSid !== 0x22;
-        await coder.securityAccessEx({ level: kwpRoutine ? 0x00 : 0x03, kwp: kwpRoutine });
+        await coder.securityAccessEx({ level: kwpRoutine ? 0x00 : 0x03, kwp: kwpRoutine, domain: WRITE_DOMAIN.SPECIAL });
       }
       // ⚠️ 长例程会先回 NRC 0x78（响应挂起）/ 0x21（忙），一次请求判成败会误报失败。
       //    实证定论：发跟随服务 `31 03` 轮询直到响应不是 21/23/24/78（REAUDIT-20261017）。
@@ -5016,6 +5017,12 @@ async function restoreCoding(sysLabel) {
     toast('err', '拒绝恢复', denied);
     return;
   }
+  try {
+    coder.assertWriteRelease('恢复编码', null, WRITE_DOMAIN.CODING);
+  } catch (e) {
+    toast('err', '拒绝恢复', e.message);
+    return;
+  }
   const all = (coder?.backups || []).filter((b) => b && b.raw && b.lid != null);
   const list = all.filter((b) =>
     Number.isInteger(b.tx) && Number.isInteger(b.rx)
@@ -5067,8 +5074,10 @@ async function restoreCoding(sysLabel) {
       const lidEnc = writeLidBytes(b.lid, writeSid, b.platform);
       const lidHex = lidEnc.hex;
       try {
-        await coder.securityAccess(0x09, isKwp);
-        const wr = await coder.uds(`${sidHex}${lidHex}${b.raw.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });
+        await coder.securityAccess(0x09, isKwp, { domain: WRITE_DOMAIN.CODING });
+        const wr = await coder.uds(`${sidHex}${lidHex}${b.raw.toUpperCase()}`, timeoutFor('REQUEST'), {
+          pendingWait: true, domain: WRITE_DOMAIN.CODING,
+        });
         const want = (writeSid + 0x40) & 0xFF;
         if (!wr.body.length || wr.body[0] !== want) {
           throw new Error(`写响应异常：期望 ${want.toString(16)}，实得 `
@@ -5481,6 +5490,7 @@ async function showSysExtra(f) {
     const ridHex = rid.toString(16).toUpperCase().padStart(4, '0');
     showLoading(`${verb}例程中…`, `${label ? label + ' · ' : ''}31 ${sub.toString(16).toUpperCase().padStart(2, '0')} ${ridHex}${params ? ' ' + params : ''}`);
     try {
+      coder.assertWriteRelease('例程执行', null, WRITE_DOMAIN.SPECIAL);
       await coder.enterSessionFor('routine');            // 10 40（.so 执行流实证，2026-11-06 纠正）
       if (coder.seedKeyProvider && sub !== 0x02) {
         // KWP(21/1A) 与 UDS(22) 的安全访问不是一套；readBlock 已记录最近读服务。
@@ -5488,7 +5498,9 @@ async function showSysExtra(f) {
         //   参考诊断仪 执行流里 31 01 前安全访问分布 27 03 × 356 : 27 09 × 2；
         //   编码写入仍用 level 0x09（GAG 写序言实测），两处 level 各有各的实证。
         const kwp = coder.lastReadSid != null && coder.lastReadSid !== 0x22;
-        await coder.securityAccessEx({ level: kwp ? 0x00 : 0x03, kwp });
+        await coder.securityAccessEx({
+          level: kwp ? 0x00 : 0x03, kwp, domain: WRITE_DOMAIN.SPECIAL,
+        });
       }
       const { result: r, polled } = await coder.runRoutine(sub, rid, params, {
         maxMs: 30000, intervalMs: 1500, poll,
@@ -5549,6 +5561,12 @@ async function showSysExtra(f) {
       toast('err', '拒绝执行写入序列', denied);
       return;
     }
+    try {
+      coder.assertWriteRelease('功能序列', null, WRITE_DOMAIN.SPECIAL);
+    } catch (e) {
+      toast('err', '拒绝执行特殊功能序列', e.message);
+      return;
+    }
     const ok = confirm(
       `此功能用于「${label}」的完整执行流程（读状态 → 启动例程 → 查结果 → 写参数 → 停止），是否要执行此功能？\n\n`
       + `共 ${cmds.length} 条命令，其中写入类 ${nWrite} 条。\n`
@@ -5581,7 +5599,9 @@ async function showSysExtra(f) {
           if (sid === 0x10) {
             const kind = sessionKindForFrame(raw);
             log(`  会话帧 ${raw}${kind ? `（${kind}）` : ''} 按功能序列原样执行`, 'info');
-            await coder.uds(raw, timeoutFor('REQUEST'), { allowEmpty: false });
+            await coder.uds(raw, timeoutFor('REQUEST'), {
+              allowEmpty: false, domain: WRITE_DOMAIN.SPECIAL,
+            });
           } else if (sid === 0x31) {
             const sub = parseInt(raw.slice(2, 4), 16);
             const rid = parseInt(raw.slice(4, 8), 16);
@@ -5614,9 +5634,13 @@ async function showSysExtra(f) {
             //   空 key 绝不外发），问题只在调用点吞错。
             //   边界：序列驱动层的 abort/skip/continue 裁决仍属**未做**（待静态管线闭合），
             //   此处按「失败即中止」的保守实现，不声称帧级对齐。
-            await coder.securityAccessEx({ level: lvl, kwp: sid === 0x17 });
+            await coder.securityAccessEx({
+              level: lvl, kwp: sid === 0x17, domain: WRITE_DOMAIN.SPECIAL,
+            });
           } else {
-            await coder.uds(raw, timeoutFor('REQUEST'), { allowEmpty: isRead(raw) });
+            await coder.uds(raw, timeoutFor('REQUEST'), {
+              allowEmpty: isRead(raw), domain: WRITE_DOMAIN.SPECIAL,
+            });
           }
           log(`  ✅ ${done}/${cmds.length} ${raw.slice(0, 24)}`, 'ok');
         } catch (e) {
@@ -5766,6 +5790,7 @@ async function showSysExtra(f) {
       if (item.stateSrc !== 'measured') throw new Error('没有包内实测状态，拒绝驱动');
       const state = String(item.drive?.state || '').replace(/ /g, '').toUpperCase();
       if (!/^(?:[0-9A-F]{2})+$/.test(state)) throw new Error('包内实测状态不完整，拒绝驱动');
+      coder.assertWriteRelease('执行器控制', null, WRITE_DOMAIN.SPECIAL);
       await coder.enterSessionFor('io');
       // 0x03 = shortTermActivate（驱动）；0x00 = returnControlToECU（回位）
       const st = controlOption === 0x03 ? state : '';
@@ -5788,6 +5813,7 @@ async function showSysExtra(f) {
     b.onclick = async () => {
       if (!needLink()) return;
       try {
+        coder.assertWriteRelease('执行器例程', null, WRITE_DOMAIN.SPECIAL);
         // ⚠️ data/actuator.json 的 `rid` 是**十进制数字**（53250 = 0xD002），
         //   按钮的 data-rid 也是它原样落进 DOM，所以这里必须按 10 进制解析回来；
         //   只有**显示**才转 16 进制（见下面 ridHex，或 schema.describeActuatorCard）。
@@ -5902,6 +5928,7 @@ async function showSysExtra(f) {
       if (!needLink()) return;
       showLoading('正在清除故障码', '');
       try {
+        coder.assertWriteRelease('清除故障码', null, WRITE_DOMAIN.SPECIAL);
         await coder.enterSessionFor('ident');
         await coder.clearDtc();
         hideLoading();
@@ -5996,6 +6023,7 @@ async function showSysExtra(f) {
     $('xProgWrite').onclick = () => progRun('写编程块', async (lid, clean) => {
       const denied = writeDeniedReason();
       if (denied) throw new Error(denied);
+      coder.assertWriteRelease('写入编码块', null, WRITE_DOMAIN.CODING);
       // 必须显式给出完整块 + 长度校验 + 回读校验；不允许「读到什么就写回什么」。
       // 2026-10-19 对齐 参考诊断仪：备份 → 写入 → 回读 → 失败恢复。
       const { readSid, writeSid, writePad, isKwp } = progProto() || {};
@@ -6018,14 +6046,16 @@ async function showSysExtra(f) {
       const backupHex = cur.map((b) => b.toString(16).padStart(2, '0')).join('');
       // ★ 2026-11-11 审计 P0 修复：旧写法 `!uds` 里的 uds 在本作用域**未定义** →
       //   点「写编程块」必抛 ReferenceError。族判定与 coder._applyChangeInner 同口径（读 SID）。
-      await coder.securityAccess(0x09, isKwp);
+      await coder.securityAccess(0x09, isKwp, { domain: WRITE_DOMAIN.CODING });
       const sidHex = writeSid.toString(16).toUpperCase().padStart(2, '0');
       // 位宽随写 SID **与平台**（schema.js writeLidBytes，参考诊断仪两个写包装逐指令实证）：
       //   通用版 0x3B 只取低字节；9x7 版 0x3B pid>=0x100 取 2B BE、pid==0x0A 改写 0x04。
       const lidEnc = writeLidBytes(lid, writeSid, pp0 && pp0.platform);
       const lidHex = lidEnc.hex;
       try {
-        const wr = await coder.uds(`${sidHex}${lidHex}${clean.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });
+        const wr = await coder.uds(`${sidHex}${lidHex}${clean.toUpperCase()}`, timeoutFor('REQUEST'), {
+          pendingWait: true, domain: WRITE_DOMAIN.CODING,
+        });
         const want = (Number(writeSid) + 0x40) & 0xff;
         if (!wr.body.length || wr.body[0] !== want) throw new Error('写响应 SID 不符');
         const idOk = lidEnc.wide
@@ -6041,8 +6071,10 @@ async function showSysExtra(f) {
         // 显式开启安全增强时才恢复；写超时结果未知，也不得默认再发一帧。
         try {
           await coder.enterSessionFor('coding', { skipIdent: true, strictSession: true });
-          await coder.securityAccess(0x09, isKwp);
-          await coder.uds(`${sidHex}${lidHex}${backupHex.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });
+          await coder.securityAccess(0x09, isKwp, { domain: WRITE_DOMAIN.CODING });
+          await coder.uds(`${sidHex}${lidHex}${backupHex.toUpperCase()}`, timeoutFor('REQUEST'), {
+            pendingWait: true, domain: WRITE_DOMAIN.CODING,
+          });
           const restored = await coder.readBlock(lid, readSid);
           const ok = restored.map((b) => b.toString(16).padStart(2, '0')).join('') === backupHex.toUpperCase();
           throw new Error(e.message + (ok ? '（已恢复原块）' : '（⚠️ 恢复也失败，请用恢复备份）'));

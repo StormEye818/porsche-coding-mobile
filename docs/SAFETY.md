@@ -31,12 +31,32 @@
 同一条关系。静态平台记录保持不可写，只有附带精确运行时证明的内存副本才可能通过
 记录级门禁；缺关系、错平台、错模块/变体或空 `recordRef` 均拒绝。
 
+### 地址绑定证明
+
+写入资格只接受两种明确来源：原厂 `native-0x100359` 的 `uxth==1` 回执，或
+`OUR_DESIGN` 的 `adapter-request-key-roundtrip`。后者仅在请求键来自包内 runtime
+bind-plan 行、计划 CAN 对与观测 CAN 相同、`ATSH/ATCRA` 成功、实际观测 `221409`
+且 `frameId==rx` 时成立。适配器证明不冒充 native，也不写 native live-map。
+`n==0`、table 和 measured 地址均不能绕过；连接变化会清空当前地址证明。
+该证明只覆盖地址绑定，不替代 ADR-0004 的 ISO-TP 流控配置；单帧 `221409` 成功
+不代表长应答能收齐，流控失败时后续读取、seed/key 或回读仍会失败关闭。
+
 ### 全链路审计写发布闸
 
-2026-12-15 零基线审计尚未关闭 P1/P2。真实传输上 `Coder.writeRelease` 默认关闭，
-并在发帧前拒绝 `11/14/17/27/2E/2F/31/3B` 写类服务；这不是由车型、地址或
-`diagProfile` 自动推导的放行。离线 `MockAdapter` 仍可用于模拟和回放，模拟结果不构成
-真车证据。只有全链审计结论允许后，产品代码才能显式打开该闸。
+真实传输按能力拆成三个独立发布开关，默认全部关闭：
+
+| 域 | 开关 | 服务/入口 |
+|---|---|---|
+| `coding` | `writeRelease`（兼容名） | 普通编码 `2E/3B`、`applyChange`、恢复 |
+| `special` | `specialWriteRelease` | `2F/31/11/14`、功能序列、例程、执行器、清码 |
+| `programming` | `programmingWriteRelease` | `34/36/37` 与未来真实编程 |
+
+打开一个域不会放行另外两个域。`17/27` 是跨域安全访问前置，调用方必须显式声明
+`coding/special/programming`；未声明或把固定 SID 标成错误域均拒绝。特殊入口在进入
+会话或发送任何诊断帧前检查 `specialWriteRelease`，因此关闭时不会先发 `10/17/27`。
+这些开关不从车型、地址或 `diagProfile` 自动推导；离线 `MockAdapter` 仍可用于模拟和
+回放，模拟结果不构成真车证据。只有对应域完成审计和独立评审后，产品代码才能显式
+打开该闸。
 
 ### 记录级检查
 
@@ -76,7 +96,7 @@
 编程链已按 431 的 11 份 `FLASHCMDS` 和 `libPORSCHE_PROGRAMMING.so` 建立离线 IR 与
 Pre → Erase/Flash → Post 状态机，但 `src/programming-ir.js` 只接受
 `offline-replay`，不导入车辆传输。真实 ECU 编程仍未发布，`Coder.writeRelease=false`
-继续生效。未知 block TYPE、越界 start/size、缺安全数据、超长 security 和会生成零长度
+与 `programmingWriteRelease=false` 继续生效。未知 block TYPE、越界 start/size、缺安全数据、超长 security 和会生成零长度
 下载尾帧的边界全部在本项目侧 fail-closed；不能把离线回放当作真实刷写成功。
 
 ## seed/key
@@ -120,6 +140,7 @@ Pre → Erase/Flash → Post 状态机，但 `src/programming-ir.js` 只接受
 
 ```bash
 node tools/verify-write-gate.mjs
+node tools/verify-write-domain-gates.mjs
 node tools/verify-runtime-safety.mjs
 node tools/verify-fullchain.mjs
 node tools/verify-model-variant-relations.mjs

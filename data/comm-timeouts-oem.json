@@ -355,27 +355,27 @@
       {
         "file": "src/coder.js",
         "role": "SHORT",
-        "anchor": "const s = await this.uds(`${sidHex}${lv.toString(16).padStart(2, '0')}${seedTail}`, timeoutFor('SHORT'));"
+        "anchor": "const s = await this.uds(`${sidHex}${lv.toString(16).padStart(2, '0')}${seedTail}`,\n      timeoutFor('SHORT'), { domain });"
       },
       {
         "file": "src/coder.js",
         "role": "REQUEST",
-        "anchor": "const kr = await this.uds(`${sidHex}${keySub.toString(16).padStart(2, '0')}${kHex}`, timeoutFor('REQUEST'));"
+        "anchor": "const kr = await this.uds(`${sidHex}${keySub.toString(16).padStart(2, '0')}${kHex}`,\n      timeoutFor('REQUEST'), { domain });"
       },
       {
         "file": "src/coder.js",
         "role": "REQUEST",
-        "anchor": "`${lidHex}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });"
+        "anchor": "`${lidHex}${hex}`, timeoutFor('REQUEST'), {\n        pendingWait: true, domain: WRITE_DOMAIN.CODING,"
       },
       {
         "file": "src/coder.js",
         "role": "REQUEST",
-        "anchor": "const wr = await this.uds(`${sid}${idHex}${hex}`, timeoutFor('REQUEST'), { pendingWait: true });"
+        "anchor": "const wr = await this.uds(`${sid}${idHex}${hex}`, timeoutFor('REQUEST'), {\n      pendingWait: true, domain: WRITE_DOMAIN.CODING,"
       },
       {
         "file": "src/coder.js",
         "role": "REQUEST",
-        "anchor": "const r = await this.uds(`3103${routineId.toString(16).toUpperCase().padStart(4, '0')}`, timeoutFor('REQUEST'));"
+        "anchor": "const r = await this.uds(`3103${routineId.toString(16).toUpperCase().padStart(4, '0')}`,\n        timeoutFor('REQUEST'), { domain: WRITE_DOMAIN.SPECIAL });"
       },
       {
         "file": "src/coder.js",
@@ -385,12 +385,12 @@
       {
         "file": "src/coder.js",
         "role": "SHORT",
-        "anchor": "const s = await this.uds(`${reqSid}${lvHex}${seedTail}`, timeoutFor('SHORT'), { allowEmpty: true });"
+        "anchor": "const s = await this.uds(`${reqSid}${lvHex}${seedTail}`, timeoutFor('SHORT'), {\n    allowEmpty: true, domain,"
       },
       {
         "file": "src/coder.js",
         "role": "REQUEST",
-        "anchor": "const kr = await this.uds(`${reqSid}${keySub.toString(16).toUpperCase().padStart(2, '0')}${kHex}`, timeoutFor('REQUEST'));"
+        "anchor": "const kr = await this.uds(`${reqSid}${keySub.toString(16).toUpperCase().padStart(2, '0')}${kHex}`,\n    timeoutFor('REQUEST'), { domain });"
       },
       {
         "file": "src/coder.js",
@@ -400,27 +400,27 @@
       {
         "file": "src/app.js",
         "role": "REQUEST",
-        "anchor": "const wr = await coder.uds(`${sidHex}${lidHex}${b.raw.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });"
+        "anchor": "const wr = await coder.uds(`${sidHex}${lidHex}${b.raw.toUpperCase()}`, timeoutFor('REQUEST'), {\n          pendingWait: true, domain: WRITE_DOMAIN.CODING,"
       },
       {
         "file": "src/app.js",
         "role": "REQUEST",
-        "anchor": "await coder.uds(raw, timeoutFor('REQUEST'), { allowEmpty: isRead(raw) });"
+        "anchor": "await coder.uds(raw, timeoutFor('REQUEST'), {\n              allowEmpty: isRead(raw), domain: WRITE_DOMAIN.SPECIAL,"
       },
       {
         "file": "src/app.js",
         "role": "REQUEST",
-        "anchor": "const wr = await coder.uds(`${sidHex}${lidHex}${clean.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });"
+        "anchor": "const wr = await coder.uds(`${sidHex}${lidHex}${clean.toUpperCase()}`, timeoutFor('REQUEST'), {\n          pendingWait: true, domain: WRITE_DOMAIN.CODING,"
       },
       {
         "file": "src/app.js",
         "role": "REQUEST",
-        "anchor": "await coder.uds(`${sidHex}${lidHex}${backupHex.toUpperCase()}`, timeoutFor('REQUEST'), { pendingWait: true });"
+        "anchor": "await coder.uds(`${sidHex}${lidHex}${backupHex.toUpperCase()}`, timeoutFor('REQUEST'), {\n            pendingWait: true, domain: WRITE_DOMAIN.CODING,"
       },
       {
         "file": "src/app.js",
         "role": "REQUEST",
-        "anchor": "await coder.uds(raw, timeoutFor('REQUEST'), { allowEmpty: false });"
+        "anchor": "await coder.uds(raw, timeoutFor('REQUEST'), {\n              allowEmpty: false, domain: WRITE_DOMAIN.SPECIAL,"
       }
     ],
     "counts": {

@@ -136,7 +136,9 @@ const coderFor = (ridForReply) => {
       return /^AT/i.test(String(hex)) ? 'OK' : 'NO DATA';
     },
   };
-  return { calls, coder: new Coder(elm, { tx: 0x7e0, rx: 0x7e8, ecuName: 'GATE', verbose: false }) };
+  const coder = new Coder(elm, { tx: 0x7e0, rx: 0x7e8, ecuName: 'GATE', verbose: false });
+  coder.specialWriteRelease = true;   // 本门禁单独验证 driveDisabled；写域默认/矩阵由 verify-write-domain-gates 覆盖。
+  return { calls, coder };
 };
 
 const callSites = [

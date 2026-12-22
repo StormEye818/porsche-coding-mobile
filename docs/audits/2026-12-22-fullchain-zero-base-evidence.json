@@ -116,12 +116,14 @@
    ],
    "severity": "P0",
    "sourceEvidence": [
-    "binding_probe_observed_only",
-    "binding_requires_native_report",
-    "binding_n0_observed_static"
+    "binding_adapter_confirm",
+    "binding_adapter_app",
+    "binding_forced_roundtrip",
+    "binding_source_gate",
+    "binding_gate"
    ],
-   "status": "mitigated-fail-closed",
-   "summary": "Probe responses no longer create native bindings; ELM/serial records observed-static and real writes require native 0x100359 uxth==1 evidence. Adapter native acknowledgement remains unavailable.",
+   "status": "fixed-adapter-proof-pending-readonly-car",
+   "summary": "Native 0x100359 uxth==1 remains a distinct proof. ELM/serial now establishes a separately named OUR_DESIGN adapter-request-key-roundtrip only when the request key comes from a package truth/commCat10 row, ATSH/ATCRA acknowledge, 221409 is observed, and the real frameId equals rx. n==0/table/measured cannot bypass it; probe-only observed records never claim native binding. Offline gates pass; 981/982 read-only car confirmation remains pending. Coder.writeRelease remains false.",
    "topic": "address-binding"
   },
   {
@@ -210,6 +212,7 @@
    "topic": "measurement-chain"
   },
   {
+   "domainGate": "fixed",
    "id": "F-08",
    "rawEvidence": [
     "specf_tip_function",
@@ -219,10 +222,16 @@
    "sourceEvidence": [
     "special_sequences_zero",
     "special_map_zero",
-    "arch_special_687_claim"
+    "arch_special_687_claim",
+    "write_domain_constant",
+    "write_domain_gate",
+    "write_domain_sid_map",
+    "write_domain_special_app",
+    "write_domain_gate_test",
+    "write_domain_adr"
    ],
    "status": "open",
-   "summary": "All 1595 symbols and 67 menus are quarantined/non-executable while package contains callable SPECF functions and templates",
+   "summary": "All 1595 symbols and 67 menus remain quarantined/non-executable while package contains callable SPECF functions and templates. The #25 release-domain gate is fixed: coding/special/programming switches default false and cannot authorize each other, 17/27 require an explicit domain, and special entry points fail before the first diagnostic frame. F-08 control-flow closure remains open.",
    "topic": "special-functions"
   },
   {
@@ -877,6 +886,29 @@
    ],
    "scenarioCount": 18,
    "writeItems": 818674
+  },
+  "writeReleaseDomains": {
+   "crossDomainRejects": [
+    "2e-as-special",
+    "31-as-coding",
+    "34-as-special"
+   ],
+   "defaults": {
+    "coding": false,
+    "programming": false,
+    "special": false
+   },
+   "mockOfflineOnly": true,
+   "securityAccessRequiresExplicitDomain": [
+    "0x17",
+    "0x27"
+   ],
+   "specialEntryBeforeFirstFrame": true,
+   "switches": {
+    "programmingWriteRelease": "programming",
+    "specialWriteRelease": "special",
+    "writeRelease": "coding"
+   }
   }
  },
  "rawBytes": {
@@ -1210,7 +1242,7 @@
   "actuator_platform_loader": {
    "line": 120,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "async function loadActuatorDocForPlatform(platform) {"
   },
   "actuator_runtime_modules": {
@@ -1220,34 +1252,64 @@
    "text": "row['runtimeModules'] = runtime_modules_for("
   },
   "autosearch_broadcast_first": {
-   "line": 1633,
+   "line": 1673,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));"
   },
   "autosearch_platform_target": {
-   "line": 1651,
+   "line": 1691,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "const target = dmeTargetForPlatform(platform);"
   },
-  "binding_n0_observed_static": {
-   "line": 725,
+  "binding_adapter_app": {
+   "line": 813,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
-   "text": "note('ATSH/ATCRA OK → n=0 跳过探针；ELM 无原生 0x100359 接口，记 observed（未绑定确认）');"
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "text": "confidence: 'adapter-bound', bindingConfirmed: true,"
+  },
+  "binding_adapter_confirm": {
+   "line": 330,
+   "path": "src/live-map.js",
+   "sha256": "2e2668d709fc3a167ebf611b97fdbb52261877ddf3d97efe140b744065e6468d",
+   "text": "export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {"
+  },
+  "binding_forced_roundtrip": {
+   "line": 3456,
+   "path": "src/app.js",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "text": "const needProbe = !simActive && addr?.bindingConfirmed !== true"
+  },
+  "binding_gate": {
+   "line": 121,
+   "path": "tools/verify-request-key-binding.mjs",
+   "sha256": "308c3eca4467c5cc2e018e1ab931717b7ce579e2dea4b2b69066425e8622ba37",
+   "text": "console.log(`\\n===== 请求键绑定资格门禁：${pass} 通过 / 0 失败 =====`);"
+  },
+  "binding_n0_roundtrip": {
+   "line": 752,
+   "path": "src/app.js",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "text": "note('原厂 n=0 跳过候选探针；ELM 补做只读请求键 roundtrip 确认');"
   },
   "binding_probe_observed_only": {
-   "line": 277,
+   "line": 282,
    "path": "src/live-map.js",
-   "sha256": "cdf4f95efb901d82ee21f7bf47ce46dd978d767417e2f02228833bb71e8c54c2",
+   "sha256": "2e2668d709fc3a167ebf611b97fdbb52261877ddf3d97efe140b744065e6468d",
    "text": "export async function observeProbeCandidate(requestKey, sendFn) {"
   },
   "binding_requires_native_report": {
-   "line": 256,
+   "line": 261,
    "path": "src/live-map.js",
-   "sha256": "cdf4f95efb901d82ee21f7bf47ce46dd978d767417e2f02228833bb71e8c54c2",
+   "sha256": "2e2668d709fc3a167ebf611b97fdbb52261877ddf3d97efe140b744065e6468d",
    "text": "|| (report.source != null && report.source !== 'native')) {"
+  },
+  "binding_source_gate": {
+   "line": 919,
+   "path": "src/app.js",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "text": "const provenSource = source === BINDING_SOURCE_NATIVE || source === BINDING_SOURCE_ADAPTER;"
   },
   "calc_formula_runtime_dependency": {
    "line": 357,
@@ -1270,7 +1332,7 @@
   "dtc_request_evidence": {
    "line": 44,
    "path": "src/coder.js",
-   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
    "text": "import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';"
   },
   "dtc_request_table": {
@@ -1312,7 +1374,7 @@
   "measure_platform_loader": {
    "line": 108,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "async function loadMeasureDocForPlatform(platform) {"
   },
   "measure_variant_filter": {
@@ -1322,9 +1384,9 @@
    "text": "export function filterMeasuresForContext(items, {"
   },
   "programming_disabled_ui": {
-   "line": 5168,
+   "line": 5216,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "actions = `<div class=\"hint\"><b>编程/刷写数据链已建模，真实执行未发布</b><br>"
   },
   "programming_ir_gate": {
@@ -1342,7 +1404,7 @@
   "programming_ir_state_machine": {
    "line": 240,
    "path": "src/programming-ir.js",
-   "sha256": "4554bae99226ddef39108dcec0e56f5a5bdc2792dc8544958710d2d8242d8419",
+   "sha256": "610921d0b9fb8c9f6da2c69fe429efdd9f0e599c793bbedd2d0c57db4bf08e57",
    "text": "export async function runProgrammingStateMachine(ir, input, io) {"
   },
   "registry_no_unresolved": {
@@ -1358,33 +1420,33 @@
    "text": "const quarantinedByRegistry = Boolean(evidenceId && registryUnresolvedIds.has(evidenceId));"
   },
   "restore_platform_persisted": {
-   "line": 2044,
+   "line": 2102,
    "path": "src/coder.js",
-   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
    "text": "platform: p.platform || null,"
   },
   "restore_uses_write_lid_bytes": {
-   "line": 2186,
+   "line": 2247,
    "path": "src/coder.js",
-   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
    "text": "const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);"
   },
   "routine2_reachable": {
-   "line": 5543,
+   "line": 5600,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "const kind = sessionKindForFrame(raw);"
   },
   "runtime_dsn_variant_copy": {
-   "line": 4028,
+   "line": 4067,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "runtimeVariantVerified: true,"
   },
   "runtime_relation_verify": {
-   "line": 3998,
+   "line": 4037,
    "path": "src/app.js",
-   "sha256": "40d8756e806ac3ba13a6fc4511e66479b8c0f8b70e4aab6b79262f369e4c1085",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
    "text": "const checked = verifyRuntimeRelation({"
   },
   "runtime_variant_proof_gate": {
@@ -1406,15 +1468,15 @@
    "text": "const SO_ORACLE_PATH = join(HERE, 'seedkey-so-oracle-vectors.json');"
   },
   "service_full_oem_sequence": {
-   "line": 2659,
+   "line": 2735,
    "path": "src/coder.js",
-   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
    "text": "if (useOemSequence) return this._enterByOemFrames(sess, opts);"
   },
   "service_session_evidence_wins": {
-   "line": 2628,
+   "line": 2704,
    "path": "src/coder.js",
-   "sha256": "f89d727726aab3c02c34854ba641378f84c9f6031d15ab2e5dd14267fad82175",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
    "text": "Coder.prototype.sessionForService = function sessionForService(kind) {"
   },
   "special_map_zero": {
@@ -1428,6 +1490,42 @@
    "path": "data/function-sequences.json",
    "sha256": "49929011c3e2fe9fcbfc9fc49b1af5d453c36ac9ee9e56ed52aec04bdba4d589",
    "text": "\"executable\": 0,"
+  },
+  "write_domain_adr": {
+   "line": 33,
+   "path": "docs/adr/0019-write-release-domains.md",
+   "sha256": "30c85d74412d9ad3f2651caca780dafe7e45d32966bf7b307fa774740124ff56",
+   "text": "1. `Coder` 默认保持三个独立开关，全部为 `false`："
+  },
+  "write_domain_constant": {
+   "line": 86,
+   "path": "src/coder.js",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
+   "text": "export const WRITE_DOMAIN = Object.freeze({"
+  },
+  "write_domain_gate": {
+   "line": 762,
+   "path": "src/coder.js",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
+   "text": "assertWriteRelease(operation = 'write', sid = null, domain = null) {"
+  },
+  "write_domain_gate_test": {
+   "line": 200,
+   "path": "tools/verify-write-domain-gates.mjs",
+   "sha256": "f5c7c789780b5934d79961ca4e98a70d1acb56dd08e50a8834e8270d9a82165d",
+   "text": "console.log(`\\n===== 写发布分域门禁：${pass} 通过 / 0 失败 =====`);"
+  },
+  "write_domain_sid_map": {
+   "line": 103,
+   "path": "src/coder.js",
+   "sha256": "22ddfa11d0ec7b319cbec8f1123a8040858f954dfc4401df0b13ccd4a951cbe9",
+   "text": "[0x34, WRITE_DOMAIN.PROGRAMMING],"
+  },
+  "write_domain_special_app": {
+   "line": 5565,
+   "path": "src/app.js",
+   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "text": "coder.assertWriteRelease('功能序列', null, WRITE_DOMAIN.SPECIAL);"
   },
   "write_proof_digest": {
    "line": 223,

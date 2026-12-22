@@ -385,7 +385,7 @@ console.log('\n[4] 审计其余修复回归');
     ), { name: 'no-case', needsKey: false });
     mSec.txLog.length = 0;
     let msgA = '';
-    try { await cSec.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { msgA = String(e.message); }
+    try { await cSec.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }); } catch (e) { msgA = String(e.message); }
     const sentA = mSec.txLog.filter((x) => !/^(AT|ST)/.test(x));
     const deniedA = /没有对应的算法分支|拒绝猜测 key/.test(msgA)
       && sentA.some((f) => /^2709/i.test(f)) && !sentA.some((f) => /^270A/i.test(f));

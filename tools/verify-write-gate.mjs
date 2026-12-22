@@ -278,7 +278,7 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
   c.seedKeyProvider = noCase();
   let msg = '';
   m.txLog.length = 0;
-  try { await c.securityAccessEx({ level: 0x09, kwp: false }); } catch (ex) { msg = String(ex.message); }
+  try { await c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }); } catch (ex) { msg = String(ex.message); }
   // T04-d：不再只匹配错误文案，改为实跑行为断言 —— 拒写后不得发出 27 0A（key）帧
   const sentAfterDeny = m.txLog.filter((x) => !/^(AT|ST)/.test(x));
   // ★ 与 impl-seedkey-bind 品牌化 provider 契约同步：无绑定/向量缺失的 provider
@@ -300,7 +300,7 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
     return Uint8Array.of((k >>> 24) & 0xff, (k >>> 16) & 0xff, (k >>> 8) & 0xff, k & 0xff);
   };
   c2.seedKeyProvider = mintBoundProvider('mode:0x5', boundCalc, { name: 'write-gate-zero-seed' });
-  const r = await c2.securityAccessEx({ level: 0x09, kwp: false });
+  const r = await c2.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' });
   ok('取 seed 全零 → 跳过解锁（参考诊断仪语义，不误判为「无需实车验证」）', r === true);
 
   // ★ G7：源码字面量 → 实跑。安全访问只发**一组** 27 09，不得出现第二个不同 level 的 27xx。
@@ -309,7 +309,7 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
     const cQ = new Coder(new Elm327(mQ, { timeoutMs: 60 }), { tx: 0x7e0, rx: 0x7e8, verbose: false });
     cQ.seedKeyProvider = mintBoundProvider('mode:0x5', boundCalc, { name: 'write-gate-no-brute' });
     mQ.txLog.length = 0;
-    try { await cQ.securityAccessEx({ level: 0x09, kwp: false }); } catch { /* 拒写按发帧判定 */ }
+    try { await cQ.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }); } catch { /* 拒写按发帧判定 */ }
     const sFrames = mQ.txLog.filter((x) => /^27/i.test(x));
     // level = 取 seed 子功能（奇数）；27 0A 是 key 应答，不属于「换 level 重试」。
     const levelFrames = sFrames.filter((f) => (Number.parseInt(f.slice(2, 4), 16) & 1) === 1);

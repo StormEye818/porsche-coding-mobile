@@ -162,7 +162,7 @@ if (!TRUTH) {
     const { coder } = await link(ecu);
     coder.seedKeyProvider = variantProvider();
     try {
-      await coder.securityAccessEx({ level: 0x09, kwp: false });
+      await coder.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' });
       if (ecu.stats.keyRejects === 0 && ecu.stats.keyTries === 1) good++;
       else bad.push(`${row.seed} keyTries=${ecu.stats.keyTries} 拒=${ecu.stats.keyRejects}`);
     } catch (e) {
@@ -185,7 +185,7 @@ if (!TRUTH) {
     const { coder } = await link(ecu);
     coder.seedKeyProvider = variantProvider();
     let threw = null;
-    try { await coder.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { threw = e; }
+    try { await coder.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }); } catch (e) { threw = e; }
     ok('key 错 → ECU 回 NRC 0x35 且工具抛错', threw instanceof CodingError && threw.nrc === 0x35,
        threw ? `nrc=0x${threw.nrc?.toString(16)}` : '没抛错（静默放行 = 危险）');
     ok('ECU 侧确实拒绝了', ecu.stats.keyRejects === 1, `rejects=${ecu.stats.keyRejects}`);
@@ -197,7 +197,7 @@ if (!TRUTH) {
     const ecu = strictEcu({ seedBytes: [0, 0, 0, 0] });
     const { coder } = await link(ecu);
     coder.seedKeyProvider = variantProvider();
-    const r = await coder.securityAccessEx({ level: 0x09, kwp: false });
+    const r = await coder.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' });
     ok('全零 seed → 判为无需解锁', r === true);
     ok('全零 seed 时不发 key', ecu.stats.keyTries === 0, `keyTries=${ecu.stats.keyTries}`);
   }
@@ -208,7 +208,7 @@ if (!TRUTH) {
     const { coder } = await link(ecu);
     coder.seedKeyProvider = null;
     let threw = null;
-    try { await coder.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { threw = e; }
+    try { await coder.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }); } catch (e) { threw = e; }
     ok('没有 seedKeyProvider → 抛 MissingSeedKey（不发空 key）', !!threw, threw?.constructor?.name);
     ok('一个 key 都没发出去', ecu.stats.keyTries === 0, `keyTries=${ecu.stats.keyTries}`);
   }
@@ -348,7 +348,7 @@ if (!TRUTH) {
   coder.seedKeyProvider = variantProvider();
 
   await coder.enterSession(0x89);
-  await coder.securityAccessEx({ level: 0x09, kwp: false });
+  await coder.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' });
   ok('① 进会话 + 解锁通过（key 经真值校验）', ecu.stats.keyRejects === 0);
 
   const p = { id: 't4', name: '测试字段', lid: 0x21, readSid: 0x21, writeSid: 0x3B, byte: 0, bit: 0, bitsize: 8, risk: 'low' };

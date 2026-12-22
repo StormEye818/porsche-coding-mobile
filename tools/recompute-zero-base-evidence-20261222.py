@@ -250,7 +250,7 @@ def main() -> None:
     source_refs = {
         "binding_probe_observed_only": source_ref("src/live-map.js", "observeProbeCandidate"),
         "binding_requires_native_report": source_ref("src/live-map.js", "|| (report.source != null && report.source !== 'native')) {"),
-        "binding_n0_observed_static": source_ref("src/app.js", "ELM 无原生 0x100359 接口，记 observed"),
+        "binding_n0_roundtrip": source_ref("src/app.js", "ELM 补做只读请求键 roundtrip 确认"),
         "restore_platform_persisted": source_ref("src/coder.js", "platform: p.platform || null"),
         "restore_uses_write_lid_bytes": source_ref("src/coder.js", "writeLidBytes(bk.lid, bk.writeSid, bk.platform)"),
         "actuator_measured_gate": source_ref("tools/build-actuators.py", "measured_ok = bool("),
@@ -288,6 +288,17 @@ def main() -> None:
         "programming_ir_generator": source_ref("tools/build-programming-ir.py", "def parse_lscwhl"),
         "programming_ir_state_machine": source_ref("src/programming-ir.js", "export async function runProgrammingStateMachine"),
         "programming_ir_gate": source_ref("tools/verify-programming-ir.mjs", "编程 IR / 状态机门禁"),
+        "binding_adapter_confirm": source_ref("src/live-map.js", "export function confirmAdapterRequestKey"),
+        "binding_adapter_app": source_ref("src/app.js", "confidence: 'adapter-bound', bindingConfirmed: true"),
+        "binding_forced_roundtrip": source_ref("src/app.js", "!simActive && addr?.bindingConfirmed !== true"),
+        "binding_source_gate": source_ref("src/app.js", "source === BINDING_SOURCE_NATIVE || source === BINDING_SOURCE_ADAPTER"),
+        "binding_gate": source_ref("tools/verify-request-key-binding.mjs", "请求键绑定资格门禁"),
+        "write_domain_constant": source_ref("src/coder.js", "export const WRITE_DOMAIN = Object.freeze"),
+        "write_domain_gate": source_ref("src/coder.js", "assertWriteRelease(operation = 'write', sid = null, domain = null)"),
+        "write_domain_sid_map": source_ref("src/coder.js", "[0x34, WRITE_DOMAIN.PROGRAMMING]"),
+        "write_domain_special_app": source_ref("src/app.js", "coder.assertWriteRelease('功能序列', null, WRITE_DOMAIN.SPECIAL)"),
+        "write_domain_gate_test": source_ref("tools/verify-write-domain-gates.mjs", "写发布分域门禁"),
+        "write_domain_adr": source_ref("docs/adr/0019-write-release-domains.md", "三个独立开关"),
     }
 
     rows = load_json(ROOT / "tools/align431-rows.json")
@@ -533,13 +544,21 @@ def main() -> None:
                 "directStaticModelVariantEdges": relation_summary.get("directStaticModelVariantEdges"),
                 "runtimeDsnProofRequired": True,
             },
+            "writeReleaseDomains": {
+                "switches": {"writeRelease": "coding", "specialWriteRelease": "special", "programmingWriteRelease": "programming"},
+                "defaults": {"coding": False, "special": False, "programming": False},
+                "crossDomainRejects": ["2e-as-special", "31-as-coding", "34-as-special"],
+                "securityAccessRequiresExplicitDomain": ["0x17", "0x27"],
+                "specialEntryBeforeFirstFrame": True,
+                "mockOfflineOnly": True,
+            },
         },
         "findings": [
             {
-                "id": "F-01", "severity": "P0", "topic": "address-binding", "status": "mitigated-fail-closed",
-                "summary": "Probe responses no longer create native bindings; ELM/serial records observed-static and real writes require native 0x100359 uxth==1 evidence. Adapter native acknowledgement remains unavailable.",
+                "id": "F-01", "severity": "P0", "topic": "address-binding", "status": "fixed-adapter-proof-pending-readonly-car",
+                "summary": "Native 0x100359 uxth==1 remains a distinct proof. ELM/serial now establishes a separately named OUR_DESIGN adapter-request-key-roundtrip only when the request key comes from a package truth/commCat10 row, ATSH/ATCRA acknowledge, 221409 is observed, and the real frameId equals rx. n==0/table/measured cannot bypass it; probe-only observed records never claim native binding. Offline gates pass; 981/982 read-only car confirmation remains pending. Coder.writeRelease remains false.",
                 "rawEvidence": ["link_n0_branch", "link_probe_loop", "link_binding_command"],
-                "sourceEvidence": ["binding_probe_observed_only", "binding_requires_native_report", "binding_n0_observed_static"],
+                "sourceEvidence": ["binding_adapter_confirm", "binding_adapter_app", "binding_forced_roundtrip", "binding_source_gate", "binding_gate"],
             },
             {
                 "id": "F-02", "severity": "P0", "topic": "restore-9x7-lid", "status": "fixed",
@@ -577,9 +596,10 @@ def main() -> None:
             },
             {
                 "id": "F-08", "severity": "P1", "topic": "special-functions", "status": "open",
-                "summary": "All 1595 symbols and 67 menus are quarantined/non-executable while package contains callable SPECF functions and templates",
+                "summary": "All 1595 symbols and 67 menus remain quarantined/non-executable while package contains callable SPECF functions and templates. The #25 release-domain gate is fixed: coding/special/programming switches default false and cannot authorize each other, 17/27 require an explicit domain, and special entry points fail before the first diagnostic frame. F-08 control-flow closure remains open.",
+                "domainGate": "fixed",
                 "rawEvidence": ["specf_tip_function", "specf_session_stream"],
-                "sourceEvidence": ["special_sequences_zero", "special_map_zero", "arch_special_687_claim"],
+                "sourceEvidence": ["special_sequences_zero", "special_map_zero", "arch_special_687_claim", "write_domain_constant", "write_domain_gate", "write_domain_sid_map", "write_domain_special_app", "write_domain_gate_test", "write_domain_adr"],
             },
             {
                 "id": "F-09", "severity": "P1", "topic": "identity-formulas", "status": "fixed",

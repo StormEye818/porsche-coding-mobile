@@ -52,6 +52,11 @@
 地址和会话家族是否具备运行时写入证据。`seedkey-*.js` 按模块记录的算法参数
 选择 seed/key 实现；无法确定时抛错并阻止写入。
 
+`coder.js` 的真实传输写发布按 `coding`、`special`、`programming` 三个域独立控制。
+普通编码、特殊功能和未来编程各有开关且默认关闭；`17/27` 安全访问必须由调用方显式
+声明域，特殊入口在第一个会话帧前校验 `special`。该边界见 ADR 0019，门禁为
+`tools/verify-write-domain-gates.mjs`。
+
 ## 数据流
 
 ### 构建期数据流

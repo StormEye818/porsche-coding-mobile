@@ -147,6 +147,7 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
 {
   const c = coderFor({}, { mock: false });
   c.diagProfile = { verified: true, reason: 'test' };
+  c.writeRelease = true;   // 越过编码域发布闸，单独验证下一层跨 ECU 地址拒绝。
   await assert.rejects(c._restore({
     raw: '01', lid: 1, readSid: 0x21, writeSid: 0x3b, tx: 0x7e1, rx: 0x7e9,
   }), /跨 ECU/);
@@ -210,14 +211,14 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
   const c = coderFor({ '27090100': '7E8 05 67 09 01 02 03' });
   // mode:0x5 有 manifest 字节签名 + 可复算向量，seedWidths=[2,4]；3 字节 seed 越界。
   c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'width-test' });
-  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /不在该算法已声明支持的宽度/);
+  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }), /不在该算法已声明支持的宽度/);
   ok('声明的 seed 宽度不符 → 拒发 key', !c.elm.calls.some((x) => /^270A/i.test(x)));
 }
 // P0-02 反例：自报 verified:true 的裸对象连宽度闸都到不了，必须先被 provider 闸拒绝。
 {
   const c = coderFor({ '27090100': '7E8 07 67 09 01 02 03 04 05' });
   c.seedKeyProvider = { verified: true, calc: () => [0, 0], needsKey: true, seedWidths: [2, 4] };
-  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /provider 未验证|verified/);
+  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }), /provider 未验证|verified/);
   ok('裸对象 verified:true 即使声明宽度也拒发 key', !c.elm.calls.some((x) => /^270A/i.test(x)));
 }
 // 异常宽度拒发覆盖保留：原「未声明宽度 → /原厂 seed 族已知宽度/」分支在生产路径上
@@ -226,7 +227,7 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
 {
   const c = coderFor({ '27090100': '7E8 07 67 09 01 02 03 04 05' });
   c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'width-test' });
-  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /已声明支持的宽度/);
+  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }), /已声明支持的宽度/);
   ok('未知 seed 宽度 → 拒发 key', !c.elm.calls.some((x) => /^270A/i.test(x)));
 }
 
@@ -243,7 +244,7 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
   //   这里改用有绑定的 mode 0x05 走同一条宽度硬闸。
   const c = coderFor({ '27090100': '7E8 05 67 09 01 02 03' });
   c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'test' });
-  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false }), /已声明支持的宽度/);
+  await assert.rejects(c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }), /已声明支持的宽度/);
   ok('声明 provider 遇 3 字节 seed → 闸门提前拒发 key',
     !c.elm.calls.some((x) => /^270A/i.test(x)));
 }

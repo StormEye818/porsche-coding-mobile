@@ -95,10 +95,11 @@ const verifiedProvider = () => makeResolverProvider(0x05, { ecuId: null });
 
   const c = coder();
   c.diagProfile = { verified: true, reason: 'test' };
+  c.writeRelease = true;   // 越过 coding 发布闸，单独验证 provider 证明闸。
   c.seedKeyProvider = makeProvider(pickVariant('EPB'));
   let err = null;
   try {
-    await c.securityAccessEx({ level: 0x09, kwp: false });
+    await c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' });
   } catch (e) {
     err = e;
   }

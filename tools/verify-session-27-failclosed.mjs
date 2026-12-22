@@ -46,6 +46,7 @@ const ok = (name, cond, detail = '') => {
 };
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const APP_CLEAN = stripComments(APP);
+const WRITE_DOMAIN = Object.freeze({ SPECIAL: 'special' });
 
 /** 与 app.js 同款的 CodingError 桩（实跑时需要 instanceof 判定） */
 class CodingError extends Error {
@@ -114,7 +115,7 @@ ok('实跑：会话建立成功 → 继续（return true）', okRes.r === true &
 // ─────────────────────────────────────────────────────────────────
 ok('序列内安全访问不再 .catch(() => {}) 吞错',
   !/securityAccessEx\([^)]*\)\s*\.catch\(\(\)\s*=>\s*\{\}\)/.test(APP_CLEAN)
-  && /await coder\.securityAccessEx\(\{ level: lvl, kwp: sid === 0x17 \}\);/.test(APP_CLEAN));
+  && /await coder\.securityAccessEx\(\{\s*level: lvl, kwp: sid === 0x17, domain: WRITE_DOMAIN\.SPECIAL,?\s*\}\);/.test(APP_CLEAN));
 
 const saStart = APP.indexOf('} else if (sid === 0x27 || sid === 0x17) {');
 const saEnd = saStart >= 0 ? APP.indexOf('} else {', saStart) : -1;
@@ -124,8 +125,8 @@ ok('安全访问分支片段可提取', saBody.length > 0 && /securityAccessEx/.
 
 const runSa = async (throwErr) => {
   const coder = { securityAccessEx: async () => { if (throwErr) throw throwErr; return true; } };
-  const fn = new Function('coder', 'raw', 'sid', `return (async () => { ${saBody} })();`);
-  try { await fn(coder, '2703', 0x27); return { threw: false }; }
+  const fn = new Function('coder', 'raw', 'sid', 'WRITE_DOMAIN', `return (async () => { ${saBody} })();`);
+  try { await fn(coder, '2703', 0x27, WRITE_DOMAIN); return { threw: false }; }
   catch (e) { return { threw: true, msg: e.message }; }
 };
 
@@ -157,8 +158,8 @@ const saBodySwallow = `${saBody.replace(/await coder\.securityAccessEx\(([\s\S]*
   'await coder.securityAccessEx($1).catch(() => {});')}`;
 const negA = await (async () => {
   const coder = { securityAccessEx: async () => { throw new CodingError('安全访问被拒（NRC 0x35）', 0x35); } };
-  const fn = new Function('coder', 'raw', 'sid', `return (async () => { ${saBodySwallow} })();`);
-  try { await fn(coder, '2703', 0x27); return { threw: false }; } catch (e) { return { threw: true }; }
+  const fn = new Function('coder', 'raw', 'sid', 'WRITE_DOMAIN', `return (async () => { ${saBodySwallow} })();`);
+  try { await fn(coder, '2703', 0x27, WRITE_DOMAIN); return { threw: false }; } catch (e) { return { threw: true }; }
 })();
 ok('反例A：恢复 .catch(() => {}) → 异常被吞（证明实跑断言依赖「不吞错」）', !negA.threw);
 

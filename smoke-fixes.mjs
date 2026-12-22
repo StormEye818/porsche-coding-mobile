@@ -712,7 +712,7 @@ console.log('\n[9] 原语 mode 收编 / 解析器 / 空 seed');
   c.writeRelease = true;
   c.seedKeyProvider = makeResolverProvider(0x05, { ecuId: null, name: 'stub' });
   let threw = false;
-  try { await c.securityAccessEx({ level: 0x09 }); } catch (e) { threw = /取 seed 返回空/.test(e.message); }
+  try { await c.securityAccessEx({ level: 0x09, domain: 'coding' }); } catch (e) { threw = /取 seed 返回空/.test(e.message); }
   ok('securityAccessEx 空 seed 报错（不再静默「无需解锁」）', threw);
 }
 
@@ -799,6 +799,7 @@ console.log('\n[11] 例程跟随服务轮询（NRC 0x78 → 31 03）');
   const mkCoder = (handler) => {
     const c = new Coder(new Elm327(new FakePort(), { timeoutMs: 1 }),
       { tx: 0x6C0, rx: 0x6C8, verbose: false });
+    c.specialWriteRelease = true;   // 本段单独验证例程轮询，不重复测试写域闸门。
     c.uds = handler;
     return c;
   };
@@ -912,7 +913,7 @@ console.log('\n[12] mode 无 case → 拒发 key（不得发 00 00 00 00）');
     c.elm.cmd = async (h, t) => { sent.push(h); return realCmd(h, t); };
     c.seedKeyProvider = noCaseBound();
     let threw = null;
-    try { await c.securityAccessEx({ level: 0x09, kwp: false }); } catch (e) { threw = e; }
+    try { await c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' }); } catch (e) { threw = e; }
     ok('无 case mode 拒写（不静默通过）', threw instanceof CodingError, threw && threw.message.slice(0, 40));
     ok('报错指向「模块/会话/寻址」而不是算法', threw && /没有对应的算法分支/.test(threw.message));
     // 只筛 UDS 请求（address() 还会发 ATSP6/ATSH/ATCRA/ATFCSH）
@@ -931,7 +932,7 @@ console.log('\n[12] mode 无 case → 拒发 key（不得发 00 00 00 00）');
     const realCmd = c.elm.cmd;
     c.elm.cmd = async (h, t) => { sent.push(h); return realCmd(h, t); };
     c.seedKeyProvider = makeResolverProvider(0x05, {});
-    const okRun = await c.securityAccessEx({ level: 0x09, kwp: false });
+    const okRun = await c.securityAccessEx({ level: 0x09, kwp: false, domain: 'coding' });
     ok('有算法 mode 正常解锁', okRun === true);
     const udsReq = sent.filter((h) => /^27/i.test(h));
     ok('发出的 key 非空且非全零',
@@ -1263,6 +1264,7 @@ console.log('\n[15] 特殊功能 / 例程 0x31');
   const mkC = (handler) => {
     const c = new Coder(new Elm327(new FakePort(), { timeoutMs: 1 }),
       { tx: 0x6C0, rx: 0x6C8, verbose: false });
+    c.specialWriteRelease = true;   // 本段单独验证例程帧与轮询。
     c.uds = handler;
     return c;
   };
@@ -1409,7 +1411,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
     c.seedKeyProvider = kwpProv;
     const wantKey = Array.from(kwpProv.calc(Uint8Array.of(0x12, 0x34, 0x56, 0x79), 0x09))
       .map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const okKwp = await c.securityAccessEx({ level: 0x09, kwp: true });
+    const okKwp = await c.securityAccessEx({ level: 0x09, kwp: true, domain: 'coding' });
     ok('KWP 取 seed 发 17 00 00', okKwp === true && sent[0] === '170000', sent.join(','));
     ok('KWP 发 key 用 17 40（不是 17 01）', sent.some((h) => h === '1740' + wantKey), sent.join(','));
     ok('KWP 没有发 17 01', !sent.some((h) => h.startsWith('1701')), sent.join(','));
@@ -1436,6 +1438,7 @@ console.log('\n[16] 0x79/0x7a/0x7b / DTC / CAN 地址 / LinkDoctor 真机配方'
       { tx: 0x6C0, rx: 0x6C8, verbose: false });
     c.family = 'uds';
     c.address = async () => {};
+    c.specialWriteRelease = true;   // 本段单独验证 GAG 清码帧选择。
     const sent = [];
     c.uds = async (h) => {
       sent.push(h);

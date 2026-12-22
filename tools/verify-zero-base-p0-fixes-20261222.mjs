@@ -259,6 +259,7 @@ console.log('\n[7] DTC request evidence selection');
   c.oemSysId = '0x0e13';
   c.family = 'uds';
   c.lastReadSid = null;
+  c.specialWriteRelease = true;   // 离线原型仅验证 DTC 证据帧选择，不走真实传输；写域门禁独立覆盖。
   c.uds = async (payload) => {
     calls.push(payload);
     return { body: payload.startsWith('19') ? [0x59, 0x02, 0x89] : [0x54] };
