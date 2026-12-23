@@ -20,6 +20,8 @@
  */
 
 /** 证据分级 / provable 标注（R 级：机制 S 可证，真值需车上应答）。 */
+import { ownDesignActivation } from './own-design.js';
+
 export const GRADE_R = 'R';
 export const PROVABLE_RUNTIME = 'runtime';
 export const LIVE_MAP_EVIDENCE_IDS = Object.freeze(['E-01', 'E-05', 'E-07', 'E-19', 'E-20']);
@@ -56,6 +58,7 @@ export const FAIL_CLOSED_REASON = Object.freeze({
   NATIVE_REPORT_INVALID: 'LIVE_MAP_NATIVE_REPORT_INVALID',
   FRAME_ID_MISMATCH: 'LIVE_MAP_FRAME_ID_MISMATCH',
   ADAPTER_PROOF_INVALID: 'LIVE_MAP_ADAPTER_PROOF_INVALID',
+  OWN_DESIGN_DISABLED: 'LIVE_MAP_OWN_DESIGN_DISABLED',
 });
 export const NEXT_CARRIER =
   '原生诊断上报接口未就绪（候选真应答选择：请求键→本次应答 CAN）；'
@@ -341,6 +344,17 @@ export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {
   if (!key) return failClosed(FAIL_CLOSED_REASON.REQUEST_KEY_REQUIRED,
     { requestKey: String(rawRequestKey ?? '') });
 
+  // This proof has no reference-package equivalent.  It is an explicit opt-in
+  // from the adapter path; omitting the switch fails closed.
+  if (!ownDesignActivation('adapter-request-key-roundtrip', evidence)) {
+    return failClosed(FAIL_CLOSED_REASON.OWN_DESIGN_DISABLED, {
+      requestKey: key,
+      design: 'OUR_DESIGN',
+      behaviorId: 'adapter-request-key-roundtrip',
+      ownDesignEnabled: false,
+    });
+  }
+
   // 证据行本身来自包内 runtime bind-plan；低 16 位补零形式在这里显式声明为请求键。
   const rowKey = canonicalRequestKey({ kind: 'request-key', value: evidence.rowRequestKey });
   const planSource = String(evidence.planSource || '');
@@ -372,6 +386,7 @@ export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {
 
   const proof = Object.freeze({
     design: 'OUR_DESIGN',
+    behaviorId: 'adapter-request-key-roundtrip',
     requestKey: key,
     rowRequestKey: rowKey,
     planSource,
@@ -382,6 +397,7 @@ export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {
     addressingOk: true,
     probeFrame: PROBE_FRAME,
     probeObserved: true,
+    ownDesignEnabled: true,
   });
   const binding = Object.freeze({
     tx: observedTx,

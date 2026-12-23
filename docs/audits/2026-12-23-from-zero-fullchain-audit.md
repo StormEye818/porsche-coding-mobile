@@ -25,6 +25,8 @@
 
 修复方案：用包内 Unicorn/现有 lib-oracle 把 0x22450 完整执行起来，记录 GOT 依赖、模板表索引、每次分支谓词和输出读写；先从函数入口对若干已支持平台回放，再把成功请求/响应分类编译成 JS 状态机。验收必须是原厂函数回放输出与 JS 序列逐请求一致，反例覆盖每个分支；在完成前从“全链路全 A”中隔离该阶段。
 
+阶段复核（2026-12-23，未闭合）：按库自身映射加载 SYSP，执行初始化构造与 `OpenDiagCommDll`/`OpenDiagReadFileDll`/`OpenPORSCHEEnterSysPassworddll`/`OpenDiagLinkFuncDll` 后，可从 `0x22450` 入口执行到 `-1`、`0x55`、`0xAA` 三类返回；`GetTryCommTimes` 为 0、未知协议模式 1/2/0x10/0x20 之外的配置会耗尽重试返回 `-1`，KWP 分支成功返回 `0x55`，CAN 分支成功返回 `0xAA`。同时 radare2 交叉引用给出 12 个直接调用点：`PorscheReadVIN` 3 个、`PorscheGetVinAndOdo` 6 个、`PorscheReadVehicleVin` 3 个；调用前 `r0` 分别传入 `0x0309`、`0x0608`、`0x0101`、`0x0108`、`0x0308` 等系统 ID，`0x55/0xAA` 是该层返回结果，不是身份请求帧。`0x22450` 把系统 ID 写入 token `+0x64c/+0x24`，按 token `+0x63d/+0x64e/+0x654` 选择 KWP/CAN 调度，再经 `FromCmdIdToCmdBuff`、`PorscheCommunicationPro` 等 GOT 回调构造和发送。故原修复方案的“从 0x22450 单独编译固定身份请求状态机”会混淆通用发送层与上层识别选择；后续闭合须同时重放三个身份调用者的系统 ID/返回码分支和下层真实回调，不能把当前受控回调探针算作 F-01 完成。本项仍未提交替代 JS。
+
 ## F-02（高，已修）：VIN 取值从原厂固定 17 字节变成可接受 11 字节并删除 NUL
 
 字节证据：libPORSCHE_SYSP.so 0x02a4b4 起为真实 Thumb 函数；0x02a5bc 原始指令字节 11 22 解码为 movs r2,#0x11（长度 17）。函数体前部有固定缓冲区/栈帧操作。
@@ -48,6 +50,8 @@
 ## F-04（中，已标注的自创）：超时与适配器绑定证明不是 431 行为
 
 src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 定义为 OUR_DESIGN，并说明原厂不存在周期 TesterPresent；src/live-map.js 的 adapter-request-key-roundtrip 也是自有适配证明；src/write-alignment 的额外策略默认关。它们可以作为安全适配保留，但不能计入“和431一致”的行为数量。修复方案是在机器可读行为清单中单列 OWN_DESIGN，带启用条件和退出开关；431一致性统计排除这些分支，并用注入测试证明默认关闭、开启不冒充原厂。
+
+修复状态：2026-12-23 已落地。`src/own-design.js` 单列 8 条记录，`oemByteCoordinate=null`、`includedInAlignmentStats=false`、`defaultEnabled=false`，每条含 `enabledBy`/`disabledBy`；`tools/audit-align431.mjs --own-design-only` 输出机读清单，正式汇总另列 `includedOwnDesign=0 excludedOwnDesign=8`。适配器证明 API 未显式开启时 fail-closed，两处 ELM 调用显式开启后仍写 `design=OUR_DESIGN`；78 保活与 5 个额外写策略默认关闭。`tools/verify-own-design-boundary.mjs` 用默认/显式/未知 ID 注入验证并接入 `npm test`；详见 `docs/evidence/431-own-design-boundary.md`。
 
 ## 全链路分域现状与后续审计队列
 

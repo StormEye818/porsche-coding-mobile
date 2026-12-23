@@ -25,6 +25,7 @@ function ok(name, condition, detail = '') {
 const RK = '0x003006CC';
 const CAN = Object.freeze({ tx: 0x0714, rx: 0x077e });
 const evidence = (overrides = {}) => ({
+  ownDesignEnabled: true,
   rowRequestKey: RK,
   planSource: 'truth',
   e0Coord: 'PORSCHE_SYS_DATA.BIN:0x0',
@@ -39,11 +40,18 @@ const evidence = (overrides = {}) => ({
 console.log('\n[1] adapter-request-key-roundtrip 正例');
 {
   clear();
+  const disabled = confirmAdapterRequestKey(RK, evidence({ ownDesignEnabled: false }));
+  ok('自有证明默认关闭：未显式开启返回 OWN_DESIGN_DISABLED 且不绑定',
+    disabled.ok === false && disabled.code === FAIL_CLOSED_REASON.OWN_DESIGN_DISABLED
+      && disabled.design === 'OUR_DESIGN' && snapshot().size === 0);
+  clear();
   const r = confirmAdapterRequestKey(RK, evidence());
   ok('行请求键 + ATSH/ATCRA + 221409 + 实际 frameId==rx 才成立',
     r.ok === true && r.state === 'bound' && r.bindingConfirmed === true
       && r.binding.source === BINDING_SOURCE_ADAPTER
       && r.binding.proof.design === 'OUR_DESIGN'
+      && r.binding.proof.behaviorId === 'adapter-request-key-roundtrip'
+      && r.binding.proof.ownDesignEnabled === true
       && r.binding.proof.frameId === CAN.rx
       && r.binding.proof.e0Coord === evidence().e0Coord,
   `state=${r.state} source=${r.binding?.source}`);
@@ -127,6 +135,11 @@ console.log('\n[3] app 接线：n==0、多候选、发布闸与连接失效');
       && probeBody.indexOf('const confirmed = confirmAdapterRequestKey(')
         > probeBody.indexOf('observeProbeCandidate(rkInput(rk)')
       && /confidence: 'adapter-bound', bindingConfirmed: true/.test(probeBody));
+  ok('ELM 路径只在调用点显式开启自有证明，且不把它写成 native',
+    (app.match(/ownDesignEnabled: true/g) || []).length === 2
+      && /ownDesignEnabled: true,[\s\S]{0,220}planSource: row\.source/.test(app)
+      && /ownDesignEnabled: true,[\s\S]{0,260}planSource: p\.source/.test(app)
+      && !/proof\.design\s*=\s*['"]native/.test(app));
   ok('sweepAndMap 只把确认后的行写入 bound',
     /sweepAndMap[\s\S]{0,5000}confirmAdapterRequestKey\(/.test(app)
       && /state: 'bound', ok: true, bindingConfirmed: true/.test(app)

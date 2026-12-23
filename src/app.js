@@ -242,6 +242,8 @@ async function sweepAndMap(vin, menuModules) {
       continue;
     }
     const confirmed = confirmAdapterRequestKey(rkInput(row.requestKey), {
+      // ELM/串口没有 native 0x100359；适配器路径显式启用自有证明，结果始终标 OUR_DESIGN。
+      ownDesignEnabled: true,
       rowRequestKey: row.requestKey,
       planSource: row.source,
       e0Coord: row.e0Coord,
@@ -813,6 +815,8 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         });
         if (!result.ok) { note(`${cmd} → ${result.code}（探针未观测到，跳过）`); continue; }
         const confirmed = confirmAdapterRequestKey(rkInput(rk), {
+          // 仅适配器路径显式开启自有 roundtrip 证明；它不冒充 native 0x100359。
+          ownDesignEnabled: true,
           rowRequestKey: p.requestKey,
           planSource: p.source,
           e0Coord: p.e0Coord,

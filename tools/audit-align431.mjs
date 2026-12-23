@@ -22,6 +22,9 @@ import {
 } from './align431-eval.mjs';
 // ★ 阶段 D1：高风险覆盖必须由**生产消费者**证明，不用 rows/plan 的静态字段自证。
 import { selectAddrRows } from '../src/sweep.js';
+import {
+  OWN_DESIGN_INVENTORY_KIND, ownDesignInventoryView,
+} from '../src/own-design.js';
 
 const ROWS_FILE = 'tools/align431-rows.json';
 const rows = readJson(ROWS_FILE);
@@ -47,6 +50,25 @@ function u1TripleMissing(row) {
 }
 
 const allRows = [...(rows.baselineRows || []), ...(rows.addedRows || [])];
+const ownDesign = ownDesignInventoryView({});
+const ownDesignLines = [
+  `OWN_DESIGN_INVENTORY kind=${OWN_DESIGN_INVENTORY_KIND} entries=${ownDesign.length}`
+    + ` enabledByDefault=${ownDesign.filter((r) => r.enabled).length}`
+    + ` includedInAlignmentStats=0 excludedFrom431=${ownDesign.length}`,
+  ...ownDesign.flatMap((r) => [
+    `OWN_DESIGN ${r.id} | design=${r.design} | includedInAlignmentStats=${r.includedInAlignmentStats ? 1 : 0}`
+      + ` | defaultEnabled=${r.defaultEnabled} | oemByteCoordinate=${r.oemByteCoordinate ?? 'none'}`,
+    `  enabledBy=${r.enabledBy}`,
+    `  disabledBy=${r.disabledBy}`,
+    `  exclusionReason=${r.exclusionReason}`,
+  ]),
+];
+// Fast deterministic boundary probe.  The normal audit emits the same records
+// below and still performs every existing live/full-chain check.
+if (process.argv.includes('--own-design-only')) {
+  process.stdout.write(ownDesignLines.join('\n') + '\n');
+  process.exit(0);
+}
 
 // ★ 阶段 D1：先真跑 e2e 取得 stdout，再让每一行在这份 live 证据上重算。
 //   e2e 未通过时传空 stdout —— vectorAnswers 取不到 VECTOR 行，所有向量行立即非 A。
@@ -82,6 +104,7 @@ emit(`[基线] source=${rows.baseline.source} :${rows.baseline.lineStart}-:${row
 emit(`[新增] N=${rows.addedRowCount}（脚本按实际条目机读生成，非手填常数） 分类=${Object.keys(rows.categoryCounts || {}).length}`);
 for (const k of sortedKeys(rows.categoryCounts || {})) emit(`  CATEGORY ${k} = ${rows.categoryCounts[k]}`);
 emit(`[总行数] 41+N = ${rows.baseline.count} + ${rows.addedRowCount} = ${allRows.length}`);
+for (const line of ownDesignLines) emit(line);
 emit('');
 
 // ① 逐行判定 + R-1 两坐标 + R-5 两字段
@@ -242,6 +265,7 @@ const allA = nonACount === 0 && fw.asClosingReason === 0 && u1MissingRows.length
   && registryUnresolvedIds.size === 0 && quarantined.length === 0 && t04Ok;
 emit('--- 汇总 ---');
 emit(`基线=${rows.baseline.count} 新增=${rows.addedRowCount} 总行数=${allRows.length} A=${aCount} 非A=${nonACount}`);
+emit(`431一致性统计 A=${aCount}/${allRows.length} includedOwnDesign=0 excludedOwnDesign=${ownDesign.length}`);
 emit(`registry未收口=${registryUnresolvedIds.size} 隔离行=${quarantined.length}`);
 emit(`前置未满足行数=${precondCount}（gate 退出码 2 = 前置未构建、未判内容；请先 npm run sync）`);
 emit(`禁用结案词命中(作为结案理由)=${fw.asClosingReason} 三件套缺失=${u1MissingRows.length} 删行=${rows.baseline.deleteZero ? 0 : 1} 合并行=${rows.baseline.mergeZero ? 0 : 1}`);
