@@ -27,7 +27,7 @@
 
 | 编号 | 当前状态 | 已落地的包内证据与代码结果 |
 |---|---|---|
-| F-01 | 代码已修（#29，待 981/982 只读实车复核） | native `0x100359` 与 `adapter-request-key-roundtrip` 分层；ELM/串口须闭合包内请求键行、行内 CAN 对、ATSH/ATCRA、221409 实际观测与 `frameId==rx`；不得伪造 native，n==0/table/measured 均不能绕过。 |
+| F-01 | 已修并实车只读验收（#29 已关闭） | native `0x100359` 与 `adapter-request-key-roundtrip` 分层；ELM/串口须闭合包内请求键行、行内 CAN 对、ATSH/ATCRA、221409 实际观测与 `frameId==rx`；不得伪造 native，n==0/table/measured 均不能绕过。2026-12-23 981 Cayman 上 DME measured 与非标准 BCM 地址通过；实车发现并修复包内四类完整请求键加低 16 位补零归一，1,709/1,709 已声明 runtime 键可归一并保持 238 个空键行 fail-closed，门禁 25/25。 |
 | F-02 | 已修 | 备份保存 `platform`；正常写、恢复、回显统一走 `writeLidBytes()`，9X7 `0x0A→0x04` 与 `>=0x100` 两字节 LID 已有回归。 |
 | F-03 | 已修 | `FF 00 00 00` 默认状态全部禁用；ALL_ACTINFO 的 8 个唯一平台块（14 个索引项）全部生成目录；`runtimeModules` 按精确 `(平台, 模块, SID, 地址, chain)` 投影，UI 移除跨平台 GAG 快查和手动 DID。 |
 | F-04 | 已修（#8 已关闭） | 204 providers / 1208 向量由 `libPORSCHE_ENTERSYSPASSWORD.so` 在 Unicorn 中逐项重放并写入 `tools/seedkey-so-oracle-vectors.json`：134 ASAP + 67 mode-dispatch + 3 个 0x1D state；覆盖 DRIVELINKS 实际使用的 57 个 mode 与 3 个 rec+4 state。JS 与 SO 对拍修正 `mode:0x2C/0x36`，`modeVerified=true` 为 966/1070；只声明有证据的 4 字节 seed，遗留 `algo:A/9x7GW`/`algo:B/9x7GW` 与未证宽度继续拒绝。 |
@@ -118,7 +118,7 @@
 - F-12（非 9X1 自动搜索）、F-13（老代 KWP）、F-02（9X7 恢复）继续按包内字节和模拟验收，
   标为真车未验证；F-09 的公式引擎由包内 SO 向量、静态 DSN 回放和模拟闭环验收，
   `0x8F000002` 的活体命令回执不是公式算法缺口。
-- F-04/#8、F-05/#9 已闭合，F-01/#29 代码已闭合但待 981/982 只读实车复核；981/982 Cayman 范围内仍阻断写发布的是 F-08 特殊功能控制流、
+- F-04/#8、F-05/#9、F-01/#29 已闭合；981/982 Cayman 范围内仍阻断写发布的是 F-08 特殊功能控制流、
   F-03 中 9X1 默认状态边界、F-06、F-07 的 9X1 跨变体问题、F-08、F-10、F-11 和 F-15。
 
 ## 独立输入与可复算性
@@ -174,6 +174,21 @@ bind-plan 的 `truth/commCat10` 行并带原始坐标，计划 CAN 对等于观�
 adapter proof 与 #2 / ADR-0004 的 ISO-TP 流控修复互补：F-01 只证明请求键与 CAN
 应答方的地址绑定，不证明长应答能收到连续帧。`221409` 单帧绑定成功后，`22F1A2`、
 seed/key 或回读仍需流控链成立；流控失败时不得把绑定证明当作读取或写入完成。
+
+**2026-12-23 981 Cayman 实车只读验收（#29 关闭）：**
+
+- 修正版 APK `0328c06424c34f75681e895c34b208c4d376de0a9d2f5d57b7c99964b4ff2fab`
+  分别进入 DME `0x7E0/0x7E8`（measured）和 BCM_hinten `0x70D/0x777`（非标准地址）。
+  两者都实际发出一次 `221409`，分别收到 `[7E8] 7F2212` 与 `[777] 7F2231` 后建立
+  adapter proof；BCM 还验证 #2 流控 `模式1 FCSH=70D` 可收齐 `22F1A2` 并识别 `050018`。
+- 首轮 DME 实车暴露了旧归一化只识别 `0x0030/0xFF60` 的问题：`0x0000054A` 被误拒，
+  第二条完整键才成功。修复按包内实际键形态补齐：显式声明的低 16 位补零键归一为
+  `0x0030xxxx`，并识别 `0xFF00xxxx` 与 `0x0010xxxx`；裸 CAN 数值仍拒绝。
+- 当前 1,947 条 runtime bind-plan 行中 1,709 条声明键全部通过归一（`0x0030`×1,434、
+  低 16 位补零×245、`0x0010`×22、`0xFF00`×4、`0xFF60`×4），238 条空键行继续
+  fail-closed；`verify-request-key-binding` 25/25。
+- 修正版业务日志写类 `>>` 请求 0 条，三个写发布开关不变。证据见
+  [`2026-12-23 981 Cayman F-01 只读验收`](../realcar/2026-12-23-981-f01-binding-accept.md)。
 
 ### F-02 9X7 恢复路径丢失特殊 LID 编码
 
@@ -374,11 +389,11 @@ SO 五个入口均有 VA/size/原始函数 SHA；`PorscheProgrammingFunc` 的 `T
 
 ### Phase 0：保持只读并停用以下能力
 
-继续令三个写发布开关保持 `false`；F-04/F-05/F-15（离线链）已关闭，F-01/#29 代码已修但待只读实车复核，F-08 特殊功能控制流闭合与独立写发布评审未完成。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
+继续令三个写发布开关保持 `false`；F-04/F-05/F-15（离线链）与 F-01/#29 已关闭，F-08 特殊功能控制流闭合与独立写发布评审未完成。将特殊功能、跨平台执行器、数据流、DTC 原始记录明确标为“未完成/只读”，不要把 `quarantined` 计入 A。
 
 ### Phase 1：先修可能写错对象的 P0
 
-1. **已完成（#29）**：native `0x100359` 与 adapter roundtrip 分层，n==0/table/measured 均执行绑定确认；见 ADR 0018。
+1. **已完成（#29，已关闭）**：native `0x100359` 与 adapter roundtrip 分层，n==0/table/measured 均执行绑定确认；981 Cayman DME/BCM 只读实车通过，包内四类完整请求键与低 16 位补零行归一闭合；见 ADR 0018。
 2. 备份持久化 `platform/wireLid/wide`，`_restore` 与恢复页统一走 `writeLidBytes()`。
 3. 执行器只消费包内状态；没有状态/模板的项 fail-closed；按平台/模块索引。
 4. 建立 SO 离线重放器，重新生成 seed/key provider manifest，所有 2/4 字节 seed 均有 SO 输入/输出向量。
@@ -406,7 +421,7 @@ SO 五个入口均有 VA/size/原始函数 SHA；`PorscheProgrammingFunc` 的 `T
 从 `MENU + JOB + ALLDATA + DSN` 生成 `model -> platform -> module -> variant -> record` 的显式关系，区分静态关系与运行时身份证明；禁止用永久 `modelAmbiguous:true` 替代证明，也禁止删除闸门来“修复”。只有同时满足静态关系、当前身份裁决、地址绑定、写入帧、回读结果时才允许开放单项写发布。
 
 本阶段包内部分已完成（2026-12-22）：关系图、运行时消费者、反例门禁和 ADR 0015
-均已落地；F-05/#9 已关闭，F-01/#29 代码与门禁已落地待只读实车复核，三个写发布开关默认关闭不变，真实发布仍需 F-08 控制流闭合与独立写发布评审。
+均已落地；F-05/#9 与 F-01/#29 已关闭，三个写发布开关默认关闭不变，真实发布仍需 F-08 控制流闭合与独立写发布评审。
 
 同日 #25 分域闸门已按 ADR 0019 落地：普通编码、特殊功能、未来编程三个开关互不放行，
 `17/27` 显式域，特殊入口关闭时零诊断帧。F-08 可执行控制流仍未完成，独立写发布评审仍未进行。

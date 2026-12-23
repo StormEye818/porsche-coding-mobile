@@ -120,10 +120,13 @@
     "binding_adapter_app",
     "binding_forced_roundtrip",
     "binding_source_gate",
-    "binding_gate"
+    "binding_gate",
+    "binding_key_spaces",
+    "binding_realcar_doc",
+    "binding_realcar_log"
    ],
-   "status": "fixed-adapter-proof-pending-readonly-car",
-   "summary": "Native 0x100359 uxth==1 remains a distinct proof. ELM/serial now establishes a separately named OUR_DESIGN adapter-request-key-roundtrip only when the request key comes from a package truth/commCat10 row, ATSH/ATCRA acknowledge, 221409 is observed, and the real frameId equals rx. n==0/table/measured cannot bypass it; probe-only observed records never claim native binding. Offline gates pass; 981/982 read-only car confirmation remains pending. Coder.writeRelease remains false.",
+   "status": "fixed-realcar-readonly-accepted",
+   "summary": "Native 0x100359 uxth==1 remains a distinct proof. ELM/serial establishes a separately named OUR_DESIGN adapter-request-key-roundtrip only when the request key comes from a package truth/commCat10 row, ATSH/ATCRA acknowledge, 221409 is observed, and the real frameId equals rx. n==0/table/measured cannot bypass it; probe-only observed records never claim native binding. The 2026-12-23 981 Cayman read-only run accepted DME measured 0x7E0/0x7E8 and BCM_hinten 0x70D/0x777, exposed and fixed the package request-key normalization gaps, and now canonicalizes all 1709 declared runtime keys across 0x0030/0xFF60/0xFF00/0x0010 plus explicit low16-padded 0x0000 forms while 238 null-key rows remain fail-closed. The gate reports 25/25 and business-log write requests are zero. Coder.writeRelease remains false.",
    "topic": "address-binding"
   },
   {
@@ -1270,9 +1273,9 @@
    "text": "confidence: 'adapter-bound', bindingConfirmed: true,"
   },
   "binding_adapter_confirm": {
-   "line": 330,
+   "line": 339,
    "path": "src/live-map.js",
-   "sha256": "2e2668d709fc3a167ebf611b97fdbb52261877ddf3d97efe140b744065e6468d",
+   "sha256": "4e33b323ae38143403d567c9f36b7cf7474835e8a0c895e77628fca9d694d5ea",
    "text": "export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {"
   },
   "binding_forced_roundtrip": {
@@ -1282,10 +1285,16 @@
    "text": "const needProbe = !simActive && addr?.bindingConfirmed !== true"
   },
   "binding_gate": {
-   "line": 121,
+   "line": 144,
    "path": "tools/verify-request-key-binding.mjs",
-   "sha256": "308c3eca4467c5cc2e018e1ab931717b7ce579e2dea4b2b69066425e8622ba37",
+   "sha256": "cc1b499cac852d033bf9648c29296c213743f5e6606f26ea75890aebb0db7ead",
    "text": "console.log(`\\n===== 请求键绑定资格门禁：${pass} 通过 / 0 失败 =====`);"
+  },
+  "binding_key_spaces": {
+   "line": 41,
+   "path": "src/live-map.js",
+   "sha256": "4e33b323ae38143403d567c9f36b7cf7474835e8a0c895e77628fca9d694d5ea",
+   "text": "export const REQUEST_KEY_PACKAGE_FLAGS = Object.freeze(["
   },
   "binding_n0_roundtrip": {
    "line": 752,
@@ -1294,15 +1303,27 @@
    "text": "note('原厂 n=0 跳过候选探针；ELM 补做只读请求键 roundtrip 确认');"
   },
   "binding_probe_observed_only": {
-   "line": 282,
+   "line": 291,
    "path": "src/live-map.js",
-   "sha256": "2e2668d709fc3a167ebf611b97fdbb52261877ddf3d97efe140b744065e6468d",
+   "sha256": "4e33b323ae38143403d567c9f36b7cf7474835e8a0c895e77628fca9d694d5ea",
    "text": "export async function observeProbeCandidate(requestKey, sendFn) {"
   },
+  "binding_realcar_doc": {
+   "line": 1,
+   "path": "docs/realcar/2026-12-23-981-f01-binding-accept.md",
+   "sha256": "ac2c1370fa260c6bb5a3aa5fb0f24444a9fed4b4c9596f7c2578c420101aed93",
+   "text": "# 2026-12-23 981 Cayman #29 / F-01 实车只读验收"
+  },
+  "binding_realcar_log": {
+   "line": 12,
+   "path": "docs/realcar/2026-12-23-981-f01-binding-accept.txt",
+   "sha256": "88ff8ee416b6c1d98655af721f390217c851f2e5e71936820b95b738a33e1961",
+   "text": "12-23 08:56:24.063 I/Capacitor/Console(5931): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=dfab250b]   · 探 0x7E0/0x7E8: 221409 → [7E8] 7F2212"
+  },
   "binding_requires_native_report": {
-   "line": 261,
+   "line": 270,
    "path": "src/live-map.js",
-   "sha256": "2e2668d709fc3a167ebf611b97fdbb52261877ddf3d97efe140b744065e6468d",
+   "sha256": "4e33b323ae38143403d567c9f36b7cf7474835e8a0c895e77628fca9d694d5ea",
    "text": "|| (report.source != null && report.source !== 'native')) {"
   },
   "binding_source_gate": {

@@ -27,6 +27,8 @@ Accepted（2026-12-22；补充并部分替代 ADR 0010 的适配器路径；`Cod
    - `adapter-request-key-roundtrip`：`OUR_DESIGN` 的适配器等价证明。
 2. `adapter-request-key-roundtrip` 必须同时满足：
    - 请求键来自当前包的 runtime bind-plan 行（`truth` 或 `commCat10`，带原始坐标）；
+     当前包实际出现 `0x0030/0xFF60/0xFF00/0x0010` 四个完整请求键空间，以及显式声明的
+     `0x0000xxxx` 低 16 位补零形态；裸 CAN 数值和未声明低 16 位仍拒绝；
    - 计划 CAN 对来自同一行，观测 CAN 对与之逐字段相同；
    - `ATSH` 与 `ATCRA` 都有成功回执；
    - 实际发出并观测到 `22 14 09` 探针；
@@ -42,6 +44,21 @@ Accepted（2026-12-22；补充并部分替代 ADR 0010 的适配器路径；`Cod
 7. 本证明不覆盖 ISO-TP 多帧流控配置。非标准 CAN 地址的物理寻址流控继续由 ADR-0004
    和已关闭的 #2 约束；`221409` 单帧 roundtrip 成功不等于 ECU 的长应答能收齐，后续
    `22F1A2`、seed/key 或回读若不能通过流控收到连续帧，仍按失败关闭。
+
+## 实车只读验收
+
+2026-12-23 在 981 Cayman 上以修正版 APK
+`0328c06424c34f75681e895c34b208c4d376de0a9d2f5d57b7c99964b4ff2fab` 完成两项只读验证：
+
+- DME measured `0x7E0/0x7E8`：包内首条请求键 `0x0000054A` 经显式归一为
+  `0x0030054A` 后直接执行 `221409`，实际回帧 `[7E8] 7F2212`；
+- BCM_hinten 非标准 `0x70D/0x777`：请求键 `0x003004FF` 执行 `221409`，实际回帧
+  `[777] 7F2231`；随后 #2 流控 `模式1 FCSH=70D` 正常收齐 `22F1A2` 并识别 `050018`。
+
+本轮实车首次暴露旧归一化遗漏低 16 位补零及 `0xFF00/0x0010` 形态的问题，因此门禁扩展到
+25 项并检查全部 1,709 个已声明 runtime 键；238 个空请求键行继续 fail-closed。
+业务日志写类请求为 0。记录见
+[`2026-12-23 981 Cayman F-01 只读验收`](../realcar/2026-12-23-981-f01-binding-accept.md)。
 
 ## Considered Options
 
@@ -69,6 +86,7 @@ Accepted（2026-12-22；补充并部分替代 ADR 0010 的适配器路径；`Cod
 - `src/live-map.js:confirmAdapterRequestKey()`、`reportNative()`、`observeProbeCandidate()`。
 - `src/app.js:nativeProbeForRow()`、`sweepAndMap()`、`probeAddressFor()`、`writeDeniedReason()`。
 - `tools/verify-request-key-binding.mjs` 与 `tools/verify-live-map-failclosed.mjs`。
+- `docs/realcar/2026-12-23-981-f01-binding-accept.md` 与同名业务日志。
 
 ## 关联 ADR
 

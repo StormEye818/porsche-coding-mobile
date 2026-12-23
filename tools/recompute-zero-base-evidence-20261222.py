@@ -293,6 +293,9 @@ def main() -> None:
         "binding_forced_roundtrip": source_ref("src/app.js", "!simActive && addr?.bindingConfirmed !== true"),
         "binding_source_gate": source_ref("src/app.js", "source === BINDING_SOURCE_NATIVE || source === BINDING_SOURCE_ADAPTER"),
         "binding_gate": source_ref("tools/verify-request-key-binding.mjs", "请求键绑定资格门禁"),
+        "binding_key_spaces": source_ref("src/live-map.js", "export const REQUEST_KEY_PACKAGE_FLAGS = Object.freeze"),
+        "binding_realcar_doc": source_ref("docs/realcar/2026-12-23-981-f01-binding-accept.md", "#29 / F-01 实车只读验收"),
+        "binding_realcar_log": source_ref("docs/realcar/2026-12-23-981-f01-binding-accept.txt", "221409 → [7E8] 7F2212"),
         "write_domain_constant": source_ref("src/coder.js", "export const WRITE_DOMAIN = Object.freeze"),
         "write_domain_gate": source_ref("src/coder.js", "assertWriteRelease(operation = 'write', sid = null, domain = null)"),
         "write_domain_sid_map": source_ref("src/coder.js", "[0x34, WRITE_DOMAIN.PROGRAMMING]"),
@@ -555,10 +558,10 @@ def main() -> None:
         },
         "findings": [
             {
-                "id": "F-01", "severity": "P0", "topic": "address-binding", "status": "fixed-adapter-proof-pending-readonly-car",
-                "summary": "Native 0x100359 uxth==1 remains a distinct proof. ELM/serial now establishes a separately named OUR_DESIGN adapter-request-key-roundtrip only when the request key comes from a package truth/commCat10 row, ATSH/ATCRA acknowledge, 221409 is observed, and the real frameId equals rx. n==0/table/measured cannot bypass it; probe-only observed records never claim native binding. Offline gates pass; 981/982 read-only car confirmation remains pending. Coder.writeRelease remains false.",
+                "id": "F-01", "severity": "P0", "topic": "address-binding", "status": "fixed-realcar-readonly-accepted",
+                "summary": "Native 0x100359 uxth==1 remains a distinct proof. ELM/serial establishes a separately named OUR_DESIGN adapter-request-key-roundtrip only when the request key comes from a package truth/commCat10 row, ATSH/ATCRA acknowledge, 221409 is observed, and the real frameId equals rx. n==0/table/measured cannot bypass it; probe-only observed records never claim native binding. The 2026-12-23 981 Cayman read-only run accepted DME measured 0x7E0/0x7E8 and BCM_hinten 0x70D/0x777, exposed and fixed the package request-key normalization gaps, and now canonicalizes all 1709 declared runtime keys across 0x0030/0xFF60/0xFF00/0x0010 plus explicit low16-padded 0x0000 forms while 238 null-key rows remain fail-closed. The gate reports 25/25 and business-log write requests are zero. Coder.writeRelease remains false.",
                 "rawEvidence": ["link_n0_branch", "link_probe_loop", "link_binding_command"],
-                "sourceEvidence": ["binding_adapter_confirm", "binding_adapter_app", "binding_forced_roundtrip", "binding_source_gate", "binding_gate"],
+                "sourceEvidence": ["binding_adapter_confirm", "binding_adapter_app", "binding_forced_roundtrip", "binding_source_gate", "binding_gate", "binding_key_spaces", "binding_realcar_doc", "binding_realcar_log"],
             },
             {
                 "id": "F-02", "severity": "P0", "topic": "restore-9x7-lid", "status": "fixed",

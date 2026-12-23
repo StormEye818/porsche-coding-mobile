@@ -7,6 +7,7 @@ import {
   BINDING_SOURCE_NATIVE,
   FAIL_CLOSED_REASON,
   PROBE_FRAME,
+  canonicalRequestKey,
   clear,
   confirmAdapterRequestKey,
   reportNative,
@@ -52,6 +53,20 @@ console.log('\n[1] adapter-request-key-roundtrip 正例');
       && BINDING_SOURCE_ADAPTER === 'adapter-request-key-roundtrip'
       && BINDING_SOURCE_NATIVE !== BINDING_SOURCE_ADAPTER);
 
+  const lowKey = { kind: 'request-key', value: '0x0000054A' };
+  const low = confirmAdapterRequestKey(lowKey, evidence({
+    rowRequestKey: '0x0000054A',
+  }));
+  ok('显式声明的低 16 位补零请求键归一为 0x0030054A 并可绑定',
+    canonicalRequestKey(lowKey) === '0x0030054A'
+      && low.ok === true && low.requestKey === '0x0030054A'
+      && canonicalRequestKey(0x54a) === null);
+  ok('包内完整请求键空间 0x0030/0xFF60/0xFF00/0x0010 均可识别',
+    canonicalRequestKey('0x003006CC') === '0x003006CC'
+      && canonicalRequestKey('0xFF60026B') === '0xFF60026B'
+      && canonicalRequestKey('0xFF000248') === '0xFF000248'
+      && canonicalRequestKey('0x0010012F') === '0x0010012F');
+
   const native = reportNative({ requestKey: RK, can: CAN, frameId: CAN.rx, source: 'native' });
   ok('原生 0x100359 路径仍独立登记 source=native-0x100359',
     native.ok && native.binding.source === BINDING_SOURCE_NATIVE
@@ -89,6 +104,14 @@ console.log('\n[3] app 接线：n==0、多候选、发布闸与连接失效');
       && runtimeRows.every((row) => String(row.e0Coord || '').trim().length > 0
         && ['truth', 'commCat10'].includes(row.source)),
     `rows=${runtimeRows.length}`);
+  const declaredRows = runtimeRows.filter((row) => row.requestKey != null);
+  const nullKeyRows = runtimeRows.length - declaredRows.length;
+  const canonicalBad = declaredRows.filter((row) => !canonicalRequestKey({
+    kind: 'request-key', value: row.requestKey,
+  }));
+  ok('全部已声明 runtime 请求键均可归一（含 0x0000054A 补零形态；空键保持显式 fail-closed）',
+    declaredRows.length > 0 && canonicalBad.length === 0,
+    `declared=${declaredRows.length} null=${nullKeyRows} bad=${canonicalBad.length}`);
   const probeAt = app.indexOf('async function probeAddressFor(');
   const probeEnd = app.indexOf('\n}\n\n/**', probeAt);
   const probeBody = probeAt >= 0 && probeEnd > probeAt ? app.slice(probeAt, probeEnd) : '';

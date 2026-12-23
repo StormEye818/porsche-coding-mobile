@@ -2,8 +2,9 @@
  * live-map.js — E0 证据包连接期 live map（E0 账本 E-01 / E-05 / E-07 / E-19 / E-20）。
  *
  * ★ 关键口径（禁止回归）：
- *   - 请求键空间 `0x0030xxxx` / `0xFF60xxxx`（DRIVELINKS addrBlock 行键 A）
- *     与 CAN 空间（11-bit 请求/应答 ID）是**两个键空间**，不可互取低 16 位。
+ *   - 请求键来自包内 runtime bind-plan：完整键空间 `0x0030xxxx` / `0xFF60xxxx` /
+ *     `0xFF00xxxx` / `0x0010xxxx`，以及显式声明的低 16 位补零行键；
+ *     它们与 CAN 空间（11-bit 请求/应答 ID）是**两个键空间**，不可互取低 16 位。
  *   - 静态 CAN 表在 PORSCHE_SYS_DATA.BIN：cat=0x10 comm 表 <<5 编码（@0x5F49=0x7E0/0x7E8）
  *     + 全局路由表 u32 直存；请求键→CAN 的静态映射已证（旧「三次负扫描 0 命中」结论已撤销，
  *     当时候扫的是 DRIVELINKS.BIN 且按 raw CAN 搜，见深度取证总计划 §10）。
@@ -36,6 +37,13 @@ export const BINDING_SOURCE_ADAPTER = 'adapter-request-key-roundtrip';
 /** 请求键空间标志（E-06）。 */
 export const REQUEST_KEY_FLAG_PRIMARY = 0x00300000;
 export const REQUEST_KEY_FLAG_ALT = 0xff600000;
+/** 当前 runtime bind-plan 实际出现的完整请求键高位集合（按声明顺序归一）。 */
+export const REQUEST_KEY_PACKAGE_FLAGS = Object.freeze([
+  REQUEST_KEY_FLAG_PRIMARY,
+  REQUEST_KEY_FLAG_ALT,
+  0xff000000,
+  0x00100000,
+]);
 
 /** fail-closed 文案锚点（T04 注入自检按这些名字 grep）。 */
 export const FAIL_CLOSED_REASON = Object.freeze({
@@ -114,18 +122,19 @@ export function canonicalRequestKey(raw) {
   if (!Number.isFinite(n) || n < 0 || n > 0xffffffff) return null;
 
   const high = (n >>> 16) & 0xffff;
-  // 带 0x0030/0xFF60 标志的完整请求键可直接识别（数值或字符串均可）。
-  if (n >= REQUEST_KEY_FLAG_PRIMARY && n <= (REQUEST_KEY_FLAG_PRIMARY | 0xffff)) {
-    return `0x${n.toString(16).toUpperCase().padStart(8, '0')}`;
+  // 包内已出现的完整请求键空间可直接识别（数值或字符串均可）。
+  for (const flag of REQUEST_KEY_PACKAGE_FLAGS) {
+    const flagEnd = (flag | 0xffff) >>> 0;
+    if (n >= flag && n <= flagEnd) {
+      return `0x${n.toString(16).toUpperCase().padStart(8, '0')}`;
+    }
   }
-  if (n >= REQUEST_KEY_FLAG_ALT && n <= (REQUEST_KEY_FLAG_ALT | 0xffff)) {
-    return `0x${n.toString(16).toUpperCase().padStart(8, '0')}`;
-  }
-  // 低 16 位请求键：必须显式声明 kind，且必须是**4 位十六进制字符串**。
-  // 11-bit CAN（如 0x7E0）只有 3 位，数值形态不可判；这里直接拒绝，
-  // 使「把 CAN 当请求键入参」在入口翻红（T04 注入自检）。
+  // 低 16 位请求键：必须显式声明 kind，且必须是 4–8 位十六进制字符串。
+  // 包内 bind-plan 会保存为 `0x0000054A` 这种低 16 位补零形式；显式 kind 下
+  // 只要高 16 位仍为 0，就归一为 `0x0030xxxx`。11-bit CAN（如 0x7E0）通常只有
+  // 3 位，数值形态不可判；未显式声明的裸输入仍拒绝，使「CAN 当请求键」翻红。
   if (high !== 0 || !declared || typeof text !== 'string'
-      || !(/^0x[0-9a-fA-F]{4}$/.test(text) || /^[0-9a-fA-F]{4}$/.test(text))) return null;
+      || !(/^0x[0-9a-fA-F]{4,8}$/.test(text) || /^[0-9a-fA-F]{4,8}$/.test(text))) return null;
   return `0x${(REQUEST_KEY_FLAG_PRIMARY | n).toString(16).toUpperCase().padStart(8, '0')}`;
 }
 
@@ -332,7 +341,8 @@ export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {
   if (!key) return failClosed(FAIL_CLOSED_REASON.REQUEST_KEY_REQUIRED,
     { requestKey: String(rawRequestKey ?? '') });
 
-  const rowKey = canonicalRequestKey(evidence.rowRequestKey);
+  // 证据行本身来自包内 runtime bind-plan；低 16 位补零形式在这里显式声明为请求键。
+  const rowKey = canonicalRequestKey({ kind: 'request-key', value: evidence.rowRequestKey });
   const planSource = String(evidence.planSource || '');
   if (!rowKey || rowKey !== key || !['truth', 'commCat10'].includes(planSource)
       || !String(evidence.e0Coord || '').trim()) {
