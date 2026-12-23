@@ -369,11 +369,11 @@
       "artifact": "data/drivelinks-v3.json",
       "consumer": "gateCommand",
       "check": {
-        "command": "node tools/verify-align431-static-truth.mjs",
+        "command": "node tools/verify-drivelinks-v3-completeness.mjs",
         "expectExit": 0,
-        "expectLine": "STATIC_TRUTH_PASS count=21"
+        "expectLine": "DRIVELINKS_V3_COMPLETENESS_PASS count=26 validUnique=3043 inferred=20 placeholders=12 blocks=1070 records=1118"
       },
-      "evidence": "静态真值门禁真读 drivelinks-v3.json 做 blockOff/地址签名复算。"
+      "evidence": "独立从原始 BIN 复算目录/块/行并与 v3、MAP 及 bind-plan 的请求键和 mode/n 对账；占位行与歧义记录不得进入绑定。"
     },
     {
       "generator": "tools/export-ecu-address.py",

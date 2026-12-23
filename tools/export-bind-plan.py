@@ -331,6 +331,8 @@ def main():
         """请求键全集（0x0030xxxx / 0xFF60xxxx）——只作绑定入参，绝不下降为 CAN。"""
         keys = set()
         for r in v3_rows(sid):
+            if r.get('requestKeyEligible') is False or r.get('rowStatus') in ('placeholder', 'unsupported-mode'):
+                continue
             bk = r.get('bindKey')
             if bk:
                 keys.add(f'0x{int(bk, 16):08X}')
@@ -438,12 +440,19 @@ def main():
         if sid in out:
             return
         rows = v3_rows(sid)
-        modes = Counter((r.get('record') or {}).get('mode') for r in rows)
-        mode = modes.most_common(1)[0][0] if modes and rows else None
-        ns = [((r.get('record') or {}).get('n')) for r in rows]
+        # mode/n 只取“行 mode == 记录实读 mode 且头部/SpecArray 结构有效”的绑定字段。
+        # 其余记录仍是 v3 的原始取证对象，但不能驱动 bindDirect/nMixed 或摘要。
+        verified_rows = [r for r in rows if r.get('bindingFieldsVerified') is True]
+        modes = Counter((r.get('record') or {}).get('mode') for r in verified_rows)
+        mode = modes.most_common(1)[0][0] if modes else None
+        ns = [((r.get('record') or {}).get('n')) for r in verified_rows]
         # n 是当前行 SpecArray 的候选数，不能跨行取最小值把 n>0 行吞成 n=0。
-        n_value = ns[0] if ns and all(n == ns[0] for n in ns) else None
-        n_mixed = bool(ns) and any(n != ns[0] for n in ns)
+        # nMixed 是风险探针：未验证行的实读 n 若与已验证共识不一致，也必须保持 true。
+        # n_value 仍只从 verified 行取值，且只有在全 active 行不混合时才给出。
+        all_ns = [((r.get('record') or {}).get('n')) for r in rows
+                  if r.get('rowStatus') == 'active' and isinstance((r.get('record') or {}).get('n'), int)]
+        n_mixed = bool(all_ns) and any(n != all_ns[0] for n in all_ns)
+        n_value = ns[0] if ns and not n_mixed and all(n == ns[0] for n in ns) else None
 
         gen = int(sid, 16) >> 8
         req_keys = v3_request_keys_of(sid)

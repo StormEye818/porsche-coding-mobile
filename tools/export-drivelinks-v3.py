@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
 """export-drivelinks-v3.py — 把 PORSCHE_DRIVELINKS.BIN 全量解成「模块 → 行 → 记录 → 候选/模板」。
 
-为什么要这个工具（RE-DISCOVERY-20261110）：
-  参考诊断仪进模块 = 选行 → 取记录 → 0/1 帧绑定。记录形态有 5 种（mode）：
-    0x1001/0x1002 → SpecArray + 14B 记录族（旧导出器只认这两种，占 2.1%）
-    0x1005        → u16 计数 + u32 数组
-    0x1000        → 4×u32
-    0x1010        → SpecArray + 0x230 条目描述符（SID/LID 模板）—— 52.7%，旧导出器完全没建模
-  覆盖率从 2.1% 提到 100%，是「所有模块都进不去」的第一层修复。
+为什么这个工具：
+  参考诊断仪进模块 = 选行 → 取记录 → 0/1 帧绑定。schemaVersion 4 把“结构定位”和
+  “字段解码”分开：目录/块/行/记录指针全量且可追溯；只有完整验证的载荷才标 decoded。
+  0x1000 解四元组，0x1005 解完整 u32 数组；0x1010 保留完整原始描述符（语义未解），
+  0x1001/0x1002 的数组布局尚无边界证据，保留原始区间，不再输出截断的伪 records14。
 
 结构（逐指令依据见 RE-DISCOVERY-20261110 §1/§2）：
   目录 8B/条  [u32 sysId][u32 blockOffset]，sysId==0x7FFFFFFF 结束
   block       [u8 count][count × 6B [u16 blockKey][u32 addrBlock]]
   addrBlock   [u16 grp][u16 magic][u16 count] + count×11B
               特例：首字节 0x1d → [u8 0x1d][u8 ?][u16 0x0304][u32 state][u16 count]（10B 头）
+              扩展：0x0B01/0x28D3 → [u16 grp][u16 0x0304][u8 count][u8 flag=1][u32 aux]（10B 头）
   行 11B      [u8 idx][u16 internal][u16 flags][u32 cmdptr][u16 mode]
   记录        [u16 mode][u8 tag][u8 n][u32 × n] 之后按 mode 分派
 
 用法：
   python3 tools/export-drivelinks-v3.py            # 生成 data/drivelinks-v3.json + 覆盖率报告
-  python3 tools/export-drivelinks-v3.py --check    # 只跑自检（锚点行/记录）
+  python3 tools/export-drivelinks-v3.py --check    # 锚点 + 声明行数/未知行结构自检
+  python3 tools/verify-drivelinks-v3-completeness.py  # 独立 BIN/MAP/v3/bind-plan 对账
 """
 import bisect
+import hashlib
 import json
 import struct
 import subprocess
@@ -151,109 +152,142 @@ def parse_directory(dl):
 # 0x0304/0x0000 之外，原包还有 0x0102：25 个目录块，覆盖 0x0C/0x0D/0x0E 的
 # Tiptronic 与 Waehlhebel。旧导出器自创 magic 白名单，导致 #31 整块丢失。
 VALID_MODES = (0x1000, 0x1001, 0x1002, 0x1005, 0x1010)
+PLACEHOLDER_MODE = 0xFFFF
+DESCRIPTOR_0X1010_BYTES = 0x230
+
+
+def _hex_bytes(raw):
+    return raw.hex(' ')
 
 
 def parse_block(dl, ab):
-    """addrBlock → (state, [row...], 是否特例头)"""
-    if ab + 6 > len(dl):
-        return None, [], False
-    special = dl[ab] == 0x1D
-    if special:
+    """addrBlock → (state, rows, header)。行只按结构读取，未知 mode 保留为原始行。"""
+    if ab < 0 or ab + 6 > len(dl):
+        return None, [], {'kind': 'out-of-range', 'bytes': 0}
+    first = dl[ab]
+    state = None
+    if first == 0x1D:
         if ab + 10 > len(dl):
-            return None, [], True
+            return None, [], {'kind': 'special-truncated', 'bytes': 0}
+        group = struct.unpack_from('<H', dl, ab)[0]
         magic = struct.unpack_from('<H', dl, ab + 2)[0]
         state = struct.unpack_from('<I', dl, ab + 4)[0]
         count = struct.unpack_from('<H', dl, ab + 8)[0]
         q = ab + 10
+        header = {'kind': 'special-0x1d', 'bytes': 10, 'group': group,
+                  'magic': magic, 'count': count, 'state': state}
     else:
-        _grp, magic, count = struct.unpack_from('<HHH', dl, ab)
-        state = None
-        q = ab + 6
-    # 普通块不按 magic 过滤：原厂只特判 0x1D，其余直接按 6B 头 + 11B 行解析。
-    # mode/cmdptr 边界仍保留；袋中已见 0x0304/0x0000/0x0102，
-    # 0x0102 包含 #31 的 0x0e02/0x0e44 请求键行。
+        group, magic, raw_count = struct.unpack_from('<HHH', dl, ab)
+        # 0x28D3（0x0B01 tag126/127）是袋中唯一已观察到的扩展计数头：
+        # [u16 group][u16 magic][u8 count=0x14][u8 flag=0x01][u32 aux]。
+        # 20 条连续行从 +10 开始，恰好止于下一个 addrBlock 0x29B9。
+        # 普通 count 的实测上界远小于 0x100；仅把 flag=1 的已观察形态作为扩展头，
+        # 其他高字节不猜，按普通 u16 count 保留并如实报告。
+        if magic == 0x0304 and (raw_count >> 8) == 0x01 and ab + 10 <= len(dl):
+            count = raw_count & 0xFF
+            aux = struct.unpack_from('<I', dl, ab + 6)[0]
+            q = ab + 10
+            header = {'kind': 'extended-count8-flag1', 'bytes': 10, 'group': group,
+                      'magic': magic, 'count': count, 'rawCount': raw_count, 'flag': 1,
+                      'auxU32': aux}
+        else:
+            count = raw_count
+            q = ab + 6
+            header = {'kind': 'normal', 'bytes': 6, 'group': group,
+                      'magic': magic, 'count': count, 'rawCount': raw_count}
     rows = []
-    for _ in range(min(count, 512)):      # 上限保护：异常 count 不拖死
+    for _ in range(min(count, 512)):      # 上限只防异常文件拖死；超限会进入诊断
         if q + 11 > len(dl):
             break
         idx = dl[q]
         internal, flags, cmdptr, mode = struct.unpack_from('<HHIH', dl, q + 1)
-        # 行有效性：mode 必须在已知集合内，cmdptr 不能越界 —— 否则说明 count 不可信，停在这一行
-        if mode not in VALID_MODES or (cmdptr and cmdptr >= 0x30000):
-            break
+        if mode in VALID_MODES:
+            row_status = 'active'
+        elif mode == PLACEHOLDER_MODE:
+            row_status = 'placeholder'
+        else:
+            row_status = 'unsupported-mode'
         rows.append({'idx': idx, 'internal': internal, 'flags': flags,
                      'bindKey': (flags << 16) | internal,
-                     'cmdptr': cmdptr, 'mode': mode, 'rowOff': q})
+                     'cmdptr': cmdptr, 'mode': mode, 'rowOff': q,
+                     'rowStatus': row_status})
         q += 11
-    return state, rows, special
+    header['parsedRows'] = len(rows)
+    if header['kind'] == 'extended-count8-flag1':
+        # 这是由连续结构与块边界观察到的形态，尚未在原厂解析器指令中闭合。
+        # 行与字节不丢，但不能冒充经原厂语义验证的有效行进入绑定。
+        for r in rows:
+            if r['rowStatus'] == 'active':
+                r['rowStatus'] = 'inferred-layout'
+    return state, rows, header
 
 
-def parse_record(dl, off, end, mode_hint):
-    """记录头 [u16 mode][u8 tag][u8 n][u32×n] + 按 mode 分派载荷。"""
+def _finish_record(dl, rec, raw_end, layout_status, error=None):
+    """附加可复核的原始区间、长度与哈希；绝不把不完整解析标成已解码。"""
+    raw_end = max(rec['off'], min(int(raw_end), len(dl)))
+    raw = dl[rec['off']:raw_end]
+    rec['layoutStatus'] = layout_status
+    rec['rawRange'] = {'off': rec['off'], 'len': len(raw)}
+    rec['rawSha256'] = hashlib.sha256(raw).hexdigest()
+    rec['rawHex'] = _hex_bytes(raw)
+    if error:
+        rec['error'] = error
+    return rec
+
+
+def parse_record(dl, off, raw_limit):
+    """解析绑定所需的记录头/SpecArray；载荷只在其完整形态有证据时解码。"""
     if off + 4 > len(dl):
-        return None
+        return {'mode': None, 'tag': None, 'n': None, 'off': off, 'decoded': False,
+                'layoutStatus': 'invalid', 'error': 'header-out-of-range',
+                'rawRange': {'off': off, 'len': 0}, 'rawSha256': None, 'rawHex': ''}
     mode, tag, n = struct.unpack_from('<HBB', dl, off)
-    if mode not in VALID_MODES:
-        # 少数模块的 cmdptr 指向的不是记录（如 0x0B46 的 [u16 0xffff][u16 idx] 表）
-        return {'mode': mode, 'tag': tag, 'n': n, 'off': off, 'decoded': False,
-                'error': 'not-a-record', 'payloadHex': dl[off:off + 16].hex(' ')}
     rec = {'mode': mode, 'tag': tag, 'n': n, 'off': off, 'decoded': False}
+    if mode not in VALID_MODES:
+        return _finish_record(dl, rec, min(off + 16, len(dl)), 'invalid', 'not-a-record')
     pos = off + 4
     if n > 32:
-        rec['error'] = f'n 异常 {n}'
-        return rec
-    cands = []
-    for _ in range(n):
-        if pos + 4 > len(dl):
-            rec['error'] = 'SpecArray 越界'
-            return rec
-        cands.append(struct.unpack_from('<I', dl, pos)[0])
-        pos += 4
-    rec['candidates'] = [f'0x{c:08X}' for c in cands]
-    body = min(end, len(dl)) - pos
-    if body < 0:
-        body = 0
+        return _finish_record(dl, rec, min(pos, len(dl)), 'invalid', f'n 异常 {n}')
+    cand_end = pos + 4 * n
+    if cand_end > len(dl):
+        return _finish_record(dl, rec, len(dl), 'invalid', 'SpecArray 越界')
+    rec['candidates'] = [f'0x{struct.unpack_from("<I", dl, pos + 4 * i)[0]:08X}' for i in range(n)]
+    rec['payloadOffset'] = cand_end
+    if mode == 0x1000:
+        end = cand_end + 16
+        if end > len(dl):
+            return _finish_record(dl, rec, len(dl), 'truncated', 'quad 越界')
+        rec['quad'] = [f'0x{struct.unpack_from("<I", dl, cand_end + 4 * i)[0]:08X}' for i in range(4)]
+        rec['decoded'] = True
+        return _finish_record(dl, rec, end, 'decoded')
+    if mode == 0x1005:
+        if cand_end + 2 > len(dl):
+            return _finish_record(dl, rec, len(dl), 'truncated', 'countField 越界')
+        cnt = struct.unpack_from('<H', dl, cand_end)[0]
+        rec['countField'] = cnt
+        end = cand_end + 2 + 4 * cnt
+        if cnt > 512 or end > len(dl):
+            return _finish_record(dl, rec, len(dl), 'truncated', f'u32Array 越界 count={cnt}')
+        rec['u32Array'] = [f'0x{struct.unpack_from("<I", dl, cand_end + 2 + 4 * i)[0]:08X}'
+                           for i in range(cnt)]
+        rec['decoded'] = True
+        return _finish_record(dl, rec, end, 'decoded')
     if mode in (0x1001, 0x1002):
-        # u16 计数 + count×14B [u8 idx][u32 A][u32 B][u8 C][u32 D]
-        if pos + 2 <= len(dl):
-            cnt = struct.unpack_from('<H', dl, pos)[0]
-            items, q = [], pos + 2
-            for _ in range(min(cnt, 256)):
-                if q + 14 > min(end, len(dl)):
-                    break
-                i_idx = dl[q]
-                a, b, c, d = struct.unpack_from('<IIBI', dl, q + 1)
-                items.append({'idx': i_idx, 'A': f'0x{a:08X}', 'B': f'0x{b:08X}',
-                              'C': c, 'D': f'0x{d:08X}'})
-                q += 14
-            rec['records14'] = items
-            rec['decoded'] = bool(items)
-            rec['countField'] = cnt
-    elif mode == 0x1005:
-        # u16 计数 + count×u32
-        if pos + 2 <= len(dl):
-            cnt = struct.unpack_from('<H', dl, pos)[0]
-            vals, q = [], pos + 2
-            for _ in range(min(cnt, 256)):
-                if q + 4 > min(end, len(dl)):
-                    break
-                vals.append(f'0x{struct.unpack_from("<I", dl, q)[0]:08X}')
-                q += 4
-            rec['u32Array'] = vals
-            rec['decoded'] = bool(vals)
-            rec['countField'] = cnt
-    elif mode == 0x1000:
-        if pos + 16 <= len(dl):
-            rec['quad'] = [f'0x{struct.unpack_from("<I", dl, pos + 4 * i)[0]:08X}' for i in range(4)]
-            rec['decoded'] = True
-    elif mode == 0x1010:
-        # 0x230 条目描述符（SID/LID 模板）尚未逐字段解 —— 如实留原始字节，不猜
-        rec['payloadHex'] = dl[pos:pos + min(body, 64)].hex(' ')
+        # 旧实现把这里当作无边界 count×14B 数组；实测相邻 cmdptr 会落在该区域内，
+        # 过去得到的短数组既不是完整解码，也不参与绑定。保留头和原始区间，停止猜布局。
+        if cand_end + 2 <= len(dl):
+            rec['countField'] = struct.unpack_from('<H', dl, cand_end)[0]
         rec['decoded'] = False
-        rec['decoder'] = 'todo-0x1010'
-    else:
-        rec['payloadHex'] = dl[pos:pos + min(body, 32)].hex(' ')
-    return rec
+        rec['decoder'] = 'unresolved-0x1001-0x1002'
+        return _finish_record(dl, rec, max(cand_end + 2, min(raw_limit, len(dl))), 'opaque')
+    # mode == 0x1010：0x230 条目描述符尚无逐字段语义，完整保留原始载荷。
+    end = min(len(dl), cand_end + DESCRIPTOR_0X1010_BYTES)
+    rec['payloadHex'] = _hex_bytes(dl[cand_end:end])
+    rec['payloadLength'] = end - cand_end
+    rec['decoded'] = False
+    rec['decoder'] = 'todo-0x1010'
+    err = None if end - cand_end == DESCRIPTOR_0X1010_BYTES else 'descriptor-truncated'
+    return _finish_record(dl, rec, end, 'opaque' if err is None else 'truncated', err)
 
 
 def main():
@@ -261,62 +295,99 @@ def main():
         return annotate_drivelinks_file()
     check_only = '--check' in sys.argv
     dl = DL.read_bytes()
+    source_sha256 = hashlib.sha256(dl).hexdigest()
     dirc = parse_directory(dl)
 
-    # 记录边界：用全量 cmdptr 排序后的下一个作为上界（记录不重叠）
     all_rows = []
     blocks = []
-    # ★ 2026-11-12 块边界修正（RE-GAPVERIFY §2）：count 字节可能多 1（0x0f41/0x0f51），
-    #   条目数以「下一目录 blockOff 间距」为准，再按参考诊断仪选行不变量
-    #   bk>>8==sysId低字节 逐条校验（幻影条目=邻块头，不是异文件引用）。
+    rejected_entries = []
+    directory_raw_total = 0
+    directory_accepted_total = 0
+    # RE-GAPVERIFY §2：目录 count 可能把邻块头多算一项，容量以相邻 blockOff 间距为准。
     block_offs = sorted({off for _, off in dirc})
     for sys_id, boff in dirc:
         if boff >= len(dl):
+            rejected_entries.append({'sysId': f'0x{sys_id:04x}', 'directoryOffset': boff,
+                                     'reason': 'directory-out-of-range'})
             continue
-        cnt = dl[boff]
+        raw_cnt = dl[boff]
+        directory_raw_total += raw_cnt
         j = bisect.bisect_right(block_offs, boff)
         span = (block_offs[j] - boff) if j < len(block_offs) else (len(dl) - boff)
         max_n = max((span - 1) // 6, 0)
-        if cnt > max_n:
-            print(f'WARN 块 sysId 0x{sys_id:04x}@0x{boff:x} count={cnt} 超出块长 {span}B '
-                  f'→ 按 {max_n} 条解析（RE-GAPVERIFY §2 解析错位修正）', file=sys.stderr)
-            cnt = max_n
+        accepted_cnt = min(raw_cnt, max_n, 64)
+        directory_accepted_total += accepted_cnt
+        if raw_cnt > accepted_cnt:
+            for k in range(accepted_cnt, min(raw_cnt, 64)):
+                er = boff + 1 + 6 * k
+                bk0, ab0 = (struct.unpack_from('<HI', dl, er) if er + 6 <= len(dl)
+                            else (None, None))
+                item = {'sysId': f'0x{sys_id:04x}', 'directoryOffset': boff,
+                        'rawCount': raw_cnt, 'span': span, 'maxEntries': max_n,
+                        'rejectedIndex': k, 'reason': 'count-overlaps-next-directory-block'}
+                if bk0 is not None:
+                    item['decodedBlockKey'] = f'0x{bk0:04x}'
+                    item['decodedAddrBlock'] = ab0
+                rejected_entries.append(item)
         q = boff + 1
-        for _ in range(min(cnt, 64)):
+        for k in range(accepted_cnt):
             if q + 6 > len(dl):
                 break
             bk, ab = struct.unpack_from('<HI', dl, q)
             q += 6
             if (bk >> 8) != (sys_id & 0xff):
-                print(f'WARN 条目 bk 0x{bk:04x} 违反 bk>>8==sysId低字节（0x{sys_id:04x}）→ 丢弃',
-                      file=sys.stderr)
+                rejected_entries.append({'sysId': f'0x{sys_id:04x}', 'directoryOffset': boff,
+                                         'index': k, 'blockKey': f'0x{bk:04x}',
+                                         'reason': 'block-key-high-byte-ne-sysid-low-byte'})
                 continue
-            state, rows, special = parse_block(dl, ab)
-            if not rows:
-                continue
-            blocks.append({'sysId': sys_id, 'blockKey': bk, 'addrBlock': ab,
-                           'state': state, 'special': special, 'rows': rows})
+            state, rows, header = parse_block(dl, ab)
+            blocks.append({'sysId': sys_id, 'directoryOffset': boff, 'blockKey': bk,
+                           'addrBlock': ab, 'state': state, 'header': header, 'rows': rows})
             for r in rows:
                 r['sysId'] = sys_id
                 r['blockKey'] = bk
                 all_rows.append(r)
+
+    # raw_limit 只用于不透明载荷留证；绝不拿下一个 cmdptr 当已解布局的截断依据。
     ptrs = sorted({r['cmdptr'] for r in all_rows if 0 < r['cmdptr'] < len(dl)})
     next_ptr = {p: (ptrs[i + 1] if i + 1 < len(ptrs) else p + 0x400) for i, p in enumerate(ptrs)}
-
     rec_cache = {}
     for r in all_rows:
         p = r['cmdptr']
         if not p or p >= len(dl):
             r['record'] = None
+            r['recordBindingStatus'] = 'invalid-pointer'
+            r['bindingFieldsVerified'] = False
+            r['requestKeyEligible'] = r['rowStatus'] == 'active'
             continue
         if p not in rec_cache:
-            rec_cache[p] = parse_record(dl, p, next_ptr[p], r['mode'])
-        rec = rec_cache[p]
-        if rec and rec.get('mode') != r['mode']:
-            rec = dict(rec, modeMismatch=f'行 0x{r["mode"]:04x} / 记录 0x{rec.get("mode", 0):04x}', decoded=False)
-        r['record'] = rec
+            rec_cache[p] = parse_record(dl, p, next_ptr[p])
+        base = rec_cache[p]
+        # 行内保留消费者需要的紧凑记录视图；大块原始证据按 cmdptr 去重放顶层 records。
+        evidence_only = {'rawRange', 'rawSha256', 'rawHex', 'payloadHex'}
+        view = {k: v for k, v in base.items() if k not in evidence_only}
+        header_valid = base.get('mode') in VALID_MODES and 'candidates' in base
+        if r['rowStatus'] == 'placeholder':
+            binding_status = 'placeholder-row'
+        elif r['rowStatus'] == 'inferred-layout':
+            binding_status = 'inferred-layout-unverified'
+        elif r['rowStatus'] != 'active':
+            binding_status = 'unsupported-row-mode'
+        elif base.get('mode') != r['mode']:
+            binding_status = 'ambiguous-mode-mismatch'
+            view['modeMismatch'] = f'行 0x{r["mode"]:04x} / 记录 0x{base.get("mode", 0):04x}'
+            view['decoded'] = False
+        elif not header_valid:
+            binding_status = 'invalid-record-header'
+        else:
+            binding_status = 'verified'
+        view['bindingStatus'] = binding_status
+        r['record'] = view
+        r['recordBindingStatus'] = binding_status
+        r['bindingFieldsVerified'] = binding_status == 'verified'
+        r['requestKeyEligible'] = r['rowStatus'] == 'active'
 
-    # 统计只看唯一行（同一 addrBlock 会被多个 sysId 共享，重复计数会失真）
+    # 同一物理行被多个 sysId/变体共享，统计按 rowOff 去重。
     uniq = {}
     for r in all_rows:
         uniq.setdefault(r['rowOff'], r)
@@ -324,9 +395,19 @@ def main():
     modes = Counter(r['record']['mode'] for r in urows if r.get('record'))
     ns = Counter(r['record']['n'] for r in urows if r.get('record'))
     decoded = Counter(bool(r['record'].get('decoded')) for r in urows if r.get('record'))
-    print(f'\n唯一行 {len(urows)} / 总行 {len(all_rows)}（同一 addrBlock 被多 sysId 共享）')
+    active_rows = [r for r in all_rows if r['rowStatus'] == 'active']
+    placeholder_rows = [r for r in all_rows if r['rowStatus'] == 'placeholder']
+    active_urows = [r for r in urows if r['rowStatus'] == 'active']
+    placeholder_urows = [r for r in urows if r['rowStatus'] == 'placeholder']
+    inferred_urows = [r for r in urows if r['rowStatus'] == 'inferred-layout']
+    binding_counts = Counter(r['recordBindingStatus'] for r in urows)
+    layouts = Counter(x.get('layoutStatus') for x in rec_cache.values())
+    headers = Counter(b['header']['kind'] for b in blocks)
+    short_blocks = [b for b in blocks
+                    if b['header'].get('parsedRows') != b['header'].get('count')]
+    print(f'\n唯一行 {len(urows)}（有效 {len(active_urows)} + 占位 {len(placeholder_urows)}） / '
+          f'总行 {len(all_rows)}（有效 {len(active_rows)} + 占位 {len(placeholder_rows)}）')
 
-    # 自检：锚点行必须存在
     fails = []
     for sid, (internal, note) in ANCHORS.items():
         hit = [r for r in all_rows if r['sysId'] == sid and r['internal'] == internal]
@@ -336,7 +417,15 @@ def main():
         rec = hit[0].get('record') or {}
         print(f'  ok  {note}: 行 internal=0x{internal:04x} mode=0x{rec.get("mode", 0):04X} '
               f'n={rec.get("n")} cands={rec.get("candidates")}')
-    print(f'\n行 {len(all_rows)} · 记录 {len(rec_cache)} · mode {[(hex(k), v) for k, v in modes.most_common(6)]}')
+    for b in short_blocks:
+        h = b['header']
+        fails.append(f'块 0x{b["sysId"]:04x}@0x{b["directoryOffset"]:x}→0x{b["addrBlock"]:x} '
+                     f'声明 {h.get("count")} 行，仅读 {h.get("parsedRows")} 行')
+    if any(r['rowStatus'] == 'unsupported-mode' for r in all_rows):
+        fails.append('存在未登记的 row mode')
+    print(f'\n行 {len(all_rows)} · 唯一 {len(urows)} · 目录块 {len(blocks)} · '
+          f'记录指针 {len(rec_cache)} · mode {[(hex(k), v) for k, v in modes.most_common(7)]}')
+    print(f'记录布局: {dict(layouts)} · 绑定字段: {dict(binding_counts)}')
     print(f'候选数 n: {sorted(ns.items())} · 已解载荷: {dict(decoded)}')
     if fails:
         print('\n'.join('  FAIL ' + f for f in fails))
@@ -345,34 +434,65 @@ def main():
         print('\n自检通过')
         return 0
 
-    # 按模块聚合输出
     ecu = {}
     for b in blocks:
         key = f'0x{b["sysId"]:04x}'
         e = ecu.setdefault(key, {'blocks': []})
+        h = b['header']
+        hout = {'kind': h['kind'], 'bytes': h.get('bytes', 0),
+                'group': h.get('group'), 'magic': h.get('magic'),
+                'declaredRows': h.get('count'),
+                'parsedRows': h.get('parsedRows', len(b['rows']))}
+        for extra_key in ('rawCount', 'flag', 'auxU32', 'state'):
+            if extra_key in h:
+                hout[extra_key] = h[extra_key]
         e['blocks'].append({
             'blockKey': f'0x{b["blockKey"]:04x}',
             'addrBlock': b['addrBlock'],
+            'directoryOffset': b['directoryOffset'],
             'state': b['state'],
-            'specialHeader': b['special'],
+            'specialHeader': h['kind'] == 'special-0x1d',
+            'header': hout,
             'rows': [{
                 'idx': r['idx'], 'internal': f'0x{r["internal"]:04x}',
                 'flags': f'0x{r["flags"]:04x}', 'bindKey': f'0x{r["bindKey"]:08X}',
                 'mode': f'0x{r["mode"]:04x}', 'cmdptr': f'0x{r["cmdptr"]:04x}',
-                'rowOff': r['rowOff'], 'record': r['record'],
+                'rowOff': r['rowOff'], 'rowStatus': r['rowStatus'],
+                'requestKeyEligible': r['requestKeyEligible'],
+                'recordBindingStatus': r['recordBindingStatus'],
+                'bindingFieldsVerified': r['bindingFieldsVerified'],
+                'record': r['record'],
             } for r in b['rows']],
         })
+    valid_record_headers = sum(
+        1 for x in rec_cache.values()
+        if x.get('mode') in VALID_MODES and 'candidates' in x
+    )
     doc = {
-        'schemaVersion': 3,
-        'source': 'PORSCHE_DRIVELINKS.BIN (decoded) — row→record 全量，含 0x1010/0x1005/0x1000',
+        'schemaVersion': 4,
+        'source': 'PORSCHE_DRIVELINKS.BIN (decoded) — 目录→块→行→记录 全量，未知行显式保留',
+        'sourceFile': {'name': 'PORSCHE_DRIVELINKS.BIN', 'bytes': len(dl), 'sha256': source_sha256},
         'note': 'bindKey = 参考诊断仪绑定入参 A（flags<<16|internal）；candidates = SpecArray；'
-                'decoded=false 表示载荷形态未解（0x1010 描述符待做），只留原始字节',
+                'decoded 只表示完整载荷已结构化；opaque 保留完整原始区间，mode 不一致的绑定字段 fail-closed',
         'stats': {
-            'rows': len(all_rows), 'uniqueRows': len(urows), 'records': len(rec_cache),
+            'directoryEntriesRaw': directory_raw_total,
+            'directoryEntriesAccepted': directory_accepted_total,
+            'directoryEntriesRejected': len(rejected_entries),
+            'blocks': len(blocks), 'headerKinds': dict(headers),
+            'rows': len(all_rows), 'uniqueRows': len(urows),
+            'effectiveRows': len(active_rows), 'effectiveUniqueRows': len(active_urows),
+            'placeholderRows': len(placeholder_rows), 'placeholderUniqueRows': len(placeholder_urows),
+            'inferredRows': len(all_rows) - len(active_rows) - len(placeholder_rows),
+            'inferredUniqueRows': len(inferred_urows),
+            'recordPointers': len(rec_cache), 'records': valid_record_headers,
             'modes': {f'0x{k:04x}': v for k, v in modes.items()},
             'nHistogram': {str(k): v for k, v in sorted(ns.items())},
             'decoded': {'true': decoded.get(True, 0), 'false': decoded.get(False, 0)},
+            'recordLayouts': dict(layouts),
+            'bindingStatus': dict(binding_counts),
         },
+        'diagnostics': {'rejectedDirectoryEntries': rejected_entries},
+        'records': {f'0x{off:x}': rec for off, rec in sorted(rec_cache.items())},
         'ecu': ecu,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
