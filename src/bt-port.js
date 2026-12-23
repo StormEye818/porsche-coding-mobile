@@ -21,7 +21,9 @@
  *          new BtPort({ engine: fakeEngine })（BT 通道 mock 回归）。
  */
 import { registerPlugin } from '@capacitor/core';
-import { PortError, detectPlatform } from './port-channel.js';
+import {
+  PortError, TransportClosedError, detectPlatform, isTransportClosedError,
+} from './port-channel.js';
 
 // BLE UART（ELM327 BLE 克隆主流：Nordic UART 同款 FFE0/FFE1）
 const BLE_SERVICE = 'ffe0';
@@ -137,6 +139,16 @@ function wrapSppConnectError(e) {
     'BT_SPP');
 }
 
+function wrapTransportClosed(kind, e) {
+  if (isTransportClosedError(e)) return e;
+  const label = kind === 'ble' ? '蓝牙 BLE' : '蓝牙 SPP';
+  const detail = String(e?.message || e || '').trim();
+  return new TransportClosedError(
+    `${label} 连接已断开${detail ? `：${detail}` : ''}`,
+    '请返回首页重新执行「连接自检」。',
+    e instanceof Error ? e : null);
+}
+
 // ── 引擎：spp（经典蓝牙串口插件） ──
 /**
  * 数据通道用插件 read({address}) 短轮询，不用 onRead 通知 + startNotifications('\r')。
@@ -168,7 +180,7 @@ function makeSppEngine({ address, name }, { onData, onClosed }) {
         // 读异常/断开：停轮询并上报关闭，绝不无限刷错
         if (stopped) return;
         stopPolling();
-        onClosed();
+        onClosed(wrapTransportClosed('spp', e));
         return;
       }
       if (!stopped) pollTimer = setTimeout(tick, _sppPollMs);
@@ -207,8 +219,9 @@ function makeSppEngine({ address, name }, { onData, onClosed }) {
         await sppPlugin().write({ address, value: bytesToLatin1(bytes) });
         return bytes.length;
       } catch (e) {
-        onClosed();
-        throw wrapPluginError(e, '蓝牙 SPP 写入');
+        const closed = wrapTransportClosed('spp', e);
+        onClosed(closed);
+        throw closed;
       }
     },
     async close() {
@@ -238,7 +251,7 @@ function iosNonMfiError() {
 function makeBleEngine(device, { onData, onClosed }) {
   let chr = null;
   let server = null;
-  const onDisconnected = () => onClosed();
+  const onDisconnected = () => onClosed(wrapTransportClosed('ble', new Error('gattserverdisconnected')));
   return {
     kind: 'ble',
     address: device.id || device.address,
@@ -294,9 +307,9 @@ function makeBleEngine(device, { onData, onClosed }) {
         else await chr.writeValue(bytes);
         return bytes.length;
       } catch (e) {
-        onClosed();
-        throw new PortError(`BLE 写入失败：${String(e?.message || e)}`,
-          '连接可能已断开：回首页重新「连接自检」。', 'BT_BLE');
+        const closed = wrapTransportClosed('ble', e);
+        onClosed(closed);
+        throw closed;
       }
     },
     async close() {
@@ -364,21 +377,31 @@ export class BtPort {
     this._dataCbs = [];
     this._closeCbs = [];
     this._closedFired = false;
+    this._transportError = null;
     this._engine = null;
     this.engineKind = null;
   }
 
   on(evt, cb) {
     if (evt === 'data') this._dataCbs.push(cb);
-    else if (evt === 'closed') this._closeCbs.push(cb);
+    else if (evt === 'closed') {
+      this._closeCbs.push(cb);
+      if (this._transportError) {
+        queueMicrotask(() => {
+          if (this._closeCbs.includes(cb)) cb(this._transportError);
+        });
+      }
+    }
     return this;
   }
 
   _emitData(bytes) { for (const cb of this._dataCbs) cb(bytes); }
-  _emitClosed() {
+  _emitClosed(error) {
     if (this._closedFired) return;
     this._closedFired = true;
-    for (const cb of this._closeCbs) cb();
+    this._transportError = isTransportClosedError(error)
+      ? error : wrapTransportClosed(this.engineKind === 'ble' ? 'ble' : 'spp', error);
+    for (const cb of this._closeCbs) cb(this._transportError);
   }
 
   /**
@@ -485,7 +508,7 @@ export class BtPort {
       ? 'fake'
       : (this.opts.engine && this.opts.engine !== 'auto' ? this.opts.engine
         : (device.engine || (this.opts.platform === 'android' ? 'spp' : 'ble')));
-    const hooks = { onData: (b) => this._emitData(b), onClosed: () => this._emitClosed() };
+    const hooks = { onData: (b) => this._emitData(b), onClosed: (e) => this._emitClosed(e) };
     if (kind === 'fake') this._engine = this.opts.engine;
     else if (kind === 'spp') this._engine = makeSppEngine(device, hooks);
     else this._engine = makeBleEngine(device.raw || device, hooks);
@@ -495,11 +518,20 @@ export class BtPort {
   }
 
   /** PortLike: write(string|Uint8Array) */
-  write(data) {
-    return this._engine.write(toBytes(data));
+  async write(data) {
+    if (this._transportError) throw this._transportError;
+    try {
+      return await this._engine.write(toBytes(data));
+    } catch (e) {
+      this._emitClosed(e);
+      throw this._transportError;
+    }
   }
 
   async close() {
+    this._closedFired = true;
+    this._transportError = new TransportClosedError(
+      '连接已由 App 显式关闭', '需要时重新执行「连接自检」。');
     this._dataCbs = [];
     this._closeCbs = [];
     if (this._engine) await this._engine.close();

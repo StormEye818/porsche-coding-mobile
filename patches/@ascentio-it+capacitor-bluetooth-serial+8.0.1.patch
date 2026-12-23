@@ -1,3 +1,60 @@
+diff --git a/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/BluetoothSerialService.java b/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/BluetoothSerialService.java
+index e9a76b8..a5668f5 100644
+--- a/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/BluetoothSerialService.java
++++ b/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/BluetoothSerialService.java
+@@ -71,10 +71,11 @@ public class BluetoothSerialService {
+             return true;
+         }
+
++        boolean result = true;
+         if (!socket.isConnected()) {
+             Log.i(TAG, "Device is already disconnected");
+         } else {
+-            return socket.disconnect();
++            result = socket.disconnect();
+         }
+
+         BluetoothConnection connection = connections.get(address);
+@@ -85,7 +86,7 @@ public class BluetoothSerialService {
+         connections.remove(address);
+         Log.d(TAG, "END disconnect device " + address);
+
+-        return true;
++        return result;
+     }
+
+     public boolean isConnected(String address) {
+@@ -119,9 +120,7 @@ public class BluetoothSerialService {
+         }
+
+         // Perform the write unsynchronized
+-        r.write(out);
+-
+-        return true;
++        return r.write(out);
+     }
+
+     public String read(String address) throws IOException {
+@@ -369,9 +368,10 @@ public class BluetoothSerialService {
+          * Write to the connected OutStream.
+          * @param buffer  The bytes to write
+          */
+-        public void write(byte[] buffer) {
++        public synchronized boolean write(byte[] buffer) {
+             try {
+                 socketOutputStream.write(buffer);
++                return true;
+             } catch (IOException e) {
+                 Log.e(TAG, "Exception during write", e);
+                 /*reconnect();
+@@ -381,6 +381,7 @@ public class BluetoothSerialService {
+                     Log.e(TAG, "Exception during write again. Closing...", e);
+                     // TODO - terminate thread
+                 }*/
++                return false;
+             }
+         }
+
 diff --git a/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/plugin/BluetoothSerialPlugin.java b/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/plugin/BluetoothSerialPlugin.java
 index 595f686..34621b8 100644
 --- a/node_modules/@ascentio-it/capacitor-bluetooth-serial/android/src/main/java/com/bluetoothserial/plugin/BluetoothSerialPlugin.java

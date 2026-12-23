@@ -391,6 +391,7 @@ import { parseDtcPayload } from './dtc.js';
 import { descriptorFromTable, selectDtcDescriptor } from './dtc-descriptor.js';
 import { MockAdapter } from './mock-adapter.js';
 import { Elm327 } from './elm327.js';
+import { isTransportClosedError } from './port-channel.js';
 import { identMatch, identityAdjudicate, twinKeysFor,
   identityPhaseFrames, identityKeysFromModuleIdent } from './probe.js';
 import { sweepPlan, classifyProbe, moduleFromIdent, identityFromNameAndPart,
@@ -652,7 +653,8 @@ function identTextMatch(text, label, variantNames, modRecs, moduleKeys) {
  * 返回 { tx, rx, cmd, ident, identTwin?, confidence:'probed' } 或 null。
  */
 async function probeAddressFor(label, probeCmd, opts = {}) {
-  if (!coder) return null;
+  const activeCoder = coder;
+  if (!activeCoder) return null;
   // ⚠️ 必须在这里复位：上一次「取消」会把 probeAbort 留成 true，
   //    而下面的枚举（sweepPlan 循环）在旧代码里跑在复位之前 → 一进循环就 break，
   //    活地址表永远是空的（还得重启 App 才能救）。
@@ -723,15 +725,17 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
     try {
       // 绑定回执必须 OK（R4）：空回执说明帧还打在上一个地址，不能带着错地址继续发帧。
       try {
-        await atCmdOk(coder.elm, `ATSH${hex(p.tx)}`, 1200, { requireOk: true });
-        await atCmdOk(coder.elm, `ATCRA${hex(p.rx)}`, 1200, { requireOk: true });
+        await atCmdOk(activeCoder.elm, `ATSH${hex(p.tx)}`, 1200, { requireOk: true });
+        await atCmdOk(activeCoder.elm, `ATCRA${hex(p.rx)}`, 1200, { requireOk: true });
       } catch (e) {
+        if (isTransportClosedError(e)) throw e;
         // E-01：绑定返回值≠1 时原厂补发 0xFF001102（22 11 02），只留痕、不作成功依据。
         // 补帧响应不作为成功依据，仍跳过该候选，不带错地址继续发帧。
         try {
-          const retryResp = await coder.elm.cmd('221102', 800);
+          const retryResp = await activeCoder.elm.cmd('221102', 800);
           note(`绑定失败 → 补帧 221102${retryResp ? `（${String(retryResp).trim().slice(0, 24)}）` : ''}，跳过：${e.message}`);
-        } catch {
+        } catch (e2) {
+          if (isTransportClosedError(e2)) throw e2;
           note(`绑定失败 → 补帧 221102 无应答，跳过：${e.message}`);
         }
         return null;
@@ -758,8 +762,11 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
         // ELM 只能观测探针；不能把探针应答伪造成 0x100359 的 binding uxth。
         const result = await observeProbeCandidate(rkInput(rk), async () => {
           let raw = '';
-          try { raw = String(await coder.elm.cmd(cmd, 2000) || '').trim(); }
-          catch { return { observed: false }; }
+          try { raw = String(await activeCoder.elm.cmd(cmd, 2000) || '').trim(); }
+          catch (e) {
+            if (isTransportClosedError(e)) throw e;
+            return { observed: false };
+          }
           const ids = frameIdsOf(raw);
           if (ids.length && !ids.includes(p.rx)) {
             note(`${cmd} → 回帧 ID ${ids.map((x) => '0x' + x.toString(16).toUpperCase()).join('/')}`
@@ -815,19 +822,26 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
           bindingProof: confirmed.binding.proof,
           requestKey: confirmed.requestKey, provable: PROVABLE_RUNTIME });
       }
-    } catch (e) { note(`异常 ${e.message || e}`); }
+    } catch (e) {
+      if (isTransportClosedError(e)) throw e;
+      note(`异常 ${e.message || e}`);
+    }
     return null;
   };
 
   probeAbort = false;
   try {
     // 上一个模块可能是 29-bit，先切回 11bit/500k
-    await coder.elm.cmd('ATSP6', 1500).catch(() => {});
+    await activeCoder.elm.cmd('ATSP6', 1500).catch((e) => {
+      if (isTransportClosedError(e)) throw e;
+    });
     // ⚠️ 探测窗口压到 60ms（ATST 单位 4ms）。参考诊断仪对每个候选只发一帧就换下一个，
     //   我们此前用 2s 的 JS 超时 —— 14 个候选的 PASM 光等超时就是 28s，
     //   这正是「进模块 10 分钟」的另一半原因。60ms 覆盖 ISO P2_server(50ms)；
     //   进模块后立刻恢复 ATSTFF，否则多帧读/7F78 会被适配器提前截断。
-    await coder.elm.cmd('ATST0F', 800).catch(() => {});
+    await activeCoder.elm.cmd('ATST0F', 800).catch((e) => {
+      if (isTransportClosedError(e)) throw e;
+    });
     for (let i = 0; i < all.length; i++) {
       if (probeAbort) return null;
       showLoading(`正在探测 ${label}`, `候选 ${i + 1}/${all.length} · 0x${hex(all[i].tx)}`,
@@ -841,7 +855,7 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
       + `${bindDirect ? ' · n=0 直绑' : ''}），通讯失败`, 'warn');
     return null;
   } finally {
-    await coder.elm.cmd('ATSTFF', 800, { noDelay: true }).catch(() => {});
+    await activeCoder.elm.cmd('ATSTFF', 800, { noDelay: true }).catch(() => {});
     hideLoading();
     probeAbort = false;
   }
@@ -1230,8 +1244,12 @@ function toast(kind, title, detail = '') {
 
 /** 未连接时的统一拦截提示 */
 function needLink() {
-  if (coder) return true;
-  toast('err', '未连接适配器', '请先选接头类型并点「连接自检」，接上 OBD 接头后再操作');
+  if (coder && !transportClosed) return true;
+  if (transportClosed) {
+    toast('err', '蓝牙连接已断开', '请返回首页重新执行「连接自检」。');
+  } else {
+    toast('err', '未连接适配器', '请先选接头类型并点「连接自检」，接上 OBD 接头后再操作');
+  }
   return false;
 }
 
@@ -1338,6 +1356,7 @@ function updateLoading(title, detail = '', onCancel = null) {
 //    给未声明变量赋值会直接抛 `Can't find variable: xxx` —— 表现就是
 //    启动即「载入失败: Can't find variable: tree」。新增模块级状态一律加在这里。
 let doctor = null, elm = null, coder = null;
+let transportClosed = false;
 let tree = null;          // menu-tree-v3.json
 let coding = [];          // coding-v2.json params
 let stack = [];           // 导航栈 [{level, title, data}]
@@ -1428,6 +1447,28 @@ logcatSink = createConsoleLogcatSink({
   }),
 });
 
+/** 非预期传输关闭：一次收敛 App 状态，禁止旧对象继续发帧。 */
+function handleTransportClosed(err) {
+  if (transportClosed) return;
+  transportClosed = true;
+  probeAbort = true;
+  invalidateConnectionReadSession();
+  obdReadiness.invalidate();
+  if (coder) coder.transportClosed = true;
+  simMode = false;
+  hideLoading();
+  refreshModelSelectionControls();
+  try {
+    $('linkBadge').textContent = '蓝牙已断开';
+    $('linkBadge').className = 'badge warn';
+    $('btnScan').disabled = true;
+    $('btnDisc').disabled = true;
+  } catch {}
+  const detail = err?.message || '底层传输已关闭';
+  log(`蓝牙连接已断开：${detail}`, 'err');
+  toast('err', '蓝牙连接已断开', err?.fix || '请返回首页重新执行「连接自检」。');
+}
+
 // ---------- ① 连接 ----------
 $('btnDoctor').onclick = async () => {;
   beginLogTrace();
@@ -1456,6 +1497,7 @@ $('btnDoctor').onclick = async () => {;
       elm = null;
     }
     coder = null;
+    transportClosed = false;
     await new Promise((r) => setTimeout(r, 400));   // 给 EA 栈一点释放时间
     // ★ 2026-11-18 通道分流：首页「选择接头类型」直接决定传输通道
     //   （iOS×vLinker→MFi；iOS×ELM327/OBDKey→BLE；安卓×任意→蓝牙 SPP/BLE，永不碰 MfiSerial）。
@@ -1464,6 +1506,7 @@ $('btnDoctor').onclick = async () => {;
       adapterKind: ($('adapterType') && $('adapterType').value) || 'auto',
       pickDevice: pickBtDevice,
     });
+    doctor.onPortClosed = handleTransportClosed;
     doctor.onStep = (s) => {
       log(`${s.ok ? '✅' : '❌'} ${s.title}: ${s.detail || ''}`, s.ok ? 'ok' : 'err');
       if (!s.ok) toast('err', `${s.title} 失败`, s.detail || s.fix || '');
@@ -1472,32 +1515,38 @@ $('btnDoctor').onclick = async () => {;
     // ⚠️ 从模拟模式切到真车时必须清 simMode（2026-10-18 审计）：
     //    否则 enterSystem 仍走「模拟地址 0x7E0」，所有模块都被当成 DME。
     simMode = false;
-    const initialized = obdReadiness.completeSelfTest(r);
-    elm = doctor.elm;
-    if (elm) {
-      coder = new Coder(elm, { tx: 0x7E0, rx: 0x7E8, ecuName: 'DME' });
-      coder.onProgress = (m) => log(m, 'info');
-      // ★ 2026-11-05：seed/key 在**进模块时**按模块解析（mode 表→名字分发，参考诊断仪 同款），
-      //   连接阶段只放 DME 预置，解析不到不做拒写宣称（此前那句「写入会被拒绝」是误报）。
-      const _vk = pickVariant('DME');
-      coder.seedKeyProvider = _vk ? makeProvider(_vk) : null;
-      if (_vk) log(`seed/key 变体：${_vk.variant}/${_vk.algo}（seed ${_vk.seedBytes}B）`, 'info');
-      else log('seed/key 将在进模块时按模块解析（mode 表→名字分发）', 'info');
-    }
-    const selfTestFailureText = r.fail > 0 ? `${r.fail} 层失败` : '必需层未完成';
-    $('linkBadge').textContent = initialized.trueCarReady ? '已连接' : selfTestFailureText;
-    $('linkBadge').className = 'badge ' + (initialized.trueCarReady ? 'ok' : 'warn');
-    $('btnDisc').disabled = false;
-    $('btnScan').disabled = false;
-    if (initialized.trueCarReady) {
-      toast('ok', '连接就绪', '可以选模块读写了');
-    } else {
-      toast('warn', `连接初始化未完成：${selfTestFailureText}`,
-        '自动搜索和手动选择保持禁用；请按日志逐层排查后重新自检，或改用模拟模式');
+    if (!doctor.transportClosed) {
+      const initialized = obdReadiness.completeSelfTest(r);
+      elm = doctor.elm;
+      if (elm) {
+        coder = new Coder(elm, { tx: 0x7E0, rx: 0x7E8, ecuName: 'DME' });
+        coder.onProgress = (m) => log(m, 'info');
+        // ★ 2026-11-05：seed/key 在**进模块时**按模块解析（mode 表→名字分发，参考诊断仪 同款），
+        //   连接阶段只放 DME 预置，解析不到不做拒写宣称（此前那句「写入会被拒绝」是误报）。
+        const _vk = pickVariant('DME');
+        coder.seedKeyProvider = _vk ? makeProvider(_vk) : null;
+        if (_vk) log(`seed/key 变体：${_vk.variant}/${_vk.algo}（seed ${_vk.seedBytes}B）`, 'info');
+        else log('seed/key 将在进模块时按模块解析（mode 表→名字分发）', 'info');
+      }
+      const selfTestFailureText = r.fail > 0 ? `${r.fail} 层失败` : '必需层未完成';
+      $('linkBadge').textContent = initialized.trueCarReady ? '已连接' : selfTestFailureText;
+      $('linkBadge').className = 'badge ' + (initialized.trueCarReady ? 'ok' : 'warn');
+      $('btnDisc').disabled = false;
+      $('btnScan').disabled = false;
+      if (initialized.trueCarReady) {
+        toast('ok', '连接就绪', '可以选模块读写了');
+      } else {
+        toast('warn', `连接初始化未完成：${selfTestFailureText}`,
+          '自动搜索和手动选择保持禁用；请按日志逐层排查后重新自检，或改用模拟模式');
+      }
     }
   } catch (e) {
-    obdReadiness.completeSelfTest(null);
-    toast('err', '自检异常', e.message);
+    if (isTransportClosedError(e) || doctor?.transportClosed) {
+      obdReadiness.invalidate();
+    } else {
+      obdReadiness.completeSelfTest(null);
+      toast('err', '自检异常', e.message);
+    }
   }
   $('btnDoctor').disabled = false;
   $('btnSim').disabled = false;
@@ -1587,6 +1636,7 @@ $('btnSim').onclick = async () => {;
   elm = new Elm327(mock, { timeoutMs: 2000 });   // ← MockAdapter 是 PortLike，包进 Elm327
   simMode = true;
   coder = new Coder(elm, { tx: 0x7E0, rx: 0x7E8, ecuName: '模拟ECU' });
+  transportClosed = false;
   coder.onProgress = (m) => log(m, 'info');
   // 模拟模式固定用已确认变体（保证离线回归可跑）；真车按 ECU 家族选
   coder.seedKeyProvider = makeProvider({ variant: '9x7GW', algo: 'A' });
@@ -3501,10 +3551,19 @@ async function enterSystem(sys) {
       // ★ 阶段 B：本分支现在**只在真车模式**执行（模拟已在上方短路）。
       //   保留原探测/绑定/fail-closed 链不动，真车 gate 不放宽。
       log(`  ${sys.label} 候选解析：按包内请求键行执行单帧 22 14 09 绑定确认…`, 'info');
-      const probed = await probeAddressFor(sys.label, addr?.probeCmd, {
-        variantNames: varNames, modRecords: modRecs, modules: sys.modules, sys,
-        otherLabels: (modelsCatalog?.models?.[currentModel]?.modules || []).map((m) => m.module),
-      });
+      let probed = null;
+      try {
+        probed = await probeAddressFor(sys.label, addr?.probeCmd, {
+          variantNames: varNames, modRecords: modRecs, modules: sys.modules, sys,
+          otherLabels: (modelsCatalog?.models?.[currentModel]?.modules || []).map((m) => m.module),
+        });
+      } catch (e) {
+        if (isTransportClosedError(e)) {
+          log(`进入中止：${e.message}`, 'err');
+          return false;
+        }
+        throw e;
+      }
       if (probed) {
         addr = { ...probed, state: 'probed',
           note: probed.bindingConfirmed
@@ -3559,6 +3618,10 @@ async function enterSystem(sys) {
   try {
     await coder.enterSession(undefined, { family: null, oemSequence: true });
   } catch (e) {
+    if (isTransportClosedError(e)) {
+      log(`进入中止：${e.message}`, 'err');
+      return false;
+    }
     sessFail = e;
     const nrc = e instanceof CodingError ? e.nrc : null;
     log(`  (会话未建成：${e.message} —— `
@@ -4180,6 +4243,10 @@ async function enterSystem(sys) {
     //    这里 catch 掉返回 false，调用方才知道是失败。
     resetModuleReadSessionState({ invalidate: false });
     hideLoading();
+    if (isTransportClosedError(e)) {
+      log(`进入中止：${e.message}`, 'err');
+      return false;
+    }
     toast('err', `进入 ${sys?.label ?? '模块'} 失败`, e?.message || String(e));
     return false;
   } finally {

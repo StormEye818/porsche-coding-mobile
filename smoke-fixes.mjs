@@ -98,10 +98,14 @@ const skipped = (name, why, n = 1) => {
 }
 
 class FakePort {
-  constructor() { this.sent = []; this.handlers = []; }
+  constructor() { this.sent = []; this.handlers = new Map(); }
   write(s) { this.sent.push(String(s)); }
-  on(_e, cb) { this.handlers.push(cb); }
-  emit(text) { for (const h of this.handlers) h(new TextEncoder().encode(text)); }
+  on(evt, cb) {
+    const list = this.handlers.get(evt) || [];
+    list.push(cb);
+    this.handlers.set(evt, list);
+  }
+  emit(text) { for (const h of this.handlers.get('data') || []) h(new TextEncoder().encode(text)); }
 }
 
 // ===== 1. AT layer =====

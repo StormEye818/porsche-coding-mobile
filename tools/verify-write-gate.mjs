@@ -356,13 +356,19 @@ console.log('\n[7] seed/key 边界（不猜 key、不试错）');
 console.log('\n[8] ELM 绑定回执与半包（行为实跑）');
 {
   class StubPort {
-    constructor(reply) { this.reply = reply; this.handlers = []; this.written = []; }
+    constructor(reply) { this.reply = reply; this.handlers = new Map(); this.written = []; }
     write(s) {
       this.written.push(String(s));
       const r = this.reply;
-      setTimeout(() => this.handlers.forEach((h) => h(new TextEncoder().encode(r))), 0);
+      setTimeout(() => {
+        for (const h of this.handlers.get('data') || []) h(new TextEncoder().encode(r));
+      }, 0);
     }
-    on(_e, cb) { this.handlers.push(cb); }
+    on(evt, cb) {
+      const list = this.handlers.get(evt) || [];
+      list.push(cb);
+      this.handlers.set(evt, list);
+    }
   }
   const mkElm = (reply, timeoutMs = 200) => new Elm327(new StubPort(reply), { timeoutMs });
 

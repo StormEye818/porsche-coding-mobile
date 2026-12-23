@@ -27,6 +27,24 @@ export class PortError extends Error {
   }
 }
 
+export const TRANSPORT_CLOSED_CODE = 'TRANSPORT_CLOSED';
+
+/**
+ * 已建立连接的传输关闭。与“连接尝试失败”和 ECM 的 NO DATA/超时不同，
+ * 进入此终态后不得继续向旧端口发送任何命令。
+ */
+export class TransportClosedError extends PortError {
+  constructor(message = '传输连接已断开', fix = '请重新执行「连接自检」恢复连接。', cause = null) {
+    super(message, fix, TRANSPORT_CLOSED_CODE);
+    this.name = 'TransportClosedError';
+    if (cause) this.cause = cause;
+  }
+}
+
+export function isTransportClosedError(e) {
+  return e?.code === TRANSPORT_CLOSED_CODE;
+}
+
 /** 当前平台：'ios' | 'android' | 'web'（测试可用 __PORT_PLATFORM__ 强制） */
 export function detectPlatform() {
   const forced = globalThis.__PORT_PLATFORM__;

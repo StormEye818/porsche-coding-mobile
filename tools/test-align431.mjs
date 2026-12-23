@@ -57,9 +57,18 @@ console.log('\n[A] frameIdsOf —— 回帧 ID 抽取');
 console.log('\n[B] atCmdOk —— 绑定回执');
 {
   class P {
-    constructor(reply) { this.reply = reply; this.handlers = []; }
-    write() { const r = this.reply; setTimeout(() => this.handlers.forEach((h) => h(new TextEncoder().encode(r))), 0); }
-    on(_e, cb) { this.handlers.push(cb); }
+    constructor(reply) { this.reply = reply; this.handlers = new Map(); }
+    write() {
+      const r = this.reply;
+      setTimeout(() => {
+        for (const h of this.handlers.get('data') || []) h(new TextEncoder().encode(r));
+      }, 0);
+    }
+    on(evt, cb) {
+      const list = this.handlers.get(evt) || [];
+      list.push(cb);
+      this.handlers.set(evt, list);
+    }
   }
   const mk = (reply) => new Elm327(new P(reply), { timeoutMs: 200 });
 

@@ -14,6 +14,7 @@
  *    `opts.fcWaitMs` / `opts.fcRetryMs` / `opts.cfWindowMs` 覆盖。
  */
 import { needsSegmentation, segmentPayload, parseFlowControl } from './isotp-tx.js';
+import { TransportClosedError, isTransportClosedError } from './port-channel.js';
 
 /**
  * 去掉 ELM 提示符噪声，只留数据行。
@@ -55,10 +56,30 @@ export class Elm327 {
     this.buf = new Uint8Array(0);
     this.echo = true;
     this.log = [];
+    this.transportClosed = false;
+    this.transportError = null;
     // 请求串行锁：串口半双工，任何并发 cmd 都会串帧
     // （同类真机问题；那边 readProxiAll 并发读曾差点把垃圾写进 ECU）
     this.reqChain = Promise.resolve();
     port.on('data', (bytes) => this._feed(bytes));
+    port.on('closed', (e) => this._markTransportClosed(e));
+  }
+
+  _markTransportClosed(error) {
+    if (!this.transportClosed) {
+      this.transportClosed = true;
+      this.transportError = isTransportClosedError(error)
+        ? error
+        : new TransportClosedError(
+          '传输连接已断开' + (error?.message ? '：' + error.message : ''),
+          '请返回首页重新执行「连接自检」。', error instanceof Error ? error : null);
+      this.buf = new Uint8Array(0);
+    }
+    return this.transportError;
+  }
+
+  _assertTransportOpen() {
+    if (this.transportClosed) throw this.transportError;
   }
 
   _feed(bytes) {
@@ -119,9 +140,17 @@ export class Elm327 {
   }
 
   async _cmdLocked(at, timeoutMs, opts = {}) {
-    await this.port.write(at + '\r');
+    this._assertTransportOpen();
+    try {
+      await this.port.write(at + '\r');
+    } catch (e) {
+      if (isTransportClosedError(e)) throw this._markTransportClosed(e);
+      throw e;
+    }
+    this._assertTransportOpen();
     const t0 = Date.now();
     while (Date.now() - t0 < timeoutMs) {
+      this._assertTransportOpen();
       const s = new TextDecoder('latin1').decode(this.buf);
       if (s.includes('>')) {
         const out = this._drain();
@@ -136,6 +165,7 @@ export class Elm327 {
       }
       await new Promise((r) => setTimeout(r, 30));
     }
+    this._assertTransportOpen();
     // ⚠️ 超时不能把半包当成功返回 —— 多帧应答被截断时上层会拿到短块，
     //    算完 after 再写回 ECU 就是把截断块写进车里（2026-10-16 复查 P2）。
     // ★ 2026-11-13 T03-h：超时后**半包必须清空**，否则下一条 cmd 会把残留字节
@@ -453,6 +483,7 @@ export class Elm327 {
   async _readPending(timeoutMs) {
     const t0 = Date.now();
     while (Date.now() - t0 < timeoutMs) {
+      this._assertTransportOpen();
       const s = new TextDecoder('latin1').decode(this.buf);
       if (s.includes('>')) {
         const out = this._drain();

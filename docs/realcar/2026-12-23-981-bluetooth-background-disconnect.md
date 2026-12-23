@@ -2,7 +2,8 @@
 
 ## 状态
 
-Open / #32。该记录固定触发条件、设备日志证据与当前代码根因，不代表连接生命周期修复已经完成。
+Open / #32。该记录固定触发条件、设备日志证据与当前代码根因。连接生命周期修复已进入源码、
+通过目标回归并完成 Android APK 构建；尚未做实车验收，因此 Issue 继续保持 open。
 本记录已根据后续生命周期源码复核，修正 `020ab964` 中把 socket 关闭归因给蓝牙省电切换的初判：
 socket 的直接关闭者是蓝牙插件自己的 `handleOnStop() → stopAll() → disconnect()`。
 本轮不修改 ECU 协议、地址表、F-01 请求键绑定或任何写发布开关。
@@ -94,6 +95,35 @@ socket 的直接关闭者是蓝牙插件自己的 `handleOnStop() → stopAll() 
 6. 如产品要求切到桌面/锁屏后仍保持 SPP，应单独立项评估 Android 后台执行限制、前台服务和插件
    `handleOnStop()` 策略，并形成 ADR；不能用隐藏重连或复用旧连接绕过生命周期边界。
 7. 更新蓝牙插件补丁，保证输出流异常向 Capacitor 拒绝、关闭连接从连接表清理；JS 侧轮询继续作为第二道检测。
+
+## 本轮实现
+
+- `src/port-channel.js` 新增 `TRANSPORT_CLOSED` / `TransportClosedError`，与连接尝试失败和 ECU
+  `NO DATA`/超时分离。
+- `src/bt-port.js` 在 SPP/BLE 读取关闭或写失败后保存终态错误；之后 `write` 直接拒绝，
+  不再调用原生插件。显式 `close` 不触发非预期关闭回调。
+- `src/elm327.js` 订阅端口 `closed`，在途命令在 20ms 轮询窗口内终止，后续命令在
+  `port.write` 前直接返回 `TRANSPORT_CLOSED`。
+- `src/link-doctor.js` 在端口建立前挂生命周期监听，以 `onPortClosed` 向 App 上抛并去重；
+  `doctor.close()` 的显式关闭保持静默。
+- `src/app.js` 注册唯一关闭处理器：立即失效 connection-read session、OBD readiness、
+  模块缓存、导航与按钮；`needLink()` 在终态拒绝旧 `Coder`。候选寻址收到 fatal transport
+  error 立即上抛，不补发 `221102`、不换候选，也不再改写为普通通讯失败。
+- 蓝牙插件补丁修两处原生问题：输出流 `IOException` 不再被吞成写成功；无论 socket 是否仍报
+  connected，关闭流程都会清掉连接表条目。
+- 保持插件 `handleOnStop → stopAll` 的当前后台断开策略；切后台保活不属于本轮修复，后续如
+  产品需要应单独评估 Android 后台限制、前台服务并补 ADR。
+
+### 验证与构建
+
+- `node tools/verify-transport-close.mjs`：16/16。
+- `node tools/verify-channel-gate.mjs`：68/68；`verify-obd-init-gate`：19/19。
+- `smoke-fixes`：375/375；`e2e-flow`：125/125；相关写闸、身份、绑定与后续门禁通过。
+- Android Gradle 构建成功；插件输出流异常与连接表清理改动已实际通过 Java 编译。
+- APK：`android/app/build/outputs/apk/debug/app-debug.apk`，161,634,954 字节，
+  SHA-256 `340f5bae6f80801d673e4312dbe528fd6f5f44c8c093ba774aee45f4b5d7e3b9`。
+- `www`、Android、iOS 三份 `app.bundle.js` 均为
+  `4a9a8b025205da44d0fb98a752591a323c28f5e565725ec9234fdfc92771e48a`。
 
 ## 验收
 

@@ -35,6 +35,7 @@
  * 跑法：node tools/verify-session-27-failclosed.mjs
  */
 import { readFileSync } from 'node:fs';
+import { isTransportClosedError } from '../src/port-channel.js';
 
 const APP = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
 const CODER = readFileSync(new URL('../src/coder.js', import.meta.url), 'utf8');
@@ -80,10 +81,11 @@ const runSession = async (throwErr) => {
   const notes = [];
   const coder = { enterSession: async () => { if (throwErr) throw throwErr; return true; } };
   const fn = new Function('coder', 'log', 'toast', 'hideLoading', 'CodingError', 'enterFamily', 'sys',
+    'isTransportClosedError',
     `return (async () => { ${sessSrc} return true; })();`);
   try {
     const r = await fn(coder, (s) => notes.push(String(s)), (...a) => notes.push(`TOAST:${a.join('|')}`),
-      () => notes.push('HIDE'), CodingError, 'uds', { label: '测试模块' });
+      () => notes.push('HIDE'), CodingError, 'uds', { label: '测试模块' }, isTransportClosedError);
     return { r, notes, threw: false };
   } catch (e) { return { r: `THROW:${e.message}`, notes, threw: true }; }
 };
@@ -172,10 +174,11 @@ const negB = await (async () => {
   const notes = [];
   const coder = { enterSession: async () => { throw new CodingError('服务 0x10 被拒（NRC 0x22）', 0x22); } };
   const fn = new Function('coder', 'log', 'toast', 'hideLoading', 'CodingError', 'enterFamily', 'sys',
+    'isTransportClosedError',
     `return (async () => { ${sessSrcRegex} return true; })();`);
   try {
     const r = await fn(coder, (s) => notes.push(String(s)), (...a) => notes.push(`TOAST:${a.join('|')}`),
-      () => notes.push('HIDE'), CodingError, 'uds', { label: '测试模块' });
+      () => notes.push('HIDE'), CodingError, 'uds', { label: '测试模块' }, isTransportClosedError);
     return { r, notes };
   } catch (e) { return { r: `THROW:${e.message}`, notes }; }
 })();

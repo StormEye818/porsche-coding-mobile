@@ -27,7 +27,10 @@
 
 import { MfiPort } from './mfi-port.js';
 import { BtPort } from './bt-port.js';
-import { detectPlatform, pickChannel, channelLabel, fixHint } from './port-channel.js';
+import {
+  detectPlatform, pickChannel, channelLabel, fixHint,
+  TransportClosedError, isTransportClosedError,
+} from './port-channel.js';
 import { Elm327 } from './elm327.js';
 import { parseRespCaf1 } from './coder.js';
 
@@ -67,6 +70,10 @@ export class LinkDoctor {
     this.steps = [];
     this.port = null;
     this.elm = null;
+    this.onPortClosed = null;
+    this.transportClosed = false;
+    this._portCloseSeen = false;
+    this._closing = false;
     this.onStep = null;
     this.identityBootstrap = null;
     this.adapterKind = opts.adapterKind || 'auto';
@@ -87,6 +94,21 @@ export class LinkDoctor {
     this.steps.push(s);
     if (this.onStep) this.onStep(s);
     return s;
+  }
+
+  _attachPortLifecycle(port) {
+    if (!port || typeof port.on !== 'function') return;
+    port.on('closed', (e) => {
+      if (this._closing || this._portCloseSeen) return;
+      this._portCloseSeen = true;
+      this.transportClosed = true;
+      const err = isTransportClosedError(e)
+        ? e
+        : new TransportClosedError(
+          '传输连接已断开' + (e?.message ? '：' + e.message : ''),
+          '请返回首页重新执行「连接自检」。', e instanceof Error ? e : null);
+      this.onPortClosed?.(err);
+    });
   }
 
   /** 通道分流：'mfi' | 'bt'（接头类型选择直接决定通道） */
@@ -179,6 +201,9 @@ export class LinkDoctor {
       return false;
     }
     const ch = this.channel || this._resolveChannel();
+    this.transportClosed = false;
+    this._portCloseSeen = false;
+    this._closing = false;
     if (ch === 'mfi') {
       const proto = (device.protocolStrings || [])[0] || null;
       this.port = new this.adapters.mfi({
@@ -186,6 +211,7 @@ export class LinkDoctor {
         protocol: proto,
         name: device.name,
       });
+      this._attachPortLifecycle(this.port);
       try {
         await this.port.connect();
       } catch (e) {
@@ -202,6 +228,7 @@ export class LinkDoctor {
       device,
       platform: this.platform,
     });
+    this._attachPortLifecycle(this.port);
     try {
       await this.port.connect();
     } catch (e) {
@@ -392,6 +419,7 @@ export class LinkDoctor {
   }
 
   async close() {
+    this._closing = true;
     if (this.port) await this.port.close();
   }
 }

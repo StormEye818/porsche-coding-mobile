@@ -140,9 +140,10 @@ function makeSend(classify) {
   const p = { tx: ROW.tx, rx: ROW.rx, requestKey: RK };
   const hex = (n) => `0x${Number(n).toString(16).toUpperCase()}`;
   // eslint-disable-next-line no-new-func -- 抽真实源码注入执行，不是复制被测实现
-  const factory = new Function('coder', 'cmd', 'p', 'note', 'hex',
+  const factory = new Function('coder', 'activeCoder', 'cmd', 'p', 'note', 'hex',
     'frameIdsOf', 'parseRespAuto', 'classifyProbe', `return (${sendSrc});`);
-  const sendFn = factory({ elm: { cmd: async () => currentRaw } }, '221409',
+  const fakeCoder = { elm: { cmd: async () => currentRaw } };
+  const sendFn = factory(fakeCoder, fakeCoder, '221409',
     p, note, hex, frameIdsOf, parseRespAuto, classify);
   let currentRaw = '';
   return {
