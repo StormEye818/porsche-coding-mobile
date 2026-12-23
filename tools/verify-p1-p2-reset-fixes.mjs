@@ -18,7 +18,9 @@ import { canWrite, extractField, injectField } from '../src/schema.js';
 import { auditCommandSequence } from '../src/function-sequence.js';
 import { parseDtcPayload } from '../src/dtc.js';
 import { descriptorFromTable, selectDtcDescriptor } from '../src/dtc-descriptor.js';
-import { MEASURE_PAGE_SIZE, paginateMeasures } from '../src/measure-page.js';
+import {
+  MEASURE_PAGE_SIZE, groupMeasuresByRead, paginateMeasureGroups, paginateMeasures,
+} from '../src/measure-page.js';
 import { referenceFile } from './reference-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -361,9 +363,12 @@ print(json.dumps(out, sort_keys=True))
       && seen.size === 65 && pActual.total === 73344
       && pActual.pages === Math.ceil(73344 / 30)
       && pActual.rows.every((r) => r.stableId === r.item.id));
+  const grouped = paginateMeasureGroups(groupMeasuresByRead(actual.params), 0);
   const app = readFileSync(join(ROOT, 'src/app.js'), 'utf8');
-  ok('P2-02 测量页真实接线 paginateMeasures，数据层 view.groupCap 截断已移除',
-    app.includes('paginateMeasures(measures, measurePage, MEASURE_PAGE_SIZE)')
+  ok('P2-02 测量页真实接线按请求整组分页，数据层 view.groupCap 截断保持移除',
+    app.includes('const groups = groupMeasuresByRead(measures)')
+      && app.includes('paginateMeasureGroups(groups, measurePage')
+      && grouped.total < grouped.itemTotal && grouped.itemTotal === actual.params.length
       && actual.view.groupCap === 0 && actual.view.pages.length === 0);
 }
 

@@ -18,7 +18,7 @@ import { createObdReadiness } from './obd-readiness.js';
 import { Coder, CodingError, MissingSeedKeyError, WRITE_DOMAIN, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems, sessionKindForFrame } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
-import { decodePhysical, rawFieldBytes } from './value-codec.js';
+import { rawFieldBytes } from './value-codec.js';
 import { buildCodingControl, collectRuleBatchChanges, renderCodingControl } from './rule-batch-edit.js';
 import { describeCodingValue, validateCodingInput, validateCodingTarget } from './coding-value.js';
 import {
@@ -43,7 +43,15 @@ import {
   outcomeText,
   summarizeReadAttempt,
 } from './read-diagnostics.js';
-import { MEASURE_PAGE_SIZE, filterMeasuresForContext, paginateMeasures } from './measure-page.js';
+import {
+  MEASURE_GROUP_ITEM_BUDGET,
+  MEASURE_GROUP_PAGE_SIZE,
+  filterMeasuresForContext,
+  formatMeasureRequest,
+  groupMeasuresByRead,
+  paginateMeasureGroups,
+  readMeasureGroup,
+} from './measure-page.js';
 import { filterActuatorsForContext } from './actuator-context.js';
 import { makeProvider, pickVariant, seedKeyProviderVerified } from './seedkey.js';
 import { autoPickVariant, pickVariantByPart, pickModelByName, pickFamilyByEvidence, designationFrom, selectVariantAfterRead } from './variant.js';
@@ -3424,6 +3432,7 @@ async function ensureCurrentIdentityBlocksLoaded({ retryMissing = false } = {}) 
 let fnSeqData = null;
 let measurePage = 0;
 let measurePageKey = '';
+let measureViewEpoch = 0;
 
 /**
  * 进模块：切地址 → 进会话 → 编码块按需读（打开参数/点读取时才读）。
@@ -5302,6 +5311,7 @@ async function showSysExtra(f) {
   $('secParam').style.display = 'none';   // ★ 2026-11-06 内层页化：功能页渲主区，底部面板不再弹
   const sys = f._sys || {};
   const kind = f.kind;
+  ++measureViewEpoch;
   // ⚠️ 2026-10-18 审计：`esc` 原来只定义在 `kind === 'special'` 分支里，
   //    但 measure / actuator 分支也用了它 —— 那两个页面一点就 ReferenceError。
   //    提到函数作用域，所有分支共用。
@@ -5310,6 +5320,7 @@ async function showSysExtra(f) {
   if (kind === 'identity') { await renderIdentity(sys); return; }
   let actions = '';
   let actuatorContext = null;
+  let measureContext = null;
   if (kind === 'dtc') {
     actions = `<div class="acts">
       <button id="xReadDtc" class="primary">读故障码</button>
@@ -5428,30 +5439,49 @@ async function showSysExtra(f) {
       measurePageKey = pageKey;
       measurePage = 0;
     }
-    const pageData = paginateMeasures(measures, measurePage, MEASURE_PAGE_SIZE);
+    const groups = groupMeasuresByRead(measures);
+    const pageData = paginateMeasureGroups(groups, measurePage, {
+      maxGroups: MEASURE_GROUP_PAGE_SIZE,
+      maxItems: MEASURE_GROUP_ITEM_BUDGET,
+    });
     measurePage = pageData.page;
-    if (measures.length) {
-      const pageRows = pageData.rows.map(({ item: m, index: gi }) => {
-        const origin = m.origin || {};
-        const coord = origin.member && origin.decodedOffset != null
-          ? `${origin.member}@0x${Number(origin.decodedOffset).toString(16).toUpperCase()}`
-          : '源坐标缺失';
-        const type = m.dataType || m.kind || '未标类型';
-        const formula = m.formulaKind || m.formula || '无公式';
-        const precision = m.precision != null ? ` · 精度 ${m.precision}` : '';
+    if (groups.length) {
+      measureContext = { epoch: measureViewEpoch, groups: pageData.groups };
+      const pageRows = pageData.groups.map((group, groupIndex) => {
+        const rows = group.items.map((m, itemIndex) => {
+          const origin = m.origin || {};
+          const coord = origin.member && origin.decodedOffset != null
+            ? `${origin.member}@0x${Number(origin.decodedOffset).toString(16).toUpperCase()}`
+            : '源坐标缺失';
+          const type = m.dataType || m.kind || '未标类型';
+          const formula = m.formulaKind || m.formula || '无公式';
+          const precision = m.precision != null ? ` · 精度 ${m.precision}` : '';
+          return `
+          <div class="measureRow">
+            <div class="measureRowText">
+              <div class="measureName">${esc(m.name || '测量值')}</div>
+              <div class="siMeta">${esc(type)} · ${esc(formula)}${precision}${m.unit ? ' · 单位: ' + esc(m.unit) : ''} · ${esc(coord)}</div>
+            </div>
+            <div class="measureValue" id="meVal${groupIndex}_${itemIndex}">—</div>
+          </div>`;
+        }).join('');
         return `
-        <div class="specialItem" id="meCard${gi}">
-          <div class="siName">${esc(m.name || '测量值 ' + gi)}</div>
-          <div class="siMeta">${esc(type)} · ${esc(formula)}${precision}${m.unit ? ' · 单位: ' + esc(m.unit) : ''} · ${esc(coord)}</div>
-          <div class="siVal" id="meVal${gi}" style="font-size:16px;font-weight:600;color:var(--acc);margin:6px 0">—</div>
-          <div class="siActs"><button class="meRead" data-id="${esc(m.id || '')}" data-idx="${gi}">读取</button></div>
+        <div class="specialItem measureGroup" id="meGroup${groupIndex}">
+          <div class="measureGroupHead">
+            <div>
+              <div class="siName">一次读取 · ${group.items.length} 项</div>
+              <div class="siMeta">请求 ${esc(formatMeasureRequest(group))}</div>
+            </div>
+            <button class="meReadGroup" data-group="${groupIndex}">读取本组</button>
+          </div>
+          <div class="measureGroupItems">${rows}</div>
         </div>`;
       }).join('');
       actions = `${pageData.pages > 1 ? `<div class="siActs" style="margin:6px 0">
           <button class="mePrev"${pageData.hasPrev ? '' : ' disabled'}>上一页</button>
-          <span class="hint">第 ${pageData.page + 1} / ${pageData.pages} 页 · 全部 ${pageData.total} 条</span>
+          <span class="hint">第 ${pageData.page + 1} / ${pageData.pages} 页 · 全部 ${pageData.total} 组 / ${pageData.itemTotal} 项</span>
           <button class="meNext"${pageData.hasNext ? '' : ' disabled'}>下一页</button>
-        </div>` : `<div class="hint">全部 ${pageData.total} 条</div>`}
+        </div>` : `<div class="hint">共 ${pageData.total} 组 / ${pageData.itemTotal} 项</div>`}
         <div class="specialList">${pageRows}</div>`;
     } else {
       actions = `<div class="hint">暂无测量值数据</div>`;
@@ -5837,43 +5867,40 @@ async function showSysExtra(f) {
     };
   });
 
-  // 数据流读取按钮
-  $('navList').querySelectorAll('.meRead').forEach((b) => {
+  // 数据流：一次请求返回的数据区，解码并刷新同组全部测量项。
+  $('navList').querySelectorAll('.meReadGroup').forEach((b) => {
     b.onclick = async () => {
       if (!needLink()) return;
-      const idx = parseInt(b.dataset.idx);
-      // ⚠️ 下标必须对上**过滤后**列表（2026-10-17 审计 F4）：data-idx 是过滤后下标，
-      //    之前却拿去查全量 params[idx] → 显示的名字和读的值必然不对应。
-      const measureData = await loadMeasureDocForPlatform(platformForModel(currentModel));
-      const allM = measureData?.params || [];
-      const wantId = b.dataset.id;
-      const m = wantId ? allM.find((x) => x.id === wantId) : allM[idx];
-      if (!m) return;
+      const context = measureContext;
+      const groupIndex = Number(b.dataset.group);
+      const group = context?.groups?.[groupIndex];
+      if (!group || b.disabled) return;
+      const epoch = context.epoch;
+      const idleLabel = b.textContent;
+      b.disabled = true;
+      b.textContent = '读取中…';
       try {
-        await coder.enterSessionFor('measure');
-        // ⚠️ 必须用真实 pid/sid（2026-10-16 审计 ★5a）：
-        //    此前 m.lid 恒 undefined → 发 `21 00`，且只取首字节 ——
-        //    857/1719 条参数 bitsize>8 全部读错。现已回填 readSid/pid（1719/1719）。
-        const pid = m.pid ?? m.lid;
-        const sid = m.readSid ?? 0x21;
-        if (pid == null) throw new Error('该测量项缺 pid，无法读取');
-        const r = await coder.readBlock(pid, sid);
-        if (!r || !r.length) throw new Error('空响应');
-        const formulaDef = window.__expressFormulas?.[m.formulaId] || m.formulaDef || null;
-        const decoded = formulaDef
-          ? decodePhysical(r, { ...m, formulaDef })
-          : decodePhysical(r, m);
-        // P1-01/P2-02：没有可证明公式时只显示原始字节；绝不把 raw 整数
-        // 拼接单位后冒充诊断仪物理值。
-        const display = decoded.ok
-          ? `${decoded.display}${decoded.unit && String(decoded.unit).length < 5 ? ' ' + decoded.unit : ''}`
-          : `原始字节: ${decoded.rawHex || r.map((x) => x.toString(16).padStart(2, '0')).join(' ')}`
-            + `（${decoded.reason || '公式未证明'}）`;
-        const el = document.getElementById(`meVal${idx}`);
-        if (el) el.textContent = display;
-        toast('ok', `${m.name} = ${display}`, '');
+        const { values } = await readMeasureGroup(group, {
+          enterSession: () => coder.enterSessionFor('measure'),
+          readBlock: (pid, sid) => coder.readBlock(pid, sid),
+          formulas: window.__expressFormulas || {},
+        });
+        // 已翻页或切换页面：旧请求的结果不能写入新页面同名的 DOM 槽位。
+        if (epoch !== measureViewEpoch) return;
+        for (const value of values) {
+          const el = document.getElementById(`meVal${groupIndex}_${value.slot}`);
+          if (el) el.textContent = value.display;
+        }
+        const rawOnly = values.filter((value) => !value.decoded.ok).length;
+        toast('ok', `已更新 ${values.length} 项`,
+          `${formatMeasureRequest(group)}${rawOnly ? ` · ${rawOnly} 项仅显示原始字节` : ''}`);
       } catch (e) {
-        toast('err', `${m.name} 读取失败`, e.message);
+        if (epoch === measureViewEpoch) toast('err', `读取失败（${group.items.length} 项）`, e.message);
+      } finally {
+        if (epoch === measureViewEpoch) {
+          b.disabled = false;
+          b.textContent = idleLabel;
+        }
       }
     };
   });
