@@ -1,5 +1,7 @@
 # 当前状态与待办
 
+> **2026-12-23 从零审计修复①与②**：VIN 取值按 SYSP:+0x2a5bc 的 movs r2,#0x11 恢复固定17字节，保留原始NUL、拒绝短串；会话服务无当前ECU证据或未知kind时 fail-closed 零发帧，不再回退0x89。新增 verify-vin-fixed17（5项），运行时安全回归30项及 oem-session/fullchain/zero-base/smoke/e2e 全通过。原厂0x22450车辆识别分支重放仍待完成，见证据 431-vin-session-failclosed.md。
+
 > **2026-12-23 DRIVELINKS v3 完整性与绑定字段收口**：原始 BIN 复算 209 个系统键、1,070 个有效目录块、10,746 次行出现（3,075 个唯一物理行）。经现有规则确认的有效 mode 为 3,043 个唯一行，另有 12 个 0xFFFF 占位位置显式保留、不再截断后续行；0x28D3 的 20 个结构推读行单列 inferred，不进入绑定。恢复 0x0B1D/0x0C1D/0x0D1D/0x0E1D/0x0F1D 的截断行。映射表 980 条原始形态对账为 976 已覆盖 + 2 结构补回但原厂消费路径未闭合 + 2 邻块串读伪条目；BIN 另有 92 条映射表范围外条目。v3 升 schemaVersion=4，原始载荷按 cmdptr 去重保留完整区间与哈希；0x1010 仍为不透明模板，0x1001/0x1002 未证数组不再冒充已解码。bind-plan 仅从 verified 行计算 mode/n/nMixed，requestKeys 只纳入 active 行并排除占位/未知/inferred；受影响 ECU 保持 bindDirect=false，PDK 0x0102 回归通过。新门禁 verify-drivelinks-v3-completeness.py 已接入 npm test 与生成器契约，证据见 [DRIVELINKS v3 完整性与绑定字段审计](./evidence/431-drivelinks-v3-completeness.md)。 从零全链路审计的首批差异与修复方案见 [2026-12-23 从零全链路审计](./audits/2026-12-23-from-zero-fullchain-audit.md)：车辆识别原厂分支、VIN固定17字节、会话无证回退和OWN_DESIGN边界均单列，未把首次严格全链的生成器接线失败写成全绿。
 
 > **2026-12-22 全链路零基线复核与修复**：见

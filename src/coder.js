@@ -1336,11 +1336,14 @@ export class Coder {
         //   车名键取可打印串（原厂 strcmp 用）。
         // ★ 2026-11-11 二次审计修：旧写法取 `asciiOf`（已过滤非打印并 trim）后再 slice，
         //   会把 VIN 中的分隔字节吃掉导致长度不足；现按 body 原始偏移取。
+        // 原厂 PorscheReadVehicleVin @SYSP:0x2a4b4 在 0x2a5bc 固定 movs r2,#0x11，
+        // 对 VIN 键取原始 17B 并 Strcpy。这里保留全部 17 个原始字节（含 NUL），
+        // 不压缩、不把短于 17B 的前缀当成完整 VIN。
+        const rawVin = VIN_KEYS.has(req) ? Array.from(body.slice(skip, skip + 17)) : [];
         const val = VIN_KEYS.has(req)
-          ? Array.from(body.slice(skip, skip + 17))
-            .filter((c) => c !== 0).map((c) => String.fromCharCode(c)).join('')
+          ? (rawVin.length === 17 ? rawVin.map((c) => String.fromCharCode(c)).join('') : '')
           : txt.slice(0, 32);
-        if (!out.vin && VIN_KEYS.has(req) && val.length >= 11) {
+        if (!out.vin && VIN_KEYS.has(req) && rawVin.length === 17) {
           out.vin = val; out.vinSrc = req;
         } else if (!out.name && NAME_KEYS.has(req) && val !== out.vin) {
           // 车名键：若与已取 VIN 同串（部分 ECU 对 22 11 02 回 VIN）则不重复记名
@@ -2702,18 +2705,36 @@ const SERVICE_SESSION_BYTES = Object.freeze({
 });
 
 Coder.prototype.sessionForService = function sessionForService(kind) {
-  const fallback = SESSION_FOR_SERVICE[kind] ?? 0x89;
-  const wanted = SERVICE_SESSION_BYTES[kind] ?? fallback;
+  if (!Object.prototype.hasOwnProperty.call(SERVICE_SESSION_BYTES, kind)) {
+    const e = new Error(`未知服务会话种类 ${String(kind)}：无原厂请求语义，拒绝猜测会话`);
+    e.code = 'SESSION_KIND_UNKNOWN';
+    throw e;
+  }
+  const wanted = SERVICE_SESSION_BYTES[kind];
   const frames = (this.oemSequences || []).flatMap((seq) => seq.frames || []);
   const hasWanted = frames.some((frame) => !frame.script
     && /^10[0-9A-Fa-f]{2}$/.test(frame.hex)
     && Number.parseInt(frame.hex.slice(2, 4), 16) === wanted);
-  if (hasWanted) return wanted;
-  if (this.oemSession != null) return this.oemSession;
-  return fallback;
+  if (hasWanted) {
+    this.lastSessionEvidence = { kind, session: wanted, source: 'oem-sequence' };
+    return wanted;
+  }
+  if (this.oemSession != null) {
+    this.lastSessionEvidence = { kind, session: this.oemSession, source: 'oem-or-sysdata-context' };
+    return this.oemSession;
+  }
+  this.lastSessionEvidence = null;
+  const e = new Error(`服务 ${String(kind)} 缺少当前 ECU 的会话字节证据（需原厂序列/SYS_DATA 或显式 opts.session），拒绝回退 0x89`);
+  e.code = 'SESSION_EVIDENCE_MISSING';
+  throw e;
 };
 
 Coder.prototype.enterSessionFor = async function (kind, opts = {}) {
+  if (!Object.prototype.hasOwnProperty.call(SERVICE_SESSION_BYTES, kind)) {
+    const e = new Error(`未知服务会话种类 ${String(kind)}：无原厂请求语义，拒绝猜测会话`);
+    e.code = 'SESSION_KIND_UNKNOWN';
+    throw e;
+  }
   // ★ 2026-11-13 T03 D-1 收口（按字面裁定）：sessionless && opts.session == null
   //   时，**7 种 kind 一律跳过会话建立**。删掉旧的 `(coding||ident)` 白名单，
   //   也删掉「有 GAG 指令证据则照发」折中分支 —— 该分支会向老代 KWP ECU
@@ -2726,15 +2747,18 @@ Coder.prototype.enterSessionFor = async function (kind, opts = {}) {
       + `（SERVICE_KINDS=${SERVICE_KINDS.length} 种全覆盖）跳过会话建立`);
     return true;
   }
-  // Per-ECU SYS_DATA evidence wins for every service kind.  A fixed service
-  // byte is only a fallback when the current ECU has no session evidence.
+  // 显式会话由调用方携带来源；其他路径必须由 OEM 序列或 SYS_DATA 上下文证明。
+  if (opts.session != null) {
+    this.lastSessionEvidence = { kind, session: opts.session, source: 'explicit-caller' };
+    return this.enterSession(opts.session, opts);
+  }
   const sess = this.sessionForService(kind);
   const useOemSequence = opts.session == null && opts.oemSequence !== false
     && (opts.oemSequence === true || opts.skipIdent !== true)
     && this.oemSession != null && (this.oemSequences?.length || 0) > 0;
   if (useOemSequence) return this._enterByOemFrames(sess, opts);
   // 写/恢复路径传 {skipIdent:true}，不重跑识别链；opts 原样透传。
-  return this.enterSession(opts.session ?? sess, opts);
+  return this.enterSession(sess, opts);
 };
 
 // ═══════════════════════════════════════════════════════════════

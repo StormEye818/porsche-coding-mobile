@@ -25,21 +25,25 @@
 
 修复方案：用包内 Unicorn/现有 lib-oracle 把 0x22450 完整执行起来，记录 GOT 依赖、模板表索引、每次分支谓词和输出读写；先从函数入口对若干已支持平台回放，再把成功请求/响应分类编译成 JS 状态机。验收必须是原厂函数回放输出与 JS 序列逐请求一致，反例覆盖每个分支；在完成前从“全链路全 A”中隔离该阶段。
 
-## F-02（高）：VIN 取值从原厂固定 17 字节变成可接受 11 字节并删除 NUL
+## F-02（高，已修）：VIN 取值从原厂固定 17 字节变成可接受 11 字节并删除 NUL
 
 字节证据：libPORSCHE_SYSP.so 0x02a4b4 起为真实 Thumb 函数；0x02a5bc 原始指令字节 11 22 解码为 movs r2,#0x11（长度 17）。函数体前部有固定缓冲区/栈帧操作。
 
-实现证据：src/coder.js:1314-1320 注释承认原厂对 VIN 键取固定长度 17 字节、原始字节 memcpy；1339-1344 实际先 Array.from(body.slice(...)).filter(c != 0) 删除所有 0 字节，再用 val.length >= 11 接受为 VIN。删除中间 NUL 会压缩后续字节，>=11 又会把不完整结果当完整 VIN，两者都与注释的固定长度原始拷贝冲突。
+实现证据（修复前）：src/coder.js:1314-1320 注释承认原厂对 VIN 键取固定长度 17 字节、原始字节 memcpy；1339-1344 实际先 Array.from(body.slice(...)).filter(c != 0) 删除所有 0 字节，再用 val.length >= 11 接受为 VIN。删除中间 NUL 会压缩后续字节，>=11 又会把不完整结果当完整 VIN，两者都与注释的固定长度原始拷贝冲突。
 
 修复方案：VIN 键只接受响应数据区至少有固定偏移+17B，按原始17字节保存，不删 NUL、不因短串成功；解码/显示层单独处理不可打印字符。增加 17B 正常、11B截短、中间含0、错误负响应四类原厂回放向量，替换当前阈值分支。
 
-## F-03（中高）：会话选择无证据时仍静默回退，和“逐 ECU 证据驱动”不一致
+修复状态：已按原厂固定17B修复并加入 tools/verify-vin-fixed17.mjs；见 docs/evidence/431-vin-session-failclosed.md。
 
-实现证据：src/coder.js:2694-2713 的 SERVICE_SESSION_BYTES 固定 coding=0x89/ident=0x03/routine=0x86/io=0x85/measure=0x03/reset=0x81/routine2=0x4F；sessionForService 在 OEM 序列找不到期望帧且 oemSession 空时返回 fallback，未知 kind 甚至再用 0x89。2729-2730 注释承认固定字节只是没有 ECU 证据时的 fallback。
+## F-03（中高，已修）：会话选择无证据时仍静默回退，和“逐 ECU 证据驱动”不一致
+
+实现证据（修复前）：src/coder.js:2694-2713 的 SERVICE_SESSION_BYTES 固定 coding=0x89/ident=0x03/routine=0x86/io=0x85/measure=0x03/reset=0x81/routine2=0x4F；sessionForService 在 OEM 序列找不到期望帧且 oemSession 空时返回 fallback，未知 kind 甚至再用 0x89。2729-2730 注释承认固定字节只是没有 ECU 证据时的 fallback。
 
 风险：有证 ECU 走证据、无证 ECU 仍发固定会话，调用方无法区分两者；未知 kind 也可能被当成 coding 会话。它不是已证实的原厂行为，属于默认猜值。包内 SYS_DATA/进模块序列/命令表可用于继续追溯，不能停在“该 ECU 没找到证据”。
 
 修复方案：返回值携带 provenance（oem-frame/sysdata/gag/native-none）；无证据时 fail-closed，不返回 0x89；未知 kind 直接拒绝。允许固定映射只覆盖有包内字节坐标的命令族，并为每种 kind 建原厂向量。
+
+修复状态：2026-12-23 已按上述方案落地；原厂字节与验证见 docs/evidence/431-vin-session-failclosed.md。
 
 ## F-04（中，已标注的自创）：超时与适配器绑定证明不是 431 行为
 

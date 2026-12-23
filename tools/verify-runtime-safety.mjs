@@ -68,8 +68,12 @@ const coderFor = (responses, opts = {}) => new Coder(fakeElm(responses, opts), {
 {
   const bad = coderFor({ '1089': '7E8 02 50 03' });
   await assert.rejects(bad.enterSession(0x89), /会话响应异常/);
+  const missing = coderFor({ '1089': '7E8 02 50 89' });
+  await assert.rejects(missing.enterSessionFor('coding'), (e) => e.code === 'SESSION_EVIDENCE_MISSING');
+  ok('无当前 ECU 会话证据时零发帧拒绝，不回退 1089', missing.elm.calls.length === 0, missing.elm.calls.join(','));
+  await assert.rejects(missing.enterSessionFor('unknown-kind', { session: 0x89 }), (e) => e.code === 'SESSION_KIND_UNKNOWN');
   const good = coderFor({ '1089': '7E8 02 50 89' });
-  ok('enterSessionFor(coding) 走真实 Coder 会话方法', await good.enterSessionFor('coding') === true);
+  ok('显式会话 enterSessionFor(coding) 走真实 Coder 方法', await good.enterSessionFor('coding', { session: 0x89 }) === true);
 }
 
 // 真车没有验证 profile 时，公共写 API 必须在任何发帧前拒绝。
