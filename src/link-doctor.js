@@ -33,6 +33,7 @@ import {
 } from './port-channel.js';
 import { Elm327 } from './elm327.js';
 import { parseRespCaf1 } from './coder.js';
+import { parseAdapterVoltage } from './adapter-voltage.js';
 
 // 保时捷 981 已知地址 —— 6 条 proven（参考诊断仪 锚点验证，见 ECU-ADDRESSING-20261019.md §2）
 export const KNOWN_ADDRS = [
@@ -76,6 +77,7 @@ export class LinkDoctor {
     this._closing = false;
     this.onStep = null;
     this.identityBootstrap = null;
+    this.adapterVoltage = null;
     this.adapterKind = opts.adapterKind || 'auto';
     this.platform = opts.platform || detectPlatform();
     this.channel = opts.channel || null;   // null = 按「平台 × 接头类型」自动分流
@@ -251,6 +253,7 @@ export class LinkDoctor {
       return false;
     }
     const volt = await this.elm.cmd('ATRV', 3000);
+    this.adapterVoltage = parseAdapterVoltage(volt);
     this._ok('L3', 'ELM327', `${id} · 电压 ${volt || '?'}`);
     return true;
   }
@@ -415,6 +418,7 @@ export class LinkDoctor {
       port: this.port,
       elm: this.elm,
       channel: this.channel,
+      adapterVoltage: this.adapterVoltage,
     };
   }
 

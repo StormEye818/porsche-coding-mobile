@@ -14,6 +14,7 @@
  */
 import { timeoutFor } from './comm-timeouts.js';
 import { createConsoleLogcatSink, createTraceId } from './log-sink.js';
+import { createAdapterVoltageMonitor, formatAdapterVoltage } from './adapter-voltage.js';
 import { createObdReadiness } from './obd-readiness.js';
 import { Coder, CodingError, MissingSeedKeyError, WRITE_DOMAIN, parseResp, parseRespCaf1, parseRespAuto, frameIdsOf, atCmdOk, familyOfItems, sessionKindForFrame } from './coder.js';
 import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadService, hasWriteService, isReadOnlyItem, readOnlyReason, resolveBlockReadSid, describeActuatorCard, writeLidBytes, WRITE_SIDS, READ_SIDS, SAFETY } from './schema.js';
@@ -1466,6 +1467,31 @@ logcatSink = createConsoleLogcatSink({
   }),
 });
 
+/** 顶部 OBD 适配器电压：只在前台轮询 AT RV，读完再排下一次，不和诊断命令并发写串口。 */
+const adapterVoltageMonitor = createAdapterVoltageMonitor({
+  readVoltage: () => elm.cmdLowPriority('ATRV', 1000),
+  isForeground: () => {
+    try { return document.visibilityState !== 'hidden'; } catch { return true; }
+  },
+  onChange: ({ value, formatted, phase }) => {
+    const badge = $('obdVoltageBadge');
+    if (!badge) return;
+    badge.textContent = `OBD ${value == null ? formatAdapterVoltage(null) : formatted}`;
+    badge.className = 'badge voltage' + (phase === 'unavailable' ? ' warn' : '');
+    badge.title = phase === 'ready'
+      ? 'OBD 适配器电压（约每 5 秒刷新）'
+      : phase === 'unavailable' ? '本次 ATRV 未取得有效电压，稍后重试'
+        : phase === 'paused' ? 'App 在后台，已暂停电压刷新'
+          : 'OBD 适配器电压';
+  },
+});
+try {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') adapterVoltageMonitor.pause();
+    else adapterVoltageMonitor.resume();
+  });
+} catch {}
+
 /** 非预期传输关闭：一次收敛 App 状态，禁止旧对象继续发帧。 */
 function handleTransportClosed(err) {
   if (transportClosed) return;
@@ -1475,6 +1501,7 @@ function handleTransportClosed(err) {
   obdReadiness.invalidate();
   if (coder) coder.transportClosed = true;
   simMode = false;
+  adapterVoltageMonitor.stop();
   hideLoading();
   refreshModelSelectionControls();
   try {
@@ -1491,6 +1518,7 @@ function handleTransportClosed(err) {
 // ---------- ① 连接 ----------
 $('btnDoctor').onclick = async () => {;
   beginLogTrace();
+  adapterVoltageMonitor.stop();
   invalidateConnectionReadSession();
   // 真车初始化一开始立即失效旧状态；模拟→真车同样在第一个 await 前完成失效。
   obdReadiness.beginSelfTest();
@@ -1546,6 +1574,9 @@ $('btnDoctor').onclick = async () => {;
         coder.seedKeyProvider = _vk ? makeProvider(_vk) : null;
         if (_vk) log(`seed/key 变体：${_vk.variant}/${_vk.algo}（seed ${_vk.seedBytes}B）`, 'info');
         else log('seed/key 将在进模块时按模块解析（mode 表→名字分发）', 'info');
+        if (initialized.trueCarReady || Number.isFinite(r.adapterVoltage)) {
+          adapterVoltageMonitor.start({ initial: r.adapterVoltage });
+        }
       }
       const selfTestFailureText = r.fail > 0 ? `${r.fail} 层失败` : '必需层未完成';
       $('linkBadge').textContent = initialized.trueCarReady ? '已连接' : selfTestFailureText;
@@ -1560,6 +1591,7 @@ $('btnDoctor').onclick = async () => {;
       }
     }
   } catch (e) {
+    adapterVoltageMonitor.stop();
     if (isTransportClosedError(e) || doctor?.transportClosed) {
       obdReadiness.invalidate();
     } else {
@@ -1615,6 +1647,7 @@ $('btnScan').onclick = async () => {
 
 // 模拟模式：没接头也能完整体验（读写走模拟车，不碰真车）
 $('btnSim').onclick = async () => {;
+  adapterVoltageMonitor.stop();
   invalidateConnectionReadSession();
   if (coder && simMode) {
     // 已在模拟 → 退出
@@ -1666,6 +1699,7 @@ $('btnSim').onclick = async () => {;
   $('btnDisc').disabled = false; $('btnScan').disabled = true;
   $('btnSim').textContent = '退出模拟';
   $('btnSim').classList.add('primary');
+  adapterVoltageMonitor.start();
   toast('ok', '模拟模式已开启', '所有车型/功能都能点，读写走模拟车 —— 不碰真车');
   // ★ 2026-11-06 用户实测：点模拟模式**不应自动读 VIN** —— 只进模拟态，
   //   读 VIN/选车型由用户点「自动搜索」或「手动选择」驱动（与真车操作一致）。
@@ -1675,6 +1709,7 @@ $('btnSim').onclick = async () => {;
 try { const _bb = $('btnBack'); if (_bb) _bb.onclick = () => goBack(); } catch {}
 
 $('btnDisc').onclick = async () => {;
+  adapterVoltageMonitor.stop();
   invalidateConnectionReadSession();
   obdReadiness.invalidate();
   refreshModelSelectionControls();

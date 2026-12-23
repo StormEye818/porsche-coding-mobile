@@ -61,6 +61,8 @@ export class Elm327 {
     // 请求串行锁：串口半双工，任何并发 cmd 都会串帧
     // （同类真机问题；那边 readProxiAll 并发读曾差点把垃圾写进 ECU）
     this.reqChain = Promise.resolve();
+    this._queue = [];
+    this._pumping = false;
     port.on('data', (bytes) => this._feed(bytes));
     port.on('closed', (e) => this._markTransportClosed(e));
   }
@@ -95,11 +97,42 @@ export class Elm327 {
     return s;
   }
 
-  /** 发一条命令，读到 '>' 或超时（已串行化，可安全并发调用） */
-  async cmd(at, timeoutMs = this.timeoutMs, opts = {}) {
-    const run = this.reqChain.then(() => this._cmdLocked(at, timeoutMs, opts));
-    this.reqChain = run.then(() => {}, () => {});
+  /**
+   * 半双工单执行器。普通命令优先于尚未开始的低优先级命令；同类保持 FIFO。
+   * 已经写到串口的帧不可抢占，必须等它正常结束或超时。
+   */
+  _enqueue(task, { lowPriority = false } = {}) {
+    let resolve;
+    let reject;
+    const run = new Promise((res, rej) => { resolve = res; reject = rej; });
+    this._queue.push({ task, lowPriority, resolve, reject });
+    const settled = run.then(() => {}, () => {});
+    this.reqChain = Promise.all([this.reqChain, settled]).then(() => {});
+    this._pump();
     return run;
+  }
+
+  _pump() {
+    if (this._pumping) return;
+    const high = this._queue.findIndex((job) => !job.lowPriority);
+    const index = high >= 0 ? high : 0;
+    if (index >= this._queue.length) return;
+    const job = this._queue.splice(index, 1)[0];
+    this._pumping = true;
+    Promise.resolve().then(job.task).then(job.resolve, job.reject).finally(() => {
+      this._pumping = false;
+      this._pump();
+    });
+  }
+
+  /** 发一条命令，读到 '>' 或超时（已串行化，可安全并发调用） */
+  cmd(at, timeoutMs = this.timeoutMs, opts = {}) {
+    return this._enqueue(() => this._cmdLocked(at, timeoutMs, opts));
+  }
+
+  /** 后台辅助命令：仅在没有诊断命令等待时执行，已有诊断优先。 */
+  cmdLowPriority(at, timeoutMs = this.timeoutMs, opts = {}) {
+    return this._enqueue(() => this._cmdLocked(at, timeoutMs, opts), { lowPriority: true });
   }
 
   /**
@@ -352,10 +385,8 @@ export class Elm327 {
   async sendIsoTp(payloadHex, timeoutMs = this.timeoutMs, opts = {}) {
     // SF 路径：不加 PCI、不改 caf，原样交给 cmd。
     if (!needsSegmentation(payloadHex)) return this.cmd(payloadHex, timeoutMs, opts);
-    // 整段发送必须独占串口（半双工）：用既有 reqChain 串行锁把它锁住。
-    const run = this.reqChain.then(() => this._sendIsoTpLocked(payloadHex, timeoutMs, opts));
-    this.reqChain = run.then(() => {}, () => {});
-    return run;
+    // 整段发送必须独占串口（半双工）：和多帧内部命令一起占用一个高优先级任务。
+    return this._enqueue(() => this._sendIsoTpLocked(payloadHex, timeoutMs, opts));
   }
 
   /** `sendIsoTp` 的锁定实现（内部只用 `_cmdLocked`，不能再走 `cmd` 以免自锁）。 */
