@@ -69,6 +69,25 @@ function metadataError(reason, details = {}) {
 }
 
 /**
+ * The reference identity formatter renders a 16-bit IDENTICAL bytefield as
+ * `0x42 10` (uppercase hex, one leading 0x). DSN rules store that exact text.
+ * Keep raw arrays for every other layout until its native formatter is proved.
+ */
+function identitySelectorValue(formula, decoded) {
+  const bytes = decoded?.value;
+  if (formula?.kind === 'IDENTICAL'
+      && formula.baseDataType === 'A_BYTEFIELD'
+      && formula.dataType === 'A_BYTEFIELD'
+      && Number(formula.bitLength) === 16
+      && Number(formula.highLow) === 1
+      && Array.isArray(bytes) && bytes.length === 2) {
+    const hex = bytes.map((byte) => Number(byte).toString(16).toUpperCase().padStart(2, '0'));
+    return `0x${hex.join(' ')}`;
+  }
+  return bytes;
+}
+
+/**
  * Original MinStr tokenization: `#` flushes the current field, leading/repeated
  * separators preserve empty fields, and a trailing `#` does not add an empty
  * field because MinStr only appends a non-empty tail buffer.
@@ -268,7 +287,7 @@ export function decodeSelectorValue(selector, responseBody, formula, options = {
   }
   return {
     ok: true,
-    value: decoded.value,
+    value: identitySelectorValue(formula, decoded),
     display: decoded.display,
     rawValue: decoded.rawValue,
   };

@@ -1580,6 +1580,53 @@
    "output": "2065"
   }
  ],
+ "identicalBytefield": {
+  "formulaId": "0x8000056E",
+  "formulaText": "IDENTICAL:Standar,BitMask=0,BaseDataType=A_BYTEFIELD,BitLength=16,Encoding=Undefined,HighLow=1,Radix=10,DataType=A_BYTEFIELD,Precision=null;",
+  "function": "GetIDENTICAL(std::string, unsigned char*, int, std::string&, int, int)",
+  "functionSymbol": "_Z12GetIDENTICALSsPhiRSsii",
+  "functionVa": "0x27090",
+  "stringCtorVa": "0xC689C",
+  "input": "positive response body with response SID removed; byteOffset is relative to echo",
+  "vectors": [
+   {
+    "responseWithoutPositiveSidHex": "9f4210",
+    "byteOffset": 1,
+    "bitOffset": 0,
+    "output": "0x42 10"
+   },
+   {
+    "responseWithoutPositiveSidHex": "9f0100",
+    "byteOffset": 1,
+    "bitOffset": 0,
+    "output": "0x01 00"
+   },
+   {
+    "responseWithoutPositiveSidHex": "9f4000",
+    "byteOffset": 1,
+    "bitOffset": 0,
+    "output": "0x40 00"
+   },
+   {
+    "responseWithoutPositiveSidHex": "9f4110",
+    "byteOffset": 1,
+    "bitOffset": 0,
+    "output": "0x41 10"
+   },
+   {
+    "responseWithoutPositiveSidHex": "9f0200",
+    "byteOffset": 1,
+    "bitOffset": 0,
+    "output": "0x02 00"
+   },
+   {
+    "responseWithoutPositiveSidHex": "9fffff",
+    "byteOffset": 1,
+    "bitOffset": 0,
+    "output": "0xFF FF"
+   }
+  ]
+ },
  "sysp7f": [
   {
    "formulaId": "0x7F000001",

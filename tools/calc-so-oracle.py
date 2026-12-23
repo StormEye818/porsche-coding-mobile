@@ -55,9 +55,10 @@ def sha(path: Path) -> str:
 class NativeCalcOracle(LibOracle):
     """LibOracle with the package's ARM softfp and libc hooks."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, extended_hooks: bool = False):
         super().__init__(so_path=path)
         self.unknown = set()
+        self.extended_hooks = extended_hooks
         self.uc.reg_write(UC_ARM_REG_C1_C0_2, 0x00F00000)
         self.uc.reg_write(UC_ARM_REG_FPEXC, 0x40000000)
         self.uc.mem_map(0x0C000000, 0x10000)
@@ -145,6 +146,19 @@ class NativeCalcOracle(LibOracle):
             right = self.cstr(regs[1])[:regs[2]]
             uc.reg_write(UC_ARM_REG_R0, 0 if left == right else (1 if left > right else 0xFFFFFFFF))
             return
+        if self.extended_hooks and "memcmp" in names:
+            left = bytes(uc.mem_read(regs[0], regs[2]))
+            right = bytes(uc.mem_read(regs[1], regs[2]))
+            uc.reg_write(UC_ARM_REG_R0, 0 if left == right else (1 if left > right else 0xFFFFFFFF))
+            return
+        if self.extended_hooks and any(n in ("dlopen", "dlsym") for n in names):
+            # OdxScript's locale/resource probes are not package-code targets.
+            # Returning null keeps their optional resource paths disabled.
+            uc.reg_write(UC_ARM_REG_R0, 0)
+            return
+        if self.extended_hooks and "readlink" in names:
+            uc.reg_write(UC_ARM_REG_R0, 0xFFFFFFFF)
+            return
         if "strtoul" in names or "strtol" in names:
             text = self.cstr(regs[0]).decode("latin1", errors="ignore")
             base = regs[2] or 10
@@ -188,14 +202,16 @@ class NativeCalcOracle(LibOracle):
             self.unknown.add("/".join(names))
         return super()._on_code(uc, address, size, user_data)
 
-    def call_unchecked(self, target, args: list[int], timeout_us: int = 20_000_000) -> int:
+    def call_unchecked(self, target, args: list[int], timeout_us: int = 20_000_000,
+                       reset_heap: bool = True) -> int:
         for i, value in enumerate(args[:4]):
             self.uc.reg_write((UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)[i], value & 0xFFFFFFFF)
         sp = STACK_ADDR + STACK_SIZE - 0x2000
         self.uc.reg_write(UC_ARM_REG_SP, sp)
         for i, value in enumerate(args[4:]):
             self.uc.mem_write(sp + i * 4, struct.pack("<I", value & 0xFFFFFFFF))
-        self._heap_ptr = HEAP_BASE
+        if reset_heap:
+            self._heap_ptr = HEAP_BASE
         self.uc.reg_write(UC_ARM_REG_LR, MAGIC_RET)
         self.uc.emu_start(target | 1, MAGIC_RET, timeout=timeout_us, count=30_000_000)
         return self.uc.reg_read(UC_ARM_REG_R0) & 0xFFFFFFFF
@@ -258,6 +274,58 @@ def main() -> None:
             "dataHex": bytes(data).hex(),
             "byteOffset": offset,
             "output": calc.cstr(out_buf).decode("latin1"),
+        })
+
+    # DSN 0x8000056E is IDENTICAL:Standar, 16-bit A_BYTEFIELD, HighLow=1.
+    # GetIDENTICAL returns the original identity-rule string through a hidden
+    # std::string return object. Construct the formula and two std::string
+    # objects with CALC's own constructor, then replay the real function on
+    # the two PDK responses plus neighboring byte pairs from the DSN rules.
+    calc = NativeCalcOracle(CALC, extended_hooks=True)
+    bytefield_formula = (
+        "IDENTICAL:Standar,BitMask=0,BaseDataType=A_BYTEFIELD,BitLength=16,"
+        "Encoding=Undefined,HighLow=1,Radix=10,DataType=A_BYTEFIELD,"
+        "Precision=null;"
+    )
+    formula_obj = 0x0C000800
+    return_obj = 0x0C000840
+    out_string = 0x0C000880
+    cstr_buf = 0x0C000600
+    # 0xC689C is the in-package basic_string(char const*) constructor used by
+    # the identity consumer; preserve the heap between dependent calls.
+    string_ctor_va = 0xC689C
+    for index, (obj, text) in enumerate([
+        (formula_obj, bytefield_formula), (return_obj, ""), (out_string, ""),
+    ]):
+        calc.uc.mem_write(cstr_buf, text.encode("latin1") + b"\0")
+        calc.call_unchecked(
+            BASE + string_ctor_va, [obj, cstr_buf, 0],
+            timeout_us=1_000_000, reset_heap=index == 0,
+        )
+
+    def oracle_string(obj: int) -> str:
+        ptr = struct.unpack("<I", bytes(calc.uc.mem_read(obj, 4)))[0]
+        return calc.cstr(ptr).decode("latin1")
+
+    bytefield_vectors = []
+    for raw in [
+        bytes([0x9F, 0x42, 0x10]),  # 981 Tiptronic -> PDK_A3_ohne_Quersperre
+        bytes([0x9F, 0x01, 0x00]),  # 981 Waehlhebel -> WH
+        bytes([0x9F, 0x40, 0x00]), bytes([0x9F, 0x41, 0x10]),
+        bytes([0x9F, 0x02, 0x00]), bytes([0x9F, 0xFF, 0xFF]),
+    ]:
+        calc.uc.mem_write(data_buf, b"\0" * 512)
+        calc.uc.mem_write(data_buf, raw)
+        calc.call_unchecked(
+            calc.addr_of("_Z12GetIDENTICALSsPhiRSsii"),
+            [return_obj, formula_obj, data_buf, len(raw), out_string, 1, 0],
+            timeout_us=5_000_000, reset_heap=False,
+        )
+        bytefield_vectors.append({
+            "responseWithoutPositiveSidHex": raw.hex(),
+            "byteOffset": 1,
+            "bitOffset": 0,
+            "output": oracle_string(return_obj),
         })
 
     sysp = NativeCalcOracle(SYSP)
@@ -363,6 +431,16 @@ def main() -> None:
             "comm": {"path": COMM.name, "sha256": sha(COMM), "size": COMM.stat().st_size},
         },
         "expressions": expressions,
+        "identicalBytefield": {
+            "formulaId": "0x8000056E",
+            "formulaText": bytefield_formula,
+            "function": "GetIDENTICAL(std::string, unsigned char*, int, std::string&, int, int)",
+            "functionSymbol": "_Z12GetIDENTICALSsPhiRSsii",
+            "functionVa": "0x27090",
+            "stringCtorVa": f"0x{string_ctor_va:X}",
+            "input": "positive response body with response SID removed; byteOffset is relative to echo",
+            "vectors": bytefield_vectors,
+        },
         "sysp7f": special_7f,
         "sysp1a87": special_a87,
         "md5": {
@@ -395,6 +473,7 @@ def main() -> None:
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(
         f"CALC_SO_VECTORS expressions={len(expressions)} "
+        f"identicalBytefield={len(bytefield_vectors)} "
         f"sysp7f={len(special_7f)} sysp1a87={len(special_a87)} -> {OUT}"
     )
 
