@@ -175,7 +175,8 @@
    "id": "F-05",
    "severity": "P0",
    "sourceEvidence": [
-    "write_proof_digest"
+    "write_proof_digest",
+    "write_proof_adr"
    ],
    "status": "fixed",
    "summary": "Runtime proof covers 18 scenarios / 141 frames and all 5 write-record shapes across 818674 writable items: UDS 2E DID16, KWP 3B LID8 (read 21/1A), 9X7 3B wide LID and 9X7 3B 0x0A->0x04, with short/segmented/long data, batch and restore transactions. Independent .so copy mutation and record-level mutations turn binding red; Coder.writeRelease remains false.",
@@ -1547,6 +1548,12 @@
    "path": "src/app.js",
    "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "coder.assertWriteRelease('功能序列', null, WRITE_DOMAIN.SPECIAL);"
+  },
+  "write_proof_adr": {
+   "line": 1,
+   "path": "docs/adr/0020-package-bound-runtime-write-proof.md",
+   "sha256": "f04fe1bee782560157465a87b4c686077802f5a98681faf18d810ae9527bc3d0",
+   "text": "# 包绑定写流运行证明是当前进程的写资格前置证据"
   },
   "write_proof_digest": {
    "line": 223,

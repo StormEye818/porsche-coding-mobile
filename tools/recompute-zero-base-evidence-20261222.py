@@ -263,6 +263,7 @@ def main() -> None:
         "calc_formula_runtime_dependency": source_ref("tools/calc_formula_vm.py", '"runtimeDependency": {'),
         "identity_formula_isolation": source_ref("src/identity-rules.js", "selectorFailure = { kind: 'formula'"),
         "write_proof_digest": source_ref("src/write-runtime-proof.js", "EXPECTED_FRAMES_SHA256"),
+        "write_proof_adr": source_ref("docs/adr/0020-package-bound-runtime-write-proof.md", "包绑定写流运行证明"),
         "dtc_format12_decode": source_ref("src/dtc.js", "const codeBytes = fmt === 1 && entryLen === 3 ? 2 : fmt === 2 && entryLen === 4 ? 3 : 0;"),
         "dtc_request_evidence": source_ref("src/coder.js", "selectDtcReadRequest"),
         "dtc_request_table": source_ref("src/dtc-request.js", "familyDefaults"),
@@ -584,7 +585,7 @@ def main() -> None:
             {
                 "id": "F-05", "severity": "P0", "topic": "write-proof-coverage", "status": "fixed",
                 "summary": "Runtime proof covers 18 scenarios / 141 frames and all 5 write-record shapes across 818674 writable items: UDS 2E DID16, KWP 3B LID8 (read 21/1A), 9X7 3B wide LID and 9X7 3B 0x0A->0x04, with short/segmented/long data, batch and restore transactions. Independent .so copy mutation and record-level mutations turn binding red; Coder.writeRelease remains false.",
-                "sourceEvidence": ["write_proof_digest"],
+                "sourceEvidence": ["write_proof_digest", "write_proof_adr"],
             },
             {
                 "id": "F-06", "severity": "P1", "topic": "dtc-chain", "status": "partial",
