@@ -57,6 +57,10 @@ bind-plan 行、计划 CAN 对与观测 CAN 相同、`ATSH/ATCRA` 成功、实�
 这些开关不从车型、地址或 `diagProfile` 自动推导；离线 `MockAdapter` 仍可用于模拟和
 回放，模拟结果不构成真车证据。只有对应域完成审计和独立评审后，产品代码才能显式
 打开该闸。
+当前产品范围不提供特殊功能执行，也不执行真实 ECU 编程/刷写；`specialWriteRelease` 与
+`programmingWriteRelease` 保持关闭。它们与普通编码 `writeRelease` 分域隔离，#25 的
+包内未支持缺口和 #6 的局部读失败记录不构成整个 coding 域的自动放行，也不能被忽略；
+写前备份读取失败的具体记录继续逐项拒写。
 
 ### 记录级检查
 
