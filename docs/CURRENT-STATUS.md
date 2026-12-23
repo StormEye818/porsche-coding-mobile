@@ -88,6 +88,22 @@
 > 这不等于 PDK 编码/数据已可读，已另立
 > [#33](https://github.com/StormEye818/porsche-coding-mobile/issues/33) 跟踪；#31 已回写并关闭。证据见
 > [`2026-12-23 #31 PDK 请求键实车验收`](./realcar/2026-12-23-issue31-pdk-binding-accept.md)。
+> **2026-12-23 #33 根因修复并通过新 APK 实车只读验收**：431 `DSN.BIN` 已明确保存
+> Tiptronic 记录 `0x1EC75 / setPtr 0x1EE6D` 的规则 `0x42 10 → PDK_A3_ohne_Quersperre`，
+> 选档杆记录 `0x23223 / setPtr 0x2327A` 的规则 `0x01 00 → WH`。原始 CALC
+> `GetIDENTICAL @0x27090` 在 Unicorn 中回放六条向量，输出正是 `0xHH HH` 文本。缺陷是 JS
+> 值解码返回数组、身份比较却期望 DSN 字符串；现在仅对已证 16 位 `A_BYTEFIELD / IDENTICAL /
+> HighLow=1` 格式化为 `0xHH HH`，其他宽度仍保留原数组、不猜格式。
+> `verify-issue33-pdk-identity` 15/15、`verify-calc-formula-vm` 30/30、issue13 规则 71/71
+> 通过；原包证据见 [`431 DSN 字节字段身份规则`](./evidence/431-dsn-bytefield-identity.md)。
+> 完整 `NODE_OPTIONS='' npm test` 退出码 0，Android Gradle 构建成功；新 APK SHA-256
+> `31223f59cc652cab28afc79a45521d0270a3c13bc025f092756c3bd2bd8114c2`，包内
+> `app.bundle.js` SHA-256 `1e0c6a15b1f24769be7d5ef16b77e3791060f3b6426593dd636b3bce1074c6fc`，
+> 与 Web/Android/iOS 产物一致。新 APK 安装后于 21:06 在 981 Cayman 实车只读复验：
+> Tiptronic `5A 9F 42 10` 精确命中 `PDK_A3_ohne_Quersperre`（规则 `0x42 10`，记录
+> `0x1EC75`），选档杆 `5A 9F 01 00` 精确命中 `WH`（规则 `0x01 00`，记录 `0x23223`）；
+> 两模块均记录“使用已选变体”，无写类请求或业务 ERROR。证据见
+> [`#33 PDK 变体身份实车验收`](./realcar/2026-12-23-issue33-pdk-identity-accept.md)。
 > **2026-12-23 App 切后台触发蓝牙 SPP 关闭（#32）**：用户上滑回桌面后，蓝牙插件的
 > `handleOnStop()` 无条件调用 `stopAll()` 并关闭 RFCOMM socket；此前一次 `forced:sniff`
 > 尝试已经退回 `active`，不是 close 原因。App 的读取轮询收到 `Not connected`，但全
@@ -359,7 +375,7 @@
 | #30 | 写流运行证明首次进模块阻塞：前移到车型/平台确定后预热 | P3；2026-12-23 修复并实车关闭：手工与自动车型落定后后台预热；981 Cayman 上证明启动至身份完成并行隐藏 10.910 秒，首次模块等待 35.816→24.963 秒；门禁 10/10 | 车型选定/识别后立即开始；无平台证据不启动；只前移执行时机，不改变 F-05 内容、SHA、当前进程铸造、三域写闸与 fail-closed；全局证明总成本仍约 35.8 秒 |
 | #31 | PDK `0x0e02/0x0e44` DRIVELINKS 0x0102 块被导出器漏解 | P2；**2026-12-23 请求键修复实车只读验收通过，已回写并关闭**。981 Cayman 上 `0x71E/0x788`、`0x753/0x7BD` 均真实发送 `221409` 并从对应 rx 收到 `7F2212`，完成绑定与原厂 `1089→1A9F→1089`；缺键/未发探针现象消失，详见 `docs/realcar/2026-12-23-issue31-pdk-binding-accept.md` | 请求键导出与 F-01 绑定边界不变；新残留为两模块 `1A9F` 载荷 `42 10`/`01 00` 未命中变体身份规则，继续 fail-closed 且不猜默认变体，另立 #33 跟踪 |
 | #32 | App 切后台触发蓝牙插件关闭 SPP：返回后失效连接未收敛并重复探测全部候选 | P1；**2026-12-23 代码修复后实车验收通过，已回写并关闭**。新 APK 上滑退后台后只记录一次明确断开，关闭窗口零候选重放/零发帧；主动重连后新 trace、新 socket，只读读取恢复且读数更新，详见 `docs/realcar/2026-12-23-issue32-background-close-accept.md` | 端口关闭进入终态；Elm/App 立即失效连接、readiness、按钮与当前操作；fatal transport error 不补帧、不换候选；返回 App 明确提示重新自检；后台保活另立 ADR/需求，不改 F-01/流控/写闸门 |
-| #33 | 981 Cayman PDK 变体身份未识别：Tiptronic/选档杆绑定成功但 `1A9F` 载荷未命中规则 | P2；2026-12-23 实车登记并保持 open。两模块请求键绑定和原厂序列成功；Tiptronic 返回 `42 10`、选档杆返回 `01 00`，身份规则 `unresolved/no-match`、fail-closed，尚无变体落定或数据可读结论 | 核对 431 包内两模块身份规则、二进制载荷语义及是否需其他只读身份帧；不得把 `42 10` 截成「B」猜匹配、回退旧识别串或选默认变体；真实写发布开关保持关闭。证据见 `docs/realcar/2026-12-23-issue31-pdk-binding-accept.md` |
+| #33 | 981 Cayman PDK 变体身份未识别：Tiptronic/选档杆绑定成功但 `1A9F` 载荷未命中规则 | P2；**2026-12-23 根因修复并通过新 APK 实车只读验收，回写后关闭**。431 DSN 原始规则与 CALC 机器码证明 `0x42 10 → PDK_A3_ohne_Quersperre`、`0x01 00 → WH`；JS 按原生格式输出并精确命中。新 APK 实车两模块均“模块身份规则首命中/使用已选变体”，详见 `docs/realcar/2026-12-23-issue33-pdk-identity-accept.md` | 仅格式化原生回放证明的 16 位 `A_BYTEFIELD` 布局；其他布局、未知值及 `unprogrammiert` 不走猜测兜底。本次只读验证身份与变体选择，未读取 PDK 数据流/版本信息；其他字节字段模块由同门禁覆盖但未逐一实车，真实写发布开关保持关闭 |
 | #22 | 进入 BCM_hinten 预读全部 65 个 readBlocks，约一分钟；应拆分编码/身份读块并按需读取 | P2；**2026-12-21 已随 PR #23 合并（`0af33115`）关闭**。981 实车只读复验：进入 0 编码块；版本信息首次 36 块，重开复用 0 帧，显式重试只重读 23 失败块；编码分组按组读 1 块、同组重进 0 帧；断开重连旧缓存拒绝、重进重新读取。2026-12-22 补充复核：版本信息 36 块（13 成功 / 23 失败），`0x04A1` / `0x04A0` 各 1 块、复进 0 帧，VIN 帧已脱敏 | 进入模块 0 个编码读块；具体分组只读该组唯一块并缓存；版本信息首次读 36 个身份唯一块，重开不自动重试，显式重试只读未完成块；连接变化后旧缓存不得复用；编码值、读写回滚和分类失败保持回归 |
 | #19 | 981 DME 身份裁决日志仍报 mismatch，自动搜索仍向 KWP DME 发 22 服务请求 | P3；**2026-12-21 已随 PR #23 合并（`0af33115`）关闭**。自动搜索 `kwp`、零 `221102/221101`、`1A90` VIN 成功；手动 DME DSN 规则首命中且无 mismatch；`2151` 回 NRC12 为既有 ECU 行为 | 身份裁决日志与变体分派一致；KWP DME 自动搜索不发 22 请求；UDS DME 仍走 `1003/22F1A2`；不改写闸门与 `data/` |
 | #6 | 981 三模块残留块 NRC22/NRC33：BCM_hinten 6 块（装备未安装：天窗/敞篷车顶液压/玻璃车顶）、BCM_vorne 3 块 NRC22 + 12 块 NRC33（安全访问拒绝，0x02E4–0x02EC 等）；2026-12-21 另观察到 BCM_hinten 版本信息 36 块中 23 块失败（20×NRC22 + 3×NRC72） | P2；**继续等待 981/982 Boxster 实车只读复核，保持 open**；本项不再是全车 coding 发布的统一阻塞，但读失败编码块必须在写前备份读取阶段继续逐记录拒写；Cayman 硬顶结果不能关闭敞篷/软顶专属项 | 取得 Boxster 实车后复测敞篷相关与未决 NRC22/NRC33 块，区分装备未装、会话/条件限制和其它 ECU 条件，再决定代码与提示；发布评审确认这些记录无绕过写前读取的路径 |
