@@ -16,6 +16,7 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-12-23-981-bluetooth-idle-disconnect.md` | #32 蓝牙 SPP 空闲断开现场 | Android 栈 `active→forced:sniff` 后 socket 返回 `read=-1`；App 未失效连接，两轮重放 11 个候选并误报通讯失败；含受控原始日志摘要、字节偏移、代码根因与修复验收边界 |
 | `docs/realcar/2026-12-22-981-bcm-version-ondemand-read.md` | #22 BCM_hinten 版本信息与设码按需读取实车验收 | 981 Cayman、平台 `9X1`、OBDLink MX+；版本信息 36 个身份块（13 成功 / 23 失败，20×NRC22 + 3×NRC72）；`0x04A1` 与 `0x04A0` 各只读 1 块，扰流器复进 0 新帧；无写类 SID；`#6` 仍待 Boxster |
 | `docs/realcar/2026-12-22-981-bcm-version-ondemand-read.txt` | 实车业务日志 | trace `a1516070`，139 行 `[PC]` 业务记录 + 34 行多帧续行；保留完整 ISO-TP 帧序；2 处 VIN 载荷按 ADR-0005 脱敏 |
 | `docs/realcar/2026-12-22-981-bcm-version-ondemand-read.redaction.json` | 脱敏清单 | 规则 ID、VIN 中段 CAN 字节替换、`vinMatches=2`、4 个连续帧替换、原始/脱敏后 SHA-256 |
