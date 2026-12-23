@@ -1,0 +1,32 @@
+12-23 11:36:10.551 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=none] 载入 25 个车型 / 6410 个模块变体（按需加载）
+12-23 11:36:10.551 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=none] 载入 0 个参数
+12-23 11:36:13.245 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=60aa6330] 开始连接自检 —— 配件发现 → 会话 → 协议锁定 → 模块探测
+12-23 11:36:13.675 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=60aa6330] ✅ 蓝牙发现: OBDLink MX+ 53935 · 00:04:3E:8A:50:47 · 记住的设备直连 · 通道 经典蓝牙 SPP
+12-23 11:36:19.823 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=60aa6330] ✅ 蓝牙会话: 已打开（经典蓝牙 SPP），蓝牙通道
+12-23 11:36:20.408 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=60aa6330] ✅ ELM327: ATI
+12-23 11:36:26.252 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=60aa6330] ✅ 协议锁定: ATSP6（CAN 11bit/500k）已锁定 · KWP 1A9F 有应答
+12-23 11:36:26.254 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=60aa6330] seed/key 将在进模块时按模块解析（mode 表→名字分发）
+12-23 11:36:26.257 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=60aa6330] ✅ 连接就绪 —— 可以选模块读写了
+12-23 11:36:33.021 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=60aa6330]   · 平台 9X1 已确定：后台启动写流运行证明（不阻塞当前界面）
+12-23 11:36:37.728 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   ECM/DME(发动机控制模块) 候选解析：按包内请求键行执行单帧 22 14 09 绑定确认…
+12-23 11:36:38.956 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   · 探 0x7E0/0x7E8: 221409 → NRC 负响应=地址在场，探测阶段按 E0 可绑；身份/读码另判（7F2212）
+12-23 11:36:38.959 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   · 探 0x7E0/0x7E8: 221409 → [7E8] 7F2212
+12-23 11:36:39.063 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   ✅ ECM/DME(发动机控制模块) → 0x7E0/0x7E8
+12-23 11:36:39.072 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   寻址 → ECM/DME(发动机控制模块)  tx=0x7e0 rx=0x7e8
+12-23 11:36:39.326 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   绑定换算 tx=0x7E0→码0xCE rx=0x7E8→码0xC6
+12-23 11:36:40.026 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   流控 → 模式1 FCSH=7E0
+12-23 11:36:40.029 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   ✅ 原厂会话=10 89（ECM/DME(发动机控制模块) · sysId 0x0e01 · 代际 0x0E · 要求正响应）
+12-23 11:36:40.032 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]      原厂进模块序列(flag:HEX): 1:1089 1:1A9F 1:1089 | 0:3E00 1:22F19E 1:22F1A2 0:1003
+12-23 11:36:40.037 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   ✅ 原厂进模块序列（0x0e01 · cat 16 · 3 帧 · 0x7e0/0x7e8）：1:1089 1:1A9F 1:1089
+12-23 11:36:41.273 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   >> 1089
+12-23 11:36:41.277 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   << 7E8025089
+12-23 11:36:42.544 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   >> 1A9F
+12-23 11:36:42.546 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   << 7E8065A9F50323030
+12-23 11:36:42.554 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   识别 1A9F → 5a 9f 50 32 30 30  「P200」
+12-23 11:36:43.822 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   >> 1089
+12-23 11:36:43.824 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   << 7E8025089
+12-23 11:36:43.829 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   ✅ 原厂序列执行完毕：发送 3 帧 / 跳过 0 帧 / 识别「P200」
+12-23 11:36:43.852 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   seed/key：原厂mode 0x41 · 模板族 0x02 · 会话 0x0304（照抄 securityModel）
+12-23 11:36:43.931 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=60aa6330]   ✅ 模块身份规则首命中 → DME_BDE_Continental · SDI9_1_981_3_4L_EU5（规则 P200 · 0x1D77E）
+12-23 11:36:43.931 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=60aa6330]   🧩 DME_BDE_Continental 使用已选变体：SDI9_1_981_3_4L_EU5
+12-23 11:37:08.894 I/Capacitor/Console(7990): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=DME_BDE_Continental][trace=60aa6330]   · 编码块按需读取：进入具体设码分组/功能时再读（28 个候选块）
