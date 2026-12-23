@@ -371,9 +371,9 @@
       "check": {
         "command": "node tools/verify-drivelinks-v3-completeness.mjs",
         "expectExit": 0,
-        "expectLine": "DRIVELINKS_V3_COMPLETENESS_PASS count=26 validUnique=3043 inferred=20 placeholders=12 blocks=1070 records=1118"
+        "expectLine": "DRIVELINKS_V3_COMPLETENESS_PASS count=26 validUnique=3063 inferred=0 placeholders=12 blocks=1070 records=1118"
       },
-      "evidence": "独立从原始 BIN 复算目录/块/行并与 v3、MAP 及 bind-plan 的请求键和 mode/n 对账；占位行与歧义记录不得进入绑定。"
+      "evidence": "独立从原始 BIN 复算原生 u8 rowCount/candidateCount 块头、11B 行与记录头并与 v3、MAP、bind-plan 的请求键和 mode/n 对账；记录按自身 mode 分派，占位行与无效记录头不得进入绑定。"
     },
     {
       "generator": "tools/export-ecu-address.py",

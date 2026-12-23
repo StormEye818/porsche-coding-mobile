@@ -2,19 +2,18 @@
 """export-drivelinks-v3.py — 把 PORSCHE_DRIVELINKS.BIN 全量解成「模块 → 行 → 记录 → 候选/模板」。
 
 为什么这个工具：
-  参考诊断仪进模块 = 选行 → 取记录 → 0/1 帧绑定。schemaVersion 4 把“结构定位”和
+  参考诊断仪进模块 = 选行 → 取记录 → 0/1 帧绑定。schemaVersion 5 把“结构定位”和
   “字段解码”分开：目录/块/行/记录指针全量且可追溯；只有完整验证的载荷才标 decoded。
-  0x1000 解四元组，0x1005 解完整 u32 数组；0x1010 保留完整原始描述符（语义未解），
-  0x1001/0x1002 的数组布局尚无边界证据，保留原始区间，不再输出截断的伪 records14。
+  0x1000 解四元组，0x1005 解完整 u32 数组，0x1001/0x1002 解 u16 count +
+  count×14B 原始条目；0x1010 保留完整原始描述符（业务语义未解）。
 
 结构（逐指令依据见 RE-DISCOVERY-20261110 §1/§2）：
   目录 8B/条  [u32 sysId][u32 blockOffset]，sysId==0x7FFFFFFF 结束
   block       [u8 count][count × 6B [u16 blockKey][u32 addrBlock]]
-  addrBlock   [u16 grp][u16 magic][u16 count] + count×11B
-              特例：首字节 0x1d → [u8 0x1d][u8 ?][u16 0x0304][u32 state][u16 count]（10B 头）
-              扩展：0x0B01/0x28D3 → [u16 grp][u16 0x0304][u8 count][u8 flag=1][u32 aux]（10B 头）
+  addrBlock   [4B prefix][u8 rowCount][u8 candidateCount][candidateCount×u32][rowCount×11B]
+              特例：首字节 0x1d 时 +4 为 u32 state，rowCount/candidateCount 从 +8 开始
   行 11B      [u8 idx][u16 internal][u16 flags][u32 cmdptr][u16 mode]
-  记录        [u16 mode][u8 tag][u8 n][u32 × n] 之后按 mode 分派
+  记录        [u16 mode][u8 tag][u8 n][u32 × n] 之后按记录自己的 mode 分派
 
 用法：
   python3 tools/export-drivelinks-v3.py            # 生成 data/drivelinks-v3.json + 覆盖率报告
@@ -161,7 +160,13 @@ def _hex_bytes(raw):
 
 
 def parse_block(dl, ab):
-    """addrBlock → (state, rows, header)。行只按结构读取，未知 mode 保留为原始行。"""
+    """addrBlock → (state, rows, header)，严格按原生读取顺序解出。
+
+    Xml_GetDriveLinksAddress 读取首字节：0x1D 时先保存 +4 的 state 并从 +8 继续，
+    其余从 +4 继续。随后读 1 字节行数、1 字节 SpecArray 候选数、候选 u32 数组，
+    最后读行数×11B。因此 0x28D3 的 +4=0x14、+5=0x01 是普通原厂路径的
+    rowCount=20 / candidateCount=1，不是推断出来的扩展头。
+    """
     if ab < 0 or ab + 6 > len(dl):
         return None, [], {'kind': 'out-of-range', 'bytes': 0}
     first = dl[ab]
@@ -172,29 +177,31 @@ def parse_block(dl, ab):
         group = struct.unpack_from('<H', dl, ab)[0]
         magic = struct.unpack_from('<H', dl, ab + 2)[0]
         state = struct.unpack_from('<I', dl, ab + 4)[0]
-        count = struct.unpack_from('<H', dl, ab + 8)[0]
-        q = ab + 10
-        header = {'kind': 'special-0x1d', 'bytes': 10, 'group': group,
-                  'magic': magic, 'count': count, 'state': state}
+        count_off = ab + 8
+        kind = 'special-0x1d'
     else:
-        group, magic, raw_count = struct.unpack_from('<HHH', dl, ab)
-        # 0x28D3（0x0B01 tag126/127）是袋中唯一已观察到的扩展计数头：
-        # [u16 group][u16 magic][u8 count=0x14][u8 flag=0x01][u32 aux]。
-        # 20 条连续行从 +10 开始，恰好止于下一个 addrBlock 0x29B9。
-        # 普通 count 的实测上界远小于 0x100；仅把 flag=1 的已观察形态作为扩展头，
-        # 其他高字节不猜，按普通 u16 count 保留并如实报告。
-        if magic == 0x0304 and (raw_count >> 8) == 0x01 and ab + 10 <= len(dl):
-            count = raw_count & 0xFF
-            aux = struct.unpack_from('<I', dl, ab + 6)[0]
-            q = ab + 10
-            header = {'kind': 'extended-count8-flag1', 'bytes': 10, 'group': group,
-                      'magic': magic, 'count': count, 'rawCount': raw_count, 'flag': 1,
-                      'auxU32': aux}
-        else:
-            count = raw_count
-            q = ab + 6
-            header = {'kind': 'normal', 'bytes': 6, 'group': group,
-                      'magic': magic, 'count': count, 'rawCount': raw_count}
+        group, magic = struct.unpack_from('<HH', dl, ab)
+        count_off = ab + 4
+        kind = 'normal'
+    if count_off + 2 > len(dl):
+        return None, [], {'kind': 'count-truncated', 'bytes': 0}
+    count = dl[count_off]
+    candidate_count = dl[count_off + 1]
+    q = count_off + 2
+    candidates = []
+    if candidate_count > 32 or q + 4 * candidate_count > len(dl):
+        return None, [], {'kind': 'specarray-truncated', 'bytes': 0,
+                          'declaredRows': count, 'candidateCount': candidate_count}
+    for i in range(candidate_count):
+        candidates.append(f'0x{struct.unpack_from("<I", dl, q + 4 * i)[0]:08X}')
+    q += 4 * candidate_count
+    if kind == 'normal' and candidate_count:
+        kind = 'normal-with-specarray'
+    header = {'kind': kind, 'bytes': q - ab, 'group': group, 'magic': magic,
+              'count': count, 'candidateCount': candidate_count,
+              'blockCandidates': candidates}
+    if state is not None:
+        header['state'] = state
     rows = []
     for _ in range(min(count, 512)):      # 上限只防异常文件拖死；超限会进入诊断
         if q + 11 > len(dl):
@@ -213,12 +220,6 @@ def parse_block(dl, ab):
                      'rowStatus': row_status})
         q += 11
     header['parsedRows'] = len(rows)
-    if header['kind'] == 'extended-count8-flag1':
-        # 这是由连续结构与块边界观察到的形态，尚未在原厂解析器指令中闭合。
-        # 行与字节不丢，但不能冒充经原厂语义验证的有效行进入绑定。
-        for r in rows:
-            if r['rowStatus'] == 'active':
-                r['rowStatus'] = 'inferred-layout'
     return state, rows, header
 
 
@@ -273,13 +274,21 @@ def parse_record(dl, off, raw_limit):
         rec['decoded'] = True
         return _finish_record(dl, rec, end, 'decoded')
     if mode in (0x1001, 0x1002):
-        # 旧实现把这里当作无边界 count×14B 数组；实测相邻 cmdptr 会落在该区域内，
-        # 过去得到的短数组既不是完整解码，也不参与绑定。保留头和原始区间，停止猜布局。
-        if cand_end + 2 <= len(dl):
-            rec['countField'] = struct.unpack_from('<H', dl, cand_end)[0]
-        rec['decoded'] = False
-        rec['decoder'] = 'unresolved-0x1001-0x1002'
-        return _finish_record(dl, rec, max(cand_end + 2, min(raw_limit, len(dl))), 'opaque')
+        # Xml_GetDriveLinksData 对 0x1001/0x1002 读取 u16 count，再连续读取
+        # count×14B；原厂长度由 count 决定，不以下一个 cmdptr 为边界。记录可以
+        # 与前一条大记录重叠，仍按各自的 cmdptr 独立进入原厂消费路径。
+        if cand_end + 2 > len(dl):
+            return _finish_record(dl, rec, len(dl), 'truncated', 'countField 越界')
+        cnt = struct.unpack_from('<H', dl, cand_end)[0]
+        rec['countField'] = cnt
+        end = cand_end + 2 + 14 * cnt
+        if cnt > 512 or end > len(dl):
+            return _finish_record(dl, rec, len(dl), 'truncated', f'records14 越界 count={cnt}')
+        rec['records14'] = [dl[cand_end + 2 + 14 * i:cand_end + 2 + 14 * (i + 1)].hex(' ')
+                            for i in range(cnt)]
+        rec['decoded'] = True
+        rec['decoder'] = 'count-u16-plus-records14'
+        return _finish_record(dl, rec, end, 'decoded')
     # mode == 0x1010：0x230 条目描述符尚无逐字段语义，完整保留原始载荷。
     end = min(len(dl), cand_end + DESCRIPTOR_0X1010_BYTES)
     rec['payloadHex'] = _hex_bytes(dl[cand_end:end])
@@ -373,14 +382,14 @@ def main():
             binding_status = 'inferred-layout-unverified'
         elif r['rowStatus'] != 'active':
             binding_status = 'unsupported-row-mode'
-        elif base.get('mode') != r['mode']:
-            binding_status = 'ambiguous-mode-mismatch'
-            view['modeMismatch'] = f'行 0x{r["mode"]:04x} / 记录 0x{base.get("mode", 0):04x}'
-            view['decoded'] = False
         elif not header_valid:
             binding_status = 'invalid-record-header'
         else:
             binding_status = 'verified'
+        # 原厂 Xml_GetDriveLinksData 只按记录头自己的 mode 分派，从不把行 mode
+        # 与记录 mode 做相等比较；两者可以合法地属于不同枚举域。
+        view['rowMode'] = f'0x{r["mode"]:04x}'
+        view['rowModeEqualsRecordMode'] = base.get('mode') == r['mode']
         view['bindingStatus'] = binding_status
         r['record'] = view
         r['recordBindingStatus'] = binding_status
@@ -443,7 +452,7 @@ def main():
                 'group': h.get('group'), 'magic': h.get('magic'),
                 'declaredRows': h.get('count'),
                 'parsedRows': h.get('parsedRows', len(b['rows']))}
-        for extra_key in ('rawCount', 'flag', 'auxU32', 'state'):
+        for extra_key in ('candidateCount', 'blockCandidates', 'state'):
             if extra_key in h:
                 hout[extra_key] = h[extra_key]
         e['blocks'].append({
@@ -469,11 +478,12 @@ def main():
         if x.get('mode') in VALID_MODES and 'candidates' in x
     )
     doc = {
-        'schemaVersion': 4,
+        'schemaVersion': 5,
         'source': 'PORSCHE_DRIVELINKS.BIN (decoded) — 目录→块→行→记录 全量，未知行显式保留',
         'sourceFile': {'name': 'PORSCHE_DRIVELINKS.BIN', 'bytes': len(dl), 'sha256': source_sha256},
         'note': 'bindKey = 参考诊断仪绑定入参 A（flags<<16|internal）；candidates = SpecArray；'
-                'decoded 只表示完整载荷已结构化；opaque 保留完整原始区间，mode 不一致的绑定字段 fail-closed',
+                'decoded 只表示完整载荷已按原生消费者结构化；行 mode 与记录 mode 分属不同字段，'
+                '绑定按记录头验证；opaque 保留完整原始区间；无效记录头继续 fail-closed',
         'stats': {
             'directoryEntriesRaw': directory_raw_total,
             'directoryEntriesAccepted': directory_accepted_total,

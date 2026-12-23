@@ -440,8 +440,9 @@ def main():
         if sid in out:
             return
         rows = v3_rows(sid)
-        # mode/n 只取“行 mode == 记录实读 mode 且头部/SpecArray 结构有效”的绑定字段。
-        # 其余记录仍是 v3 的原始取证对象，但不能驱动 bindDirect/nMixed 或摘要。
+        # mode/n 只取“记录头及 SpecArray 结构有效”的绑定字段。原生
+        # Xml_GetDriveLinksData 按记录自己的 mode 分派，从不要求行 mode 与记录 mode
+        # 相等；无效记录头仍不能驱动 bindDirect/nMixed 或摘要。
         verified_rows = [r for r in rows if r.get('bindingFieldsVerified') is True]
         modes = Counter((r.get('record') or {}).get('mode') for r in verified_rows)
         mode = modes.most_common(1)[0][0] if modes else None

@@ -76,13 +76,16 @@ def raw_block(ab):
     if ab + 6 > len(DL):
         return {'kind': 'out-of-range', 'count': 0, 'rows': []}
     if DL[ab] == 0x1d:
-        count, start, kind = u16(DL, ab + 8), ab + 10, 'special-0x1d'
+        if ab + 10 > len(DL):
+            return {'kind': 'special-truncated', 'count': 0, 'rows': []}
+        count_off, kind = ab + 8, 'special-0x1d'
     else:
-        magic, raw_count = u16(DL, ab + 2), u16(DL, ab + 4)
-        if magic == 0x0304 and raw_count >> 8 == 1 and ab + 10 <= len(DL):
-            count, start, kind = raw_count & 0xff, ab + 10, 'extended-count8-flag1'
-        else:
-            count, start, kind = raw_count, ab + 6, 'normal'
+        count_off, kind = ab + 4, 'normal'
+    count, candidate_count = DL[count_off], DL[count_off + 1]
+    start = count_off + 2 + 4 * candidate_count
+    candidates = [f'0x{u32(DL, count_off + 2 + 4 * i):08X}' for i in range(candidate_count)]
+    if kind == 'normal' and candidate_count:
+        kind = 'normal-with-specarray'
     rows = []
     for k in range(min(count, 512)):
         q = start + 11 * k
@@ -92,10 +95,10 @@ def raw_block(ab):
         internal, flags, cmdptr, mode = struct.unpack_from('<HHIH', DL, q + 1)
         rows.append({'rowOff': q, 'idx': idx, 'internal': internal, 'flags': flags,
                      'cmdptr': cmdptr, 'mode': mode,
-                     'rowStatus': 'inferred-layout' if kind == 'extended-count8-flag1' and mode in MODES else
-                                  'active' if mode in MODES else
+                     'rowStatus': 'active' if mode in MODES else
                                   'placeholder' if mode == 0xffff else 'unsupported-mode'})
-    return {'kind': kind, 'count': count, 'rows': rows}
+    return {'kind': kind, 'count': count, 'candidateCount': candidate_count,
+            'candidates': candidates, 'start': start, 'rows': rows}
 
 
 expected_blocks = []
@@ -113,20 +116,20 @@ ph_occ = sum(r['rowStatus'] == 'placeholder' for e in expected_blocks for r in e
 occ = sum(len(e['raw']['rows']) for e in expected_blocks)
 stats = V3.get('stats', {})
 ok('RAW_SHA256_SIZE', sha(DL) == V3.get('sourceFile', {}).get('sha256') and len(DL) == V3.get('sourceFile', {}).get('bytes'), sha(DL))
-ok('SCHEMA_V4', V3.get('schemaVersion') == 4)
+ok('SCHEMA_V5', V3.get('schemaVersion') == 5)
 ok('DIRECTORY_COUNTS', len(directory) == 209 and len(raw_entries) == 1070 and len(rejected) == 2,
    'dir=%d accepted=%d rejected=%d' % (len(directory), len(raw_entries), len(rejected)))
 ok('PHANTOMS_EXPLAINED', sorted(hx(x['sysId']) for x in rejected) == ['0x0f41', '0x0f51']
    and all(x['reason'] == 'directory-overlap' for x in rejected) and stats.get('directoryEntriesRejected') == 2)
-ok('HEADER_FAMILIES', stats.get('headerKinds') == {'normal': 1064, 'extended-count8-flag1': 2, 'special-0x1d': 4}, stats.get('headerKinds'))
+ok('HEADER_FAMILIES', stats.get('headerKinds') == {'normal': 1064, 'normal-with-specarray': 2, 'special-0x1d': 4}, stats.get('headerKinds'))
 ok('DECLARED_ROWS_READ_IN_FULL', all(len(e['raw']['rows']) == e['raw']['count'] for e in expected_blocks),
    'declared=%d' % sum(e['raw']['count'] for e in expected_blocks))
 ok('ROW_OCCURRENCES', occ == 10746 and stats.get('rows') == 10746, occ)
-ok('EFFECTIVE_UNIQUE_ROWS', len(active) == 3043 and stats.get('effectiveUniqueRows') == 3043, len(active))
+ok('EFFECTIVE_UNIQUE_ROWS', len(active) == 3063 and stats.get('effectiveUniqueRows') == 3063, len(active))
 ok('PLACEHOLDERS_EXPLICIT', len(placeholder) == 12 and ph_occ == 31 and stats.get('placeholderUniqueRows') == 12 and stats.get('placeholderRows') == 31,
    'unique=%d occurrences=%d' % (len(placeholder), ph_occ))
 inferred = [r for r in rows if r['rowStatus'] == 'inferred-layout']
-ok('INFERRED_NOT_NATIVE_VERIFIED', len(inferred) == 20 and stats.get('inferredUniqueRows') == 20 and stats.get('effectiveRows') == 10675,
+ok('INFERRED_NATIVE_CLOSED', len(inferred) == 0 and stats.get('inferredUniqueRows') == 0 and stats.get('effectiveRows') == 10715,
    'unique=%d rows=%d' % (len(inferred), stats.get('effectiveRows')))
 
 print('\n[2] BIN → v3 逐块逐行对账')
@@ -160,7 +163,7 @@ for sid, b in actual_blocks:
         problems.append('%s:%s' % (sid, b['blockKey']))
 ok('ROW_FIELDS_AND_COUNTS_EXACT', not problems, problems[:8])
 ext = [(sid, b) for sid, b in actual_blocks if b['addrBlock'] == 0x28d3]
-ok('EXTENDED_0X28D3_ANCHOR', len(ext) == 2 and all(b['header']['kind'] == 'extended-count8-flag1' and b['header']['declaredRows'] == 20 and len(b['rows']) == 20 and all(r['rowStatus'] == 'inferred-layout' and not r['requestKeyEligible'] for r in b['rows']) and b['rows'][0]['rowOff'] == 0x28dd and b['rows'][-1]['rowOff'] == 0x29ae for _, b in ext)
+ok('EXTENDED_0X28D3_ANCHOR', len(ext) == 2 and all(b['header']['kind'] == 'normal-with-specarray' and b['header']['declaredRows'] == 20 and b['header']['candidateCount'] == 1 and b['header']['blockCandidates'] == ['0x003005EE'] and len(b['rows']) == 20 and all(r['rowStatus'] == 'active' and r['bindingFieldsVerified'] for r in b['rows']) and b['rows'][0]['rowOff'] == 0x28dd and b['rows'][-1]['rowOff'] == 0x29ae for _, b in ext)
    and sorted(b['blockKey'] for _, b in ext) == ['0x017e', '0x017f'], [(s, len(b['rows'])) for s, b in ext])
 
 print('\n[3] DRIVELINKS-MAP.json 对账')
@@ -171,7 +174,16 @@ matched = map_tuples & accepted_tuples
 ok('MAP_RAW_980', len(map_rows) == 980 and MAP.get('record_count') == 980)
 ok('MAP_RECONCILED_976_PLUS_2_REAL', len(matched) == 978 and (len(map_tuples) - len(matched)) == 2,
    'matched=%d missingRaw=%d realExtEntries=%d' % (len(matched), len(map_tuples) - len(matched), len(ext)))
-ok('MAP_92_OUTSIDE_SCOPE', len(accepted_tuples - map_tuples) == 92, len(accepted_tuples - map_tuples))
+outside_blocks = [(sid, b) for sid, b in actual_blocks
+                  if (int(sid, 16), b['directoryOffset'], int(b['blockKey'], 16), b['addrBlock']) not in map_tuples]
+outside_rows = [r for _, b in outside_blocks for r in b['rows']]
+ok('MAP_92_OUTSIDE_SCOPE', len(accepted_tuples - map_tuples) == 92 and len(outside_blocks) == 92
+   and len({int(sid, 16) for sid, _ in outside_blocks}) == 35
+   and all(b['header']['kind'] == 'normal' and b['rows'] for _, b in outside_blocks)
+   and sum(r['rowStatus'] == 'active' for r in outside_rows) == 1015
+   and sum(r['rowStatus'] == 'placeholder' for r in outside_rows) == 6
+   and sum(r['bindingFieldsVerified'] for r in outside_rows) == 1015,
+   'blocks=92 sysIds=35 rows=%d verified=1015 placeholder=6' % len(outside_rows))
 ok('MAP_2_PHANTOMS_NOT_ACCEPTED', not any((e['sysId'], e['blockKey']) in [(0x0f41, 0x8d02), (0x0f51, 0x7403)] for e in raw_entries))
 
 print('\n[4] 记录证据与绑定字段 fail-closed')
@@ -216,13 +228,21 @@ for ro, raw in expected_rows.items():
         elif rec['mode'] == 0x1005:
             if len(rec.get('u32Array', [])) != rec.get('countField') or length != 4 + 4 * rec['n'] + 2 + 4 * rec['countField']:
                 problems.append('u32Array %s' % hx(p))
+        elif rec['mode'] in (0x1001, 0x1002):
+            count = rec.get('countField')
+            rows14 = rec.get('records14', [])
+            if (not isinstance(count, int) or count < 0 or len(rows14) != count
+                    or length != 4 + 4 * rec['n'] + 2 + 14 * count
+                    or any(len(x.split()) != 14 for x in rows14)):
+                problems.append('records14 %s' % hx(p))
         else:
             problems.append('decoded mode %s' % hx(p))
     if rec['mode'] == 0x1010 and (rec.get('payloadLength') != 0x230 or length != 4 + 4 * rec['n'] + 0x230 or rec.get('payloadHex') != spaced(DL[rec['payloadOffset']:rec['payloadOffset'] + 0x230])):
         problems.append('descriptor raw %s' % hx(p))
-    if rec['mode'] in (0x1001, 0x1002) and (rec.get('decoded') or rec.get('records14')):
-        problems.append('unresolved marked decoded %s' % hx(p))
-    verified = raw['rowStatus'] == 'active' and hv and rec['mode'] == raw['mode']
+    if rec['mode'] in (0x1001, 0x1002) and rec.get('decoder') != 'count-u16-plus-records14':
+        problems.append('records14 decoder %s' % hx(p))
+    # 原生 XML 消费者按记录自己的 mode 分派，不要求行 mode == 记录 mode。
+    verified = raw['rowStatus'] == 'active' and hv
     if a.get('bindingFieldsVerified') != verified:
         problems.append('verified flag @0x%x' % ro)
     if raw['rowStatus'] == 'placeholder' and (a.get('requestKeyEligible') or a.get('recordBindingStatus') != 'placeholder-row'):
@@ -236,8 +256,8 @@ ledger_valid = sum(1 for x in recs.values() if x.get('mode') in MODES and isinst
 ledger_invalid = len(recs) - ledger_valid
 ok('RECORD_LEDGER_DEDUP', ledger_valid == 1118 and ledger_invalid == 12 and stats.get('records') == 1118 and stats.get('recordPointers') == 1130,
    'valid=%d invalid=%d' % (ledger_valid, ledger_invalid))
-ok('DECODE_SCOPE_HONEST', stats.get('decoded') == {'true': 655, 'false': 2420} and stats.get('recordLayouts') == {'opaque': 670, 'decoded': 448, 'invalid': 12}, stats.get('decoded'))
-ok('BINDING_STATUS_COUNTS', stats.get('bindingStatus') == {'ambiguous-mode-mismatch': 487, 'verified': 2556, 'inferred-layout-unverified': 20, 'placeholder-row': 12}, stats.get('bindingStatus'))
+ok('DECODE_SCOPE_HONEST', stats.get('decoded') == {'true': 1141, 'false': 1934} and stats.get('recordLayouts') == {'opaque': 651, 'decoded': 467, 'invalid': 12}, stats.get('decoded'))
+ok('BINDING_STATUS_COUNTS', stats.get('bindingStatus') == {'verified': 3036, 'placeholder-row': 12, 'invalid-record-header': 27}, stats.get('bindingStatus'))
 
 print('\n[5] v3 → bind-plan 消费契约')
 plan_problems = []

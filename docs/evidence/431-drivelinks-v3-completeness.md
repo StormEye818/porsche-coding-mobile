@@ -1,5 +1,7 @@
 # 431 DRIVELINKS v3 完整性与绑定字段审计
 
+> 后续更新：本文件保留 v4 阶段的取证时间线。`Xml_GetDriveLinksAddress/Data` 的后续逐指令复核已把 0x28D3 与 0x1001/0x1002 闭合，并把记录 mode 与行 mode 解耦；当前 schemaVersion=5、有效唯一行 3,063、verified 3,036，见 [DriveLinks 原生遗留边界闭合](./431-drivelinks-native-boundary.md)。本文件中的 inferred/opaque/487 mismatch 数量是历史快照，不再作为当前状态。
+
 ## 范围
 
 本轮完成 DriveLinks 第一层“目录、块、行与记录证据无损登记”和第二层“绑定消费字段可验证、歧义项 fail-closed”，不解 0x1010 的业务模板语义。

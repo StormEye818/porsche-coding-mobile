@@ -17,7 +17,7 @@
   "fakeKeyFallbackRelabelled": 3,
   "commFamilyDefault": 120,
   "genRoutingStaticTable": 12,
-  "duplicateDirectUnbound": 8,
+  "duplicateDirectUnbound": 12,
   "runtimeDerivedDropped": 5923,
   "mismatchFixed": 0,
   "truncationFixed": 0,
@@ -4266,12 +4266,19 @@
     "0x0030057F",
     "0x00300580",
     "0x00300581",
+    "0x00300582",
+    "0x00300583",
+    "0x00300584",
     "0x00300585",
     "0x00300586",
     "0x00300587",
     "0x00300588",
     "0x00300589",
     "0x0030058A",
+    "0x0030058B",
+    "0x0030058C",
+    "0x0030058D",
+    "0x0030058E",
     "0x0030058F",
     "0x00300590",
     "0x00300591",
@@ -4467,8 +4474,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0b04": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -4506,6 +4513,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x6A30"
     }
    ],
+   "bindUnresolved": "n=0 但合法地址不唯一，禁止首候选直绑；继续探测/枚举",
    "provenance": [
     {
      "can": "0x0715",
@@ -6366,8 +6374,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0b4c": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -6395,9 +6403,9 @@
     "0x4c62"
    ],
    "truth": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "provenance": [],
-   "evidenceNamespace": "record-specific",
-   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
+   "evidenceNamespace": "record-specific"
   },
   "0x0b4d": {
    "mode": null,
@@ -6449,8 +6457,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0b4e": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -6478,9 +6486,9 @@
     "0x4e62"
    ],
    "truth": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "provenance": [],
-   "evidenceNamespace": "record-specific",
-   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
+   "evidenceNamespace": "record-specific"
   },
   "0x0b4f": {
    "mode": "0x1001",
@@ -7311,7 +7319,7 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0c05": {
-   "mode": null,
+   "mode": "0x1010",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
@@ -7480,7 +7488,7 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0c08": {
-   "mode": "0x1000",
+   "mode": "0x1010",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
@@ -9122,8 +9130,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0c4c": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -9150,9 +9158,9 @@
     "0x4c65"
    ],
    "truth": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "provenance": [],
-   "evidenceNamespace": "record-specific",
-   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
+   "evidenceNamespace": "record-specific"
   },
   "0x0c4d": {
    "mode": null,
@@ -9204,8 +9212,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0c4e": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -9232,9 +9240,9 @@
     "0x4e65"
    ],
    "truth": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "provenance": [],
-   "evidenceNamespace": "record-specific",
-   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
+   "evidenceNamespace": "record-specific"
   },
   "0x0c4f": {
    "mode": "0x1001",
@@ -10484,8 +10492,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0d27": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1000",
+   "n": 1,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -10545,8 +10553,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0d2f": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -10611,11 +10619,12 @@
      "note": "SYS_DATA comm cat=0x10 本代真值（A>>5/C>>5，rx 取记录 C 原值）"
     }
    ],
+   "bindUnresolved": "地址 0x0725/0x078F 被 2 个 sysId 同时免探针直绑（0x0d2f,0x0e2f）—— 不可能都是唯一地址，强制探针 + 身份核验",
    "evidenceNamespace": "record-specific"
   },
   "0x0d30": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -10666,6 +10675,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12153"
     }
    ],
+   "bindUnresolved": "n=0 但合法地址不唯一，禁止首候选直绑；继续探测/枚举",
    "provenance": [
     {
      "can": "0x0754",
@@ -11041,8 +11051,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0d45": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -11095,6 +11105,7 @@
      "note": "SYS_DATA comm cat=0x10 本代真值（A>>5/C>>5，rx 取记录 C 原值）"
     }
    ],
+   "bindUnresolved": "地址 0x0712/0x077C 被 2 个 sysId 同时免探针直绑（0x0f45,0x0d45）—— 不可能都是唯一地址，强制探针 + 身份核验",
    "evidenceNamespace": "record-specific"
   },
   "0x0d46": {
@@ -11308,8 +11319,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0d4c": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -11342,8 +11353,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0d4e": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -11376,7 +11387,7 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0d51": {
-   "mode": "0x1000",
+   "mode": "0x1010",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
@@ -12443,8 +12454,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e27": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1000",
+   "n": 1,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -12504,8 +12515,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e2b": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1000",
+   "n": 1,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -12560,8 +12571,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e2f": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -12626,13 +12637,14 @@
      "note": "SYS_DATA comm cat=0x10 本代真值（A>>5/C>>5，rx 取记录 C 原值）"
     }
    ],
+   "bindUnresolved": "地址 0x0725/0x078F 被 2 个 sysId 同时免探针直绑（0x0d2f,0x0e2f）—— 不可能都是唯一地址，强制探针 + 身份核验",
    "evidenceNamespace": "record-specific"
   },
   "0x0e30": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
-   "bindDirect": false,
+   "bindDirect": true,
    "cands": [
     "0x0754"
    ],
@@ -13057,8 +13069,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e45": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -13097,6 +13109,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x129A3"
     }
    ],
+   "bindUnresolved": "n=0 但合法地址不唯一，禁止首候选直绑；继续探测/枚举",
    "provenance": [
     {
      "can": "0x0712",
@@ -13325,8 +13338,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e4c": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -13354,13 +13367,13 @@
     "0x4c69"
    ],
    "truth": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "provenance": [],
-   "evidenceNamespace": "record-specific",
-   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
+   "evidenceNamespace": "record-specific"
   },
   "0x0e4e": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -13388,9 +13401,9 @@
     "0x4e69"
    ],
    "truth": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "provenance": [],
-   "evidenceNamespace": "record-specific",
-   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
+   "evidenceNamespace": "record-specific"
   },
   "0x0e4f": {
    "mode": "0x1001",
@@ -13445,7 +13458,7 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e51": {
-   "mode": "0x1000",
+   "mode": "0x1010",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
@@ -13665,7 +13678,7 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e59": {
-   "mode": "0x1010",
+   "mode": "0x1000",
    "n": 1,
    "nMixed": false,
    "bindDirect": false,
@@ -13725,7 +13738,7 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e5a": {
-   "mode": "0x1010",
+   "mode": "0x1000",
    "n": 1,
    "nMixed": false,
    "bindDirect": false,
@@ -14078,8 +14091,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0f04": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -14117,6 +14130,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x34A88"
     }
    ],
+   "bindUnresolved": "n=0 但合法地址不唯一，禁止首候选直绑；继续探测/枚举",
    "provenance": [
     {
      "can": "0x0715",
@@ -15251,7 +15265,7 @@
    "mode": "0x1000",
    "n": 0,
    "nMixed": false,
-   "bindDirect": true,
+   "bindDirect": false,
    "cands": [
     "0x0712"
    ],
@@ -15302,6 +15316,7 @@
      "note": "SYS_DATA comm cat=0x10 本代真值（A>>5/C>>5，rx 取记录 C 原值）"
     }
    ],
+   "bindUnresolved": "地址 0x0712/0x077C 被 2 个 sysId 同时免探针直绑（0x0f45,0x0d45）—— 不可能都是唯一地址，强制探针 + 身份核验",
    "evidenceNamespace": "record-specific"
   },
   "0x0f46": {
@@ -15584,8 +15599,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0f4c": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],
@@ -15613,9 +15628,9 @@
     "0x4c71"
    ],
    "truth": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "provenance": [],
-   "evidenceNamespace": "record-specific",
-   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
+   "evidenceNamespace": "record-specific"
   },
   "0x0f4d": {
    "mode": "0x1010",
@@ -15719,8 +15734,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0f4e": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1002",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [],

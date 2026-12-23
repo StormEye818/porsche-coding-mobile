@@ -10,7 +10,7 @@
 
 ## D0：本轮对当前代码的影响与已修项目
 
-- drivelinks-v3 升为 schemaVersion 4；原始 BIN 独立复算 209 系统键、1,072 声明目录项、1,070 接受项、10,746 行出现、3,075 唯一物理行。active mode 唯一行 3,043，0xFFFF 占位 12 个，0x28D3 结构推读 20 个。后两类均不进入绑定。
+- [后续闭合] drivelinks-v3 升为 schemaVersion 5；`Xml_GetDriveLinksAddress` 逐指令证明 0x28D3 走普通 `rowCount/candidateCount` 路径，20 行转 active/verified；`Xml_GetDriveLinksData` 按记录自身 mode 分派且 0x1001/0x1002 为 `u16 count + count×14B`。有效唯一行 3,063，verified 3,036，invalid-record-header 27，0xFFFF 占位12，inferred/ambiguous 0。92 条旧 MAP 范围外块=35系统、1015 verified+6 placeholder；PDK 请求键不变。详见 `docs/evidence/431-drivelinks-native-boundary.md`。原 v4 时的 3,043/20 inferred/487 mismatch 仅是该阶段历史快照。
 - 0x0F41/0x0F51 第 3 项由下一目录块字节串入，blockKey 0x8D02/0x7403 与 sysId 低字节不变量冲突，且 addrBlock 越出 118,172B 文件，保留为拒绝诊断，不冒充记录。
 - bind-plan 已重生：requestKeys 只取 active 行，mode/n/nMixed 只取 bindingFieldsVerified。0x0B1D/0C1D/0D1D/0E1D/0F1D 的 active 请求键补回，PDK 键不变，所有恢复项 bindDirect=false。
 - 审计自己的第一版修复发现一个过度推断：0x28D3 从 +10 起 20 行结构连续、记录头合法，但原厂 Xml_GetDriveLinksAddress 的已见指令只特判首字节 0x1D，未证明这个扩展头会被原厂消费。因此该 20 行降为 inferred-layout，不提供请求键、不作为已验证 mode/n。结构推读不是原厂行为证明。
@@ -59,7 +59,7 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 |---|---|---|
 | 车辆/车型识别 | SYSP 0x22450、0x29fb8、0x2a4b4 等函数真实存在 | F-02 固定 17B 已修；F-01 仍进行中，`0x22450` 通用调度层已回放到返回，调用者、真实下层回调与 JS 状态机未闭合；旧“全A”不能覆盖 |
 | 进模块/会话 | SYS_DATA 命令/序列、libPORSCHE_LINK/FILE | F-03 无证回退已清除并 fail-closed；仍欠逐平台、逐分支的原厂进模块序列增量重放矩阵 |
-| 请求键→CAN绑定 | FILE/DRIVELINKS、SYS_DATA路由 | DriveLinks v4 结构、占位/歧义隔离已修；原生遗留边界见执行项 3；CAN只来自SYS_DATA 及逐平台路由边界仍需独立重放 |
+| 请求键→CAN绑定 | FILE/DRIVELINKS、SYS_DATA路由 | DriveLinks 原生块头、记录布局、有效记录绑定与92条MAP外账本已在执行项3闭合；CAN只来自SYS_DATA 及逐平台路由边界仍需独立重放 |
 | seed/key安全访问 | libPORSCHE_ENTERSYSPASSWORD.so及包内算法程序 | 本轮未从零重证全部provider；旧204/1208只能当待复核向量，不能当最终证据 |
 | 读数据/测量/编码记录 | ALLDATA/GAG/READWRITE/measure/ coding记录 | 旧门禁覆盖广；需以原始函数/数据重做字段级对账，未在本报告宣称全通过 |
 | 写/例程/特殊功能 | OUTPUT/GAG/SPECF等 | F-04 已把 OWN_DESIGN 安全适配与 431 行为分账；原厂控制流仍未完成，三分域写发布开关全部关闭，不开放真车写入 |
@@ -77,7 +77,7 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 | 1 | VIN 固定长度与会话证据校验 | 已完成 | 提交 378ee8ae。固定17字节门禁及无证据零发帧测试通过 |
 | F-04 | OWN_DESIGN 行为清单、退出开关与 431 统计排除 | 已完成 | 提交 b1f86c04。`src/own-design.js` 单列 8 条，适配器 roundtrip API 默认 fail-closed，仅两处 ELM 路径显式开启且不写 native；`verify-own-design-boundary` 9项、`npm test` 完整退出码0，正式汇总 `A=123/123 includedOwnDesign=0 excludedOwnDesign=8`。证据见 `docs/evidence/431-own-design-boundary.md` |
 | 2 | 车辆识别原生函数完整重放与 JS 状态机 | 进行中 | 已按库自身映射执行加载初始化与四个 Open* 入口，从 `0x22450` 入口到 `-1/0x55/0xAA` 三类返回；交叉引用确认 12 个调用点传入系统 ID，`0x55/0xAA` 是返回码。下一步重放 `PorscheReadVIN`、`PorscheGetVinAndOdo`、`PorscheReadVehicleVin` 的系统 ID/返回码分支和真实下层回调，记录 GOT、参数与读写，再编译 JS 状态机并做逐请求差分和分支反例。当前保守链保留并排除在全 A 之外；完成前不提交半成品 |
-| 3 | DriveLinks 原生遗留边界 | 部分完成 | 已固定 0x28D3 inferred 隔离、487 个 ambiguous-mode-mismatch 不进入 verified、0x1001/0x1002 opaque、92 条范围外目录项留账及两条伪条目拒绝。继续完成下表四项原生裁决；字段可用性变化须同步生成器、bind-plan、门禁并单独提交 |
+| 3 | DriveLinks 原生遗留边界 | 已完成 | schemaVersion 5：0x28D3 20行按原生普通块读取转 verified；460个合法记录头行从 mismatch 恢复、27个无效头保留隔离；19个0x1001/0x1002记录按 count×14B 解布局；92条旧MAP外项=35系统/1015 verified+6 placeholder。生成器、bind-plan、独立校验和证据已同步；见执行项3表 |
 | 4 | 其余链路从零复核 | 待继续 | 按风险依次复核路由/绑定/会话/安全访问、读取/测量/编码、例程/写入，最后为展示与文档。所有结论写明包内坐标、实现位置、等价/偏离/自有设计/未证及反例；细目见下节 |
 | 5 | 最终整链验收 | 未完成 | 更新报告和状态，接入门禁，对最终代码执行一次严格整链并取得退出码0后收口 |
 
@@ -85,16 +85,16 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 
 ## 剩余工作明细与取证环境
 
-### DriveLinks 原生遗留边界（执行项 3）
+### DriveLinks 原生遗留边界（执行项 3，已离线闭合）
 
 | 子项 | 现在离线做什么 | 何时才需要实车 | 关闭标准 |
 |---|---|---|---|
-| 487 个 `ambiguous-mode-mismatch` 行 | 按唯一 `cmdptr` 聚类，读原始 BIN，追选行/取记录指令并用原生回放分类；把可恢复、废弃、共享、错位或原厂仅消费部分字段的类别拆开 | 仅当恢复出新请求键/候选并要证明某台 ECU 实际应答时需要对应 ECU 只读验证 | 487 行全部有互斥原因、坐标和可复跑判据；可证者恢复 verified，其余保留明确拒绝；`nMixed` 风险集合不能缩小 |
-| `0x1001/0x1002` 载荷 | 追原生消费者字段偏移、宽度、长度与终止条件，用相邻 `cmdptr` 验证记录不重叠 | 包内格式证明不需要；若据此开放读/测/编码能力，运行时正响应和值语义需要对应实车或既有实车向量 | 给出完整记录长度/字段作用或证明原厂只消费已证字段；未证载荷继续保持 opaque，不恢复 `records14` 猜测 |
-| `0x28D3` 与 20 条 inferred 行 | 追 `0x0B01` tag126/127 调用方，以原生 `Xml_GetDriveLinksAddress/Entry` 回放原始块，判定按20行、普通276行还是拒绝处理 | 只有确认某车型实际走到该 tag 并验证模块能力时才需该车型只读轨迹；已有日志可替代 | 原生消费路径闭合才可转 verified/请求键；否则保持隔离并记录真实行为 |
-| 92 条 MAP 范围外条目 | 从 BIN 与旧 MAP 集合差逐条补 `sysId/blockKey/addrBlock/目录偏移`，判定有效、重复、非消费或旧 MAP 缺口；两条邻块串读伪条目继续 rejected | 新恢复出的真实请求键要做运行时绑定时，才需实车回帧 ID；结构记账不需要 | 92 条逐项有归属与状态，不因旧 MAP 未列而删除，不把伪条目重新纳入 |
+| 487 个 `ambiguous-mode-mismatch` 行 | 已由 `Xml_GetDriveLinksData@0x18b74` 证明按记录自身 mode 分派、不比较行 mode；460个唯一行恢复 verified，27个指向0xFFFF非记录头的行改列 invalid-record-header | 新恢复请求键的实际 ECU 应答需对应只读实车/既有捕获；格式分类不需要 | 已关闭：ambiguous=0、inferred=0，27个无效头继续 fail-closed |
+| `0x1001/0x1002` 载荷 | 已由 `0x18c56..0x18c6c` 后循环证明 `u16 count + count×14B`；19个唯一记录保存 countField/records14，长度按count，不以下一cmdptr截断 | 开放读/测/编码能力时另做运行时验证；本次格式闭合不需要 | 已关闭：布局与完整原始字节保留，0x1010业务模板语义仍不宣称解开 |
+| `0x28D3` 与 20 条 inferred 行 | 已由 `Xml_GetDriveLinksAddress@0x18a0c` 证明普通块为 rowCount u8 + candidateCount u8 + candidates；0x28D3为20行/1候选0x003005EE，20行转 active/verified | 具体车型是否使用新请求键才需只读轨迹 | 已关闭：inferred布局清零，0x0B01请求键按原厂路径进入候选绑定 |
+| 92 条 MAP 范围外条目 | 已由 BIN→v3 独立对账分类：35系统、92个普通非空块、1,021行出现，其中1015 active/verified、6 placeholder；全部带坐标留账 | 结构记账不需要；新键实际绑定需回帧ID | 已关闭：92条不因旧MAP遗漏被删，两条邻块伪条目继续 rejected |
 
-上述四项的格式、原生控制流、模拟回放、数据重生和门禁均可离线完成。实车只用于把“参考包语义可证”提升为“这台 ECU 实际支持”，不能代替原生字节取证；本执行项不开放写入。
+上述四项均已完成离线取证与数据重生，执行项3不再有未证格式分支。实车只用于把“参考包语义可证”提升为“这台 ECU 实际支持”，不能代替原生字节取证；本执行项不开放写入。0x1010 的0x230字节业务模板仍按原边界保持 opaque，不属于本次已闭合的绑定消费字段。
 
 ### 其余链路从零复核（执行项 4）
 
@@ -103,5 +103,7 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 - 读取/测量/编码：离线追 ALLDATA/GAG/READWRITE/measure/coding 的字段、公式、位宽、记录 SID 与回读消费；实车确认实际支持集合、返回载荷、单位/物理值与原厂结果。
 - 例程/写入/特殊功能：离线分离原厂控制流、参数来源与 OWN_DESIGN 安全闸；任何真实写入、例程副作用或特殊功能的运行能力都需独立写发布评审与实车验证，当前保持关闭，不属于本轮 DriveLinks 取证出口。
 - UI/产物：离线验证数据来源、同步和协议一致性；自有界面不寻求 431 对应物，不计入 431 行为数量。
+
+执行项4本轮进展（未收口）：从零重跑 `tools/seedkey-so-oracle.py`，204 个 provider、1,208 条包内 SO 机器码向量重新生成；`verify-seedkey-provider-binding` 29 项通过，含篡改函数字节/向量/manifest 的 fail-closed 反例。schemaVersion 5 后重新通过 `verify-bindplan-runtime-contract` 27 项与 `verify-align431-static-truth` 21 项，证明请求键与静态 CAN 对账未回退。路由/会话的逐平台矩阵、读取/测量/编码字段级核对及写/例程/特殊功能原厂控制流仍未完成，不因上述门禁通过而标完成。
 
 `npm test` 和 `align431 A=123/123` 是当前回归与统计结果，不替代执行项 2/3/4；执行项 5 仍需在剩余项关闭后对最终代码执行严格整链并取得退出码 0。
