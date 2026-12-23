@@ -12,7 +12,7 @@
 结构（逐指令依据见 RE-DISCOVERY-20261110 §1/§2）：
   目录 8B/条  [u32 sysId][u32 blockOffset]，sysId==0x7FFFFFFF 结束
   block       [u8 count][count × 6B [u16 blockKey][u32 addrBlock]]
-  addrBlock   [u16 grp][u16 0x0304][u16 count] + count×11B
+  addrBlock   [u16 grp][u16 magic][u16 count] + count×11B
               特例：首字节 0x1d → [u8 0x1d][u8 ?][u16 0x0304][u32 state][u16 count]（10B 头）
   行 11B      [u8 idx][u16 internal][u16 flags][u32 cmdptr][u16 mode]
   记录        [u16 mode][u8 tag][u8 n][u32 × n] 之后按 mode 分派
@@ -129,6 +129,8 @@ ANCHORS = {
     0x0B12: (0x04C1, 'PDC   tx 0x7CF'),
     0x0B01: (0x0538, 'DME   tx 0x7E0'),
     0x0B08: (0x026B, 'IC    地址未决'),
+    0x0E02: (0x0192, 'PDK   0x0102 块 / 请求键 0x00000192'),
+    0x0E44: (0x0192, 'Waehlhebel 0x0102 块 / 请求键 0x00000192'),
 }
 
 
@@ -144,6 +146,10 @@ def parse_directory(dl):
     return out
 
 
+# 原厂 Xml_GetDriveLinksAddress@libPORSCHE_FILE.so:0x18A6C 只特判首字节 0x1D；
+# 普通块直接读 addrBlock+4 的 count，再按 11B 行读取 A/B/C，不按 magic 分派。
+# 0x0304/0x0000 之外，原包还有 0x0102：25 个目录块，覆盖 0x0C/0x0D/0x0E 的
+# Tiptronic 与 Waehlhebel。旧导出器自创 magic 白名单，导致 #31 整块丢失。
 VALID_MODES = (0x1000, 0x1001, 0x1002, 0x1005, 0x1010)
 
 
@@ -163,11 +169,9 @@ def parse_block(dl, ab):
         _grp, magic, count = struct.unpack_from('<HHH', dl, ab)
         state = None
         q = ab + 6
-    # 2026-11-10：除 0x0304 外还有 magic=0x0000 的块头（同样 6B：[grp][0][count]），
-    #   如 blockKey 0x0b40/0x2040/0x2340（mode 0x1005 族）。早期只认 0x0304 → 整块被丢，
-    #   这也是"0x1005 不存在"这个错误结论的来源。
-    if magic not in (0x0304, 0x0000):
-        return None, [], special
+    # 普通块不按 magic 过滤：原厂只特判 0x1D，其余直接按 6B 头 + 11B 行解析。
+    # mode/cmdptr 边界仍保留；袋中已见 0x0304/0x0000/0x0102，
+    # 0x0102 包含 #31 的 0x0e02/0x0e44 请求键行。
     rows = []
     for _ in range(min(count, 512)):      # 上限保护：异常 count 不拖死
         if q + 11 > len(dl):

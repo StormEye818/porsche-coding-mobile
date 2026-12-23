@@ -3,11 +3,11 @@
  "source": "drivelinks-v3(请求键/addrBlock) + sysdata-routing(路由表 u32 can/根表22type) + sysdata-comm(cat=0x10 本代真值 A>>5/C>>5) + comm-addr-table(完整 cat=0x10 地址表/ownerSysId/rx 规则) + all-model-sysids(全车型换表) + variant-sysids(变体实解析 sysId) + ecu-addresses(表A/跨代) + data/models(平台/变体首参数/族)",
  "rule": "T02 全代真值注入：CAN 只来自 SYS_DATA comm cat=0x10 的 A>>5/C>>5 与路由表 u32 can；DRIVELINKS bindKey/internal（0x0030xxxx / 0xFF60xxxx）与 record.candidates 低 16 位是请求键，只写 requestKeys 作绑定入参，绝不进 cands（v3key/v3cand/v3candRx 路径数=0）。gen=sysId>>8；对每个有 cat=0x10 本代真值的 sysId（全代，不再限 gen>=0x14）把 tx/rx 作为首选候选注入，rx 取记录 C 原值；gen<0x14 此前缺真值的 172 个 sysId 归零。tierA=路由表(owner==sysId)∪DME 路由组∪跨代已证 tx；空则同系统跨代表A候选∩路由表 can；再空则按代取完整 cat=0x10 地址表 family-default；候选仍需探针验证，绝不免探针直绑。rx 规则原样保留 +0x6A/+0x100/+8/rx<tx；无 cat=0x10 记录时才按 tx≤0x7F7 → +8 派生；tx/rx 超 11 位进 rejectedPairs，绝不 &0x7FF 回绕、不把 +0x6A 全局常量化。0x0f4d 四元对象按名字串+件号裁决，0x0e5f/0x0e60 是异名同功能 sysId（raw 相同不合并）；Macan 后端电子设备 0x0f23/0x0f34 blockOff 不同 → 分别绑定。",
  "stats": {
-  "legacy": 209,
-  "rawTruthMissingBeforeInjection": 289,
-  "commCat10": 410,
-  "genBelow14TruthPresentAfter": 298,
-  "rxFromRecordC": 416,
+  "legacy": 211,
+  "rawTruthMissingBeforeInjection": 291,
+  "commCat10": 412,
+  "genBelow14TruthPresentAfter": 300,
+  "rxFromRecordC": 418,
   "rxPreserved": 5878,
   "rxRejected": 2,
   "crossgen": 169,
@@ -165,7 +165,7 @@
    "bindDirect": false,
    "cands": [],
    "pairs": [],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0103",
    "requestKeys": [],
@@ -219,7 +219,7 @@
    "bindDirect": false,
    "cands": [],
    "pairs": [],
-   "firstRead": null,
+   "firstRead": "2190",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0108",
    "requestKeys": [],
@@ -1258,7 +1258,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3CE6"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3CE6",
    "requestKeys": [
@@ -1497,7 +1497,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3EA0"
     }
    ],
-   "firstRead": "2102",
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3EA0",
    "requestKeys": [
@@ -1572,7 +1572,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3F0B"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3F0B",
    "requestKeys": [
@@ -1640,7 +1640,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3C4A"
     }
    ],
-   "firstRead": "2106",
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3C4A",
    "requestKeys": [
@@ -1766,7 +1766,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x40A9"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x40A9",
    "requestKeys": [],
@@ -1815,7 +1815,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3C8F"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3C8F",
    "requestKeys": [],
@@ -1924,7 +1924,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4307"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2102",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4307",
    "requestKeys": [
@@ -1992,7 +1992,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x436E"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2102",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x436E",
    "requestKeys": [
@@ -2053,7 +2053,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4213"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4213",
    "requestKeys": [
@@ -2135,7 +2135,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3BF3"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3BF3",
    "requestKeys": [],
@@ -2239,7 +2239,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x427A"
     }
    ],
-   "firstRead": "2100",
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x427A",
    "requestKeys": [
@@ -2374,7 +2374,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x401F"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x401F",
    "requestKeys": [
@@ -2457,7 +2457,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4100"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4100",
    "requestKeys": [
@@ -2540,7 +2540,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4167"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x4167",
    "requestKeys": [
@@ -2600,7 +2600,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x449A"
     }
    ],
-   "firstRead": null,
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x449A",
    "requestKeys": [],
@@ -5193,7 +5193,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x7DAB"
     }
    ],
-   "firstRead": "2100",
+   "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x7DAB",
    "requestKeys": [
@@ -7183,15 +7183,22 @@
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE398",
    "requestKeys": [
+    "0x003001ED",
     "0x0030032D"
    ],
    "blockOff": [
-    48708
+    48708,
+    48725
    ],
    "blockKeys": [
     "0x0263",
     "0x0264",
-    "0x0265"
+    "0x0265",
+    "0x0266",
+    "0x0267",
+    "0x0268",
+    "0x0269",
+    "0x026a"
    ],
    "truth": [
     {
@@ -8725,9 +8732,9 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0c44": {
-   "mode": null,
+   "mode": "0x1010",
    "n": null,
-   "nMixed": false,
+   "nMixed": true,
    "bindDirect": false,
    "cands": [
     "0x0753"
@@ -8745,9 +8752,17 @@
    "firstRead": "220906",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0xDE8A",
-   "requestKeys": [],
-   "blockOff": [],
-   "blockKeys": [],
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    48794
+   ],
+   "blockKeys": [
+    "0x4460",
+    "0x4461"
+   ],
    "truth": [
     {
      "tx": "0x0753",
@@ -9578,6 +9593,68 @@
      "provenance": "commCat10",
      "provable": "static",
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0xF3D2",
+     "note": "SYS_DATA comm cat=0x10 本代真值（A>>5/C>>5，rx 取记录 C 原值）"
+    }
+   ],
+   "evidenceNamespace": "record-specific"
+  },
+  "0x0d02": {
+   "mode": "0x1010",
+   "n": 0,
+   "nMixed": false,
+   "bindDirect": true,
+   "cands": [
+    "0x071E"
+   ],
+   "pairs": [
+    {
+     "tx": "0x071E",
+     "rx": "0x0788",
+     "rxRule": "rx=tx+0x6A",
+     "rxSource": "commCat10",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12AE8"
+    }
+   ],
+   "firstRead": null,
+   "provable": "static",
+   "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12AE8",
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84592
+   ],
+   "blockKeys": [
+    "0x0275",
+    "0x0276",
+    "0x0277",
+    "0x0278",
+    "0x0279",
+    "0x027a",
+    "0x027b"
+   ],
+   "truth": [
+    {
+     "tx": "0x071E",
+     "rx": "0x0788",
+     "rxRule": "rx=tx+0x6A",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12AE8"
+    }
+   ],
+   "provenance": [
+    {
+     "can": "0x071E",
+     "rx": "0x0788",
+     "rxRule": "rx=tx+0x6A",
+     "sources": [
+      "commCat10"
+     ],
+     "provenance": "commCat10",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12AE8",
      "note": "SYS_DATA comm cat=0x10 本代真值（A>>5/C>>5，rx 取记录 C 原值）"
     }
    ],
@@ -10895,6 +10972,63 @@
    ],
    "evidenceNamespace": "record-specific"
   },
+  "0x0d44": {
+   "mode": "0x1010",
+   "n": 0,
+   "nMixed": false,
+   "bindDirect": true,
+   "cands": [
+    "0x0753"
+   ],
+   "pairs": [
+    {
+     "tx": "0x0753",
+     "rx": "0x07BD",
+     "rxRule": "rx=tx+0x6A",
+     "rxSource": "commCat10",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x128E4"
+    }
+   ],
+   "firstRead": null,
+   "provable": "static",
+   "e0Coord": "PORSCHE_SYS_DATA.BIN:0x128E4",
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84688
+   ],
+   "blockKeys": [
+    "0x4462",
+    "0x4463"
+   ],
+   "truth": [
+    {
+     "tx": "0x0753",
+     "rx": "0x07BD",
+     "rxRule": "rx=tx+0x6A",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x128E4"
+    }
+   ],
+   "provenance": [
+    {
+     "can": "0x0753",
+     "rx": "0x07BD",
+     "rxRule": "rx=tx+0x6A",
+     "sources": [
+      "commCat10"
+     ],
+     "provenance": "commCat10",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x128E4",
+     "note": "SYS_DATA comm cat=0x10 本代真值（A>>5/C>>5，rx 取记录 C 原值）"
+    }
+   ],
+   "evidenceNamespace": "record-specific"
+  },
   "0x0d45": {
    "mode": "0x1010",
    "n": 0,
@@ -11422,8 +11556,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e02": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -11442,9 +11576,22 @@
    "firstRead": "2101",
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12AE8",
-   "requestKeys": [],
-   "blockOff": [],
-   "blockKeys": [],
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84592
+   ],
+   "blockKeys": [
+    "0x0275",
+    "0x0276",
+    "0x0277",
+    "0x0278",
+    "0x0279",
+    "0x027a",
+    "0x027b"
+   ],
    "truth": [
     {
      "tx": "0x071E",
@@ -11454,6 +11601,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12AE8"
     }
    ],
+   "bindUnresolved": "n=0 但合法地址不唯一，禁止首候选直绑；继续探测/枚举",
    "provenance": [
     {
      "can": "0x071E",
@@ -12838,8 +12986,8 @@
    "evidenceNamespace": "record-specific"
   },
   "0x0e44": {
-   "mode": null,
-   "n": null,
+   "mode": "0x1010",
+   "n": 0,
    "nMixed": false,
    "bindDirect": false,
    "cands": [
@@ -12858,9 +13006,17 @@
    "firstRead": null,
    "provable": "static",
    "e0Coord": "PORSCHE_SYS_DATA.BIN:0x128E4",
-   "requestKeys": [],
-   "blockOff": [],
-   "blockKeys": [],
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84688
+   ],
+   "blockKeys": [
+    "0x4462",
+    "0x4463"
+   ],
    "truth": [
     {
      "tx": "0x0753",
@@ -12870,6 +13026,7 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x128E4"
     }
    ],
+   "bindUnresolved": "n=0 但合法地址不唯一，禁止首候选直绑；继续探测/枚举",
    "provenance": [
     {
      "can": "0x0753",

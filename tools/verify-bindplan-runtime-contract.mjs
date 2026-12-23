@@ -32,7 +32,7 @@ const ck = (name, pass, detail = '') => {
 const REQUEST_KEY_SPACE = /^0x(?:0030|ff60)[0-9a-f]{4}$/i;
 
 const ecuCount = Object.keys(plan.ecu || {}).length;
-ck('REAL_BIND_PLAN_LOADED', ecuCount === 623, `ecu=${ecuCount}`);
+ck('REAL_BIND_PLAN_LOADED', ecuCount === 625, `ecu=${ecuCount}`);
 
 // ── 0x0e23：本代真值 0x070D/0x0777 + 生产 requestKeys ──────────────────────
 const e23 = plan.ecu['0x0e23'];

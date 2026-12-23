@@ -15,14 +15,14 @@
  *     因此可被 acceptance doc 引用而不破坏确定性。
  *
  * 判据清单（与任务书关键规格一一对应）：
- *   Q01 无坐标实现行 = 0                Q02 零覆盖高风险 sysId = 0（130/130）
+ *   Q01 无坐标实现行 = 0                Q02 零覆盖高风险 sysId = 0（132/132）
  *   Q03 零覆盖 sysId = 0                Q04 靠符号命中翻 A 行 = 0
  *   Q05 零运行时应答仍标 A 行 = 0       Q06 注入能红率 100% / 假绿 0（黑盒复跑注入 gate）
  *   Q07 禁用口径结案理由命中 = 0        Q08 缺 provable 标记行 = 0
  *   Q09 runtime 静态写死数 = 0          Q10 车道变换四元对象字段缺失 = 0
  *   Q11 单一 sysId 数值裁决 / raw 相同即合并 = 0
  *   Q12 基线 41 行编号+原文保留 / 删行 0 / 合并行 0 / 断言只增不删
- *   Q13 243/243 A 且高风险覆盖 130/130 Q14 24 行 B/C/D 重判双举证、符号命中 0
+ *   Q13 123/123 A 且高风险覆盖 132/132 Q14 24 行 B/C/D 重判双举证、符号命中 0
  *   Q15 audit 两次 sha256 稳定且指纹不含本机绝对路径 / Date / random / cwd
  *   Q16 rows 快照 symbolHitOnly/runtimeAnswerBacked 与 audit live 重算逐行一致
  *       （阶段 D1：Q02/Q03/Q04/Q05/Q14 均改用 live 证据，不再只读 rows 快照）
@@ -201,7 +201,7 @@ const liveOf = (row) => liveAudit.rows.get(row.rowId);
 }
 
 /* ───────────────── P1-03：高风险 sysId 要么有静态地址，要么显式隔离 fail-closed ───── */
-const HIGH_RISK_EXPECTED = 130;
+const HIGH_RISK_EXPECTED = 132;
 let highRiskList = [];
 let highRiskCovered = [];
 let highRiskFailClosed = [];
@@ -260,8 +260,8 @@ let highRiskFailClosed = [];
   });
   const silentGap = keys.length - staticCovered.length - failClosed.length;
   check('Q03', 'ZERO_COVERAGE_SYSID_ZERO',
-    silentGap === 0 && keys.length === 623 && liveReady,
-    '0 silent gap / 623 sysId（静态覆盖或缺隔离登记）',
+    silentGap === 0 && keys.length === 625 && liveReady,
+    '0 silent gap / 625 sysId（静态覆盖或缺隔离登记）',
     `static=${staticCovered.length} failClosed=${failClosed.length}`
       + ` / ${keys.length} sysId liveReady=${liveReady ? 1 : 0}`);
 }
@@ -490,11 +490,11 @@ let highRiskFailClosed = [];
 {
   const aCount = allRows.filter((r) => r.verdict === 'A').length;
   const expectedRows = Number(rows.t04?.rowCount);
-  check('Q13', 'ALL_A_AND_HIGH_RISK_130_130',
+  check('Q13', 'ALL_A_AND_HIGH_RISK_132_132',
     allRows.length === expectedRows && aCount === expectedRows
-      && highRiskList.length === 130
-      && highRiskCovered.length + highRiskFailClosed.length === 130,
-    `${expectedRows}/${expectedRows} A and 130/130 highRisk accounted`,
+      && highRiskList.length === 132
+      && highRiskCovered.length + highRiskFailClosed.length === 132,
+    `${expectedRows}/${expectedRows} A and 132/132 highRisk accounted`,
     `${aCount}/${allRows.length} A and ${highRiskCovered.length}/${highRiskList.length} staticHighRisk`);
 }
 

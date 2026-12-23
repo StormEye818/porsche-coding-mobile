@@ -58,11 +58,17 @@
 > 35.816 秒降至 24.963 秒，缩短 10.853 秒（约 30.3%）。证明总成本仍约 35.873 秒，
 > 未做平台子集缩减；写类请求 0 条。证据见
 > [`2026-12-23 981 Cayman 写流证明预热验收`](./realcar/2026-12-23-981-first-module-prewarm-accept.md)。
-> **2026-12-23 PDK 模块进入缺口（#31）**：981 Cayman PDK 上 Tiptronic `0x0e02`
-> （`0x71E/0x788`）与选档杆 `0x0e44`（`0x753/0x7BD`）只有 `commCat10` 静态 CAN，
-> `drivelinks-v3` 无条目且 `bind-plan.requestKeys=[]`，因此 F-01 在发 `221409` 前拒绝；
-> 外层“通讯失败”不等于 ECU 无应答。外部放大器 `0x76F/0x7D9` 三次实发探针均 NO DATA，
-> 车辆确认未装备外部功放，排除出 #31。
+> **2026-12-23 PDK 模块绑定修复（#31）**：原始 `PORSCHE_DRIVELINKS.BIN` 实际存在
+> `0x0e02`/`0x0e44` 目录项与 magic `0x0102` 块，两行请求键为
+> `0x00000192/0x00000196`；原厂 `Xml_GetDriveLinksAddress@0x18a0c` 只特判
+> `0x1D`，普通块不按 magic 排除。根因是 v3 导出器只收 `0x0304/0x0000`。
+> 修复后 `drivelinks-v3` / `bind-plan` 已重生，`0x0e02` 绑定候选
+> `0x71E/0x788`、`0x0e44` 绑定候选 `0x753/0x7BD` 均带请求键；继续执行
+> F-01 的 `221409 + 实回帧 + adapter proof`，不需要新增只读 observed ADR。
+> 缺请求键时也会明确提示“未发送 221409”，不再误报普通通讯失败。外部放大器
+> `0x76F/0x7D9` 仍按三次实际探针 NO DATA 与车辆未装备结论排除。待新 APK 做
+> 981/982 Cayman PDK 只读复验。证据见
+> [`431 PDK / 选档杆 DRIVELINKS 0x0102 块证据`](./evidence/431-pdk-drivelinks-0102.md)。
 > **2026-12-23 App 切后台触发蓝牙 SPP 关闭（#32）**：用户上滑回桌面后，蓝牙插件的
 > `handleOnStop()` 无条件调用 `stopAll()` 并关闭 RFCOMM socket；此前一次 `forced:sniff`
 > 尝试已经退回 `active`，不是 close 原因。App 的读取轮询收到 `Not connected`，但全
@@ -262,8 +268,8 @@
   `modelAmbiguous:true`；静态记录仍零可写，当前 DSN `recordRef` 与关系图闭合的
   内存副本才通过运行时证明。
 - **P1-03（静态/派生地址分离）**：`data/bind-plan.json` 只保留 `commCat10` 静态 pair；
-  派生候选独立到 `data/bind-plan-derived.json`（`notForRuntime:true`）。623 个 sysId
-  全部有静态覆盖或显式隔离登记；130 个高风险 sysId 中 runtime 114、fail-closed 隔离 16、
+  派生候选独立到 `data/bind-plan-derived.json`（`notForRuntime:true`）。625 个 sysId
+  全部有静态覆盖或显式隔离登记；132 个高风险 sysId 中 runtime 116、fail-closed 隔离 16、
   未处置 0。
 - **P1-04（特殊功能序列）**：`tools/build-function-sequences.py` 改为纯符号隔离清单
   （1,595 个符号，`executable:0`、`cmds:[]`）；菜单实现映射不绑定未证明命令。
@@ -331,7 +337,7 @@
 | #28 | OBD 初始化完成前禁止自动搜索与手动选择（模拟模式除外） | P3；2026-12-22 修复并关闭。独立就绪状态与 L1–L4 完整通过判据落地；UI 禁用和自动搜索/手动选择/程序化落定三层拒绝对齐；与 #27 一起完成完整 `npm test`，退出码 0 | 初始化中、失败、断开、退出模拟和切换真车均失效旧状态；阻挡路径零诊断帧；模拟 Adapter/Coder 建立后立即放行 |
 | #29 | F-01：请求键绑定回执与真实写入地址资格闭合 | P1；2026-12-23 修复并关闭：native `0x100359` 与 adapter roundtrip 分层；实车修复并覆盖低 16 位补零及 `0xFF00/0x0010/0xFF60` 包内请求键空间；门禁 25/25；981 Cayman 上 DME measured 与 BCM 非标准地址只读验收通过 | ELM/串口不得伪造 native；adapter proof 必须绑定请求键行、CAN 对、ATSH/ATCRA、221409 和实际 `frameId==rx`；与 #2/ADR-0004 流控链互补；三个写发布开关保持不变 |
 | #30 | 写流运行证明首次进模块阻塞：前移到车型/平台确定后预热 | P3；2026-12-23 修复并实车关闭：手工与自动车型落定后后台预热；981 Cayman 上证明启动至身份完成并行隐藏 10.910 秒，首次模块等待 35.816→24.963 秒；门禁 10/10 | 车型选定/识别后立即开始；无平台证据不启动；只前移执行时机，不改变 F-05 内容、SHA、当前进程铸造、三域写闸与 fail-closed；全局证明总成本仍约 35.8 秒 |
-| #31 | PDK `0x0e02/0x0e44` 缺少请求键绑定行：Tiptronic/选档杆未发探针即失败 | P2；2026-12-23 实车登记。`commCat10` 静态 CAN 存在但 `drivelinks-v3` 无条目、`bind-plan.requestKeys=[]`；当前未发送 `221409`，需回到 431 原始包闭合绑定/只读资格与错误提示 | 不得把 CAN 当请求键或绕过 F-01；查清原厂是否另有激活路径；若允许只读 observed，须单独 ADR 且永不具备写入资格；981/982 Cayman PDK 只读复核 |
+| #31 | PDK `0x0e02/0x0e44` DRIVELINKS 0x0102 块被导出器漏解 | P2；2026-12-23 根因修正并修复，待新 APK 实车验收。原包目录、`0x0102` block、2 行请求键 `0x00000192/0x00000196` 与 FILE 解析器已闭合；`drivelinks-v3` 行 10,567→10,612、bind-plan sysId 623→625；`verify-pdk-drivelinks-blocks` 30/30，完整 `npm test` 退出码 0，QA 17/17 | F-01/ADR 0018 不变，必须实发 `221409` 与真实回帧；不得把 CAN 当请求键；缺键提示不再误报无应答；981/982 Cayman PDK 只读复验 Tiptronic/选档杆 |
 | #32 | App 切后台触发蓝牙插件关闭 SPP：返回后失效连接未收敛并重复探测全部候选 | P1；2026-12-23 实车登记，代码修复、APK 构建完成，待实车验收。端口终态、Elm/LinkDoctor 上抛、App readiness/按钮/缓存失效、候选 fail-fast 与原生插件写失败/连接表清理均已落地；`verify-transport-close` 16/16，Android Gradle 编译成功 | 端口关闭进入终态；Elm/App 立即失效连接、readiness、按钮与当前操作；fatal transport error 不补帧、不换候选；返回 App 明确提示重新自检；后台保活另立 ADR/需求，不改 F-01/流控/写闸门 |
 | #22 | 进入 BCM_hinten 预读全部 65 个 readBlocks，约一分钟；应拆分编码/身份读块并按需读取 | P2；**2026-12-21 已随 PR #23 合并（`0af33115`）关闭**。981 实车只读复验：进入 0 编码块；版本信息首次 36 块，重开复用 0 帧，显式重试只重读 23 失败块；编码分组按组读 1 块、同组重进 0 帧；断开重连旧缓存拒绝、重进重新读取。2026-12-22 补充复核：版本信息 36 块（13 成功 / 23 失败），`0x04A1` / `0x04A0` 各 1 块、复进 0 帧，VIN 帧已脱敏 | 进入模块 0 个编码读块；具体分组只读该组唯一块并缓存；版本信息首次读 36 个身份唯一块，重开不自动重试，显式重试只读未完成块；连接变化后旧缓存不得复用；编码值、读写回滚和分类失败保持回归 |
 | #19 | 981 DME 身份裁决日志仍报 mismatch，自动搜索仍向 KWP DME 发 22 服务请求 | P3；**2026-12-21 已随 PR #23 合并（`0af33115`）关闭**。自动搜索 `kwp`、零 `221102/221101`、`1A90` VIN 成功；手动 DME DSN 规则首命中且无 mismatch；`2151` 回 NRC12 为既有 ECU 行为 | 身份裁决日志与变体分派一致；KWP DME 自动搜索不发 22 请求；UDS DME 仍走 `1003/22F1A2`；不改写闸门与 `data/` |

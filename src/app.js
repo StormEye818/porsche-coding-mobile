@@ -542,6 +542,7 @@ function probeChainFor() {
 }
 
 let probeAbort = false;
+let lastProbeFailure = null;
 
 /**
  * 表驱动定向探测短名单（2026-11-04）：ecu-addresses.json 的 cands
@@ -655,6 +656,7 @@ function identTextMatch(text, label, variantNames, modRecs, moduleKeys) {
 async function probeAddressFor(label, probeCmd, opts = {}) {
   const activeCoder = coder;
   if (!activeCoder) return null;
+  lastProbeFailure = null;
   // ⚠️ 必须在这里复位：上一次「取消」会把 probeAbort 留成 true，
   //    而下面的枚举（sweepPlan 循环）在旧代码里跑在复位之前 → 一进循环就 break，
   //    活地址表永远是空的（还得重启 App 才能救）。
@@ -717,6 +719,7 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
       return null;
     }
   }
+  const allMissingRequestKeys = all.length > 0 && all.every((p) => !p.requestKey);
 
   const hex = (n) => n.toString(16).toUpperCase();
 
@@ -851,8 +854,16 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
       // 探测阶段 NRC=ECU 在场（E0 探针返回值被覆盖、uxth 只判绑定帧），身份交给读帧裁决。
       if (hit) return hit;
     }
-    log(`  · 候选 ${all.length} 个全部无应答（来源 ${plan ? 'bind-plan' : '表 A 行'}`
-      + `${bindDirect ? ' · n=0 直绑' : ''}），通讯失败`, 'warn');
+    if (allMissingRequestKeys) {
+      lastProbeFailure = {
+        label, code: 'REQUEST_KEY_MISSING', count: all.length,
+        tx: all[0].tx, rx: all[0].rx, source: all[0].source,
+      };
+      log(`  · 候选 ${all.length} 个均缺少包内请求键；未发送 221409，不能判为 ECU 无应答`, 'warn');
+    } else {
+      log(`  · 候选 ${all.length} 个全部无应答（来源 ${plan ? 'bind-plan' : '表 A 行'}`
+        + `${bindDirect ? ' · n=0 直绑' : ''}），通讯失败`, 'warn');
+    }
     return null;
   } finally {
     await activeCoder.elm.cmd('ATSTFF', 800, { noDelay: true }).catch(() => {});
@@ -3572,6 +3583,14 @@ async function enterSystem(sys) {
         log(`  ✅ ${sys.label} → 0x${probed.tx.toString(16).toUpperCase()}/0x${probed.rx.toString(16).toUpperCase()}`
           + (probed.ident ? `（识别串「${probed.ident}」）` : ''), 'ok');
       } else {
+        if (lastProbeFailure?.code === 'REQUEST_KEY_MISSING'
+          && lastProbeFailure.label === sys.label) {
+          hideLoading();
+          toast('err', `${sys.label} 缺少请求键绑定证据`,
+            `参考诊断仪包内该模块候选没有请求键，未发送 221409；不能判定 ECU 无应答或模块未装备。`);
+          log(`  ${sys.label} 进入中止：请求键绑定证据缺失，未发探针`, 'warn');
+          return false;
+        }
         // ★ 物理下限终态（对齐 参考诊断仪「通讯失败」文案族，TEXT_CN 实证）：无地址无通道，不手工救
         hideLoading();
         toast('err', `${sys.label} 通讯失败`,

@@ -300,7 +300,7 @@
   },
   {
    "name": "bind-plan sysId 总数",
-   "value": 623,
+   "value": 625,
    "sourceCmd": "node -e \"console.log(Object.keys(require('./data/bind-plan.json').ecu).length)\"",
    "scope": "bind-plan schemaVersion=5 全表",
    "note": ""

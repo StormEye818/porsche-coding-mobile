@@ -3,25 +3,25 @@
  "source": "PORSCHE_DRIVELINKS.BIN (decoded) — row→record 全量，含 0x1010/0x1005/0x1000",
  "note": "bindKey = 参考诊断仪绑定入参 A（flags<<16|internal）；candidates = SpecArray；decoded=false 表示载荷形态未解（0x1010 描述符待做），只留原始字节",
  "stats": {
-  "rows": 10567,
-  "uniqueRows": 3008,
-  "records": 1091,
+  "rows": 10612,
+  "uniqueRows": 3015,
+  "records": 1098,
   "modes": {
-   "0x1010": 1863,
-   "0x1000": 521,
+   "0x1010": 1867,
+   "0x1000": 524,
    "0xffff": 27,
    "0x1002": 27,
    "0x1001": 54,
    "0x1005": 516
   },
   "nHistogram": {
-   "0": 2034,
-   "1": 964,
+   "0": 2039,
+   "1": 966,
    "2": 10
   },
   "decoded": {
    "true": 689,
-   "false": 2319
+   "false": 2326
   }
  },
  "ecu": {
@@ -63588,6 +63588,261 @@
         ],
         "payloadHex": "01 02 04 2f 03 30 00 85 35 00 00 06 00 01 04 31 03 03 17 03 e9 30 00 00 00 07 00 00 00 00 00 00 00 00 05 00 01 03 22 01 02 00 e9 30 00 00 02 06 00 01 04 31 01 03 17 06 00 01 04 31 02 03 17 00",
         "decoder": "todo-0x1010"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0266",
+     "addrBlock": 48725,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x01ed",
+       "flags": "0x0030",
+       "bindKey": "0x003001ED",
+       "mode": "0x1010",
+       "cmdptr": "0xbe66",
+       "rowOff": 48731,
+       "record": {
+        "mode": 4112,
+        "tag": 0,
+        "n": 1,
+        "off": 48742,
+        "decoded": false,
+        "candidates": [
+         "0x00300600"
+        ],
+        "payloadHex": "01 01 04 6f 05 00 00 8a 35 00 00 04 00 01 02 33 10 01 e9 30 00 00 01 02 04 00 01 02 31 10 04 00 01 02 32 10 e6 03 30 00 9d 03 30 00 37 02 02 01 02 00 01 92 01 00 00 b6 be 00 00 10 10 02 96 01",
+        "decoder": "todo-0x1010"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0267",
+     "addrBlock": 48725,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x01ed",
+       "flags": "0x0030",
+       "bindKey": "0x003001ED",
+       "mode": "0x1010",
+       "cmdptr": "0xbe66",
+       "rowOff": 48731,
+       "record": {
+        "mode": 4112,
+        "tag": 0,
+        "n": 1,
+        "off": 48742,
+        "decoded": false,
+        "candidates": [
+         "0x00300600"
+        ],
+        "payloadHex": "01 01 04 6f 05 00 00 8a 35 00 00 04 00 01 02 33 10 01 e9 30 00 00 01 02 04 00 01 02 31 10 04 00 01 02 32 10 e6 03 30 00 9d 03 30 00 37 02 02 01 02 00 01 92 01 00 00 b6 be 00 00 10 10 02 96 01",
+        "decoder": "todo-0x1010"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0268",
+     "addrBlock": 48725,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x01ed",
+       "flags": "0x0030",
+       "bindKey": "0x003001ED",
+       "mode": "0x1010",
+       "cmdptr": "0xbe66",
+       "rowOff": 48731,
+       "record": {
+        "mode": 4112,
+        "tag": 0,
+        "n": 1,
+        "off": 48742,
+        "decoded": false,
+        "candidates": [
+         "0x00300600"
+        ],
+        "payloadHex": "01 01 04 6f 05 00 00 8a 35 00 00 04 00 01 02 33 10 01 e9 30 00 00 01 02 04 00 01 02 31 10 04 00 01 02 32 10 e6 03 30 00 9d 03 30 00 37 02 02 01 02 00 01 92 01 00 00 b6 be 00 00 10 10 02 96 01",
+        "decoder": "todo-0x1010"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0269",
+     "addrBlock": 48725,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x01ed",
+       "flags": "0x0030",
+       "bindKey": "0x003001ED",
+       "mode": "0x1010",
+       "cmdptr": "0xbe66",
+       "rowOff": 48731,
+       "record": {
+        "mode": 4112,
+        "tag": 0,
+        "n": 1,
+        "off": 48742,
+        "decoded": false,
+        "candidates": [
+         "0x00300600"
+        ],
+        "payloadHex": "01 01 04 6f 05 00 00 8a 35 00 00 04 00 01 02 33 10 01 e9 30 00 00 01 02 04 00 01 02 31 10 04 00 01 02 32 10 e6 03 30 00 9d 03 30 00 37 02 02 01 02 00 01 92 01 00 00 b6 be 00 00 10 10 02 96 01",
+        "decoder": "todo-0x1010"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x026a",
+     "addrBlock": 48725,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x01ed",
+       "flags": "0x0030",
+       "bindKey": "0x003001ED",
+       "mode": "0x1010",
+       "cmdptr": "0xbe66",
+       "rowOff": 48731,
+       "record": {
+        "mode": 4112,
+        "tag": 0,
+        "n": 1,
+        "off": 48742,
+        "decoded": false,
+        "candidates": [
+         "0x00300600"
+        ],
+        "payloadHex": "01 01 04 6f 05 00 00 8a 35 00 00 04 00 01 02 33 10 01 e9 30 00 00 01 02 04 00 01 02 31 10 04 00 01 02 32 10 e6 03 30 00 9d 03 30 00 37 02 02 01 02 00 01 92 01 00 00 b6 be 00 00 10 10 02 96 01",
+        "decoder": "todo-0x1010"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0x0c44": {
+   "blocks": [
+    {
+     "blockKey": "0x4460",
+     "addrBlock": 48794,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0xbeb6",
+       "rowOff": 48800,
+       "record": {
+        "mode": 4112,
+        "tag": 0,
+        "n": 0,
+        "off": 48822,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 8a 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0xbee6",
+       "rowOff": 48811,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 1,
+        "off": 48870,
+        "decoded": false,
+        "candidates": [
+         "0x00300335"
+        ],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x4461",
+     "addrBlock": 48794,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0xbeb6",
+       "rowOff": 48800,
+       "record": {
+        "mode": 4112,
+        "tag": 0,
+        "n": 0,
+        "off": 48822,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 8a 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0xbee6",
+       "rowOff": 48811,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 1,
+        "off": 48870,
+        "decoded": false,
+        "candidates": [
+         "0x00300335"
+        ],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
        }
       }
      ]
@@ -140923,6 +141178,473 @@
     }
    ]
   },
+  "0x0d02": {
+   "blocks": [
+    {
+     "blockKey": "0x0275",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0276",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0277",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0278",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0279",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x027a",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x027b",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0x0d44": {
+   "blocks": [
+    {
+     "blockKey": "0x4462",
+     "addrBlock": 84688,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14aec",
+       "rowOff": 84694,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84716,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14b1c",
+       "rowOff": 84705,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84764,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x4463",
+     "addrBlock": 84688,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14aec",
+       "rowOff": 84694,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84716,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14b1c",
+       "rowOff": 84705,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84764,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    }
+   ]
+  },
   "0x0d08": {
    "blocks": [
     {
@@ -190706,6 +191428,473 @@
         "candidates": [],
         "payloadHex": "01 02 07 00 00 00 00 00 00 00 00 05 00 01 03 22 01 02 00 e9 30 00 00 07 00 00 00 00 00 00 00 00 05 00 01 03 22 01 04 00 e9 30 00 00 02 09 00 01 07 31 01 03 e5 04 00 00 06 00 01 04 31 02 03 e5",
         "decoder": "todo-0x1010"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0x0e02": {
+   "blocks": [
+    {
+     "blockKey": "0x0275",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0276",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0277",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0278",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x0279",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x027a",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x027b",
+     "addrBlock": 84592,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14a8c",
+       "rowOff": 84598,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84620,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14abc",
+       "rowOff": 84609,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84668,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "0x0e44": {
+   "blocks": [
+    {
+     "blockKey": "0x4462",
+     "addrBlock": 84688,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14aec",
+       "rowOff": 84694,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84716,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14b1c",
+       "rowOff": 84705,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84764,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
+       }
+      }
+     ]
+    },
+    {
+     "blockKey": "0x4463",
+     "addrBlock": 84688,
+     "state": null,
+     "specialHeader": false,
+     "rows": [
+      {
+       "idx": 1,
+       "internal": "0x0192",
+       "flags": "0x0000",
+       "bindKey": "0x00000192",
+       "mode": "0x1010",
+       "cmdptr": "0x14aec",
+       "rowOff": 84694,
+       "record": {
+        "mode": 4112,
+        "tag": 5,
+        "n": 0,
+        "off": 84716,
+        "decoded": false,
+        "candidates": [],
+        "payloadHex": "01 01 04 6f 05 00 00 d7 35 00 00 04 00 01 02 33 02 01 e9 30 00 00 01 02 04 00 01 02 31 02 04 00 01 02 32 02 e6 03 30 00 9d 03 30 00",
+        "decoder": "todo-0x1010"
+       }
+      },
+      {
+       "idx": 2,
+       "internal": "0x0196",
+       "flags": "0x0000",
+       "bindKey": "0x00000196",
+       "mode": "0x1010",
+       "cmdptr": "0x14b1c",
+       "rowOff": 84705,
+       "record": {
+        "mode": 4096,
+        "tag": 0,
+        "n": 0,
+        "off": 84764,
+        "decoded": false,
+        "candidates": [],
+        "quad": [
+         "0x00000000",
+         "0x00000105",
+         "0x00000000",
+         "0x00000000"
+        ],
+        "modeMismatch": "行 0x1010 / 记录 0x1000"
        }
       }
      ]

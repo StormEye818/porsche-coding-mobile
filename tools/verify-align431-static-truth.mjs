@@ -5,7 +5,7 @@
  * 真执行（无 mock、无快照信任）：
  *   ① 从 data/sysdata-comm.json 的 cat=0x10 raw 独立复算 tx=A>>5 / rx=C>>5；
  *   ② 与 data/comm-addr-table.json、data/bind-plan.json 双向核对；
- *   ③ 复算 623 / 408 / 296 / 172→0 / 302 / 281（大小写 + 0x 前缀归一）；
+ *   ③ 复算 625 / 410 / 298 / 172→0 / 304 / 283（大小写 + 0x 前缀归一）；
  *   ④ 校验 0x0e23 首选真值、0x0f4d 四元对象、Macan 0x0f23/0x0f34 双绑、
  *      平台 canonical 目录契约（不再按车型复制/合并数据集）、每条 cat=0x10 行带 provable。
  *
@@ -117,8 +117,8 @@ for (const group of Object.values(table.byGeneration || {})) {
 const ecu = bp.ecu || {};
 const ecuIds = Object.keys(ecu);
 
-// ① 623 / 408 / 296
-assertEq('STATIC_TRUTH_623_SYSIDS', ecuIds.length === 623, `count=${ecuIds.length}`);
+// ① 625 / 410 / 298
+assertEq('STATIC_TRUTH_625_SYSIDS', ecuIds.length === 625, `count=${ecuIds.length}`);
 const baseline = bp.truthBaseline || {};
 assertEq('STATIC_TRUTH_BASELINE_EVIDENCE',
   baseline.genBelow14TruthSysIds === 296 && baseline.genBelow14MissingBefore === 172 &&
@@ -126,9 +126,9 @@ assertEq('STATIC_TRUTH_BASELINE_EVIDENCE',
   Array.isArray(baseline.evidence) && baseline.evidence.length >= 2,
   `baseline=${JSON.stringify(baseline)}`);
 const truthInEcu = [...ownerTruth.keys()].filter((s) => Object.prototype.hasOwnProperty.call(ecu, s));
-assertEq('STATIC_TRUTH_408_TRUTH_SYSIDS', truthInEcu.length === 408, `count=${truthInEcu.length}`);
+assertEq('STATIC_TRUTH_410_TRUTH_SYSIDS', truthInEcu.length === 410, `count=${truthInEcu.length}`);
 const below14 = truthInEcu.filter((s) => genOf(s) < 0x14);
-assertEq('STATIC_TRUTH_296_GEN_BELOW14_TRUTH', below14.length === 296, `count=${below14.length}`);
+assertEq('STATIC_TRUTH_298_GEN_BELOW14_TRUTH', below14.length === 298, `count=${below14.length}`);
 
 // ② 172→0（大小写 + 0x 前缀归一）
 const missing = [];
@@ -139,11 +139,11 @@ for (const sid of below14) {
 assertEq('STATIC_TRUTH_172_MISSING_ZERO', missing.length === 0,
   `missing=${missing.length} baseline=${baseline.genBelow14MissingBefore} sample=${missing.slice(0, 4).join(',')}`);
 
-// ③ 302 / 281
+// ③ 304 / 283
 const pairs = below14.flatMap((sid) => ownerTruth.get(sid));
 const notPlus8 = pairs.filter((t) => t.rule !== 'rx=tx+8');
-assertEq('STATIC_TRUTH_302_PAIRS', pairs.length === 302, `count=${pairs.length}`);
-assertEq('STATIC_TRUTH_281_RX_NOT_PLUS8', notPlus8.length === 281, `count=${notPlus8.length}`);
+assertEq('STATIC_TRUTH_304_PAIRS', pairs.length === 304, `count=${pairs.length}`);
+assertEq('STATIC_TRUTH_283_RX_NOT_PLUS8', notPlus8.length === 283, `count=${notPlus8.length}`);
 
 // ④ raw A/C 编码 + rxRule 原样保留 + provable 必填
 const tableRowsWithOwner = [];

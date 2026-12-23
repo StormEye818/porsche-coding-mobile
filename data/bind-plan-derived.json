@@ -3,7 +3,7 @@
  "kind": "bind-plan-derived",
  "notForRuntime": true,
  "source": "tools/export-bind-plan.py（工程推理候选；禁止进入真车路径）",
- "count": 623,
+ "count": 625,
  "ecu": {
   "0x0101": {
    "sysId": "0x0101",
@@ -12911,10 +12911,12 @@
    ],
    "truth": [],
    "requestKeys": [
+    "0x003001ED",
     "0x0030032D"
    ],
    "blockOff": [
-    48708
+    48708,
+    48725
    ]
   },
   "0x0c04": {
@@ -14939,8 +14941,13 @@
     }
    ],
    "truth": [],
-   "requestKeys": [],
-   "blockOff": []
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    48794
+   ]
   },
   "0x0c45": {
    "sysId": "0x0c45",
@@ -19042,6 +19049,29 @@
     82058
    ]
   },
+  "0x0d02": {
+   "sysId": "0x0d02",
+   "kind": "engineering-derived",
+   "notForRuntime": true,
+   "cands": [],
+   "pairs": [],
+   "provenance": [
+    {
+     "source": "tableA",
+     "note": "表A 精确 join 候选（旧代路径保留）",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12AE8"
+    }
+   ],
+   "truth": [],
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84592
+   ]
+  },
   "0x0d04": {
    "sysId": "0x0d04",
    "kind": "engineering-derived",
@@ -20469,6 +20499,29 @@
    ],
    "blockOff": [
     89136
+   ]
+  },
+  "0x0d44": {
+   "sysId": "0x0d44",
+   "kind": "engineering-derived",
+   "notForRuntime": true,
+   "cands": [],
+   "pairs": [],
+   "provenance": [
+    {
+     "source": "tableA",
+     "note": "表A 精确 join 候选（旧代路径保留）",
+     "provable": "static",
+     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x128E4"
+    }
+   ],
+   "truth": [],
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84688
    ]
   },
   "0x0d45": {
@@ -22336,8 +22389,13 @@
     }
    ],
    "truth": [],
-   "requestKeys": [],
-   "blockOff": []
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84592
+   ]
   },
   "0x0e04": {
    "sysId": "0x0e04",
@@ -24538,8 +24596,13 @@
     }
    ],
    "truth": [],
-   "requestKeys": [],
-   "blockOff": []
+   "requestKeys": [
+    "0x00000192",
+    "0x00000196"
+   ],
+   "blockOff": [
+    84688
+   ]
   },
   "0x0e45": {
    "sysId": "0x0e45",
