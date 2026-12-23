@@ -1,8 +1,10 @@
-# 2026-12-23 981 Cayman 蓝牙 SPP 空闲断开（#32）
+# 2026-12-23 981 Cayman App 切后台触发蓝牙 SPP 关闭（#32）
 
 ## 状态
 
 Open / #32。该记录固定触发条件、设备日志证据与当前代码根因，不代表连接生命周期修复已经完成。
+本记录已根据后续生命周期源码复核，修正 `020ab964` 中把 socket 关闭归因给蓝牙省电切换的初判：
+socket 的直接关闭者是蓝牙插件自己的 `handleOnStop() → stopAll() → disconnect()`。
 本轮不修改 ECU 协议、地址表、F-01 请求键绑定或任何写发布开关。
 
 ## 证据来源
@@ -22,11 +24,14 @@ Open / #32。该记录固定触发条件、设备日志证据与当前代码根�
 | 0 基字节偏移 | 证据 | 含义 |
 |---:|---|---|
 | `12349010` | `11:49:43.168 << 77E065003003201F4` | 最后一条成功 ECU 回帧 |
-| `12379572` | `11:49:46.904 ... active[0] → forced:sniff[2]` | Android 蓝牙栈空闲后发起省电模式切换 |
-| `12379989` | `11:49:46.912 ... power mode status event:5` | 平板蓝牙栈报告未识别的电源状态事件 |
+| `12379572` | `11:49:46.904 ... active[0] → forced:sniff[2]` | 蓝牙栈尝试一次省电模式切换 |
+| `12380191` | `11:49:46.928 ... pending[5] → active[0]` | 切换未进入 sniff，链路回到 active |
 | `12380681` | `11:49:46.929 ... hci_status=36` | HCI 状态十进制 36，即 `0x24` |
-| `12498608` | `11:49:50.613 BluetoothSerialService: disconnected` | 原生插件读取线程发现 socket 关闭 |
-| `12498678` | `11:49:50.613 ... bt socket closed, read return: -1` | RFCOMM socket 已经真实断开 |
+| `12414446` | `11:49:49.877 ... swipe-up ... cn.bigmiao.porschecoder/.MainActivity` | 用户从 App 上滑返回桌面 |
+| `12435404` | `11:49:49.959 setFocusedAppLw ... com.tblenovo.launcher` | 桌面成为焦点 App |
+| `12485430` | `11:49:50.561 PowerHalWrapper: state: 0` | Porsche Coder Activity 进入后台状态 |
+| `12498608` | `11:49:50.613 BluetoothSerialService: disconnected` | 插件连接线程发现 socket 已关闭 |
+| `12498678` | `11:49:50.613 ... bt socket closed, read return: -1` | RFCOMM socket 已真实断开 |
 | `12501050` | `11:49:50.624 ... Exception during read` | 后续原生读取明确返回 `Not connected` |
 | `13630631` | `11:51:04.074 Capacitor/BluetoothSerialPlugin: 1003` | 关闭 74 秒后，App 首次再次写入 |
 | `13630796` | `11:51:04.079 ... Failed to send data to the device` | 第一次写失败 |
@@ -35,16 +40,16 @@ Open / #32。该记录固定触发条件、设备日志证据与当前代码根�
 | `13843936` | `11:51:25.099 ... 候选 11 个全部无应答 ... 通讯失败` | 第二次错误归因 |
 
 `hci_status=36` 是十六进制 `0x24`。AOSP 的 HCI 错误枚举把 `0x24` 定义为
-`LMP_PDU_NOT_ALLOWED`，把 `0x22` 定义为 `LMP_RESPONSE_TIMEOUT`；本记录不能把 36
-解释成 response timeout。日志证明本地栈尝试切到 sniff 时收到或记录了该状态，随后 socket
-关闭；它没有证明链路已经成功进入休眠，也不足以区分拒绝来自平板控制器还是远端接头。
+`LMP_PDU_NOT_ALLOWED`，把 `0x22` 定义为 `LMP_RESPONSE_TIMEOUT`。该次 `forced:sniff`
+尝试在 `11:49:46.928` 已回到 `immediate:active[0]`；socket 在 3.7 秒后才因 App 进入后台而关闭。
+因此它能说明这一次 sniff 尝试失败，不能作为随后 close 的根因，也不能证明链路进入休眠。
 
 ## 时间与重试事实
 
-- 最后成功回帧在 `11:49:43.168`；蓝牙栈约 3.7 秒后发起 `active → forced:sniff`。
-- socket 在 `11:49:50.613` 关闭，距最后成功回帧约 7.4 秒；原生 JS 读取轮询在 `11:49:50.624`
-  收到 `Not connected`。
-- App 在 `11:51:04.074` 才再次写；从 socket 关闭到首次写失败约 74 秒。
+- 最后成功回帧在 `11:49:43.168`；蓝牙栈约 3.7 秒后尝试 `active → forced:sniff`，随后退回 active。
+- `11:49:49.877` 上滑返回桌面，`11:49:50.561` App 进入后台；`11:49:50.613` socket 关闭，
+  原生 JS 读取轮询在 `11:49:50.624` 收到 `Not connected`。
+- 用户之后再回到 App，直到 `11:51:04.074` 才再次写；从 socket 关闭到首次写失败约 74 秒。
 - `11:51:04` 至 `11:51:25`，App 共向插件发起 51 次写：退出会话 `1003` 1 次、
   `ATSP6/ATST0F/ATSTFF` 6 次、两轮候选的 `ATSH746/221102` 44 次。
 - 两轮候选各 11 个，最终都输出“候选 11 个全部无应答（来源 bind-plan），通讯失败”。
@@ -52,16 +57,20 @@ Open / #32。该记录固定触发条件、设备日志证据与当前代码根�
 
 ## 代码根因
 
-1. `src/bt-port.js:167-172` 的 SPP 读取轮询捕获异常后停止轮询并调用 `onClosed()`；
+1. 蓝牙插件的 `BluetoothSerialPlugin.handleOnStop():464-469` 在 App 进入后台时无条件执行
+   `getService().stopAll()`；`BluetoothSerialService.stopAll():199-201` 调用
+   `disconnectAllDevices():50-57`，`disconnect():64-77` 对仍连接的 socket 执行 `socket.disconnect()`。
+   这是本轮 socket close 的直接触发者，不是 Android 蓝牙协议栈因休眠独立关闭。
+2. `src/bt-port.js:167-172` 的 SPP 读取轮询捕获关闭异常后停止轮询并调用 `onClosed()`；
    `src/bt-port.js:371-381` 也实现了 `closed` 订阅和去重发射。
-2. 当前运行树的 `src/elm327.js:61` 只订阅端口 `data`；全 `src/` 没有端口 `closed` 消费者。
+3. 当前运行树的 `src/elm327.js:61` 只订阅端口 `data`；全 `src/` 没有端口 `closed` 消费者。
    因此读取层虽然知道断开，`Elm327`、`Coder`、`src/obd-readiness.js`、页面和连接徽标都不知道。
-3. `src/bt-port.js:205-212` 在写失败时发射同一个 `closed` 事件，并抛出 `BT_SPP` PortError。
+4. `src/bt-port.js:205-212` 在写失败时发射同一个 `closed` 事件，并抛出 `BT_SPP` PortError。
    `src/app.js:728-736` 在寻址命令失败后仍尝试补发 `221102`；`src/app.js:818` 捕获候选异常后
    返回 `null`，外层 `src/app.js:831-842` 继续遍历全部候选。
-4. App 只在显式连接、断开、重连、失败和模拟切换时调用 `obdReadiness.invalidate()`；
-   初始化完成后的被动传输关闭没有生命周期入口。
-5. 相邻的插件缺陷：`BluetoothSerialService.java:372-384` 捕获输出流 `IOException` 后吞掉，
+5. App 只在显式连接、断开、重连、失败和模拟切换时调用 `obdReadiness.invalidate()`；
+   初始化完成后的插件后台断开没有生命周期入口，App 回到前台后也没有重新校验连接。
+6. 相邻的插件缺陷：`BluetoothSerialService.java:372-384` 捕获输出流 `IOException` 后吞掉，
    `BluetoothSerialService.write():110-124` 仍可返回 `true`。本次现场因 `isConnected=false`
    先在服务层返回失败，没有走到该分支；修复时必须同时确认写异常不能伪装成成功。
 
@@ -76,12 +85,15 @@ Open / #32。该记录固定触发条件、设备日志证据与当前代码根�
 
 ## 修复方案
 
-1. 端口关闭后进入终态并保留稳定错误码；后续 `write` 立即失败，原生插件调用数为 0。
+1. 先按当前插件策略实现安全闭环：App 进入后台即视为连接终止；端口关闭进入终态并保留稳定错误码，
+   后续 `write` 立即失败，原生插件调用数为 0。
 2. `Elm327` 监听端口 `closed`，新命令立即返回 typed fatal transport error，不再把写失败转换成等待超时或 `NO DATA`。
 3. App 在端口建立时注册唯一关闭处理器，立即失效连接代际、模块缓存和 OBD readiness，刷新按钮、徽标与当前操作。
-4. `probeAddressFor` 对 fatal transport error 立即向上传播；不得补发 `221102`、换下个候选或输出普通“通讯失败”。
-5. 提示固定为“蓝牙连接已断开，请重新连接自检”；只有用户重新自检可以恢复 ready，不自动重连复用旧对象。
-6. 更新蓝牙插件补丁，保证输出流异常向 Capacitor 拒绝、关闭连接从连接表清理；JS 侧轮询继续作为第二道检测。
+4. App 回到前台时重新检查连接终态；若连接在后台关闭，明确提示“返回 App 后蓝牙连接已断开，请重新连接自检”。
+5. `probeAddressFor` 对 fatal transport error 立即向上传播；不得补发 `221102`、换下个候选或输出普通“通讯失败”。
+6. 如产品要求切到桌面/锁屏后仍保持 SPP，应单独立项评估 Android 后台执行限制、前台服务和插件
+   `handleOnStop()` 策略，并形成 ADR；不能用隐藏重连或复用旧连接绕过生命周期边界。
+7. 更新蓝牙插件补丁，保证输出流异常向 Capacitor 拒绝、关闭连接从连接表清理；JS 侧轮询继续作为第二道检测。
 
 ## 验收
 
@@ -91,5 +103,6 @@ Open / #32。该记录固定触发条件、设备日志证据与当前代码根�
 - [ ] UI 与业务入口统一显示蓝牙连接已断开，不能继续显示已连接或放行车型选择。
 - [ ] 重新自检创建新连接代际，旧 Coder、旧 readiness 与旧模块缓存均不复用。
 - [ ] 插件输出流异常不再被吞为成功；关闭后的连接表无残留。
-- [ ] 981 Cayman 实车静置到系统触发同类断开后，首次操作只给一次明确断开提示；重新自检后只读恢复。
+- [ ] 981 Cayman 实车切到桌面再返回：连接按插件当前策略关闭，返回后只给一次明确断开提示，无候选重放；重新自检后只读恢复。
+- [ ] 单独测试保持 App 前台长时间静置，确认不存在另一条蓝牙协议栈自行断开路径。
 - [ ] 相关门禁与完整测试通过；三个写发布开关保持 `false`。
