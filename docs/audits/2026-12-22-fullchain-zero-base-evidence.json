@@ -1245,7 +1245,7 @@
   "actuator_platform_loader": {
    "line": 120,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "async function loadActuatorDocForPlatform(platform) {"
   },
   "actuator_runtime_modules": {
@@ -1255,21 +1255,21 @@
    "text": "row['runtimeModules'] = runtime_modules_for("
   },
   "autosearch_broadcast_first": {
-   "line": 1673,
+   "line": 1688,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "const obd = await coder.readVinByObd().catch((e) => ({ vin: '', tried: [], err: e.message }));"
   },
   "autosearch_platform_target": {
-   "line": 1691,
+   "line": 1706,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "const target = dmeTargetForPlatform(platform);"
   },
   "binding_adapter_app": {
    "line": 813,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "confidence: 'adapter-bound', bindingConfirmed: true,"
   },
   "binding_adapter_confirm": {
@@ -1279,9 +1279,9 @@
    "text": "export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {"
   },
   "binding_forced_roundtrip": {
-   "line": 3456,
+   "line": 3471,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "const needProbe = !simActive && addr?.bindingConfirmed !== true"
   },
   "binding_gate": {
@@ -1299,7 +1299,7 @@
   "binding_n0_roundtrip": {
    "line": 752,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "note('原厂 n=0 跳过候选探针；ELM 补做只读请求键 roundtrip 确认');"
   },
   "binding_probe_observed_only": {
@@ -1327,9 +1327,9 @@
    "text": "|| (report.source != null && report.source !== 'native')) {"
   },
   "binding_source_gate": {
-   "line": 919,
+   "line": 934,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "const provenSource = source === BINDING_SOURCE_NATIVE || source === BINDING_SOURCE_ADAPTER;"
   },
   "calc_formula_runtime_dependency": {
@@ -1395,7 +1395,7 @@
   "measure_platform_loader": {
    "line": 108,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "async function loadMeasureDocForPlatform(platform) {"
   },
   "measure_variant_filter": {
@@ -1405,9 +1405,9 @@
    "text": "export function filterMeasuresForContext(items, {"
   },
   "programming_disabled_ui": {
-   "line": 5216,
+   "line": 5233,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "actions = `<div class=\"hint\"><b>编程/刷写数据链已建模，真实执行未发布</b><br>"
   },
   "programming_ir_gate": {
@@ -1453,21 +1453,21 @@
    "text": "const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);"
   },
   "routine2_reachable": {
-   "line": 5600,
+   "line": 5617,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "const kind = sessionKindForFrame(raw);"
   },
   "runtime_dsn_variant_copy": {
-   "line": 4067,
+   "line": 4082,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "runtimeVariantVerified: true,"
   },
   "runtime_relation_verify": {
-   "line": 4037,
+   "line": 4052,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "const checked = verifyRuntimeRelation({"
   },
   "runtime_variant_proof_gate": {
@@ -1543,9 +1543,9 @@
    "text": "[0x34, WRITE_DOMAIN.PROGRAMMING],"
   },
   "write_domain_special_app": {
-   "line": 5565,
+   "line": 5582,
    "path": "src/app.js",
-   "sha256": "bc92d5eec63bf6192bc7f4b82acfeefafdcb0b2748104de58f6ca0074faa95e3",
+   "sha256": "ac6f1b14001b867bad27ca8ab71a97cfab05938a2c580c3de041223252ffda0f",
    "text": "coder.assertWriteRelease('功能序列', null, WRITE_DOMAIN.SPECIAL);"
   },
   "write_proof_digest": {

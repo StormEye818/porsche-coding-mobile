@@ -890,6 +890,21 @@ async function ensureRuntimeWriteProof() {
   return runtimeWriteProofPromise;
 }
 
+/**
+ * 车型落定且平台可证后立即后台预热全局写流证明。
+ * 证明只依赖当前 APK 的 Coder/MockAdapter/内嵌包内证据，不依赖车辆连接或 ECU 身份；
+ * 用户在选系统/选模块期间并行完成。真正写资格仍在 enterSystem 与写入口等待并校验。
+ */
+function prewarmRuntimeWriteProofForModel(modelLabel) {
+  const platform = platformForModel(modelLabel);
+  if (!platform) return false;   // 无平台证据的车型不启动，继续保持 fail-closed。
+  if (!runtimeWriteProofPromise) {
+    log(`  · 平台 ${platform} 已确定：后台启动写流运行证明（不阻塞当前界面）`, 'info');
+    void ensureRuntimeWriteProof();
+  }
+  return true;
+}
+
 function writeProfileFor(sys, model, addr, family) {
   // T03-g：首次真正计算写流证据时才恢复持久化写闸门模式（避开模块顶层 TDZ）。
   ensureWriteGateRestored();
@@ -4244,6 +4259,7 @@ async function onSelect(it) {
     case 'group': stack.push({ level: 'group', title: it.raw.label, data: it.raw }); break;
     case 'model':
       currentModel = it.raw.label;
+      prewarmRuntimeWriteProofForModel(currentModel);
       logModuleId = 'none';
       stack.push({ level: 'model', title: it.raw.label, data: it.raw });
       break;
@@ -4403,6 +4419,7 @@ function pushModel(m) {
     }
   }
   currentModel = m.label;
+  prewarmRuntimeWriteProofForModel(currentModel);
   const g = (tree?.groups || []).find((x) => (x.models || []).some((y) => y.label === m.label));
   const real = g?.models?.find((y) => y.label === m.label) || m;
   stack = [{ level: 'top', title: '手动选择', data: tree?.topLevel?.find((x) => x.kind === 'manual') || {} }];

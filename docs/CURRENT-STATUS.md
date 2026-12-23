@@ -42,6 +42,11 @@
 > BCM 同时确认 #2 流控 `模式1 FCSH=70D` 可收齐 `22F1A2` 并识别 `050018`；全程
 > 写类请求 0 条。记录见
 > [`2026-12-23 981 Cayman F-01 只读验收`](./realcar/2026-12-23-981-f01-binding-accept.md)。
+> **2026-12-23 写流运行证明预热**：手工选车型与自动识别车型经 `platformForModel()`
+> 得到平台后，立即在后台启动全 App 唯一的 `ensureRuntimeWriteProof()`；无平台证据的
+> 车型不启动。首屏 `loadAll()` 不承担该任务；`enterSystem()` 在生成写资格 profile 前
+> 仍等待证明完成，证明内容、SHA 绑定、运行开关与 fail-closed 语义均未改变。
+> `tools/verify-write-proof-prewarm.mjs` 固定手工/自动两条接线与这一安全边界。
 > **实车验收边界**：当前仅有 981/982 Cayman 可做真车验证；其他车型只做包内静态字节、
 > 模拟与回放对齐，不得标成真车已验证。**#6 是例外：#6 继续等待 981/982 Boxster 实车，
 > Boxster 见面机会较少也不能用 Cayman 硬顶结果或离线推理替代关闭**；敞篷/软顶专属项
