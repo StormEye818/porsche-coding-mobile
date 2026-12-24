@@ -38,7 +38,7 @@ import { oemSessionFor } from './oem-session-table.js';
 import {
   oemEnterSequences, oemIsSessionless, selectOemSequence, OEM_SENDABLE_SID,
 } from './oem-enter-frames.js';
-import { timeoutFor, KEEPALIVE_MS, MAX_PENDING_MS } from './comm-timeouts.js';
+import { timeoutFor, COMM_TIMEOUT, KEEPALIVE_MS, MAX_PENDING_MS } from './comm-timeouts.js';
 import { needsSegmentation } from './isotp-tx.js';
 import { assertDrivableRoutine } from './routine-gate.js';
 import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';
@@ -1412,7 +1412,7 @@ export class Coder {
    * diagnostic replies, restores the previous ECU address, and never guesses
    * a dispatcher status when no executable profile exists.
    */
-  async readVehicleVinByElmPolicy({ timeoutMs = timeoutFor('LINK_RESET'), systemProfiles = VEHICLE_IDENTITY_SYSTEM_PROFILES } = {}) {
+  async readVehicleVinByElmPolicy({ timeoutMs = COMM_TIMEOUT.RESET, systemProfiles = VEHICLE_IDENTITY_SYSTEM_PROFILES } = {}) {
     const runtime = new ElmVehicleVinRuntime(this, { timeoutMs });
     runtime.systemDispatcher = createElmSystemDispatcher(runtime, systemProfiles);
     const result = await runtime.runPolicy();
