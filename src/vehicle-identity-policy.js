@@ -19,7 +19,7 @@ export const VEHICLE_VIN_POLICY = Object.freeze({
 const command = (payload, flag = 1) => Object.freeze({ flag, payload });
 
 function requireRuntime(runtime) {
-  for (const name of ['connectorIdentify', 'canInitialize', 'dispatch', 'sendCommand']) {
+  for (const name of ['canInitialize', 'dispatch', 'sendCommand']) {
     if (typeof runtime?.[name] !== 'function') {
       return `VEHICLE_VIN_RUNTIME_${name.toUpperCase()}_MISSING`;
     }
@@ -40,10 +40,8 @@ export async function runVehicleVinPolicy(runtime) {
     requests.push(payload);
     return runtime.sendCommand(command(payload, flag));
   };
-  const connector = await runtime.connectorIdentify();
-
   // First CAN configuration: send supported-PID query, then OBD VIN.
-  const canObd = { connector, mode: 0x10, retries: 3, rows: 1, route: 0xfbe0fd00, status: 3 };
+  const canObd = { mode: 0x10, retries: 3, rows: 1, route: 0xfbe0fd00, status: 3 };
   if (await runtime.canInitialize(canObd)) {
     await send('0900');
     if (await send('0902') > 0) {
@@ -52,7 +50,7 @@ export async function runVehicleVinPolicy(runtime) {
   }
 
   // Second CAN configuration: UDS session then 22 F1 90.
-  const canUds = { connector, mode: 0x10, retries: 3, rows: 1, route: 0xe200ef40, status: 3 };
+  const canUds = { mode: 0x10, retries: 3, rows: 1, route: 0xe200ef40, status: 3 };
   if (await runtime.canInitialize(canUds)) {
     if (await send('1003') > 0) {
       if (await send('22F190') >= 0) {
