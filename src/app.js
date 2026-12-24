@@ -398,7 +398,9 @@ const sysIdForModules = (modules) => {
 };
 import { LinkDoctor } from './link-doctor.js';
 import { forgetBtDevice } from './bt-port.js';
-import { parseDtcPayload } from './dtc.js';
+import {
+  parseDtcPayload, buildDtcSemanticIndex, resolveDtcSemantics,
+} from './dtc.js';
 import { descriptorFromTable, selectDtcDescriptor } from './dtc-descriptor.js';
 import { MockAdapter } from './mock-adapter.js';
 import { Elm327 } from './elm327.js';
@@ -6061,28 +6063,41 @@ async function showSysExtra(f) {
           toast('warn', descriptor ? '故障码仅展示原始记录' : '缺少包内 DTC descriptor', why);
           return;
         }
-        // ⚠️ 接上 dtc.json 的描述（审计 #10）：4059 条里 3808 条是中文描述。
-        //    码是 5 位（P00C7），库里是 7 位（P00C700，含 failure type 字节）→ 按前缀匹配。
-        if (!window.__dtcTable) {
+        // 语义映射按原始 3 字节码查包内精确文本 ID；同码多文本不得任取首条。
+        if (!window.__dtcSemanticIndex) {
           try {
             const dj = await fetch('data/dtc.json').then((r) => (r.ok ? r.json() : null));
-            const tbl = {};
-            const rowsD = dj?.codes || Object.values(dj?.platforms || {}).flat();
-            for (const it of rowsD) {
-              const key = String(it.code || '').slice(0, 5).toUpperCase();
-              if (key && it.desc && !tbl[key]) tbl[key] = it.desc;
-            }
-            window.__dtcTable = tbl;
-          } catch (e) { window.__dtcTable = {}; }
+            window.__dtcSemanticIndex = buildDtcSemanticIndex(dj);
+          } catch (e) { window.__dtcSemanticIndex = buildDtcSemanticIndex(null); }
         }
-        const dtcTable = window.__dtcTable || {};
+        const semanticIndex = window.__dtcSemanticIndex;
         const el = $('dtcResult') || document.querySelector('#dtcResult');
         if (el) {
           el.innerHTML = dtcs.length
             ? dtcs.map((d) => {
-                const desc = dtcTable[d.code.toUpperCase()] || '';
+                const sem = resolveDtcSemantics(d, semanticIndex, parsed.protocol);
+                let descText;
+                if (sem.descriptionStatus === 'resolved') descText = escD(sem.description);
+                else if (sem.descriptionStatus === 'ambiguous-catalogue-entry') {
+                  descText = `描述映射不唯一（${sem.descriptionCandidates} 条候选），未擅自选择`;
+                } else if (sem.descriptionStatus === 'empty-description') {
+                  descText = '参考包条目存在，但中文描述为空';
+                } else descText = '参考包无该原始码的精确条目';
+                const details = [`原始码 ${escD(sem.rawCodeHex || '(无)')}`];
+                if (sem.textId) details.push(`文本 ID ${escD(sem.textId)}`);
+                if (sem.failureType != null) {
+                  let ft = `故障类型 0x${sem.failureType.toString(16).toUpperCase().padStart(2, '0')}`;
+                  if (sem.failureTypeStatus === 'resolved') ft += `（${escD(sem.failureTypeDescription)}）`;
+                  else if (sem.failureTypeStatus === 'empty-description') ft += '（通用表无描述）';
+                  else ft += '（通用表无条目）';
+                  details.push(ft);
+                }
+                const statusRaw = `0x${Number(d.status).toString(16).toUpperCase().padStart(2, '0')}`;
+                if (sem.status?.valid && sem.status.bits.length) {
+                  details.push(`状态 ${statusRaw}（${sem.status.bits.map((x) => escD(x.label)).join('、')}）`);
+                } else details.push(`状态 ${statusRaw}`);
                 return `<div class="dtcItem"><div class="dtcCode">${escD(d.code)}</div>`
-                  + `<div class="dtcDesc">${desc ? escD(desc) : '(无描述)'} · 状态 0x${d.status.toString(16).padStart(2, '0')}</div></div>`;
+                  + `<div class="dtcDesc">${descText} · ${details.join(' · ')}</div></div>`;
               }).join('')
             : '<div class="dtcNone">✅ 无故障码</div>';
         }

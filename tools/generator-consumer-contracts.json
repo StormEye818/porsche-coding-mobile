@@ -483,7 +483,7 @@
         "expectExit": 0,
         "expectLine": "P1_P2_RESET_FIXES_PASS"
       },
-      "evidence": "P1-05 实读 dtc.json：50870 条 TCODE_CN 原文 + 每条 origin 原始/解码坐标完整。"
+      "evidence": "P1-05/#35 实读 dtc.json schemaVersion 3：50870 条 TCODE_CN 原文、156 条 PORSCHEDTCMAP 精确原始码映射、48 条故障类型及完整原始/解码坐标；verify-issue35-dtc-semantics 真执行 C12002/C12085 与状态 0x28。"
     },
     {
       "generator": "tools/export-model-bindings.py",

@@ -47,6 +47,120 @@ function dtcCodeFromWidth(bytes) {
   return `${dtcCodeFromBytes(bytes[0], bytes[1])}${bytes[2].toString(16).toUpperCase().padStart(2, '0')}`;
 }
 
+/** UDS 19 02 status byte 的标准位定义；只用于 UDS，不能套到 KWP status。 */
+export const UDS_DTC_STATUS_BITS = Object.freeze([
+  Object.freeze({ bit: 0, mask: 0x01, key: 'testFailed', label: '测试失败' }),
+  Object.freeze({ bit: 1, mask: 0x02, key: 'testFailedThisOperationCycle', label: '当前操作循环测试失败' }),
+  Object.freeze({ bit: 2, mask: 0x04, key: 'pendingDTC', label: '待定 DTC' }),
+  Object.freeze({ bit: 3, mask: 0x08, key: 'confirmedDTC', label: '已确认的 DTC' }),
+  Object.freeze({ bit: 4, mask: 0x10, key: 'testNotCompletedSinceLastClear', label: '自最后一次清除后测试未完成' }),
+  Object.freeze({ bit: 5, mask: 0x20, key: 'testFailedSinceLastClear', label: '最后一次清除后测试失败' }),
+  Object.freeze({ bit: 6, mask: 0x40, key: 'testNotCompletedThisOperationCycle', label: '当前操作循环测试未完成' }),
+  Object.freeze({ bit: 7, mask: 0x80, key: 'warningIndicatorRequested', label: '请求点亮警告指示灯' }),
+]);
+
+export function decodeUdsDtcStatus(value) {
+  const raw = Number(value);
+  if (!Number.isInteger(raw) || raw < 0 || raw > 0xff) {
+    return { raw: value, valid: false, bits: [], unknownBitsMask: 0 };
+  }
+  const bits = UDS_DTC_STATUS_BITS.filter((x) => (raw & x.mask) !== 0);
+  const knownMask = UDS_DTC_STATUS_BITS.reduce((n, x) => n | x.mask, 0);
+  return { raw, valid: true, bits, unknownBitsMask: raw & (~knownMask & 0xff) };
+}
+
+/**
+ * 把 data/dtc.json 的完整原文表和包内精确映射整理成运行时只读索引。
+ * preferredRaw 用于解决同一原始码在 TCODE_CN 有多条文本的问题；没有精确
+ * 映射时只接受全表唯一同名条目，重复条目保持 ambiguous，任取首条。
+ */
+export function buildDtcSemanticIndex(doc = null) {
+  const exact = new Map();
+  for (const it of doc?.codes || []) {
+    const code = String(it?.code || '').trim().toUpperCase();
+    if (!code) continue;
+    const list = exact.get(code) || [];
+    list.push(Object.freeze({
+      id: String(it.id || ''), desc: String(it.desc || ''),
+    }));
+    exact.set(code, list);
+  }
+  for (const list of exact.values()) Object.freeze(list);
+  const preferredRaw = {};
+  for (const [code, row] of Object.entries(doc?.semantics?.preferredRaw || {})) {
+    preferredRaw[String(code).toUpperCase()] = Object.freeze({ ...row });
+  }
+  const failureTypes = {};
+  for (const [code, row] of Object.entries(doc?.semantics?.failureTypes || {})) {
+    failureTypes[String(code).toUpperCase()] = Object.freeze({ ...row });
+  }
+  return Object.freeze({
+    exact, preferredRaw: Object.freeze(preferredRaw),
+    failureTypes: Object.freeze(failureTypes),
+  });
+}
+
+/**
+ * 解析单条 DTC 的展示语义，保留原始码、故障类型和状态字节。
+ * 描述失败原因分开返回，调用方不得把 ambiguous/missing 合成“无描述”。
+ */
+export function resolveDtcSemantics(dtc, index, protocol = 'uds') {
+  const rawCode = String(dtc?.rawCodeHex || '').toUpperCase();
+  const preferred = rawCode ? index?.preferredRaw?.[rawCode] : null;
+  let description = '';
+  let descriptionStatus = 'no-catalogue-entry';
+  let textId = null;
+  let descriptionSource = null;
+  let candidates = 0;
+  if (preferred) {
+    candidates = 1;
+    textId = preferred.textId || null;
+    descriptionSource = 'package-raw-code-map';
+    description = String(preferred.desc || '');
+    descriptionStatus = description.trim() ? 'resolved' : 'empty-description';
+  } else if (rawCode) {
+    const rows = index?.exact?.get?.(rawCode) || [];
+    candidates = rows.length;
+    if (rows.length === 1) {
+      textId = rows[0].id;
+      descriptionSource = 'catalogue-exact-unique';
+      description = rows[0].desc;
+      descriptionStatus = description.trim() ? 'resolved' : 'empty-description';
+    } else if (rows.length > 1) {
+      descriptionStatus = 'ambiguous-catalogue-entry';
+    }
+  }
+
+  let failureTypeDescription = '';
+  let failureTypeStatus = 'not-applicable';
+  const failureType = Number.isInteger(dtc?.failureType) ? dtc.failureType : null;
+  if (failureType != null) {
+    const key = failureType.toString(16).toUpperCase().padStart(2, '0');
+    const hit = index?.failureTypes?.[key];
+    if (hit) {
+      failureTypeDescription = String(hit.desc || '');
+      failureTypeStatus = failureTypeDescription.trim() ? 'resolved' : 'empty-description';
+    } else {
+      failureTypeStatus = 'not-in-catalogue';
+    }
+  }
+
+  const status = protocol === 'uds' ? decodeUdsDtcStatus(dtc?.status) : null;
+  return {
+    rawCodeHex: rawCode || null,
+    displayCode: String(dtc?.code || ''),
+    description,
+    descriptionStatus,
+    descriptionSource,
+    textId,
+    descriptionCandidates: candidates,
+    failureType,
+    failureTypeDescription,
+    failureTypeStatus,
+    status,
+  };
+}
+
 /**
  * 解析故障码应答。参考诊断仪路径必须给包内真实 descriptor；不给时只返回
  * 原始字节，不再用固定 3B 猜测冒充“已按描述符解析”。
@@ -107,12 +221,20 @@ export function parseDtcPayload(body, descriptor = null, protocolHint = null) {
     // they receive independent vectors.
     const codeBytes = fmt === 1 && entryLen === 3 ? 2 : fmt === 2 && entryLen === 4 ? 3 : 0;
     const dtcs = codeBytes
-      ? records.map((record) => ({
-        code: dtcCodeFromWidth(record.bytes.slice(0, codeBytes)),
-        status: record.bytes[codeBytes],
-        offset: record.offset,
-        bytes: record.bytes,
-      }))
+      ? records.map((record) => {
+        const identifierBytes = record.bytes.slice(0, codeBytes);
+        const identifierHex = identifierBytes
+          .map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join('');
+        return {
+          code: dtcCodeFromWidth(identifierBytes),
+          rawCodeHex: identifierHex,
+          identifierBytes,
+          failureType: codeBytes === 3 ? identifierBytes[2] : null,
+          status: record.bytes[codeBytes],
+          offset: record.offset,
+          bytes: record.bytes,
+        };
+      })
       : [];
     const decoded = codeBytes > 0;
     return {
