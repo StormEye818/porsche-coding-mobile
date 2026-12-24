@@ -1,0 +1,709 @@
+{
+  "dynamicSources": [
+    {
+      "byteIdentical": true,
+      "consumer": "src/app.js:fetch(data/measure/<platform>.json)",
+      "count": 14,
+      "digest": "956410f53a25c38ae4431af7a3946f6cfc9abb9280518ffe48fbfb9eef89d2e6",
+      "generator": "tools/build-package-runtime.py",
+      "id": "measure-platform",
+      "pattern": "data/measure/*.json"
+    },
+    {
+      "byteIdentical": true,
+      "consumer": "src/app.js:fetch(data/actuator/<platform>.json)",
+      "count": 8,
+      "digest": "7638850130bc74e98908d8a126d793a7c435df1b6ba1567f469e14f2051b3e81",
+      "generator": "tools/build-actuators.py",
+      "id": "actuator-platform",
+      "pattern": "data/actuator/*.json"
+    },
+    {
+      "byteIdentical": true,
+      "consumer": "src/app.js:fetch(data/models/<platform>/<file>.json)",
+      "count": 4363,
+      "digest": "2c275f5539d9f8e29227c9b5f70539021de83aa03d0352faeb56247070afe3b8",
+      "generator": "tools/build-package-runtime.py",
+      "id": "models",
+      "pattern": "data/models/**/*.json"
+    }
+  ],
+  "kind": "item4-release-surface-evidence",
+  "notes": {
+    "runtimeFetch": "app 直接 fetch 集合来自真实 fetch('data/*.json') 字面量；目录/模型使用动态模式。",
+    "uiBoundary": "UI 布局、文案、分页与自有交互不计入参考行为；只对数据来源和最终协议帧做证据约束。"
+  },
+  "schemaVersion": 1,
+  "skipped": [
+    "actinfo-modules.json",
+    "bind-plan-derived.json",
+    "comm-timeouts-oem.json",
+    "dtc-requests.json",
+    "gag-actuators.json",
+    "model-bindings.json",
+    "module-family.json",
+    "programming-ir.json",
+    "sysdata-comm.json",
+    "vin-vehicle-map.json"
+  ],
+  "sourceArtifacts": {
+    "scripts/sync.mjs": "7c21930be0bf6904899126ae2050594e2933f157f94e291d85bb6ce867e51af2",
+    "src/app.js": "68bb5b738bab642e33569ded8e5b168cf9a5990ec78d639234f0c38ba6a0ecfa",
+    "src/special-catalog.js": "0093030bf60ca49d7d02fb9d30e9445bc36ced42c1e24819d64c4115ec6a91e9",
+    "tools/generator-consumer-contracts.json": "347b9621f03bb16d47c71444d3feb5e01844d2d2b41f11ce04b172c55491e33c"
+  },
+  "sources": [
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "20b2267c0b1d3b37384df9f3443dff1f329cc4270b24e93879c5b1426ac8e52d",
+      "generators": [
+        "tools/export-981-sysids.py"
+      ],
+      "name": "981-sysids.json",
+      "reason": "sysId 导出表，已转写进 src/module-ecu-map.js；运行时无 fetch",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "20b2267c0b1d3b37384df9f3443dff1f329cc4270b24e93879c5b1426ac8e52d"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "69434d704a20f4f1d2fc6965b66dcda4ab5e6e1e57af5ef68264eb22d46534f9",
+      "generators": [
+        "tools/build-actuators.py"
+      ],
+      "name": "actuator.json",
+      "reason": "执行器目录（2F/31 构帧源）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "69434d704a20f4f1d2fc6965b66dcda4ab5e6e1e57af5ef68264eb22d46534f9"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "254b2408a51d126548886e83205ec1602bbd349763d0d66195491db5d82f45c7",
+      "generators": [
+        "tools/build-align431-evidence-registry.mjs"
+      ],
+      "name": "align431-evidence-registry.json",
+      "reason": "431 证据 registry（tools/build-align431-evidence-registry.mjs 产物，门禁消费；运行时从不 fetch）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "254b2408a51d126548886e83205ec1602bbd349763d0d66195491db5d82f45c7"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "9f9d98c7fc2fbc48c251db4315a7baf55faba031f5fd0d0dc9ac4722f627e2be",
+      "generators": [
+        "tools/export-all-model-sysids.py"
+      ],
+      "name": "all-model-sysids.json",
+      "reason": "导出表，编译成 src/model-sysid-map.js（tools/build-model-sysid-map.mjs）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "9f9d98c7fc2fbc48c251db4315a7baf55faba031f5fd0d0dc9ac4722f627e2be"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "a662f97e93ad894c1032b3f9c96de11a0d54a3604d1ad2ae611196dd046b1387",
+      "generators": [
+        "tools/export-bind-plan.py"
+      ],
+      "name": "bind-plan.json",
+      "reason": "进模块绑定计划",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "a662f97e93ad894c1032b3f9c96de11a0d54a3604d1ad2ae611196dd046b1387"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "9d8cba9889ab0683c3aa81a2566682a69b1b0f76a19f87df2c80da04215732d6",
+      "generators": [
+        "tools/export-coding-address-sources.py"
+      ],
+      "name": "coding-address-sources.json",
+      "reason": "编码地址取证表（tools/export-coding-address-sources.py 产物，门禁消费）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "9d8cba9889ab0683c3aa81a2566682a69b1b0f76a19f87df2c80da04215732d6"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "777127a65e523458d27720d621792951078670e6617d304a93a2725fc170a1ac",
+      "generators": [
+        "tools/audit-read-measure-coding.py",
+        "tools/build-package-runtime.py",
+        "tools/export-coding-address-sources.py"
+      ],
+      "name": "coding-v2.json",
+      "reason": "编码表 v2",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "777127a65e523458d27720d621792951078670e6617d304a93a2725fc170a1ac"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "a05cdabb4ebc7c6926aefa262408b381ddad6a24936812cb2ca14b7ac6379aae",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "coding.json",
+      "reason": "编码表 v1（v2 缺项时的兼容回落）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "a05cdabb4ebc7c6926aefa262408b381ddad6a24936812cb2ca14b7ac6379aae"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "96d75db9c4fd4f03fce3fecd27fb6585c3b26de795b4afb13976fec919a3804a",
+      "generators": [
+        "tools/build-comm-addr-table.mjs"
+      ],
+      "name": "comm-addr-table.json",
+      "reason": "通讯地址取证表（src 里仅注释引用；门禁 verify-oem-probe-diff 消费）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "96d75db9c4fd4f03fce3fecd27fb6585c3b26de795b4afb13976fec919a3804a"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "395da7daaba62e0dcf8472b04a5f8b7f66d0169c4dea2091970dd9d7e8810aae",
+      "generators": [
+        "tools/export-comm-shared-keys.py"
+      ],
+      "name": "comm-shared-keys.json",
+      "reason": "通讯共享键取证表（tools/export-comm-shared-keys.py 产物，门禁消费）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "395da7daaba62e0dcf8472b04a5f8b7f66d0169c4dea2091970dd9d7e8810aae"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "a3c31d918e865e07cf43880ce0e77c0d71e1d61266a7634b2060763fee946bcf",
+      "generators": [
+        "tools/export-drivelinks-v3.py"
+      ],
+      "name": "drivelinks-v3.json",
+      "reason": "驾驶链接 v3 取证表（运行时用 drivelinks.json）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "a3c31d918e865e07cf43880ce0e77c0d71e1d61266a7634b2060763fee946bcf"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "e8920f115edfe0188d242d485b14b27eb2f47891d18dfdc7e42617b2998db8ba",
+      "generators": [
+        "tools/audit-write-controlflow.py",
+        "tools/build-align431-rows.mjs",
+        "tools/build-seedkey-provider-manifest.mjs",
+        "tools/export-drivelinks-v3.py"
+      ],
+      "name": "drivelinks.json",
+      "reason": "驾驶链接表",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "e8920f115edfe0188d242d485b14b27eb2f47891d18dfdc7e42617b2998db8ba"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "348ef7d3f2c9191bb8ce154b4d20f7c692319a058d7c1b4d345082e6c5c135d4",
+      "generators": [
+        "tools/build-dsn-module-sysids.mjs"
+      ],
+      "name": "dsn-module-sysids.json",
+      "reason": "DSN 模块 sysId 中间表（build-dsn-module-sysids.mjs 产物，喂 export-all-model-sysids.py）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "348ef7d3f2c9191bb8ce154b4d20f7c692319a058d7c1b4d345082e6c5c135d4"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "fd8d826bc06e4336327f89b5f48a0a95a4db66ab24a747cf85bcb0dff364c110",
+      "generators": [
+        "tools/export-dtc-descriptors.py"
+      ],
+      "name": "dtc-descriptors.json",
+      "reason": "DTC 描述符（与 dtc.json 配套，app 运行时 fetch）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "fd8d826bc06e4336327f89b5f48a0a95a4db66ab24a747cf85bcb0dff364c110"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "d09d59ec0ead939142d2fd691144212e881091dd689007ddad71f4452a8b983b",
+      "generators": [
+        "tools/export-dtc-table.py"
+      ],
+      "name": "dtc.json",
+      "reason": "故障码表",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "d09d59ec0ead939142d2fd691144212e881091dd689007ddad71f4452a8b983b"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "55f92962a8859d6f20fefab24f1c7ac567970665eea94c85fd07a933a5c9f186",
+      "generators": [
+        "tools/export-ecu-address.py"
+      ],
+      "name": "ecu-addresses.json",
+      "reason": "ECU 地址表",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "55f92962a8859d6f20fefab24f1c7ac567970665eea94c85fd07a933a5c9f186"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "d1d75cbd6a32625932561defa76c934b6bf7d885c45a62e94afad854a2adbe7e",
+      "generators": [
+        "tools/build-acceptance-981.py"
+      ],
+      "name": "ecu-part-map.json",
+      "reason": "ECU 零件号映射",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "d1d75cbd6a32625932561defa76c934b6bf7d885c45a62e94afad854a2adbe7e"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "16dad5cf337eb38a5319a32497d7d5dd294c22f1de1058437b9070c465a3f1cf",
+      "generators": [
+        "tools/build-package-runtime.py"
+      ],
+      "name": "express-formulas.json",
+      "reason": "公式定义与原始字节坐标（app 运行时 fetch）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "16dad5cf337eb38a5319a32497d7d5dd294c22f1de1058437b9070c465a3f1cf"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "49929011c3e2fe9fcbfc9fc49b1af5d453c36ac9ee9e56ed52aec04bdba4d589",
+      "generators": [
+        "tools/build-function-sequences.py"
+      ],
+      "name": "function-sequences.json",
+      "reason": "功能序列（建链/会话帧序）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "49929011c3e2fe9fcbfc9fc49b1af5d453c36ac9ee9e56ed52aec04bdba4d589"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "2b54633272d7d1b9f317265aecfd589bb294b93498189b4c366d20707c1d60e9",
+      "generators": [
+        "tools/build-actuators.py"
+      ],
+      "name": "gag-routines.json",
+      "reason": "GAG 实测例程库（31 参数出处）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "2b54633272d7d1b9f317265aecfd589bb294b93498189b4c366d20707c1d60e9"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "41456a275a8e280e69e0316d84a6846a88191069d7a54b5aa156513ffa9510ba",
+      "generators": [
+        "tools/build-ident-registry.py"
+      ],
+      "name": "ident-registry.json",
+      "reason": "识别串→家族注册表",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "41456a275a8e280e69e0316d84a6846a88191069d7a54b5aa156513ffa9510ba"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "f2039e2f6f8c95cdd8ba58abb5261123c352cfe85afc3065b7e93409c35b63eb",
+      "generators": [
+        "tools/build-ident-rules.py"
+      ],
+      "name": "ident-rules.json",
+      "reason": "模块作用域身份规则",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "f2039e2f6f8c95cdd8ba58abb5261123c352cfe85afc3065b7e93409c35b63eb"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "9df8d428db762eb74ebf8abc2d975f5e1ee9137174f0aa649c889a86de01dc9d",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "identity.json",
+      "reason": "身份裁决表",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "9df8d428db762eb74ebf8abc2d975f5e1ee9137174f0aa649c889a86de01dc9d"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "082b243d7943e794bab9a950531071922f589ba60a50195bf9b8ad88c97faf54",
+      "generators": [
+        "tools/audit-read-measure-coding.py",
+        "tools/build-align431-rows.mjs",
+        "tools/build-package-runtime.py",
+        "tools/build-routines-verified.py"
+      ],
+      "name": "measure.json",
+      "reason": "测量值目录",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "082b243d7943e794bab9a950531071922f589ba60a50195bf9b8ad88c97faf54"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "01fe7974afcf948e3fcc403de60ec4c523961ff007dd4c0fcce06828f73561b0",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "menu-index.json",
+      "reason": "菜单索引中间表（仅离线 rebuild/fix 脚本引用）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "01fe7974afcf948e3fcc403de60ec4c523961ff007dd4c0fcce06828f73561b0"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "f21fb1bb03f624192f46bf9a4c3f167bcc165cfc668d6dc5bc8bc743d89e94de",
+      "generators": [
+        "tools/build-acceptance-981.py",
+        "tools/build-align431-rows.mjs",
+        "tools/build-routines-verified.py"
+      ],
+      "name": "menu-tree-v3.json",
+      "reason": "菜单树 v3",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "f21fb1bb03f624192f46bf9a4c3f167bcc165cfc668d6dc5bc8bc743d89e94de"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "d8971ca06fcfa59504e5e2a55af96dd3450bd237e8b4d2cc9d2227d8b3e104b7",
+      "generators": [
+        "tools/export-all-model-sysids.py",
+        "tools/export-model-bindings.py"
+      ],
+      "name": "model-map.json",
+      "reason": "车型映射中间表（喂 tools/export-all-model-sysids.py）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "d8971ca06fcfa59504e5e2a55af96dd3450bd237e8b4d2cc9d2227d8b3e104b7"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "46aee45fa7155989eac32f55f49a8fe885818ab929d5ce46fe4babf4b03ae04a",
+      "generators": [
+        "tools/build-model-variant-relations.py"
+      ],
+      "name": "model-variant-relations.json",
+      "reason": "车型→平台→模块→变体关系图与原始字节证据",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "46aee45fa7155989eac32f55f49a8fe885818ab929d5ce46fe4babf4b03ae04a"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "d1fa08e344914c1a5c6b5ad6aa999f2f0223a4bba894153ef1f05a569ae1c48e",
+      "generators": [
+        "tools/build-package-runtime.py"
+      ],
+      "name": "models-catalog.json",
+      "reason": "车型/变体目录（含 models/ 子路径）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "d1fa08e344914c1a5c6b5ad6aa999f2f0223a4bba894153ef1f05a569ae1c48e"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "f9fa6ff6a989d903312665d1fffe276113ca75f521b163ce3851ae71ed4e327f",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "module-map.json",
+      "reason": "模块映射中间表（仅离线 build-module-map.py 等引用）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "f9fa6ff6a989d903312665d1fffe276113ca75f521b163ce3851ae71ed4e327f"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "0637504aa03ae77d3f41d6d6edaacbdd89e02d9bc9d6f3abcd49dfba09308ba4",
+      "generators": [
+        "tools/build-oem-enter-431-truth.py"
+      ],
+      "name": "oem-enter-431-truth.json",
+      "reason": "进模块帧序列指纹（tools/build-oem-enter-431-truth.py 从原始包独立解析；门禁 verify-oem-enter-vs-refdiag 消费；运行时从不 fetch）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "0637504aa03ae77d3f41d6d6edaacbdd89e02d9bc9d6f3abcd49dfba09308ba4"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "a2d9cc75288d4eaf843bdd769a6f1bcbfc5485536d57ed3e17a7f6023ba6eed3",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "params-981.json",
+      "reason": "981 参数中间表（全仓无运行时/src 引用）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "a2d9cc75288d4eaf843bdd769a6f1bcbfc5485536d57ed3e17a7f6023ba6eed3"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "b219040ba62a2ae092a6bbb3f84d20d4819a0a27113477c3d03b711c1fdd33b7",
+      "generators": [
+        "tools/build-platform-type-map.mjs"
+      ],
+      "name": "platform-type-map.json",
+      "reason": "平台→type 映射表（build-platform-type-map.mjs 产物，喂导出链）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "b219040ba62a2ae092a6bbb3f84d20d4819a0a27113477c3d03b711c1fdd33b7"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "340c478cc825d82155529583277c90fb0916d39d35afad94d500f9a8eca82f68",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "routine-templates.json",
+      "reason": "例程模板（31 构帧）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "340c478cc825d82155529583277c90fb0916d39d35afad94d500f9a8eca82f68"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "8ab37373c0736db0feb5cce5d9cda767c15ec73d22f7a64d8ccb3b44d8dab1af",
+      "generators": [
+        "tools/build-routines-verified.py"
+      ],
+      "name": "routines-verified.json",
+      "reason": "已验证例程清单",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "8ab37373c0736db0feb5cce5d9cda767c15ec73d22f7a64d8ccb3b44d8dab1af"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "ec175a95edebd8be1c6823f53d82800798d09a66af5bd0e2c64ebce5c062707d",
+      "generators": [
+        "tools/build-actuators.py",
+        "tools/build-align431-rows.mjs"
+      ],
+      "name": "routines.json",
+      "reason": "例程目录",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "ec175a95edebd8be1c6823f53d82800798d09a66af5bd0e2c64ebce5c062707d"
+    },
+    {
+      "byteIdentical": true,
+      "category": "app-fetched",
+      "consumer": "src/app.js:fetch",
+      "dataSha256": "92270d874acc3ae3f51aa67b1b0738d115740935e17788b9eb34dc2e2d43149d",
+      "generators": [
+        "tools/build-special-map.py"
+      ],
+      "name": "special-function-map.json",
+      "reason": "特殊功能映射",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "92270d874acc3ae3f51aa67b1b0738d115740935e17788b9eb34dc2e2d43149d"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "4b6ea243e65e201c8e17d5b9804320015cc496df52aad0d79d598e78ae9fb872",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "special-functions-ext.json",
+      "reason": "特殊功能扩展集",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "4b6ea243e65e201c8e17d5b9804320015cc496df52aad0d79d598e78ae9fb872"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "f0a24b1969db7c41248f86ee2fd0edd71ca271c5acd96cf7658cd574229515e0",
+      "generators": [
+        "tools/build-special-catalog.py"
+      ],
+      "name": "special-functions-real.json",
+      "reason": "特殊功能实测集",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "f0a24b1969db7c41248f86ee2fd0edd71ca271c5acd96cf7658cd574229515e0"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "89e95d9d9b96f44f94903e17d7c77373e5cc9529ebcb5bc102c5f6d10f7f750c",
+      "generators": [
+        "tools/build-align431-rows.mjs",
+        "tools/build-routines-verified.py",
+        "tools/build-special-map.py"
+      ],
+      "name": "special-functions.json",
+      "reason": "特殊功能目录",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "89e95d9d9b96f44f94903e17d7c77373e5cc9529ebcb5bc102c5f6d10f7f750c"
+    },
+    {
+      "byteIdentical": true,
+      "category": "feature-catalog",
+      "consumer": "src/special-catalog.js:FEATURE_DATA_SOURCES",
+      "dataSha256": "8db80bffc9cc96dda5944f1bd2a70b403632beb8527282c01608e96291479d15",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "special-systems.json",
+      "reason": "特殊功能系统表",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "8db80bffc9cc96dda5944f1bd2a70b403632beb8527282c01608e96291479d15"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "cf589fc2056cb02e442b2b759798e9529483abc6418b3453c8febee63d728175",
+      "generators": [
+        "tools/build-align431-rows.mjs",
+        "tools/build-dsn-module-sysids.mjs",
+        "tools/export-bind-plan.py",
+        "tools/export-comm-shared-keys.py",
+        "tools/export-sysdata-routing.py"
+      ],
+      "name": "sysdata-root-table.json",
+      "reason": "sysdata 根表中间产物（tools/export-sysdata-routing.py 产物）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "cf589fc2056cb02e442b2b759798e9529483abc6418b3453c8febee63d728175"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "d62f5a9f2a65660038eee9a0e24dd786a03eef6a6e421f4759033bb26c5e5f85",
+      "generators": [
+        "tools/export-sysdata-routing.py"
+      ],
+      "name": "sysdata-routing.json",
+      "reason": "sysdata 路由表中间产物（喂 export-all-model-sysids.py / export-bind-plan.py）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "d62f5a9f2a65660038eee9a0e24dd786a03eef6a6e421f4759033bb26c5e5f85"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "cfe8df946a805062e12ee5660b41cae6e182f1c83ee6f0c9076a57c59ca9b4d8",
+      "generators": [
+        "checked-in-runtime-source:no-active-generator-found"
+      ],
+      "name": "tree.json",
+      "reason": "菜单树原始导出（运行时用 menu-tree-v3.json）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "cfe8df946a805062e12ee5660b41cae6e182f1c83ee6f0c9076a57c59ca9b4d8"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "fbaef289d5001827a788bba7bca61b584199ca43644ed37f15f3a8ce647ab6fa",
+      "generators": [
+        "tools/export-variant-sysids.mjs"
+      ],
+      "name": "variant-sysids.json",
+      "reason": "变体 sysId 表（export-variant-sysids.mjs 产物，喂 export-bind-plan.py）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "fbaef289d5001827a788bba7bca61b584199ca43644ed37f15f3a8ce647ab6fa"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "d2defdd6f4faa096c2abbe45a9d1e7fc069165a661b3960fbc11af2e87ba5edd",
+      "generators": [
+        "tools/build-align431-rows.mjs",
+        "tools/build-dsn-module-sysids.mjs",
+        "tools/build-platform-type-map.mjs",
+        "tools/build-vin-type-table.mjs",
+        "tools/export-all-model-sysids.py"
+      ],
+      "name": "vehicle-id-type-map.json",
+      "reason": "vehicleID→type 映射（build-platform-type-map.mjs 产物，喂导出链）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "d2defdd6f4faa096c2abbe45a9d1e7fc069165a661b3960fbc11af2e87ba5edd"
+    },
+    {
+      "byteIdentical": true,
+      "category": "compiled-or-offline",
+      "consumer": "compiled-into-src-or-offline-gate",
+      "dataSha256": "59f0016f690fccf87ae3b2292331778ee713fdc78919f9d101346d4664209ae0",
+      "generators": [
+        "tools/build-vin-type-table.mjs"
+      ],
+      "name": "vin-type-table.json",
+      "reason": "VIN→type 表（build-vin-type-table.mjs 产物，门禁 verify-hb1 消费）",
+      "uiDesignCountedAsReferenceBehavior": false,
+      "wwwSha256": "59f0016f690fccf87ae3b2292331778ee713fdc78919f9d101346d4664209ae0"
+    }
+  ],
+  "summary": {
+    "appFetched": 19,
+    "compiledOrOffline": 20,
+    "differing": 0,
+    "extra": 0,
+    "ghost": 0,
+    "identical": 4432,
+    "localOnlyAbsent": 2,
+    "missing": 0,
+    "ownDesignInventory": 8,
+    "runtimeReachable": 12,
+    "skipped": 10,
+    "syncFiles": 4432,
+    "topJson": 47,
+    "uiDesignCountedAsReferenceBehavior": 0,
+    "unregistered": 0,
+    "viaCatalog": 8,
+    "wwwFiles": 4432
+  }
+}

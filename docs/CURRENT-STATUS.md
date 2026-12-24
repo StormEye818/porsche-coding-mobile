@@ -1,5 +1,7 @@
 # 当前状态与待办
 
+> **2026-12-24 执行项 4 已收口**：路由/会话/seed-key、读取/测量/编码、写/例程/特殊功能/编程、UI/发布面四个独立账本均已落盘，新增门禁分别为 21、12、17、9 项；生成器消费者契约最终 `count=47`。写账本覆盖 818,674 条写记录，特殊功能按 issue #25 当前范围保持 0 可执行，真实写入/例程/特殊功能/编程仍关闭。执行项 5 最终严格整链仍待单独执行。总览见 [执行项 4 收口](./evidence/item4-closure.md)。
+
 > **2026-12-24 执行项 4：读取/测量/编码字段账本闭合**：独立审计器从 14 平台原始 `ALLDATA.BIN` 重算 818,723 条 coding、66,197 条 identity、369,057 个唯一键和 572,514 条测量记录；与 4,363 个运行时模型文件逐字段、逐偏移对账。新增门禁 12 项，实跑测量分组、Coder 读取帧、五种公式族编解码及不可逆公式拒写；全部静态记录保持 `canWrite=false`。证据见 [执行项 4：读取、测量与编码字段账本](./evidence/item4-read-measure-coding.md)。
 
 > **2026-12-24 执行项 4：协议/安全独立账本闭合**：`tools/audit-protocol-security.py` 从原始 `SYS_DATA`、GAG 和原生密码库重算 721 条路由/110 owner、805 comm ECU、874 条 comm 记录、506 个唯一 cat10 pair、625 个 bind-plan ECU、418/412 静态 pair 及 204 provider/1,208 向量。新增 `verify-item4-protocol-security` 21 项，并把账本交叉断言接入 bind-plan、会话和 provider 三个既有门禁；缺 requestKey、错地址、无会话、伪造 verified、错向量、错 seed 宽度和未知 0x1D state 均 fail-closed。证据见 [执行项 4：路由、会话与 seed/key 独立账本](./evidence/item4-protocol-security.md)。

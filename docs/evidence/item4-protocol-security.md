@@ -30,7 +30,7 @@
 - `node tools/verify-bindplan-runtime-contract.mjs`：28 项通过，包含账本 418 pair 交叉断言。
 - `node tools/verify-oem-session.mjs`：33 项通过，包含账本 737 会话交叉断言。
 - `node tools/verify-seedkey-provider-binding.mjs`：30 项通过，包含逐 provider 账本交叉断言。
-- 生成器/消费者契约登记 `tools/audit-protocol-security.py → 机读账本 → verify-item4-protocol-security.mjs`，完整契约计数随执行项 4 其余账本继续增加到最终值。
+- 生成器/消费者契约登记 `tools/audit-protocol-security.py → 机读账本 → verify-item4-protocol-security.mjs`；执行项 4 全部账本登记后的最终契约为 `count=47 external=3`。
 
 ## 边界
 

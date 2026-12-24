@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "purpose": "阶段F：git tracked 的 45 个 tools/build-*、tools/export-* 与车辆身份执行回放生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
-  "countExpected": 45,
+  "purpose": "阶段F：git tracked 的 47 个 tools/build-*、tools/export-* 与车辆身份执行回放生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
+  "countExpected": 47,
   "runtimeCountedTypes": [
     "nodeFunction",
     "gateCommand"
@@ -616,6 +616,28 @@
         "expectLine": "ITEM4_READ_MEASURE_CODING_PASS count=12 domain=all"
       },
       "evidence": "从 14 平台原始 ALLDATA 与公式源独立重算 572514 条测量、818723 条 coding、66197 条 identity；门禁逐模型检查真实运行时写资格并实跑测量分组、Coder 读取帧与公式编解码。"
+    },
+    {
+      "generator": "tools/audit-write-controlflow.py",
+      "artifact": "docs/audits/2026-12-24-item4-write-controlflow-evidence.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-item4-write-boundary.mjs --all",
+        "expectExit": 0,
+        "expectLine": "ITEM4_WRITE_BOUNDARY_PASS count=17 domain=all"
+      },
+      "evidence": "写/例程/特殊功能/编程边界账本；REA 坐标只作离线证据，门禁核对 818674 条写记录、issue #25 延期隔离、三域发布开关及离线编程状态机。"
+    },
+    {
+      "generator": "tools/audit-release-surface.py",
+      "artifact": "docs/audits/2026-12-24-item4-release-surface-evidence.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-item4-release-surface.mjs",
+        "expectExit": 0,
+        "expectLine": "ITEM4_RELEASE_SURFACE_PASS count=9"
+      },
+      "evidence": "发布面来源账本；门禁核对同步清单、data/www 字节一致，并实跑测量、执行器、例程模板三条 UI 到最终帧路径。"
     }
   ],
   "externalExpected": 3,

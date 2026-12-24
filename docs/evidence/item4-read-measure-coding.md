@@ -17,6 +17,7 @@
 
 - `python3 tools/audit-read-measure-coding.py --domain all`：重算并写出 `docs/audits/2026-12-24-item4-read-measure-coding-evidence.json`。
 - `node tools/verify-item4-read-measure-coding.mjs --all`：12 项通过。
+- 生成器消费者契约最终为 `count=47 external=3`。
 - 门禁真实加载 922 MB 平台模型，逐条验证 818,723 条 coding 与 66,197 条 identity 均 `canWrite=false`；真实调用测量分组消费者、Coder 读取构帧、schema 写资格和 value-codec 编解码。
 
 ## 边界
