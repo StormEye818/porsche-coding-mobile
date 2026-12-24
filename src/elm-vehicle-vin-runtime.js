@@ -4,6 +4,8 @@
  * acknowledgements, transmitted diagnostic payloads and received replies.
  */
 
+import { runVehicleVinPolicy } from './vehicle-identity-policy.js';
+
 const isTransportClosedError = (error) => error?.code === 'TRANSPORT_CLOSED';
 
 export const ELM_VIN_ROUTES = Object.freeze({
@@ -22,12 +24,13 @@ export class VehicleVinRuntimeUnproven extends Error {
 
 export class ElmVehicleVinRuntime {
   constructor(coder, { timeoutMs = 5000, systemDispatcher = null } = {}) {
-    if (!coder || typeof coder.setAddress !== 'function' || typeof coder.uds !== 'function') {
-      throw new TypeError('ElmVehicleVinRuntime requires Coder-like setAddress() and uds()');
+    if (!coder || typeof coder.address !== 'function' || typeof coder.uds !== 'function') {
+      throw new TypeError('ElmVehicleVinRuntime requires Coder-like address() and uds()');
     }
     this.coder = coder;
     this.timeoutMs = timeoutMs;
     this.systemDispatcher = systemDispatcher;
+    this.outputs = [];
   }
 
   /** Prepare a real ELM327 route. Only accepted AT/address setup returns 1. */
@@ -35,7 +38,11 @@ export class ElmVehicleVinRuntime {
     const route = ELM_VIN_ROUTES[Number(config.route)];
     if (!route) return 0;
     try {
-      await this.coder.setAddress(route.tx, route.rx, route.label);
+      this.coder.tx = route.tx;
+      this.coder.rx = route.rx;
+      this.coder.protocol = route.tx > 0x7ff ? 7 : 6;
+      this.coder._addressReady = false;
+      await this.coder.address();
       return this.coder._addressReady === true ? 1 : 0;
     } catch (error) {
       if (isTransportClosedError(error)) throw error;
@@ -51,6 +58,10 @@ export class ElmVehicleVinRuntime {
       const response = await this.coder.uds(payload, this.timeoutMs, {
         allowEmpty: command.flag === 0,
       });
+      this.outputs.push(Object.freeze({
+        payload, response,
+        body: Array.isArray(response?.body) ? [...response.body] : [],
+      }));
       if (command.flag === 0) return 1;
       const length = Array.isArray(response?.body) ? response.body.length : 0;
       return length > 0 ? length : -1;
@@ -77,6 +88,35 @@ export class ElmVehicleVinRuntime {
     }
     return value;
   }
+
+  /** Run the recovered policy, preserve the caller's ECU context and restore addressing. */
+  async runPolicy() {
+    const previous = {
+      tx: this.coder.tx, rx: this.coder.rx, protocol: this.coder.protocol,
+      addressReady: this.coder._addressReady,
+    };
+    this.outputs = [];
+    let result;
+    let primaryError = null;
+    try {
+      result = await runVehicleVinPolicy(this);
+    } catch (error) {
+      primaryError = error;
+    } finally {
+      this.coder.tx = previous.tx;
+      this.coder.rx = previous.rx;
+      this.coder.protocol = previous.protocol;
+      this.coder._addressReady = false;
+      if (previous.tx != null && previous.rx != null) {
+        try { await this.coder.address(); } catch (error) {
+          if (!primaryError && !isTransportClosedError(error)) primaryError = error;
+        }
+      }
+      if (!previous.addressReady) this.coder._addressReady = false;
+    }
+    if (primaryError) throw primaryError;
+    return Object.freeze({ ...result, outputs: Object.freeze([...this.outputs]) });
+  }
 }
 
 /**
@@ -95,7 +135,11 @@ export function createElmSystemDispatcher(runtime, profiles = []) {
       if (!Array.isArray(profile.commands) || !profile.commands.length) continue;
       if (profile.commands.some((c) => ![0, 1].includes(c.flag))) continue;
       try {
-        await runtime.coder.setAddress(profile.tx, profile.rx, profile.id || id);
+        runtime.coder.tx = profile.tx;
+        runtime.coder.rx = profile.rx;
+        runtime.coder.protocol = profile.tx > 0x7ff ? 7 : 6;
+        runtime.coder._addressReady = false;
+        await runtime.coder.address();
         if (runtime.coder._addressReady !== true) continue;
       } catch (error) {
         if (isTransportClosedError(error)) throw error;

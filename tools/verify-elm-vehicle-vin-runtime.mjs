@@ -11,15 +11,18 @@ const closed = () => Object.assign(new Error('transport closed'), { code: 'TRANS
 class FakeCoder {
   constructor({ failRoutes = new Set(), replies = true } = {}) {
     this._addressReady = false;
+    this.tx = null;
+    this.rx = null;
+    this.protocol = 6;
     this.failRoutes = failRoutes;
     this.replies = replies;
     this.addresses = [];
     this.sent = [];
     this.allowEmpty = [];
   }
-  async setAddress(tx, rx, name) {
-    this.addresses.push([tx, rx, name]);
-    if (this.failRoutes.has(tx)) throw new Error('AT_NOT_OK');
+  async address() {
+    this.addresses.push([this.tx, this.rx, this.ecuName]);
+    if (this.failRoutes.has(this.tx)) throw new Error('AT_NOT_OK');
     this._addressReady = true;
   }
   async uds(payload, _timeout, opts) {
@@ -84,6 +87,17 @@ ok('CAN routes decode to ELM-observable addresses',
   const rt = new ElmVehicleVinRuntime(new FakeCoder(), { systemDispatcher: async () => 0x55 });
   ok('injected system profile executor returns its observed native-style status',
     await rt.dispatch(0x309) === 0x55);
+}
+{
+  const coder = new FakeCoder();
+  coder.tx = 0x7e0; coder.rx = 0x7e8; coder.protocol = 6; coder._addressReady = true;
+  const rt = new ElmVehicleVinRuntime(coder);
+  const run = await rt.runPolicy();
+  const last = coder.addresses.at(-1);
+  ok('policy run restores original ECU address and returns actual response bodies',
+    run.source === 'can-obd-vin' && coder.tx === 0x7e0 && coder.rx === 0x7e8
+      && last[0] === 0x7e0 && last[1] === 0x7e8
+      && run.outputs.length === 2 && run.outputs[1].body.length === 3);
 }
 {
   const doc = JSON.parse(readFileSync(new URL('./vehicle-identity-system-profiles.json', import.meta.url), 'utf8'));
