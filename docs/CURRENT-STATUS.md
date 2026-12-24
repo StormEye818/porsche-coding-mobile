@@ -1,5 +1,11 @@
 # 当前状态与待办
 
+> **2026-12-24 #6 失败编码字段 UI 修复（待新 APK 实车复验）**：按需编码块失败后清除
+> 未成功字段的 `currentValue`；枚举显示禁用的“未读（不可用）”，数值输入为空并禁用，
+> 整组不可用时禁用批量写入。即使绕过控件，`collectRuleBatchChanges` 也拒绝基于未读默认值
+> 写入。新增 `verify-issue6-unread-coding` 6 项并接入 `npm test`；完整回归退出码 0。
+> #6 继续保持 open，待新 APK 车机确认 `060A/0623/0635` 不再显示伪“否”。
+
 > **2026-12-24 981 Boxster #6 按需只读复核完成实车采集**：手动选择 `Boxster（981）` /
 > `9X1`，BCM_hinten 实际命中 `BCM_hinten_9x1_VR12`，BCM_vorne 命中
 > `BCM_vorne_9x1_Basis_VR12`。Boxster 的 `0x04B2` 软顶编码、`0x04A5/04A8/04A9/04AB/

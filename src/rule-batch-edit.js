@@ -34,7 +34,8 @@ function primaryRangeText(view) {
  * by the detail page. The HTML layer only renders this model.
  */
 export function buildCodingControl(p) {
-  const view = describeCodingValue(p, p?.currentValue);
+  const hasCurrentValue = p?.currentValue !== undefined && p?.currentValue !== null;
+  const view = describeCodingValue(p, hasCurrentValue ? p.currentValue : undefined);
   const formulaKind = String(p?.formulaDef?.kind || p?.formulaKind || '').toUpperCase();
   const formulaText = formulaKind === 'TEXTTABLE';
 
@@ -44,21 +45,25 @@ export function buildCodingControl(p) {
     const options = entries.map(([k, v]) => ({
       value: formulaText ? String(v) : String(k),
       label: String(v),
-      selected: formulaText
+      selected: hasCurrentValue && (formulaText
         ? Boolean(view.decoded?.ok && String(view.decoded.value) === String(v))
-        : enumValueEquals(k, p.currentValue),
+        : enumValueEquals(k, p.currentValue)),
     }));
-    const selected = options.find((option) => option.selected) || options[0];
+    if (!hasCurrentValue) {
+      options.unshift({ value: '', label: '未读（不可用）', selected: true, disabled: true });
+    }
+    const selected = options.find((option) => option.selected);
     return {
       kind: 'select',
       value: selected?.value ?? '',
       options,
-      currentDisplay: view.hasValue ? view.display : '?',
+      currentDisplay: view.hasValue ? view.display : '未读取（不可用）',
       rangeText: '',
       rawRangeText: '',
       unit: '',
       unitState: 'not-applicable',
-      disabled: p?.codecSupported === false,
+      disabled: p?.codecSupported === false || !hasCurrentValue,
+      unread: !hasCurrentValue,
     };
   }
 
@@ -79,15 +84,16 @@ export function buildCodingControl(p) {
 
   return {
     kind: 'input',
-    value,
+    value: hasCurrentValue ? value : '',
     unit,
     unitState,
     unitLabel: canShowUnit ? (view.unit?.label || '') : '',
     rangeText: primaryRangeText(view),
     rawRangeText: view.physical ? (view.rawRange?.text || '范围未提供') : '',
-    currentDisplay: view.hasValue ? view.display : '?',
+    currentDisplay: view.hasValue ? view.display : '未读取（不可用）',
     textInput,
-    disabled: p?.codecSupported === false,
+    disabled: p?.codecSupported === false || !hasCurrentValue,
+    unread: !hasCurrentValue,
     min: view.physical ? (view.range?.min ?? '') : (p?.min ?? ''),
     max: view.physical ? (view.range?.max ?? '') : (p?.max ?? p?.maxText ?? ''),
   };
@@ -126,7 +132,7 @@ export function renderCodingControl(control, options = {}) {
   let body;
   if (control.kind === 'select') {
     body = `<select${common}${control.disabled ? ' disabled' : ''}>${(control.options || []).map((o) =>
-      `<option value="${escapeHtml(o.value)}"${o.selected ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>`;
+      `<option value="${escapeHtml(o.value)}"${o.selected ? ' selected' : ''}${o.disabled ? ' disabled' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>`;
   } else {
     const wide = control.textInput || String(control.value).length > 16;
     const inputStyle = style || (wide ? 'width:150px' : 'width:70px');
@@ -138,7 +144,7 @@ export function renderCodingControl(control, options = {}) {
     const min = control.min === '' || control.min == null ? '' : ` min="${escapeHtml(control.min)}"`;
     const max = control.max === '' || control.max == null ? '' : ` max="${escapeHtml(control.max)}"`;
     body = `<input${common} type="${control.textInput ? 'text' : 'number'}" inputmode="${control.textInput ? 'text' : 'decimal'}"
-      ${control.textInput ? '' : 'step="any"'} value="${escapeHtml(control.value)}"${min}${max}
+      ${control.textInput ? '' : 'step="any"'} value="${escapeHtml(control.value)}"${control.unread ? ' placeholder="未读（不可用）"' : ''}${min}${max}
       ${control.disabled ? 'disabled' : ''} style="${escapeHtml(inputStyle)}">${unit}`;
   }
   return groupClass ? `<span class="${escapeHtml(groupClass)}">${body}</span>` : body;
@@ -154,6 +160,10 @@ export function collectRuleBatchChanges(entries) {
   for (const entry of entries || []) {
     const p = entry?.p;
     if (!p || entry.touched !== true) continue;
+    if (p.currentValue === undefined || p.currentValue === null) {
+      rejected.push(`${p.name}: 当前值未读取/不可用，禁止基于默认值写入`);
+      continue;
+    }
     const value = String(entry.value ?? '');
     const checked = validateCodingInput(p, value);
     if (!checked.ok) {

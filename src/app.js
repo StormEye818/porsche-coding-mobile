@@ -3085,6 +3085,7 @@ function showRuleBatchEdit(title, items) {
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;',
   }[c]));
   const controls = items.map((p) => buildCodingControl(p));
+  const unreadCount = controls.filter((control) => control.unread).length;
   const rows = items.map((p, rowIdx) => {
     const control = controls[rowIdx];
     const rangeId = `ruleValRange${rowIdx}`;
@@ -3119,12 +3120,13 @@ function showRuleBatchEdit(title, items) {
 
   $('navList').innerHTML = `
     <div class="ruleCoding">
-      <div class="hint">${title}：修改后点「批量写入」一次性写入。</div>
+      <div class="hint">${title}：修改后点「批量写入」一次性写入。${unreadCount
+        ? ` ${unreadCount} 项未读取/不可用，已禁用且禁止写入。` : ''}</div>
       <div class="ruleGroup">
         ${rows}
       </div>
       <div class="acts" style="margin-top:16px">
-        <button id="ruleBatchWrite" class="primary">批量写入</button>
+        <button id="ruleBatchWrite" class="primary"${unreadCount === controls.length ? ' disabled' : ''}>批量写入</button>
       </div>
     </div>`;
 
@@ -3251,7 +3253,7 @@ async function readBlocksForItems(items) {
     const block = cachedBlock(items, p);
     if (block) {
       try { p.currentValue = extractField(block, p); } catch { p.currentValue = undefined; }
-    }
+    } else p.currentValue = undefined;
   }
   if (pending.length) {
     const summary = summarizeReadAttempt({

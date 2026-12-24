@@ -166,7 +166,7 @@ const missingRange = {
 
 {
   const { changes, rejected } = collectRuleBatchChanges([
-    { p: speed, value: '202', touched: true },
+    { p: { ...speed, currentValue: 60 }, value: '202', touched: true },
     { p: speed, value: '120', touched: false },
   ]);
   ok('批量写入对已触碰越界行使用与单条相同的物理范围拒绝',
