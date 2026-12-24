@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **执行状态（2026-12-24）：** 执行项 2 已按目标设备边界收口。原生加载器、调用者/平台/系统执行回放、线上帧闭合、受限 JS 状态机和显式 `elm-first` 接入均已提交；Task 5 的“整体替换保守链”按根工作区硬件约束调整为“ELM327 可证分支优先，未证分支记录原因后 fail-closed 回退”，不把回退计作参考行为等价。五组生成器/消费者契约已登记并在完整 `npm test` 中通过，详见审计报告执行项 2 与 `docs/evidence/vehicle-identity-elm-policy.md`。
+
 **Goal:** 把 `PorscheReadVIN`、`PorscheGetVinAndOdo`、`PorscheReadVehicleVin` 的原生身份请求分支编译成可验证 JS 状态机，并替换 `Coder.readVehicleIdentity()` 中没有原生证据的保守串行链。
 
 **Architecture:** Python Unicorn 工具加载 SYSP、FILE、COMM 和 ENTERSYSPASSWORD 的原始代码，先记录三个调用者的系统 ID、GOT 回调、返回码与 COMM 层命令缓冲，再沿 `FromCmdIdToCmdBuff`/`PorscheCommunicationPro` 的真实原厂回调闭合到线上帧和响应分类，输出固定向量 JSON。JS 状态机只消费已翻译到线上帧的转换；遇到未录制的返回码、协议模式或超时继续 fail-closed。

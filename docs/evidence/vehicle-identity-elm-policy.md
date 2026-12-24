@@ -47,11 +47,15 @@
 
 ## 验证
 
+- `verify-vehicle-identity-native.mjs`：17 项通过，覆盖 39 条原生向量、23 条线上帧、六条调用者选择和受限状态机反例。
+- `verify-vehicle-identity-wire.py`：23 条线上帧、10 个唯一载荷通过，`22140A` 缺项保持不补造。
+- `verify-vehicle-identity-profiles.py`：406 条平台 profile、377 个系统、17 个唯一载荷通过。
 - `verify-elm-vehicle-vin-runtime.mjs`：15 项通过。
 - `verify-elm-vin-policy-integration.mjs`：7 项通过，覆盖两条 CAN 路线、17 字节提取、地址恢复、成功来源和未证回退。
 - `verify-vin-fixed17.mjs`：5 项通过。
 - `verify-runtime-safety.mjs`：30 项通过。
 - `check-bundle.mjs`：通过。
+- `verify-generator-consumer-contract.mjs`：`count=43 external=3`，五组车辆身份生成器均真实读取产物并执行消费者门禁，退出码 0。
 - `npm test`：完整退出码 0。
 
 ## 剩余边界

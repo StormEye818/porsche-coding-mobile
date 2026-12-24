@@ -17,15 +17,23 @@
 - QA 的高风险132项检查发现初版 verified-only 重算令 nMixed 项从132降为124，等于让8个含错位记录的ECU静默退出风险集合。已修为 nMixed 观察全部 active 行的实读 n，而 n_value/mode 仍仅取 verified；风险集合恢复132且 QA 17/17。该实例说明修复消费过滤时必须保留未知/歧义的风险信号。
 - 原 generator-consumer-contract 声称静态真值门禁读 v3 做复算，实际 v3 变量未参与断言。本轮已改挂独立 verifier；首次严格全链暴露 JS 外层只接受 node 命令，Python 入口被拼成 node python3 导致退出 1，已补 node 透传入口并重跑。该项属于“文档写 A、门禁实做 B”的实例，已修。
 
-## F-01（高）：车辆识别主链没有实现原厂分支，仍使用保守替代
+## F-01（高，离线状态机已收口、ELM327 策略已接入）：车辆识别主链恢复
 
 字节证据：libPORSCHE_SYSP.so 文件/虚拟地址 0x022450 起是真实 Thumb 函数体，原始字节 2d e9 f0 4f 03 af ad f5 fc 5d 85 b0 05 46 d8 48...；Capstone 解码首段为 push.w {r4,r5,r6,r7,r8,sb,sl,fp,lr} / sub.w sp,#0x1f80 等，并含多个通过 GOT 的间接调用。函数实际存在于包内，不能以“无法离线复现”作为收口理由。
 
-实现证据：src/coder.js:1301-1305 写明原厂模板运行时分支不跑；1354-1369 使用 221102/221101 与保守串行链 1003/22F190/1A90/2151；1364 明说 FUN_0x22450 运行时分支无法离线复现。这是自定适配策略，不是 431 全分支对齐。它会让不满足该串行假设的 ECU 走错身份读取序列。
+修复前实现证据：`src/coder.js` 曾写明原厂模板运行时分支不跑，并使用 `221102/221101` 与保守串行链 `1003/22F190/1A90/2151`。这是自定适配策略，不覆盖参考包已恢复的身份选择分支。
 
 修复方案：用包内 Unicorn/现有 lib-oracle 把 0x22450 完整执行起来，记录 GOT 依赖、模板表索引、每次分支谓词和输出读写；先从函数入口对若干已支持平台回放，再把成功请求/响应分类编译成 JS 状态机。验收必须是原厂函数回放输出与 JS 序列逐请求一致，反例覆盖每个分支；在完成前从“全链路全 A”中隔离该阶段。
 
-阶段复核（2026-12-23，未闭合）：按库自身映射加载 SYSP，执行初始化构造与 `OpenDiagCommDll`/`OpenDiagReadFileDll`/`OpenPORSCHEEnterSysPassworddll`/`OpenDiagLinkFuncDll` 后，可从 `0x22450` 入口执行到 `-1`、`0x55`、`0xAA` 三类返回；`GetTryCommTimes` 为 0、未知协议模式 1/2/0x10/0x20 之外的配置会耗尽重试返回 `-1`，KWP 分支成功返回 `0x55`，CAN 分支成功返回 `0xAA`。同时 radare2 交叉引用给出 12 个直接调用点：`PorscheReadVIN` 3 个、`PorscheGetVinAndOdo` 6 个、`PorscheReadVehicleVin` 3 个；调用前 `r0` 分别传入 `0x0309`、`0x0608`、`0x0101`、`0x0108`、`0x0308` 等系统 ID，`0x55/0xAA` 是该层返回结果，不是身份请求帧。`0x22450` 把系统 ID 写入 token `+0x64c/+0x24`，按 token `+0x63d/+0x64e/+0x654` 选择 KWP/CAN 调度，再经 `FromCmdIdToCmdBuff`、`PorscheCommunicationPro` 等 GOT 回调构造和发送。故原修复方案的“从 0x22450 单独编译固定身份请求状态机”会混淆通用发送层与上层识别选择；后续闭合须同时重放三个身份调用者的系统 ID/返回码分支和下层真实回调，不能把当前受控回调探针算作 F-01 完成。本项仍未提交替代 JS。
+阶段复核（2026-12-23）：按库自身映射加载 SYSP，执行初始化构造与 `OpenDiagCommDll`/`OpenDiagReadFileDll`/`OpenPORSCHEEnterSysPassworddll`/`OpenDiagLinkFuncDll` 后，可从 `0x22450` 入口执行到 `-1`、`0x55`、`0xAA` 三类返回；`GetTryCommTimes` 为 0、未知协议模式 1/2/0x10/0x20 之外的配置会耗尽重试返回 `-1`，KWP 分支成功返回 `0x55`，CAN 分支成功返回 `0xAA`。交叉引用给出 12 个直接调用点：`PorscheReadVIN` 3 个、`PorscheGetVinAndOdo` 6 个、`PorscheReadVehicleVin` 3 个；调用前 `r0` 分别传入 `0x0309`、`0x0608`、`0x0101`、`0x0108`、`0x0308` 等系统 ID，`0x55/0xAA` 是该层返回结果，不是身份请求帧。`0x22450` 把系统 ID 写入 token `+0x64c/+0x24`，按 token `+0x63d/+0x64e/+0x654` 选择 KWP/CAN 调度，再经 `FromCmdIdToCmdBuff`、`PorscheCommunicationPro` 等 GOT 回调构造和发送。该阶段证明 `0x22450` 是通用发送层，身份分支还须从三个调用者追到真实命令缓冲和线上字节。
+
+修复状态（2026-12-24）：已完成三个调用者、0x22450 调度层和 FILE/COMM 下层回调的执行回放。加载器应用真实 ARM 重定位；39 条原生向量覆盖 12 个直接调用点、系统 ID、协议模式、重试次数、返回码和失败分支；23 条线上帧向量由原始 GAG 字节和真实命令转换函数闭合，`22140A` 缺项保留，不补造。`PorscheReadVehicleVin` 的六条选择分支已逐请求差分并落到纯 JS 策略；406 条平台 profile 覆盖 377 个系统，用于区分可由 ELM327 执行的普通队列与未证队列。
+
+运行时实现位于 `src/vehicle-identity-native.js`、`src/vehicle-identity-policy.js`、`src/elm-vehicle-vin-runtime.js` 和 `src/vehicle-identity-system-profiles.js`。真实连接创建的 Coder 使用显式 `elm-first`：先经真实 ELM327 地址设置与诊断收发执行 `0900 → 0902` 或 `1003 → 22F190`；两条 CAN 路线均失败时，只执行有完整线上证据的 `0x0608` 普通队列 `1089 → 1A9F`。`0x0309` 含 `flag 3` 复合脚本、`0x0101` 缺少显式 CAN 地址，均保持 `VEHICLE_VIN_SYSTEM_DISPATCH_UNPROVEN`，不拆成猜测帧。未证或失败时记录原因并回到原有保守链；该回退属于 ELM327 适配层的 `adapter-owned` fail-closed 行为，不计作参考行为等价。
+
+策略运行只临时切换 `tx/rx/protocol`，结束时恢复原 ECU 地址与会话上下文；VIN 从当前分支的精确响应头后固定取 17 字节，保留中间 NUL，短载荷和错误头返回空值。测试使用明确标为 `synthetic` 的合法 17 字节 fixture；带 `*` 的脱敏实车捕获只证明帧结构、长度和回放自洽，不参与真实 VIN 值验收。
+
+验证结果：原生向量与状态机 17 项、ELM327 运行时 15 项、Coder/ELM327/MockAdapter 集成 7 项、线上帧 23 条、平台 profile 406 条/377 系统、VIN 固定 17 字节 5 项均通过；生成器与消费者契约覆盖 `vehicle-identity-native-oracle.py`、`vehicle-identity-wire-oracle.py`、`vehicle-identity-platform-oracle.py`、`vehicle-identity-caller-profiles.py`、`vehicle-identity-system-oracle.py` 五组真实产物，完整契约门禁 `count=43 external=3` 退出码 0。契约提交 `7489b60d` 后执行完整 `npm test`，退出码 0。
 
 ## F-02（高，已修）：VIN 取值从原厂固定 17 字节变成可接受 11 字节并删除 NUL
 
@@ -57,7 +65,7 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 
 | 链路域 | 包内可追根 | 当前结论 |
 |---|---|---|
-| 车辆/车型识别 | SYSP 0x22450、0x29fb8、0x2a4b4 等函数真实存在 | F-02 固定 17B 已修；F-01 仍进行中，`0x22450` 通用调度层已回放到返回，调用者、真实下层回调与 JS 状态机未闭合；旧“全A”不能覆盖 |
+| 车辆/车型识别 | SYSP 0x22450、0x29fb8、0x2a4b4 等函数真实存在 | F-02 固定 17B 已修；F-01 三个调用者、下层命令转换、平台/系统 profile 与 JS 选择策略已离线收口，ELM327 两条 CAN 路线和普通 `0x0608` 队列已接入；复合脚本 `0x0309` 与缺地址 `0x0101` 保持未证并 fail-closed，不宣称全部参考行为等价或全平台实车通过 |
 | 进模块/会话 | SYS_DATA 命令/序列、libPORSCHE_LINK/FILE | F-03 无证回退已清除并 fail-closed；仍欠逐平台、逐分支的原厂进模块序列增量重放矩阵 |
 | 请求键→CAN绑定 | FILE/DRIVELINKS、SYS_DATA路由 | DriveLinks 原生块头、记录布局、有效记录绑定与92条MAP外账本已在执行项3闭合；CAN只来自SYS_DATA 及逐平台路由边界仍需独立重放 |
 | seed/key安全访问 | libPORSCHE_ENTERSYSPASSWORD.so及包内算法程序 | 本轮未从零重证全部provider；旧204/1208只能当待复核向量，不能当最终证据 |
@@ -69,21 +77,21 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 
 ## 执行计划与提交状态
 
-状态更新：2026-12-23，当前代码基线 `824eeb74`。每个工作项形成一个独立提交；提交说明必须写清包内字节证据、代码变化、验证结果和剩余边界。新提交信息、新增说明使用“参考包、原生代码、字节证据”等中性术语。
+状态更新：2026-12-24，审计启动代码基线 `824eeb74`，F-01 后续提交覆盖 `25d41d94..7489b60d`。每个工作项形成一个独立提交；提交说明必须写清包内字节证据、代码变化、验证结果和剩余边界。新提交信息、新增说明使用“参考包、原生代码、字节证据”等中性术语。
 
 | 顺序 | 工作项 | 状态 | 提交与完成条件 |
 |---:|---|---|---|
 | 0 | 固定 DriveLinks v4 与审计基线 | 已完成 | 提交 0f292d9e。独立对账器、v4 数据、绑定字段 fail-closed 和审计报告一并固定 |
 | 1 | VIN 固定长度与会话证据校验 | 已完成 | 提交 378ee8ae。固定17字节门禁及无证据零发帧测试通过 |
 | F-04 | OWN_DESIGN 行为清单、退出开关与 431 统计排除 | 已完成 | 提交 b1f86c04。`src/own-design.js` 单列 8 条，适配器 roundtrip API 默认 fail-closed，仅两处 ELM 路径显式开启且不写 native；`verify-own-design-boundary` 9项、`npm test` 完整退出码0，正式汇总 `A=123/123 includedOwnDesign=0 excludedOwnDesign=8`。证据见 `docs/evidence/431-own-design-boundary.md` |
-| 2 | 车辆识别原生函数完整重放与 JS 状态机 | 进行中 | 已按库自身映射执行加载初始化与四个 Open* 入口，从 `0x22450` 入口到 `-1/0x55/0xAA` 三类返回；交叉引用确认 12 个调用点传入系统 ID，`0x55/0xAA` 是返回码。下一步重放 `PorscheReadVIN`、`PorscheGetVinAndOdo`、`PorscheReadVehicleVin` 的系统 ID/返回码分支和真实下层回调，记录 GOT、参数与读写，再编译 JS 状态机并做逐请求差分和分支反例。当前保守链保留并排除在全 A 之外；完成前不提交半成品 |
+| 2 | 车辆识别原生函数完整重放与 JS 状态机 | 已完成（ELM327 可证范围） | 提交 `25d41d94..7489b60d`：真实重定位加载、39 条原生向量、23 条线上帧、六条 VIN 选择分支、406 条平台 profile、377 个系统与受限 JS 状态机；真实连接路径以 `elm-first` 执行两条 CAN 路线及普通 `0x0608` 队列，恢复原地址并保留固定 17 字节。复合脚本 `0x0309`、缺地址 `0x0101` 和未证 dispatcher 不映射猜测帧，由适配层 fail-closed 回退并记录原因；该边界标为 `adapter-owned`，不计作参考行为等价。门禁与完整契约已接入，剩余实车覆盖另列 |
 | 3 | DriveLinks 原生遗留边界 | 已完成 | schemaVersion 5：0x28D3 20行按原生普通块读取转 verified；460个合法记录头行从 mismatch 恢复、27个无效头保留隔离；19个0x1001/0x1002记录按 count×14B 解布局；92条旧MAP外项=35系统/1015 verified+6 placeholder。生成器、bind-plan、独立校验和证据已同步；见执行项3表 |
 | 4 | 其余链路从零复核 | 部分推进、未收口 | 已从零重跑204个provider/1208条seed-key SO向量，并经绑定、路由与全链回归复验；尚未完成逐平台路由/会话矩阵、读取/测量/编码字段级对账及写/例程/特殊功能控制流。细目与实车边界见下节 |
-| 5 | 最终整链验收 | 未完成、被2与4阻塞 | 当前代码完整 `npm test` 退出码0仅作为回归证据；须在 F-01 与执行项4收口后，对最终代码执行严格整链并取得退出码0后收口 |
+| 5 | 最终整链验收 | 未完成、被4阻塞 | F-01 离线可证范围已收口；当前代码完整 `npm test` 退出码0仍只是回归证据。须在执行项4收口后，对最终代码执行严格整链并取得退出码0，再补最终实车覆盖矩阵 |
 
 执行约束：不把中间探针、局部通过或未完成分支计作工作项完成；一项未达到提交条件时继续处理，不以阶段小结代替完成。若为隔离风险需要临时内存补丁，只用于查清初始化依赖，不写回原始包，也不作为行为证据。
 
-## 当前工作状态与实车待办（代码基线 824eeb74）
+## 当前工作状态与实车待办（审计基线 824eeb74；F-01 提交至 7489b60d）
 
 ### 总览
 
@@ -91,11 +99,11 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 |---|---|---|
 | 已完成 | DriveLinks 原生块头、记录布局、行/记录 mode 分域、92条MAP外项 | schemaVersion 5；有效唯一行3,063、verified3,036、invalid-record-header27、placeholder12、ambiguous/inferred0；提交 `824eeb74` |
 | 已完成 | F-02 固定VIN、F-03 会话fail-closed、F-04 OWN_DESIGN边界 | 对应门禁与 `b1f86c04` 等提交已固定；OWN_DESIGN独立统计，不混入431一致性 |
-| 离线进行中 | F-01 车辆识别原生调用者/回调与JS状态机 | 已验证 `0x22450` 是通用发送调度层并回放到返回；三个身份调用者、真实下层回调、状态机差分尚未闭合，保守链继续保留 |
+| 已完成（离线可证范围） | F-01 车辆识别原生调用者、回调与 ELM327 策略 | 三个调用者与六条选择分支已回放；23 条线上帧、406 条平台 profile/377 个系统及受限状态机已验证；真实连接启用 `elm-first`，两条 CAN 路线与普通 `0x0608` 队列可执行；未证 dispatcher 记录原因后 fail-closed，不冒充参考等价 |
 | 部分推进 | 执行项4：路由/会话、seed-key、读取/测量/编码、写/例程/特殊功能 | seed-key oracle已重跑204/1208，provider绑定29项、绑定契约27项、静态路由21项通过；其余分域审计未完成 |
-| 未完成 | 执行项5最终整链验收 | 当前 `NODE_OPTIONS='' npm test` 在基线 `824eeb74` 退出码0，但不能替代最终验收 |
+| 未完成 | 执行项5最终整链验收 | 契约提交 `7489b60d` 后当前完整 `NODE_OPTIONS='' npm test` 退出码0，但仍不能替代执行项4收口后的最终严格验收 |
 
-上述验证对应代码基线 `824eeb74`；本文档后续状态同步不改变该验证基线。本地提交尚未推送，是否推送是外部同步动作，不影响上述审计结论。
+DriveLinks、VIN 固定长度、会话 fail-closed 与 OWN_DESIGN 的既有验证对应代码基线 `824eeb74`；F-01 后续验证对应提交 `25d41d94..7489b60d`，并已在完整回归中再次通过。本地分支提交尚未推送，是否推送是外部同步动作，不影响上述审计结论。
 
 ### 实车状态
 
@@ -111,15 +119,27 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 |---|---|---|
 | DriveLinks 新恢复请求键/29个变化ECU视图的运行时确认 | 已具备schemaVersion 5离线依据，可开始整理最小只读探针清单；PDK已覆盖项不重复 | 只验证运行时实际选中的请求键、候选CAN对与受影响ECU，不批量发送全部新键；以真实回帧ID和正/负响应确认，仍不标新ECU已绑定 |
 | 路由/会话未覆盖单元 | 可先用981、PDK等已有捕获填覆盖矩阵 | 只对现有日志未覆盖的平台/ECU做只读捕获；确认ATSH/ATCRA、真实回帧ID和进模块/会话帧序 |
-| F-01 车辆识别原生链 | 目前只能继续离线重放 | 必须先完成三个身份调用者、真实下层回调和JS状态机差分；否则没有稳定的实车预期，不直接试分支 |
+| F-01 车辆识别原生链 | 离线状态机与 ELM327 适配已可执行，可先用受控原车捕获补齐 `0900/1003/22F190` 只读覆盖 | `0902` 脱敏捕获只证明结构；不得用打码 VIN 推断车型/年款。复合脚本 `0x0309` 和缺地址 `0x0101` 无稳定 ELM327 预期，不能为实车覆盖而猜帧发送 |
 | seed-key真实ECU行为 | provider算法向量已重跑，可整理已有真车捕获 | 不混入普通只读路测；验证seed/key正响应或接受性会改变安全状态，必须专项授权且禁止猜key、连写和枚举尝试 |
 | 读取/测量/编码物理值 | 可先做字段级离线对账 | 对未覆盖模块只读比较原始载荷、单位、物理值与原厂结果；编码写入需等对应写域发布资格 |
 | 例程、普通写、特殊功能、编程 | 继续离线审计控制流 | 当前禁止真车执行；须完成对应域审计、独立写发布评审后，才在可控车辆或台架验证备份、写入、回读、终止/恢复 |
 | 最终实车验收 | 继续复用已有捕获并维护覆盖矩阵 | 在F-01与执行项4收口后，按协议族、平台、功能风险补齐未覆盖代表；不要求每ECU重复，但未覆盖分支不得宣称为实车已验证 |
 
-实车优先顺序：先做 DriveLinks 受影响请求键的只读最小确认和路由/会话日志缺口；F-01 等离线状态机完成后再上车；读取/测量值在字段审计后验证；seed-key专项验证及所有写入、例程、特殊功能继续受安全评审和发布闸门约束。
+实车优先顺序：先做 DriveLinks 受影响请求键的只读最小确认和路由/会话日志缺口；F-01 可复用受控捕获补齐已有策略路线的真实覆盖，对未证队列不发猜测帧；读取/测量值在字段审计后验证；seed-key 专项验证及所有写入、例程、特殊功能继续受安全评审和发布闸门约束。
 
 ## 剩余工作明细与取证环境
+
+### F-01 车辆识别原生链（执行项 2，已按 ELM327 边界收口）
+
+| 子项 | 已完成内容 | ELM327 行为与关闭边界 |
+|---|---|---|
+| 原生加载与调用者 | `tools/sysp-native-loader.py` 应用真实 ARM 重定位；`vehicle-identity-native-oracle.py` 生成 39 条向量，覆盖 12 个直接调用点、三类返回与失败分支；`vehicle-identity-caller-profiles.py` 重放六条 VIN 选择分支 | 离线受控回放只证明函数分支、返回码和请求选择，不冒充实车观察 |
+| 命令缓冲与线上帧 | `vehicle-identity-wire-oracle.py` 执行原始命令转换函数，把命令 ID、COMM 缓冲和实际线上载荷闭合为 23 条向量；`22140A` 缺项保留 | `src/vehicle-identity-native.js` 只按显式转换表发送已知线上载荷，缺失或负响应立即停止 |
+| 平台与系统队列 | `vehicle-identity-platform-oracle.py` 生成 406 条 profile、覆盖 377 个系统；`vehicle-identity-system-oracle.py` 生成 ELM327 可观察的运行时 profile | `0x0608` 的普通队列 `1089 → 1A9F` 可执行；`0x0309` 含 `flag 3` 复合脚本、`0x0101` 缺显式地址，均保持未证，不拆帧猜测 |
+| VIN 运行时策略 | `src/vehicle-identity-policy.js` 与 `src/elm-vehicle-vin-runtime.js` 执行 `0900 → 0902`、`1003 → 22F190`；成功时从精确响应头后取固定 17 字节并保留中间 NUL | `elm-first` 记录 `elm-policy:<分支>`；未证或失败记录原因后回到保守链，属于 `adapter-owned` fail-closed，不计作参考行为等价；结束时恢复原 ECU 地址与会话上下文 |
+| 契约与回归 | 五组生成器/产物已登记到 `tools/generator-consumer-contracts.json`；原生 17 项、ELM327 运行时 15 项、Coder 集成 7 项、线上帧 23 条、profile 406 条、固定 17 字节 5 项均通过 | 完整生成器契约 `count=43 external=3` 退出码 0；真实车辆只读覆盖仍按下表现有捕获和受控采集逐步补齐，脱敏 VIN 不作为真实值证据 |
+
+执行项 2 不再以“等待离线状态机”阻塞后续链路；F-01 的未证 dispatcher 分支已经转为明确的适配层行为边界，继续禁止把缺失分支写成参考行为已实现或全平台实车通过。
 
 ### DriveLinks 原生遗留边界（执行项 3，已离线闭合）
 
