@@ -6033,6 +6033,8 @@ async function showSysExtra(f) {
         const modsD = (sys.modules || []).map(String);
         const sidD = modsD.map((m) => sysIdForMod(m)).find(Boolean) || '';
         const selectedD = modsD.map((m) => state.selectedVariant?.[m]).filter(Boolean);
+        const variantD = modsD.find((m) => state.selectedVariant?.[m]
+          && String(sysIdForMod(m) || '').toLowerCase() === String(sidD).toLowerCase()) || null;
         let descriptor = selectedD.length
           ? descriptorFromTable(window.__dtcDescriptors, sidD, selectedD)
           : null;
@@ -6065,7 +6067,7 @@ async function showSysExtra(f) {
           toast('warn', descriptor ? '故障码仅展示原始记录' : '缺少包内 DTC descriptor', why);
           return;
         }
-        // 语义映射按原始 3 字节码查包内精确文本 ID；同码多文本不得任取首条。
+        // 语义映射按当前 sysId、选中变体和 descriptor 查包内精确文本 ID。
         if (!window.__dtcSemanticIndex) {
           try {
             const dj = await fetch('data/dtc.json').then((r) => (r.ok ? r.json() : null));
@@ -6077,14 +6079,18 @@ async function showSysExtra(f) {
         if (el) {
           el.innerHTML = dtcs.length
             ? dtcs.map((d) => {
-                const sem = resolveDtcSemantics(d, semanticIndex, parsed.protocol);
+                const sem = resolveDtcSemantics(d, semanticIndex, parsed.protocol, {
+                  sysId: sidD,
+                  variant: variantD ? state.selectedVariant[variantD] : (selectedD[0] || null),
+                  descriptor,
+                });
                 let descText;
                 if (sem.descriptionStatus === 'resolved') descText = escD(sem.description);
-                else if (sem.descriptionStatus === 'ambiguous-catalogue-entry') {
-                  descText = `描述映射不唯一（${sem.descriptionCandidates} 条候选），未擅自选择`;
-                } else if (sem.descriptionStatus === 'empty-description') {
+                else if (sem.descriptionStatus === 'empty-description') {
                   descText = '参考包条目存在，但中文描述为空';
-                } else descText = '参考包无该原始码的精确条目';
+                } else if (sem.descriptionStatus === 'no-module-mapping') {
+                  descText = '当前 sysId/变体没有已验证的包内描述映射';
+                } else descText = '当前模块映射或参考文本目录无该原始码条目';
                 const details = [`原始码 ${escD(sem.rawCodeHex || '(无)')}`];
                 if (sem.textId) details.push(`文本 ID ${escD(sem.textId)}`);
                 if (sem.failureType != null) {
@@ -6095,9 +6101,12 @@ async function showSysExtra(f) {
                   details.push(ft);
                 }
                 const statusRaw = `0x${Number(d.status).toString(16).toUpperCase().padStart(2, '0')}`;
-                if (sem.status?.valid && sem.status.bits.length) {
-                  details.push(`状态 ${statusRaw}（${sem.status.bits.map((x) => escD(x.label)).join('、')}）`);
-                } else details.push(`状态 ${statusRaw}`);
+                if (sem.status?.valid && sem.status.mappingKnown) {
+                  const statusLabels = sem.status.bits.map((x) => escD(x.label)).join('、');
+                  details.push(`状态 ${statusRaw}（${statusLabels || '无已置位状态'}）`);
+                } else {
+                  details.push(`状态 ${statusRaw}（状态映射未知，不套用其它协议位义）`);
+                }
                 return `<div class="dtcItem"><div class="dtcCode">${escD(d.code)}</div>`
                   + `<div class="dtcDesc">${descText} · ${details.join(' · ')}</div></div>`;
               }).join('')

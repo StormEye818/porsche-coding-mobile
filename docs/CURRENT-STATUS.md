@@ -1,5 +1,27 @@
 # 当前状态与待办
 
+> **2026-12-24 #35 故障码上下文语义收口（待新 APK 实车复验）**：`data/dtc.json` 升
+> schemaVersion 4，按 sysId 高位族与 descriptor 第 4 字节导出 151 条路由，覆盖
+> `PORSCHEDTCMAP.BIN` 的 120 个映射块、31,091 个唯一原始码条目（39,224 次路由引用），
+> 保留 50,870 条 TCODE 原文与 48 条通用故障类型。运行时必须携带当前 sysId、变体和
+> descriptor；没有上下文时返回 `no-module-mapping`，不再用全局 `preferredRaw` 或
+> “全表唯一”跨 ECU 猜描述。format 1 的 2 字节码已按低 16 位映射，format 2 的 3 字节
+> 原始码、故障类型和状态均保留。UDS 与 KWP 分别标出标准状态位来源；未知协议返回
+> `unknown-status-mapping`。
+>
+> 对旧验收口径的纠正：EPS descriptor 的实际路由键是 `0x53`，不是 `0x01`。
+> `PORSCHEDTCMAP.BIN:0x2FA8B` 把 `C12002` 映射到 `0x80000BE4`（“与发动机控制单元
+> 无通信”）；旧口径引用的 `0x1A53` 属于另一个映射块的键 `0x01`，得到
+> `0x80000177`（“与发动机控制单元通信”）。`C12085` 两条路由都为
+> `0x800001B2`（“检查 PSM 控制单元故障记忆内容”）。另经控制流核对，
+> `GetDtcStaData/GetDtcStaID` 虽打开 `RESETSPEFUNMENU.BIN`，其返回是 `P027…` 一类
+> 标准故障码片段，不是 TCODE 状态文案；因此没有把它伪装成逐 ECU 状态位表。详见
+> [DTC 上下文映射与状态边界](./evidence/issue35-dtc-context-and-status.md)。
+>
+> 验证：`verify-issue35-dtc-semantics` 18 项通过，覆盖 EPS 实车回传载荷、原生路由、
+> format 1、描述缺失原因、UDS/KWP 状态与 UI 接线；完整 `NODE_OPTIONS='' npm test` 退出码
+> 0（含 47/47 生成器契约、17/17 QA、375 项 smoke 与 125 项端到端）。
+
 > **2026-12-24 #6 失败编码字段 UI 修复（待新 APK 实车复验）**：按需编码块失败后清除
 > 未成功字段的 `currentValue`；枚举显示禁用的“未读（不可用）”，数值输入为空并禁用，
 > 整组不可用时禁用批量写入。即使绕过控件，`collectRuleBatchChanges` 也拒绝基于未读默认值
@@ -15,7 +37,7 @@
 > 需纳入 #6 的失败提示/UI 修复。#6 保持 open。记录见
 > [981 Boxster #6 按需读取只读复核](./realcar/2026-12-24-981-boxster-issue6-ondemand-read.md)。
 
-> **2026-12-24 #35 故障码语义映射已实现（待新 APK 实车复验）**：`data/dtc.json` 升
+> **2026-12-24 #35 故障码语义映射首轮（历史快照；已由顶部 schemaVersion 4 收口取代）**：`data/dtc.json` 升
 > schemaVersion 3，在 50,870 条原文上加入 `PORSCHEDTCMAP.BIN` 的 156 条精确原始码→
 > 文本 ID 映射和 `TCODES_CN.GAG` 的 48 条故障类型。`C12002 → 0x80000177`（与发动机
 > 控制单元通信）、`C12085 → 0x800001B2`（检查 PSM 控制单元故障记忆内容）已由 EPS

@@ -59,75 +59,129 @@ export const UDS_DTC_STATUS_BITS = Object.freeze([
   Object.freeze({ bit: 7, mask: 0x80, key: 'warningIndicatorRequested', label: '请求点亮警告指示灯' }),
 ]);
 
-export function decodeUdsDtcStatus(value) {
+// KWP2000 0x58 carries the same eight status-of-DTC flags.  Keep a separate
+// table so callers can state which protocol definition was used.
+export const KWP_DTC_STATUS_BITS = Object.freeze(
+  UDS_DTC_STATUS_BITS.map((row) => Object.freeze({ ...row })),
+);
+
+function decodeDtcStatus(value, bitsDefinition, mapping) {
   const raw = Number(value);
   if (!Number.isInteger(raw) || raw < 0 || raw > 0xff) {
-    return { raw: value, valid: false, bits: [], unknownBitsMask: 0 };
+    return {
+      raw: value, valid: false, bits: [], unknownBitsMask: 0,
+      mapping, mappingKnown: false, reason: 'unknown-status-mapping',
+    };
   }
-  const bits = UDS_DTC_STATUS_BITS.filter((x) => (raw & x.mask) !== 0);
-  const knownMask = UDS_DTC_STATUS_BITS.reduce((n, x) => n | x.mask, 0);
-  return { raw, valid: true, bits, unknownBitsMask: raw & (~knownMask & 0xff) };
+  const bits = bitsDefinition.filter((x) => (raw & x.mask) !== 0);
+  const knownMask = bitsDefinition.reduce((n, x) => n | x.mask, 0);
+  return {
+    raw, valid: true, bits, unknownBitsMask: raw & (~knownMask & 0xff),
+    mapping, mappingKnown: true, reason: null,
+  };
+}
+
+export function decodeUdsDtcStatus(value) {
+  return decodeDtcStatus(value, UDS_DTC_STATUS_BITS, 'uds-standard-bits');
+}
+
+export function decodeKwpDtcStatus(value) {
+  return decodeDtcStatus(value, KWP_DTC_STATUS_BITS, 'kwp-standard-bits');
 }
 
 /**
- * 把 data/dtc.json 的完整原文表和包内精确映射整理成运行时只读索引。
- * preferredRaw 用于解决同一原始码在 TCODE_CN 有多条文本的问题；没有精确
- * 映射时只接受全表唯一同名条目，重复条目保持 ambiguous，任取首条。
+ * 把 data/dtc.json 的原文表和带有 descriptor 上下文的精确映射整理为索引。
+ * 同一个原始码在不同映射块中可以指向不同文本，因此运行时必须携带当前
+ * sysId 与 descriptor；不得退回全表首条或“全表唯一”的跨 ECU 猜测。
  */
 export function buildDtcSemanticIndex(doc = null) {
+  const byId = new Map();
   const exact = new Map();
   for (const it of doc?.codes || []) {
+    const row = Object.freeze({ id: String(it.id || ''), desc: String(it.desc || '') });
+    const numericId = Number.parseInt(String(it.id || ''), 16);
+    if (Number.isFinite(numericId)) byId.set(numericId, row);
     const code = String(it?.code || '').trim().toUpperCase();
     if (!code) continue;
     const list = exact.get(code) || [];
-    list.push(Object.freeze({
-      id: String(it.id || ''), desc: String(it.desc || ''),
-    }));
+    list.push(row);
     exact.set(code, list);
   }
   for (const list of exact.values()) Object.freeze(list);
-  const preferredRaw = {};
-  for (const [code, row] of Object.entries(doc?.semantics?.preferredRaw || {})) {
-    preferredRaw[String(code).toUpperCase()] = Object.freeze({ ...row });
+  const routes = new Map();
+  for (const [key, block] of Object.entries(doc?.semantics?.contextMaps?.routes || {})) {
+    routes.set(String(key).toUpperCase(), String(block));
+  }
+  const blocks = new Map();
+  for (const [id, row] of Object.entries(doc?.semantics?.contextMaps?.blocks || {})) {
+    const entries = new Map();
+    for (const [raw, textId] of Object.entries(row?.entries || {})) {
+      const numericTextId = Number.parseInt(String(textId), 16);
+      entries.set(String(raw).toUpperCase(), Object.freeze({
+        textId: Number.isFinite(numericTextId)
+          ? `0x${numericTextId.toString(16).toUpperCase().padStart(8, '0')}` : null,
+      }));
+    }
+    blocks.set(String(id), Object.freeze({
+      recordType: Number(row?.recordType || 0), entries,
+    }));
   }
   const failureTypes = {};
   for (const [code, row] of Object.entries(doc?.semantics?.failureTypes || {})) {
     failureTypes[String(code).toUpperCase()] = Object.freeze({ ...row });
   }
   return Object.freeze({
-    exact, preferredRaw: Object.freeze(preferredRaw),
+    byId, exact, routes, blocks,
     failureTypes: Object.freeze(failureTypes),
   });
 }
 
+function semanticMapRoute(index, context) {
+  const sysId = Number.parseInt(String(context?.sysId || '').replace(/^0x/i, ''), 16);
+  const header = Array.from(String(context?.descriptor?.rawHeaderHex || '')
+    .trim().matchAll(/[0-9A-Fa-f]{2}/g), (m) => Number.parseInt(m[0], 16));
+  if (!Number.isFinite(sysId) || header.length < 5) return null;
+  const root = (sysId >> 8) & 0xff;
+  const key = header[4] & 0xff;
+  const routeKey = `${root.toString(16).padStart(2, '0')}:${key.toString(16).padStart(2, '0')}`.toUpperCase();
+  const blockId = index?.routes?.get?.(routeKey);
+  const block = blockId ? index?.blocks?.get?.(blockId) : null;
+  return block ? { routeKey, blockId, block } : null;
+}
+
 /**
  * 解析单条 DTC 的展示语义，保留原始码、故障类型和状态字节。
- * 描述失败原因分开返回，调用方不得把 ambiguous/missing 合成“无描述”。
+ * context 必须包含当前 sysId 和实际选中的 descriptor；没有上下文时保持
+ * no-module-mapping，不跨模块取任一同名文本。
  */
-export function resolveDtcSemantics(dtc, index, protocol = 'uds') {
+export function resolveDtcSemantics(dtc, index, protocol = 'uds', context = null) {
   const rawCode = String(dtc?.rawCodeHex || '').toUpperCase();
-  const preferred = rawCode ? index?.preferredRaw?.[rawCode] : null;
   let description = '';
-  let descriptionStatus = 'no-catalogue-entry';
+  let descriptionStatus = 'no-module-mapping';
   let textId = null;
   let descriptionSource = null;
   let candidates = 0;
-  if (preferred) {
-    candidates = 1;
-    textId = preferred.textId || null;
-    descriptionSource = 'package-raw-code-map';
-    description = String(preferred.desc || '');
-    descriptionStatus = description.trim() ? 'resolved' : 'empty-description';
-  } else if (rawCode) {
-    const rows = index?.exact?.get?.(rawCode) || [];
-    candidates = rows.length;
-    if (rows.length === 1) {
-      textId = rows[0].id;
-      descriptionSource = 'catalogue-exact-unique';
-      description = rows[0].desc;
-      descriptionStatus = description.trim() ? 'resolved' : 'empty-description';
-    } else if (rows.length > 1) {
-      descriptionStatus = 'ambiguous-catalogue-entry';
+  let routeKey = null;
+  let mapBlock = null;
+  const selected = rawCode ? semanticMapRoute(index, context) : null;
+  if (selected) {
+    routeKey = selected.routeKey;
+    mapBlock = selected.blockId;
+    const mapped = selected.block.entries.get(rawCode);
+    if (mapped) {
+      candidates = 1;
+      textId = mapped.textId;
+      descriptionSource = 'package-context-map';
+      const numericId = Number.parseInt(textId, 16);
+      const row = Number.isFinite(numericId) ? index?.byId?.get?.(numericId) : null;
+      if (!row) {
+        descriptionStatus = 'no-catalogue-entry';
+      } else {
+        description = String(row.desc || '');
+        descriptionStatus = description.trim() ? 'resolved' : 'empty-description';
+      }
+    } else {
+      descriptionStatus = 'no-catalogue-entry';
     }
   }
 
@@ -145,7 +199,19 @@ export function resolveDtcSemantics(dtc, index, protocol = 'uds') {
     }
   }
 
-  const status = protocol === 'uds' ? decodeUdsDtcStatus(dtc?.status) : null;
+  let status = null;
+  if (protocol === 'uds') status = decodeUdsDtcStatus(dtc?.status);
+  else if (protocol === 'kwp') status = decodeKwpDtcStatus(dtc?.status);
+  else {
+    status = {
+      raw: dtc?.status, valid: false, bits: [], unknownBitsMask: 0,
+      mapping: 'unknown-status-mapping', mappingKnown: false,
+      reason: 'unknown-status-mapping',
+    };
+  }
+  const rawSysId = String(context?.sysId || '');
+  const normalizedSysId = rawSysId
+    ? `0x${rawSysId.replace(/^0x/i, '').toUpperCase()}` : null;
   return {
     rawCodeHex: rawCode || null,
     displayCode: String(dtc?.code || ''),
@@ -154,6 +220,13 @@ export function resolveDtcSemantics(dtc, index, protocol = 'uds') {
     descriptionSource,
     textId,
     descriptionCandidates: candidates,
+    semanticContext: context ? {
+      sysId: normalizedSysId,
+      variant: context.variant || null,
+      descriptorMapKey: routeKey ? routeKey.split(':')[1] : null,
+      routeKey, blockId: mapBlock,
+      resolution: descriptionSource || descriptionStatus,
+    } : null,
     failureType,
     failureTypeDescription,
     failureTypeStatus,

@@ -22,6 +22,7 @@ from reference_paths import reference_file
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "dtc.json"
+DESCRIPTORS = ROOT / "data" / "dtc-descriptors.json"
 
 
 def sha256(path: Path) -> str:
@@ -96,6 +97,124 @@ def failure_type_table() -> dict:
     return out
 
 
+def read_u32(blob: bytes, offset: int) -> int:
+    if offset < 0 or offset + 4 > len(blob):
+        raise ValueError(f"u32 outside map: 0x{offset:X}")
+    return struct.unpack_from("<I", blob, offset)[0]
+
+
+def read_route_table(blob: bytes, offset: int) -> dict[int, int]:
+    """Read the map's big-endian key -> little-endian block offset table."""
+    count = read_u32(blob, offset)
+    if count > 512 or offset + 4 + count * 8 > len(blob):
+        raise ValueError(f"invalid route table at 0x{offset:X}: count={count}")
+    out = {}
+    for index in range(count):
+        row = offset + 4 + index * 8
+        key = int.from_bytes(blob[row:row + 4], "big")
+        target = read_u32(blob, row + 4)
+        if key in out and out[key] != target:
+            raise ValueError(f"conflicting route key 0x{key:X}")
+        out[key] = target
+    return out
+
+
+def semantic_context_maps(blob: bytes, descriptors: dict) -> tuple[dict, dict]:
+    """Recover descriptor-scoped raw-code -> TCODE mappings.
+
+    The map header at +9 is a byte-keyed table selecting one of two route
+    tables from the sysId high byte.  Each route table maps the descriptor
+    selector at header byte 4 to a typed block.  Type 3 blocks contain a
+    reversed 3-byte identifier; type 2 blocks contain a reversed 2-byte
+    identifier in the first two bytes.  Byte 3 repeats the selector low byte.
+    Every row ends in a little-endian TCODE id.
+    """
+    root_count_offset = 9
+    root_count = blob[root_count_offset]
+    if root_count > 32 or root_count_offset + 1 + root_count * 5 > len(blob):
+        raise ValueError("invalid semantic route header")
+    root_routes = {}
+    for index in range(root_count):
+        row = root_count_offset + 1 + index * 5
+        root_routes[blob[row]] = read_u32(blob, row + 1)
+    tables = {offset: read_route_table(blob, offset) for offset in set(root_routes.values())}
+
+    wanted: dict[tuple[int, int], int] = {}
+    for sys_id, entry in (descriptors.get("bySysId") or {}).items():
+        root = (int(sys_id, 16) >> 8) & 0xff
+        table_offset = root_routes.get(root)
+        if table_offset is None:
+            continue
+        table = tables[table_offset]
+        for descriptor in (entry.get("byVariant") or {}).values():
+            fields = str(descriptor.get("rawHeaderHex") or "").split()
+            if len(fields) < 5:
+                continue
+            key = int(fields[4], 16)
+            target = table.get(key)
+            if target is None:
+                continue
+            if wanted.get((root, key), target) != target:
+                raise ValueError(f"conflicting mapping route root={root:02X} key={key:02X}")
+            wanted[(root, key)] = target
+
+    blocks = {}
+    routes = {}
+    stats = {"contexts": 0, "unresolvedContexts": 0,
+             "routeEntries": 0, "routeEntriesByRecordType": {},
+             "conflicts": 0}
+    for (root, key), offset in sorted(wanted.items()):
+        count = read_u32(blob, offset)
+        record_type = read_u32(blob, offset + 4)
+        end = offset + 8 + count * 8
+        if record_type not in (2, 3) or count > 5000 or end > len(blob):
+            stats["unresolvedContexts"] += 1
+            continue
+        entries = {}
+        conflicts = False
+        for index in range(count):
+            row = offset + 8 + index * 8
+            # The first three bytes are a little-endian numeric identifier.
+            # Two-byte identifiers use the low 16 bits and carry a leading
+            # zero byte (for example 01 00 00 is numeric 0001).
+            value = int.from_bytes(blob[row:row + 3], "little")
+            raw = f"{value:04X}" if value <= 0xFFFF else f"{value:06X}"
+            marker = blob[row + 3]
+            if marker != (key & 0xff):
+                conflicts = True
+                break
+            text_id = read_u32(blob, row + 4)
+            old = entries.get(raw)
+            if old is not None and old != text_id:
+                conflicts = True
+                break
+            entries[raw] = text_id
+        if conflicts:
+            stats["conflicts"] += 1
+            stats["unresolvedContexts"] += 1
+            continue
+        block_id = f"{offset:X}"
+        blocks[block_id] = {
+            "recordType": record_type,
+            "count": count,
+            "entries": {raw: f"0x{tid:08X}" for raw, tid in sorted(entries.items())},
+        }
+        routes[f"{root:02X}:{key:02X}"] = block_id
+        stats["contexts"] += 1
+        stats["routeEntries"] += count
+        type_key = str(record_type)
+        stats["routeEntriesByRecordType"][type_key] = (
+            stats["routeEntriesByRecordType"].get(type_key, 0) + count
+        )
+    stats["blocks"] = len(blocks)
+    stats["entries"] = sum(len(block["entries"]) for block in blocks.values())
+    stats["twoByteIdentifiers"] = sum(1 for block in blocks.values()
+                                     for raw in block["entries"] if len(raw) == 4)
+    stats["threeByteIdentifiers"] = sum(1 for block in blocks.values()
+                                       for raw in block["entries"] if len(raw) == 6)
+    return {"routes": routes, "blocks": blocks}, stats
+
+
 def main() -> None:
     gf = LANG.files["TCODE_CN.GAG"]
     rows = []
@@ -116,10 +235,15 @@ def main() -> None:
         })
     rows.sort(key=lambda r: (r["code"], r["id"]))
     map_path = Path(reference_file("decoded", "PORSCHEDTCMAP.BIN"))
+    # Keep the old unrestricted scan only as a diagnostic count.  It is not a
+    # runtime lookup: the same raw code has different text ids by variant.
     preferred, map_stats = preferred_raw_codes(rows, map_path)
+    descriptor_path = DESCRIPTORS
+    descriptors = json.loads(descriptor_path.read_text(encoding="utf-8"))
+    semantic_maps, context_stats = semantic_context_maps(map_path.read_bytes(), descriptors)
     failure_types = failure_type_table()
     doc = {
-        "schemaVersion": 3,
+        "schemaVersion": 4,
         "kind": "dtc-catalogue",
         "source": (
             "PORSCHE_CN.GGP!TCODE_CN.GAG complete record table + "
@@ -130,7 +254,7 @@ def main() -> None:
         "count": len(rows),
         "semantics": {
             "schemaVersion": 1,
-            "preferredRaw": preferred,
+            "contextMaps": semantic_maps,
             "failureTypes": failure_types,
             "mapArtifact": {
                 "member": "PORSCHEDTCMAP.BIN",
@@ -139,7 +263,10 @@ def main() -> None:
                 "acceptance": "reversed raw bytes must equal the referenced TCODE_CN code",
             },
             "stats": {
-                **map_stats,
+                "legacyUnscopedRawCodes": len(preferred),
+                "legacyUnscopedRawEntries": map_stats["rawEntriesAccepted"],
+                "legacyUnscopedConflicts": len(map_stats["rawCodeConflicts"]),
+                **context_stats,
                 "failureTypes": len(failure_types),
             },
         },
@@ -151,7 +278,8 @@ def main() -> None:
     )
     print(
         f"wrote {OUT.relative_to(ROOT)}: {len(rows)} TCODE records; "
-        f"preferredRaw={len(preferred)} failureTypes={len(failure_types)}"
+        f"contexts={context_stats['contexts']} blocks={context_stats['blocks']} "
+        f"entries={context_stats['entries']} failureTypes={len(failure_types)}"
     )
 
 
