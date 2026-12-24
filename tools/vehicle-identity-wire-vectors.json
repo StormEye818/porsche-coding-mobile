@@ -1,0 +1,245 @@
+{
+  "artifacts": [
+    {
+      "bytes": 431792,
+      "name": "libPORSCHE_FILE.so",
+      "sha256": "80a4e5692adefa90a6bbf210bd6b9d5715eeb6410f3ee34f3bc25994e148bbab"
+    },
+    {
+      "bytes": 49883,
+      "name": "GAG_COMMAND.GAG.bin",
+      "sha256": "300c899617d1aa43b9f860dc2ebfbe0eb820a27b27f2e1b7362eb696ec29d4bc"
+    }
+  ],
+  "hostBoundary": {
+    "api": "IdSearch",
+    "input": "raw command ID bytes",
+    "output": "raw GAG command body",
+    "reason": "external SearchID library lookup replaced by original encrypted GAG_COMMAND data"
+  },
+  "missingTargets": [
+    "22140A"
+  ],
+  "nativeFunction": {
+    "executed": true,
+    "name": "FromCmdIdToCmdBuff",
+    "sha256": "a16978d9471f4ddd35b935983cffd366f481123e3d45cb6fe04a26be76d0e988",
+    "size": 176,
+    "va": "0x17748"
+  },
+  "schemaVersion": 1,
+  "summary": {
+    "foundTargets": 10,
+    "targets": 11,
+    "vectors": 23
+  },
+  "vectors": [
+    {
+      "commandBufferHex": "0103221102",
+      "commandId": "0x0030008e",
+      "flag": 1,
+      "length": 3,
+      "payloadHex": "221102",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "0103221101",
+      "commandId": "0x00100113",
+      "flag": 1,
+      "length": 3,
+      "payloadHex": "221101",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "000322f190",
+      "commandId": "0x00001827",
+      "flag": 0,
+      "length": 3,
+      "payloadHex": "22F190",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "010322f190",
+      "commandId": "0x0010001d",
+      "flag": 1,
+      "length": 3,
+      "payloadHex": "22F190",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a90",
+      "commandId": "0x0000000b",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A90",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "00021a90",
+      "commandId": "0x00001a03",
+      "flag": 0,
+      "length": 2,
+      "payloadHex": "1A90",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a90",
+      "commandId": "0x001002e7",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A90",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01022151",
+      "commandId": "0x00000303",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "2151",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01022151",
+      "commandId": "0x00000f04",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "2151",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a87",
+      "commandId": "0x00000207",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A87",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "00021a87",
+      "commandId": "0x00001a02",
+      "flag": 0,
+      "length": 2,
+      "payloadHex": "1A87",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a87",
+      "commandId": "0x00001a87",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A87",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a87",
+      "commandId": "0x001002ff",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A87",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a9b",
+      "commandId": "0x0000000a",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A9B",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "00021a9b",
+      "commandId": "0x000018a8",
+      "flag": 0,
+      "length": 2,
+      "payloadHex": "1A9B",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a9b",
+      "commandId": "0x00100303",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A9B",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01022150",
+      "commandId": "0x00000302",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "2150",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a9a",
+      "commandId": "0x00000005",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A9A",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "00021a9a",
+      "commandId": "0x00000011",
+      "flag": 0,
+      "length": 2,
+      "payloadHex": "1A9A",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "01021a9a",
+      "commandId": "0x001002de",
+      "flag": 1,
+      "length": 2,
+      "payloadHex": "1A9A",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "000322f19e",
+      "commandId": "0x0000190a",
+      "flag": 0,
+      "length": 3,
+      "payloadHex": "22F19E",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "010322f19e",
+      "commandId": "0x0010001a",
+      "flag": 1,
+      "length": 3,
+      "payloadHex": "22F19E",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    },
+    {
+      "commandBufferHex": "010322f19e",
+      "commandId": "0x00200002",
+      "flag": 1,
+      "length": 3,
+      "payloadHex": "22F19E",
+      "responseClassification": "requires-ecu-response",
+      "wireComplete": true
+    }
+  ]
+}

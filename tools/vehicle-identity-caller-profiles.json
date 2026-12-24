@@ -1,0 +1,263 @@
+{
+  "artifact": {
+    "bytes": 415272,
+    "name": "libPORSCHE_SYSP.so",
+    "sha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca"
+  },
+  "profiles": [
+    {
+      "dispatches": [],
+      "id": "can-obd-vin",
+      "inputs": {
+        "canInitialize": [
+          1
+        ],
+        "connectorIdentify": 1,
+        "dispatchReturns": [],
+        "sendReturns": [
+          1,
+          1
+        ]
+      },
+      "requests": [
+        {
+          "bufferHex": "00020900",
+          "bufferVa": "0x5e4a1",
+          "declaredLength": 2,
+          "flag": 0,
+          "payloadHex": "0900"
+        },
+        {
+          "bufferHex": "01020902",
+          "bufferVa": "0x56ee0",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "0902"
+        }
+      ],
+      "return": 0
+    },
+    {
+      "dispatches": [],
+      "id": "can-service22-vin",
+      "inputs": {
+        "canInitialize": [
+          0,
+          1
+        ],
+        "connectorIdentify": 0,
+        "dispatchReturns": [],
+        "sendReturns": [
+          1,
+          1
+        ]
+      },
+      "requests": [
+        {
+          "bufferHex": "01021003",
+          "bufferVa": "0x56a68",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "1003"
+        },
+        {
+          "bufferHex": "010322f190",
+          "bufferVa": "0x56a6d",
+          "declaredLength": 3,
+          "flag": 1,
+          "payloadHex": "22F190"
+        }
+      ],
+      "return": 0
+    },
+    {
+      "dispatches": [
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0309"
+        }
+      ],
+      "id": "dispatcher-55-kwp-name-vin",
+      "inputs": {
+        "canInitialize": [
+          0,
+          0
+        ],
+        "connectorIdentify": 0,
+        "dispatchReturns": [
+          85
+        ],
+        "sendReturns": [
+          0,
+          0,
+          1
+        ]
+      },
+      "requests": [
+        {
+          "bufferHex": "01021a9b",
+          "bufferVa": "0x56a7d",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "1A9B"
+        },
+        {
+          "bufferHex": "01022150",
+          "bufferVa": "0x56a82",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "2150"
+        },
+        {
+          "bufferHex": "01022151",
+          "bufferVa": "0x56a87",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "2151"
+        }
+      ],
+      "return": 0
+    },
+    {
+      "dispatches": [
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0309"
+        }
+      ],
+      "id": "dispatcher-aa-1a90",
+      "inputs": {
+        "canInitialize": [
+          0,
+          0
+        ],
+        "connectorIdentify": 0,
+        "dispatchReturns": [
+          170
+        ],
+        "sendReturns": [
+          0
+        ]
+      },
+      "requests": [
+        {
+          "bufferHex": "01021a90",
+          "bufferVa": "0x56a73",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "1A90"
+        }
+      ],
+      "return": 0
+    },
+    {
+      "dispatches": [
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x2a776",
+          "op": "dispatch",
+          "return": 1,
+          "systemId": "0x0608"
+        }
+      ],
+      "id": "dispatcher-other-system608-1a90",
+      "inputs": {
+        "canInitialize": [
+          0,
+          0
+        ],
+        "connectorIdentify": 0,
+        "dispatchReturns": [
+          -1,
+          1
+        ],
+        "sendReturns": [
+          0
+        ]
+      },
+      "requests": [
+        {
+          "bufferHex": "01021a90",
+          "bufferVa": "0x56a73",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "1A90"
+        }
+      ],
+      "return": 0
+    },
+    {
+      "dispatches": [
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x2a776",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "callSiteVa": "0x2a7ee",
+          "op": "dispatch",
+          "return": 1,
+          "systemId": "0x0101"
+        }
+      ],
+      "id": "dispatcher-101-1a9a-then-1a90",
+      "inputs": {
+        "canInitialize": [
+          0,
+          0
+        ],
+        "connectorIdentify": 0,
+        "dispatchReturns": [
+          -1,
+          -1,
+          1
+        ],
+        "sendReturns": [
+          0,
+          0
+        ]
+      },
+      "requests": [
+        {
+          "bufferHex": "01021a9a",
+          "bufferVa": "0x56a8c",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "1A9A"
+        },
+        {
+          "bufferHex": "01021a90",
+          "bufferVa": "0x56a73",
+          "declaredLength": 2,
+          "flag": 1,
+          "payloadHex": "1A90"
+        }
+      ],
+      "return": 0
+    }
+  ],
+  "schemaVersion": 1,
+  "staticEvidence": {
+    "elfVa": "0x2a4b4",
+    "evidenceId": "ev_360860ac43251af4633b3c53a32d48bb4c2965204dbf2bb1dc48c08e09490344",
+    "function": "PorscheReadVehicleVin",
+    "ghidraAddress": "0x3a4b4",
+    "provider": "REA/Ghidra"
+  }
+}

@@ -132,6 +132,10 @@ class LibOracle:
             return dstr(st_name), st_value, st_shndx
 
         self._hooks = {}
+        self._relocation_counts = {
+            'ABS32': 0, 'GLOB_DAT': 0, 'JUMP_SLOT': 0, 'RELATIVE': 0,
+        }
+        self._abs32_sites = []
         next_tramp = [0]
 
         def trampoline_for(name):
@@ -151,9 +155,26 @@ class LibOracle:
                 r_type = r_info & 0xff
                 sym_idx = r_info >> 8
                 place = r_offset + BASE
-                if r_type == 23:
+                if r_type == 2:
+                    # R_ARM_ABS32: memory holds the addend (REL, not RELA).
+                    # Defined symbols need both symbol value and load bias;
+                    # undefined code symbols need a Thumb-callable trampoline.
+                    addend = struct.unpack('<I', bytes(uc.mem_read(place, 4)))[0]
+                    if sym_idx == 0:
+                        target = BASE + addend
+                    else:
+                        nm, val, shndx = sym_of(sym_idx)
+                        if shndx != 0:
+                            target = BASE + val + addend
+                        else:
+                            target = trampoline_for(nm) | 1
+                    uc.mem_write(place, struct.pack('<I', target & 0xffffffff))
+                    self._abs32_sites.append(r_offset)
+                    self._relocation_counts['ABS32'] += 1
+                elif r_type == 23:
                     addend = struct.unpack('<I', bytes(uc.mem_read(place, 4)))[0]
                     uc.mem_write(place, struct.pack('<I', (BASE + addend) & 0xFFFFFFFF))
+                    self._relocation_counts['RELATIVE'] += 1
                 elif r_type in (21, 22):
                     nm, val, shndx = sym_of(sym_idx)
                     if shndx != 0:
@@ -162,6 +183,7 @@ class LibOracle:
                         uc.mem_write(place, struct.pack('<I', CANARY_ADDR))
                     else:
                         uc.mem_write(place, struct.pack('<I', trampoline_for(nm) | 1))
+                    self._relocation_counts['GLOB_DAT' if r_type == 21 else 'JUMP_SLOT'] += 1
 
     def _on_code(self, uc, address, size, user_data):
         raw = self._hooks.get(address)

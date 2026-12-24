@@ -1,5 +1,7 @@
 # 当前状态与待办
 
+> **2026-12-24 ELM327 车辆识别策略接入**：真实连接创建的 Coder 启用显式 `elm-first`：优先经真实 ELM327 地址设置与诊断收发执行恢复出的 VIN 选择树，成功时 VIN 来源记为 `elm-policy:<分支>`；未证或失败时记录原因并继续现有保守链。两条 CAN 路线、固定 17 字节与中间 NUL、原地址恢复、成功来源和未证回退均有门禁；39 条原生向量、23 条线上帧、406 条平台 profile 与五组生成器消费者契约已登记，完整 `npm test` 退出码 0。复合脚本队列和缺地址旧式队列保持未证，脱敏捕获只证明结构和长度。审计执行项 2 按 ELM327 可证范围收口；未证队列的保守回退标为 `adapter-owned` fail-closed，不宣称全部参考行为等价。详见 [ELM327 车辆识别策略与运行时边界](./evidence/vehicle-identity-elm-policy.md)。
+
 > **2026-12-23 DriveLinks 原生遗留边界闭合**：逐指令确认 `Xml_GetDriveLinksAddress@FILE:0x18a0c` 以 `u8 rowCount + u8 candidateCount + candidateCount×u4 + rows` 读取块，`0x28D3` 的 `0x14/0x01/0x003005EE` 走原厂普通路径，20 行转 active/verified；`Xml_GetDriveLinksData@0x18b74` 按记录自身 mode 分派，不要求行/记录 mode 相等，0x1001/0x1002 为 `u16 count + count×14B`。schemaVersion 5：有效唯一行 3,063、verified 3,036、invalid-record-header 27、placeholder12、inferred/ambiguous 0；92 条旧 MAP 范围外块已分类为35系统、1015 verified+6 placeholder。bind-plan 重生，PDK 不变，见 [DriveLinks 原生遗留边界闭合](./evidence/431-drivelinks-native-boundary.md)。
 
 > **2026-12-23 从零审计 F-04：自有行为边界落盘**：新增机读清单 `src/own-design.js`，单列 8 条 `OUR_DESIGN` 行为（78 保活与总上限、ELM/串口请求键 roundtrip、5 个额外写安全策略），逐项记录启用条件、退出开关、无参考包字节坐标且不计入 431 一致性统计。`confirmAdapterRequestKey` 未显式传 `ownDesignEnabled:true` 时返回 `LIVE_MAP_OWN_DESIGN_DISABLED`；两处 ELM 路径显式开启，证明仍标 `OUR_DESIGN`，不写 native live-map。`verify-own-design-boundary` 已接入 `npm test`，证据见 [OWN_DESIGN 行为边界](./evidence/431-own-design-boundary.md)。F-01 原生入口 `0x22450` 已从入口回放到 `-1/0x55/0xAA` 出口；交叉引用证明它是按当前系统 ID 重试并调用下层回调的通用发送层，并非身份请求选择器，完整调用者与回调等价仍待闭合，详见审计报告。
