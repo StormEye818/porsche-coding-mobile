@@ -1,5 +1,7 @@
 # 当前状态与待办
 
+> **2026-12-24 执行项 4：读取/测量/编码字段账本闭合**：独立审计器从 14 平台原始 `ALLDATA.BIN` 重算 818,723 条 coding、66,197 条 identity、369,057 个唯一键和 572,514 条测量记录；与 4,363 个运行时模型文件逐字段、逐偏移对账。新增门禁 12 项，实跑测量分组、Coder 读取帧、五种公式族编解码及不可逆公式拒写；全部静态记录保持 `canWrite=false`。证据见 [执行项 4：读取、测量与编码字段账本](./evidence/item4-read-measure-coding.md)。
+
 > **2026-12-24 执行项 4：协议/安全独立账本闭合**：`tools/audit-protocol-security.py` 从原始 `SYS_DATA`、GAG 和原生密码库重算 721 条路由/110 owner、805 comm ECU、874 条 comm 记录、506 个唯一 cat10 pair、625 个 bind-plan ECU、418/412 静态 pair 及 204 provider/1,208 向量。新增 `verify-item4-protocol-security` 21 项，并把账本交叉断言接入 bind-plan、会话和 provider 三个既有门禁；缺 requestKey、错地址、无会话、伪造 verified、错向量、错 seed 宽度和未知 0x1D state 均 fail-closed。证据见 [执行项 4：路由、会话与 seed/key 独立账本](./evidence/item4-protocol-security.md)。
 
 > **2026-12-24 ELM327 车辆识别策略接入**：真实连接创建的 Coder 启用显式 `elm-first`：优先经真实 ELM327 地址设置与诊断收发执行恢复出的 VIN 选择树，成功时 VIN 来源记为 `elm-policy:<分支>`；未证或失败时记录原因并继续现有保守链。两条 CAN 路线、固定 17 字节与中间 NUL、原地址恢复、成功来源和未证回退均有门禁；39 条原生向量、23 条线上帧、406 条平台 profile 与五组生成器消费者契约已登记，完整 `npm test` 退出码 0。复合脚本队列和缺地址旧式队列保持未证，脱敏捕获只证明结构和长度。审计执行项 2 按 ELM327 可证范围收口；未证队列的保守回退标为 `adapter-owned` fail-closed，不宣称全部参考行为等价。详见 [ELM327 车辆识别策略与运行时边界](./evidence/vehicle-identity-elm-policy.md)。
