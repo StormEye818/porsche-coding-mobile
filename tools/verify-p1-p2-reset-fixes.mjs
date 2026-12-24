@@ -347,9 +347,13 @@ print(json.dumps(out, sort_keys=True))
   const keep = spawnSync(process.execPath, ['tools/verify-keepalive-78.mjs'], {
     cwd: ROOT, encoding: 'utf8', timeout: 120000,
   });
+  const keepOutput = `${keep.stdout || ''}\n${keep.stderr || ''}`.trim();
+  const keepOk = keep.status === 0
+    && /KEEPALIVE_78_DEFAULT_OFF/.test(keep.stdout)
+    && /5 passed \/ 0 failed/.test(keep.stdout);
   ok('P2-01 默认 7F78：原帧 1 次、3E00=0；仅显式工程开关允许 OUR_DESIGN 续等',
-    keep.status === 0 && /KEEPALIVE_78_DEFAULT_OFF/.test(keep.stdout)
-      && /5 passed \/ 0 failed/.test(keep.stdout));
+    keepOk,
+    keepOk ? '' : `status=${keep.status} signal=${keep.signal || ''} error=${keep.error?.message || ''} output=${keepOutput.slice(-500)}`);
 
   const sample = Array.from({ length: 65 }, (_, i) => ({ id: `id-${i}`, n: i }));
   const pages = Array.from({ length: Math.ceil(sample.length / MEASURE_PAGE_SIZE) },
