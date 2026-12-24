@@ -1570,7 +1570,9 @@ $('btnDoctor').onclick = async () => {;
       const initialized = obdReadiness.completeSelfTest(r);
       elm = doctor.elm;
       if (elm) {
-        coder = new Coder(elm, { tx: 0x7E0, rx: 0x7E8, ecuName: 'DME' });
+        coder = new Coder(elm, {
+          tx: 0x7E0, rx: 0x7E8, ecuName: 'DME', vehicleVinPolicy: 'elm-first',
+        });
         coder.onProgress = (m) => log(m, 'info');
         // ★ 2026-11-05：seed/key 在**进模块时**按模块解析（mode 表→名字分发，参考诊断仪 同款），
         //   连接阶段只放 DME 预置，解析不到不做拒写宣称（此前那句「写入会被拒绝」是误报）。
