@@ -10,6 +10,17 @@
 > VIN 写入仓库或问题记录。问题和复现帧见
 > [#34](https://github.com/StormEye818/porsche-coding-mobile/issues/34)。
 
+> **2026-12-24 实车读码发现并登记 #35（语义解码待接通）**：EPS `0x0e45` 对 UDS
+> `190289` 返回 11 字节有效载荷 `59 02 FF C1 20 02 28 C1 20 85 28`；当前界面能显示
+> `U012002`/`U012085` 与原始状态 `0x28`，但中文均为“(无描述)”。参考包
+> `PORSCHEDTCMAP.BIN` 已把原始码 `C12002/C12085` 分别映射到文本 ID
+> `0x80000177`（与发动机控制单元通信）/`0x800001B2`（检查 PSM 控制单元故障记忆内容）；
+> `TCODE_CN` 又存在同码多文本，不能任取首条。状态描述需按 ECU 走
+> `RESETSPEFUNMENU.BIN → TEXT_CN`；通用 UDS `0x28` 位义为 confirmedDTC +
+> testFailedSinceLastClear，但最终文案须以 EPS 变体状态表为准。故障类型 `0x02` 有通用表项，
+> `0x85` 未查到，必须保留原值并区分各类缺失原因。本轮只登记、不改代码；详见
+> [#35](https://github.com/StormEye818/porsche-coding-mobile/issues/35)。
+
 > **2026-12-24 审计修复项实车只读覆盖补充**：同一台 981 Cayman / `9X1`、APK
 > `c4c53050…65421` 上补齐：① `elm-first` VIN 策略实车走 `0900 → 0902 → 1003 →
 > 22F190` 分支（原始 VIN 响应仅在库外，入库摘录已脱敏/省略）；② DME 版本信息
