@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   classifyNativeIdentityResponse, identityTransition, nativeRequestMap, runIdentityNative,
 } from '../src/vehicle-identity-native.js';
+import { runVehicleVinPolicy } from '../src/vehicle-identity-policy.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`./${name}`, import.meta.url), 'utf8'));
 const native = read('vehicle-identity-native-vectors.json');
@@ -42,6 +43,23 @@ ok('PorscheReadVehicleVin 六条原厂选择分支实跑请求序',
     && callerSequences['dispatcher-other-system608-1a90'] === '1A90'
     && callerSequences['dispatcher-101-1a9a-then-1a90'] === '1A9A,1A90',
   JSON.stringify(callerSequences));
+for (const nativeProfile of callers.profiles) {
+  const can = [...nativeProfile.inputs.canInitialize];
+  const sent = [...nativeProfile.inputs.sendReturns];
+  const dispatched = [...nativeProfile.inputs.dispatchReturns];
+  const runtime = {
+    async connectorIdentify() { return nativeProfile.inputs.connectorIdentify; },
+    async canInitialize() { return can.shift() ?? 0; },
+    async sendCommand() { return sent.shift() ?? 0; },
+    async dispatch() { return dispatched.shift() ?? -1; },
+  };
+  const actual = await runVehicleVinPolicy(runtime);
+  const expected = nativeProfile.requests.map((r) => r.payloadHex).join(',');
+  ok(`原厂选择树JS不变量 ${nativeProfile.id}`,
+    actual.source === nativeProfile.id && actual.requests.join(',') === expected
+      && (actual.result === 0) === (nativeProfile.return === 0),
+    `${actual.source}: ${actual.requests.join('→')}`);
+}
 
 const key = (state, kind, value) => `${state}\u0000${kind}\u0000${value}`;
 const profile = {
