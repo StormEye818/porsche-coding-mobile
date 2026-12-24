@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "purpose": "阶段F：git tracked 的 37 个 tools/build-*/tools/export-* 生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
-  "countExpected": 38,
+  "purpose": "阶段F：git tracked 的 43 个 tools/build-*、tools/export-* 与车辆身份执行回放生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
+  "countExpected": 43,
   "runtimeCountedTypes": [
     "nodeFunction",
     "gateCommand"
@@ -539,6 +539,61 @@
         "expectLine": "编程 IR / 状态机门禁：35 通过 / 0 失败"
       },
       "evidence": "编程生成器从 11 份 LSCWHL FLASHCMDS 与 libPORSCHE_PROGRAMMING.so 重新解包 XML、绑定五个导出与帧模板；门禁实跑 IR 校验、源字节复算及离线状态机正反向量。"
+    },
+    {
+      "generator": "tools/vehicle-identity-native-oracle.py",
+      "artifact": "tools/vehicle-identity-native-vectors.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-vehicle-identity-native.mjs",
+        "expectExit": 0,
+        "expectLine": "VEHICLE_IDENTITY_NATIVE_PASS count=17"
+      },
+      "evidence": "车辆身份原生执行回放生成 39 条调用者与 dispatcher 向量；门禁真读产物并核对 12 个直接调用点、wireComplete 边界、限制状态机转换和反例。"
+    },
+    {
+      "generator": "tools/vehicle-identity-wire-oracle.py",
+      "artifact": "tools/vehicle-identity-wire-vectors.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "python3 tools/verify-vehicle-identity-wire.py",
+        "expectExit": 0,
+        "expectLine": "VEHICLE_IDENTITY_WIRE_PASS vectors=23 payloads=10 missing=22140A"
+      },
+      "evidence": "线上帧生成器执行原始命令转换函数并写回真实字节；独立门禁从原始包复算函数、文件和 GAG 哈希，逐条验证 23 个 COMM 缓冲到线上载荷的映射，并保留缺项。"
+    },
+    {
+      "generator": "tools/vehicle-identity-platform-oracle.py",
+      "artifact": "tools/vehicle-identity-platform-profiles.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "python3 tools/verify-vehicle-identity-profiles.py",
+        "expectExit": 0,
+        "expectLine": "VEHICLE_IDENTITY_PROFILES_PASS profiles=406 sysIds=377 payloads=17"
+      },
+      "evidence": "平台 profile 生成器从原始 SYS_DATA 与 GAG 字节生成 406 条系统 profile；门禁逐条核对源哈希、类别分布、377 个系统、原生命令 ID 和线上载荷。"
+    },
+    {
+      "generator": "tools/vehicle-identity-caller-profiles.py",
+      "artifact": "tools/vehicle-identity-caller-profiles.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-vehicle-identity-native.mjs",
+        "expectExit": 0,
+        "expectLine": "VEHICLE_IDENTITY_NATIVE_PASS count=17"
+      },
+      "evidence": "调用者分支生成器执行原始 VIN 选择函数并记录 6 条请求序列；门禁真读产物，将每条受控返回序列与 JS 策略逐请求差分。"
+    },
+    {
+      "generator": "tools/vehicle-identity-system-oracle.py",
+      "artifact": "src/vehicle-identity-system-profiles.js",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-elm-vin-policy-integration.mjs",
+        "expectExit": 0,
+        "expectLine": "ELM_VEHICLE_VIN_INTEGRATION_PASS count=7"
+      },
+      "evidence": "系统队列生成器把 7 条 ELM 可观察 profile 写入运行时模块；真实 Coder 经 ELM327 与 MockAdapter 集成门禁导入该模块，覆盖普通队列执行、复合脚本和缺地址队列的未证边界。"
     }
   ],
   "externalExpected": 3,
