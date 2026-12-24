@@ -5,7 +5,7 @@ import { MockAdapter } from '../src/mock-adapter.js';
 import { Elm327 } from '../src/elm327.js';
 import { Coder } from '../src/coder.js';
 
-const VIN = 'WP0ZZZ991GS123456';
+const VIN = 'TESTONLY000000001'; // synthetic fixture: no relation to a real vehicle
 const ascii = [...VIN].map((c) => c.charCodeAt(0));
 const hex = (bytes) => bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
 const isoResponse = (can, bytes) => {
