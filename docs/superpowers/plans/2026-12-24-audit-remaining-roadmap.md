@@ -10,6 +10,8 @@
 
 **Spec:** `docs/audits/2026-12-23-from-zero-fullchain-audit.md`，代码基线 `824eeb74`；当前状态同步提交 `f6114fbf`。
 
+> **执行状态（2026-12-24）：** Task 1–4 已全部完成并合入 `develop`；执行项 5 已于基线 `aab18de4` 完成干净严格整链，`test:full` 最终退出码 0。收口结果见 `docs/audits/2026-12-24-final-strict-acceptance.md`。
+
 ---
 
 ## 范围检查与拆分
