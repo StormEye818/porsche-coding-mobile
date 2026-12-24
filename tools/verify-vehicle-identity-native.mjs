@@ -9,6 +9,7 @@ import {
 const read = (name) => JSON.parse(readFileSync(new URL(`./${name}`, import.meta.url), 'utf8'));
 const native = read('vehicle-identity-native-vectors.json');
 const wire = read('vehicle-identity-wire-vectors.json');
+const callers = read('vehicle-identity-caller-profiles.json');
 let pass = 0;
 const ok = (name, condition, detail = '') => {
   assert.ok(condition, `${name}${detail ? ` — ${detail}` : ''}`);
@@ -31,6 +32,16 @@ ok('原厂 GAG 命令 ID 映射到线上请求载荷',
   `mapped=${requests.size}`);
 ok('原厂缺项 22140A 不被补造',
   wire.missingTargets.includes('22140A') && ![...requests.values()].includes('22140A'));
+const callerSequences = Object.fromEntries(callers.profiles.map((p) => [p.id, p.requests.map((r) => r.payloadHex).join(',')]));
+ok('PorscheReadVehicleVin 六条原厂选择分支实跑请求序',
+  callers.staticEvidence.evidenceId === 'ev_360860ac43251af4633b3c53a32d48bb4c2965204dbf2bb1dc48c08e09490344'
+    && callerSequences['can-obd-vin'] === '0900,0902'
+    && callerSequences['can-service22-vin'] === '1003,22F190'
+    && callerSequences['dispatcher-55-kwp-name-vin'] === '1A9B,2150,2151'
+    && callerSequences['dispatcher-aa-1a90'] === '1A90'
+    && callerSequences['dispatcher-other-system608-1a90'] === '1A90'
+    && callerSequences['dispatcher-101-1a9a-then-1a90'] === '1A9A,1A90',
+  JSON.stringify(callerSequences));
 
 const key = (state, kind, value) => `${state}\u0000${kind}\u0000${value}`;
 const profile = {
