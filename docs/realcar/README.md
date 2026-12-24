@@ -16,6 +16,9 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-12-24-981-audit-readonly-coverage.md` | 审计修复项只读覆盖补充 | 981 Cayman / `9X1`、schemaVersion 5 APK：F-01 VIN 策略路线、DME 版本 17/17 与数据流 `2110` 76 项、EPS 绑定和 UDS 读码 2 码、座椅 fail-closed、倒车摄像头无应答；无写类请求；#34 仍仅记录 |
+| `docs/realcar/2026-12-24-981-audit-readonly-coverage.txt` | 实车业务日志脱敏摘录 | trace `76a295e8` / `152d71ce`，278 行 `[PC]`；文本 VIN 4 处打码，含 VIN 响应 5 条按 ADR-0005 省略；原始/脱敏后摘要见清单 |
+| `docs/realcar/2026-12-24-981-audit-readonly-coverage.redaction.json` | 脱敏清单 | 规则 ID、省略请求、原始/脱敏后 SHA-256；原始捕获只在仓库外 |
 | `docs/realcar/2026-12-23-981-bluetooth-background-disconnect.md` | #32 App 切后台触发蓝牙 SPP 关闭现场 | 上滑回桌面触发插件 `handleOnStop→stopAll→disconnect`；App 未失效连接，返回后两轮重放 11 个候选并误报通讯失败；含受控日志偏移、生命周期根因和后台保活决策边界 |
 | `docs/realcar/2026-12-22-981-bcm-version-ondemand-read.md` | #22 BCM_hinten 版本信息与设码按需读取实车验收 | 981 Cayman、平台 `9X1`、OBDLink MX+；版本信息 36 个身份块（13 成功 / 23 失败，20×NRC22 + 3×NRC72）；`0x04A1` 与 `0x04A0` 各只读 1 块，扰流器复进 0 新帧；无写类 SID；`#6` 仍待 Boxster |
 | `docs/realcar/2026-12-22-981-bcm-version-ondemand-read.txt` | 实车业务日志 | trace `a1516070`，139 行 `[PC]` 业务记录 + 34 行多帧续行；保留完整 ISO-TP 帧序；2 处 VIN 载荷按 ADR-0005 脱敏 |

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "targetFile": "docs/realcar/2026-12-24-981-audit-readonly-coverage.txt",
+  "redacted": true,
+  "ruleId": "VIN_MID10_ASCII_STAR_V1",
+  "replacement": {
+    "vinByteIndices": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "textByte": 42,
+    "canFrameByte": 42
+  },
+  "sourceExtraction": "Selected [PC] business lines for traces 76a295e8 and 152d71ce from the full logcat; VIN-bearing reply frames and their bare continuation lines are omitted from this repository excerpt. The full raw capture remains outside Git.",
+  "vinMatches": 4,
+  "omittedVinBearingResponseLines": 5,
+  "omittedRequests": [
+    "0902",
+    "0902",
+    "22F190",
+    "1A90",
+    "1A9D"
+  ],
+  "originalSha256": "54d87b5bda330bfe0f9c653101f2786e3960c3066995829fb14754f200bc824a",
+  "redactedSha256": "c00492032822943c40fd8b181c0195f7533726a30d49a80d8951ec143525dbd8"
+}
