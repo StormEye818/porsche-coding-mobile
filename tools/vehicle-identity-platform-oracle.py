@@ -68,7 +68,7 @@ def parse_subs(raw: bytes, co: int, cat: int):
     return out
 
 
-def raw_comm_blocks(raw: bytes):
+def raw_comm_blocks(raw: bytes, allowed_sysids: set[int] | None = None):
     count = raw[0]
     blocks = []
     for type_index in range(count):
@@ -95,13 +95,13 @@ def raw_comm_blocks(raw: bytes):
                     q0 = co + (7 if cat == 1 else 6)
                     if m <= 64 and q0 + 4 * m <= len(raw):
                         cmds = [struct.unpack_from('<I', raw, q0 + 4 * i)[0] for i in range(m)]
-                        if any(lookup.get(cid, b'')[2:].hex().upper() in TARGET_PAYLOADS for cid in cmds):
+                        if (allowed_sysids is not None and sys_id in allowed_sysids) or any(lookup.get(cid, b'')[2:].hex().upper() in TARGET_PAYLOADS for cid in cmds):
                             blocks.append({'sysId': sys_id, 'gen': gen, 'cat': cat,
                                            'commOff': co, 'subs': [{'index': 0, 'tx': None, 'rx': None,
                                                                     'commds': cmds, 'subOffset': co}]})
                 elif cat in (0x10, 0x20):
                     subs = parse_subs(raw, co, cat)
-                    if any(lookup.get(cid, b'')[2:].hex().upper() in TARGET_PAYLOADS
+                    if (allowed_sysids is not None and sys_id in allowed_sysids) or any(lookup.get(cid, b'')[2:].hex().upper() in TARGET_PAYLOADS
                            for s in subs for cid in s['commds']):
                         blocks.append({'sysId': sys_id, 'gen': gen, 'cat': cat,
                                        'commOff': co, 'subs': subs})

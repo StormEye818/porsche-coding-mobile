@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /** ELM327 runtime adapter contract for recovered vehicle-VIN policy. */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
-  ELM_VIN_ROUTES, ElmVehicleVinRuntime, VehicleVinRuntimeUnproven,
+  ELM_VIN_ROUTES, ElmVehicleVinRuntime, VehicleVinRuntimeUnproven, createElmSystemDispatcher,
 } from '../src/elm-vehicle-vin-runtime.js';
 import { runVehicleVinPolicy } from '../src/vehicle-identity-policy.js';
 
@@ -83,6 +84,20 @@ ok('CAN routes decode to ELM-observable addresses',
   const rt = new ElmVehicleVinRuntime(new FakeCoder(), { systemDispatcher: async () => 0x55 });
   ok('injected system profile executor returns its observed native-style status',
     await rt.dispatch(0x309) === 0x55);
+}
+{
+  const doc = JSON.parse(readFileSync(new URL('./vehicle-identity-system-profiles.json', import.meta.url), 'utf8'));
+  const coder = new FakeCoder();
+  const rt = new ElmVehicleVinRuntime(coder);
+  rt.systemDispatcher = createElmSystemDispatcher(rt, doc.profiles);
+  const result = await rt.dispatch(0x0608);
+  ok('ELM system dispatcher executes normal 0x0608 profile and returns observed family class',
+    result === 0xaa && coder.addresses.length === 1 && coder.sent.length === 2
+      && coder.sent.join(',') === '1089,1A9F', `${coder.sent.join('→')}`);
+  await assert.rejects(() => rt.dispatch(0x0309), (e) => e instanceof VehicleVinRuntimeUnproven);
+  ok('compound script profile is not flattened into guessed ELM frames', true);
+  await assert.rejects(() => rt.dispatch(0x0101), (e) => e instanceof VehicleVinRuntimeUnproven);
+  ok('flat profile without an ELM address remains unproven', true);
 }
 
 console.log(`\nELM_VEHICLE_VIN_RUNTIME_PASS count=${pass}`);

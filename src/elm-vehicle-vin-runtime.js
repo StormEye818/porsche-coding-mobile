@@ -45,7 +45,7 @@ export class ElmVehicleVinRuntime {
 
   /** Return a native-style positive reply length or negative failure status. */
   async sendCommand(command = {}) {
-    const payload = String(command.payload || '').toUpperCase();
+    const payload = String(command.payload ?? command.payloadHex ?? '').toUpperCase();
     if (!/^[0-9A-F]+$/.test(payload) || payload.length % 2) return -1;
     try {
       const response = await this.coder.uds(payload, this.timeoutMs, {
@@ -77,4 +77,40 @@ export class ElmVehicleVinRuntime {
     }
     return value;
   }
+}
+
+/**
+ * Execute an evidence-backed system profile only when every step maps to a
+ * normal ELM327 diagnostic request. Compound script flags remain unproven.
+ */
+export function createElmSystemDispatcher(runtime, profiles = []) {
+  if (!(runtime instanceof ElmVehicleVinRuntime)) {
+    throw new TypeError('createElmSystemDispatcher requires ElmVehicleVinRuntime');
+  }
+  return async (systemId) => {
+    const id = `0x${Number(systemId).toString(16).padStart(4, '0')}`;
+    const candidates = profiles.filter((p) => String(p.sysId).toLowerCase() === id);
+    for (const profile of candidates) {
+      if (!Number.isInteger(profile.tx) || !Number.isInteger(profile.rx)) continue;
+      if (!Array.isArray(profile.commands) || !profile.commands.length) continue;
+      if (profile.commands.some((c) => ![0, 1].includes(c.flag))) continue;
+      try {
+        await runtime.coder.setAddress(profile.tx, profile.rx, profile.id || id);
+        if (runtime.coder._addressReady !== true) continue;
+      } catch (error) {
+        if (isTransportClosedError(error)) throw error;
+        continue;
+      }
+      let ok = true;
+      for (const command of profile.commands) {
+        const status = await runtime.sendCommand(command);
+        if (status < 0) { ok = false; break; }
+      }
+      if (ok && Number.isInteger(profile.nativeReturn)) return profile.nativeReturn;
+    }
+    throw new VehicleVinRuntimeUnproven(
+      'VEHICLE_VIN_SYSTEM_DISPATCH_UNPROVEN',
+      `no executable ELM327 profile for system ${id}`,
+    );
+  };
 }
