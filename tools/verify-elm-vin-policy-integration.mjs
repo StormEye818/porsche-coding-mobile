@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Component integration for Coder.readVehicleVinByElmPolicy(). */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { MockAdapter } from '../src/mock-adapter.js';
 import { Elm327 } from '../src/elm327.js';
 import { Coder } from '../src/coder.js';
@@ -66,6 +67,23 @@ const norm = (s) => String(s).replace(/\s+/g, '').toUpperCase();
   ok('service-22 branch extracts VIN and restores original ECU context',
     result.vin === VIN && result.vinSrc === 'can-service22-vin'
       && coder.tx === 0x7e0 && coder.rx === 0x7e8 && coder.protocol === 6);
+}
+
+{
+  const vector = JSON.parse(readFileSync(new URL('./vectors/realcar-981-bcm-20261120.json', import.meta.url), 'utf8'));
+  const captured = vector.observedFrames.find((f) => f.request === '0902' && f.verdict === 'ok');
+  assert.ok(captured);
+  const { adapter, coder } = await make([
+    { req: '0900', resp: 'NO DATA' },
+    { req: '0902', resp: captured.response.join('\r') },
+  ]);
+  const result = await coder.readVehicleVinByElmPolicy({ timeoutMs: 200 });
+  ok('captured 981 Cayman 0902 multipart response yields exact 17-byte redacted VIN',
+    result.source === 'can-obd-vin' && result.vin === captured.parsedVin && result.vin.length === 17,
+    result.vin);
+  ok('captured-response policy run leaves ECU at original physical address',
+    coder.tx === 0x7e0 && coder.rx === 0x7e8
+      && adapter.txLog.map(norm).includes('ATSH7E0') && adapter.txLog.map(norm).includes('ATCRA7E8'));
 }
 
 console.log(`\nELM_VEHICLE_VIN_INTEGRATION_PASS count=${pass}`);
