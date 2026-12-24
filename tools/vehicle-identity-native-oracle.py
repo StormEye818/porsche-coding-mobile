@@ -246,6 +246,7 @@ def run_caller(case: dict) -> dict:
     return {
         'id': case['id'],
         'kind': 'caller-branch',
+        'wireComplete': False,
         'caller': caller,
         'callerVa': f'0x{va:05x}',
         'inputs': {
@@ -291,6 +292,7 @@ def run_dispatch(case: dict) -> dict:
     return {
         'id': case['id'],
         'kind': 'dispatcher',
+        'wireComplete': False,
         'caller': 'FUN_00022450',
         'callerVa': '0x22450',
         'systemId': f'0x{case["systemId"]:04x}',
