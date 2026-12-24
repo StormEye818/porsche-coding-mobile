@@ -4,7 +4,7 @@
  *
  * 每个 sysId 的原厂进模块会话与命令序列，来自 SYS_DATA comm 子表 + 参考诊断仪导出 解帧。
  * 会话帧 flag=1 → 原厂要求正响应；flag=0 → 尽力而为（与协议层容错分级一致）。
- * 查不到会话号的 sysId 保持「未证」，调用方回退主会话 10 89，绝不猜。
+ * 查不到会话号的 sysId 保持「未证」，oemSessionFor 返回 null，由调用方 fail-closed，绝不猜 10 89。
  */
 export const OEM_SESSION_BY_SYSID = Object.freeze({
   '0x0108': [134,true],

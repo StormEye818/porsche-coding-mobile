@@ -2,8 +2,8 @@
 /**
  * verify-generator-consumer-contract.mjs — 阶段 F 生成器→消费者真实产物契约巡检。
  *
- * 权威口径：枚举 **git tracked** 的 tools/build-* / tools/export-*，以及车辆身份
- * 执行回放生成器，与契约清单集合必须完全相等；本机 ignored 的 3 个取证生成器不参与该集合，
+ * 权威口径：枚举 **git tracked** 的 tools/build-* / tools/export-*、车辆身份
+ * 执行回放生成器和审计账本生成器，与契约清单集合必须完全相等；本机 ignored 的 3 个取证生成器不参与该集合，
  * 由清单 EXTERNAL_GENERATORS 段单独纳管（产物 tracked 或 offline-only）。
  * 外部生成器在场时还必须使用 reference_paths.py，不得重新引入用户主目录路径。
  *
@@ -52,7 +52,8 @@ const info = (name, detail) => console.log(`INFO ${name} ${detail}`);
 /* ── ① git tracked 生成器集合与清单一致性 ─────────────────────────── */
 const trackedGenerators = execFileSync(
   'git', ['ls-files', 'tools/build-*', 'tools/export-*',
-    'tools/vehicle-identity-*-oracle.py', 'tools/vehicle-identity-caller-profiles.py'],
+    'tools/vehicle-identity-*-oracle.py', 'tools/vehicle-identity-caller-profiles.py',
+    'tools/audit-*-*.py'],
   { cwd: ROOT, encoding: 'utf8' },
 ).split('\n').map((s) => s.trim()).filter(Boolean).sort();
 const listedGenerators = contracts.map((c) => c.generator).sort();

@@ -242,4 +242,11 @@ console.log('\n[5] 写流程卡点与显式只读闸');
     !!nonSessionless && oemEnterSequences(nonSessionless).length > 0, String(nonSessionless));
 }
 
+const item4 = readJson('../docs/audits/2026-12-24-item4-protocol-security-evidence.json');
+ok('ITEM4_PROTOCOL_LEDGER_SESSION_COUNTS',
+  item4.summary.commEcu === 805
+    && item4.summary.sessionEcu === Object.keys(OEM_SESSION_BY_SYSID).length
+    && item4.summary.sessionEcu === 737 && item4.summary.routeRecords === 721,
+  `session=${item4.summary.sessionEcu}`);
+
 console.log(`\n===== 逐 ECU 原厂会话门禁：${pass} 通过 / 0 失败 =====`);

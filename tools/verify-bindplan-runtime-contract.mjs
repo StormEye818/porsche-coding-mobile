@@ -150,6 +150,16 @@ ck('INJECT_DELETED_REQUEST_KEYS_ZERO_ROWS', deletedRows.length === 0,
 ck('INJECT_RESTORE_GREEN', selectAddrRows(plan, ['0x0e23']).length === rows23.length,
   `rows=${selectAddrRows(plan, ['0x0e23']).length}`);
 
+// ── item-4 原始协议账本交叉断言 ────────────────────────────────────────────
+const item4 = JSON.parse(readFileSync(new URL(
+  '../docs/audits/2026-12-24-item4-protocol-security-evidence.json', import.meta.url), 'utf8'));
+const ledgerPairs = item4.ledger.flatMap((row) => row.bindStaticPairs || []);
+const planPairs = Object.values(plan.ecu).flatMap((row) => row.pairs || []);
+ck('ITEM4_PROTOCOL_LEDGER_BINDS_EVERY_PAIR',
+  item4.summary.bindPlanEcu === ecuCount && ledgerPairs.length === planPairs.length
+    && ledgerPairs.length === 418 && item4.summary.bindStaticPairEcu === 412,
+  `ledger=${ledgerPairs.length} plan=${planPairs.length}`);
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(failed
   ? `BINDPLAN_RUNTIME_CONTRACT_FAIL failed=${failed}`

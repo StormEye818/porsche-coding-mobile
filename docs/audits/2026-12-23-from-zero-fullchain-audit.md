@@ -86,7 +86,7 @@ src/comm-timeouts.js:95-118 明确把 KEEPALIVE_MS=2500、MAX_PENDING_MS=60000 �
 | F-04 | OWN_DESIGN 行为清单、退出开关与 431 统计排除 | 已完成 | 提交 b1f86c04。`src/own-design.js` 单列 8 条，适配器 roundtrip API 默认 fail-closed，仅两处 ELM 路径显式开启且不写 native；`verify-own-design-boundary` 9项、`npm test` 完整退出码0，正式汇总 `A=123/123 includedOwnDesign=0 excludedOwnDesign=8`。证据见 `docs/evidence/431-own-design-boundary.md` |
 | 2 | 车辆识别原生函数完整重放与 JS 状态机 | 已完成（ELM327 可证范围） | 提交 `25d41d94..7489b60d`：真实重定位加载、39 条原生向量、23 条线上帧、六条 VIN 选择分支、406 条平台 profile、377 个系统与受限 JS 状态机；真实连接路径以 `elm-first` 执行两条 CAN 路线及普通 `0x0608` 队列，恢复原地址并保留固定 17 字节。复合脚本 `0x0309`、缺地址 `0x0101` 和未证 dispatcher 不映射猜测帧，由适配层 fail-closed 回退并记录原因；该边界标为 `adapter-owned`，不计作参考行为等价。门禁与完整契约已接入，剩余实车覆盖另列 |
 | 3 | DriveLinks 原生遗留边界 | 已完成 | schemaVersion 5：0x28D3 20行按原生普通块读取转 verified；460个合法记录头行从 mismatch 恢复、27个无效头保留隔离；19个0x1001/0x1002记录按 count×14B 解布局；92条旧MAP外项=35系统/1015 verified+6 placeholder。生成器、bind-plan、独立校验和证据已同步；见执行项3表 |
-| 4 | 其余链路从零复核 | 部分推进、未收口 | 已从零重跑204个provider/1208条seed-key SO向量，并经绑定、路由与全链回归复验；尚未完成逐平台路由/会话矩阵、读取/测量/编码字段级对账及写/例程/特殊功能控制流。细目与实车边界见下节 |
+| 4 | 其余链路从零复核 | 部分推进、未收口 | 2026-12-24 已完成协议/安全独立账本：721路由/110 owner、805 comm ECU/874记录、506唯一cat10 pair、625 bind-plan ECU、418/412静态pair、204 provider/1208向量；新门禁21项并交叉接入 bind-plan/会话/provider 门禁。尚未完成读取/测量/编码字段级对账，以及写/例程/特殊功能与 UI/发布面账本。细目与实车边界见下节 |
 | 5 | 最终整链验收 | 未完成、被4阻塞 | F-01 离线可证范围已收口；当前代码完整 `npm test` 退出码0仍只是回归证据。须在执行项4收口后，对最终代码执行严格整链并取得退出码0，再补最终实车覆盖矩阵 |
 
 执行约束：不把中间探针、局部通过或未完成分支计作工作项完成；一项未达到提交条件时继续处理，不以阶段小结代替完成。若为隔离风险需要临时内存补丁，只用于查清初始化依赖，不写回原始包，也不作为行为证据。
@@ -160,6 +160,6 @@ DriveLinks、VIN 固定长度、会话 fail-closed 与 OWN_DESIGN 的既有验�
 - 例程/写入/特殊功能：离线分离原厂控制流、参数来源与 OWN_DESIGN 安全闸；任何真实写入、例程副作用或特殊功能的运行能力都需独立写发布评审与实车验证，当前保持关闭，不属于本轮 DriveLinks 取证出口。
 - UI/产物：离线验证数据来源、同步和协议一致性；自有界面不寻求 431 对应物，不计入 431 行为数量。
 
-执行项4本轮进展（未收口）：从零重跑 `tools/seedkey-so-oracle.py`，204 个 provider、1,208 条包内 SO 机器码向量重新生成；`verify-seedkey-provider-binding` 29 项通过，含篡改函数字节/向量/manifest 的 fail-closed 反例。schemaVersion 5 后重新通过 `verify-bindplan-runtime-contract` 27 项与 `verify-align431-static-truth` 21 项，证明请求键与静态 CAN 对账未回退。路由/会话的逐平台矩阵、读取/测量/编码字段级核对及写/例程/特殊功能原厂控制流仍未完成，不因上述门禁通过而标完成。
+执行项4进展（仍未收口）：协议/安全子域已由 `tools/audit-protocol-security.py` 从原始字节独立生成 805 ECU 账本并登记 204 个 provider/1,208 条向量；协议安全新门禁 21 项通过，绑定计划门禁 28 项、逐 ECU 会话门禁 33 项、seed/key 绑定门禁 30 项均已交叉校验账本。读取/测量/编码字段级核对，以及写/例程/特殊功能与 UI/发布面账本仍未完成，不因协议子域通过而标执行项4完成。
 
 `npm test` 和 `align431 A=123/123` 是当前回归与统计结果，不替代执行项 2/3/4；执行项 5 仍需在剩余项关闭后对最终代码执行严格整链并取得退出码 0。

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "purpose": "阶段F：git tracked 的 43 个 tools/build-*、tools/export-* 与车辆身份执行回放生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
-  "countExpected": 43,
+  "purpose": "阶段F：git tracked 的 44 个 tools/build-*、tools/export-* 与车辆身份执行回放生成器 → 真实产物 → 真实消费者契约；另设 EXTERNAL_GENERATORS 纳管 3 个本机取证生成器（未入库），其 tracked 产物或 offline-only 产物单独真验证。每条 check 都是真执行规格，不含 pass/fail 手工布尔字段。",
+  "countExpected": 44,
   "runtimeCountedTypes": [
     "nodeFunction",
     "gateCommand"
@@ -459,7 +459,7 @@
       "check": {
         "command": "node tools/verify-seedkey-provider-binding.mjs",
         "expectExit": 0,
-        "expectLine": "===== seed/key provider 字节绑定：29 通过 / 0 失败 ====="
+        "expectLine": "===== seed/key provider 字节绑定：30 通过 / 0 失败 ====="
       },
       "evidence": "P0-02 字节绑定 manifest 生成器；verify-seedkey-provider-binding 逐向量真读 manifest、SO 字节签名/哈希与 tools/seedkey-so-oracle-vectors.json 的 204 providers / 1208 向量重放结果。"
     },
@@ -594,6 +594,17 @@
         "expectLine": "ELM_VEHICLE_VIN_INTEGRATION_PASS count=7"
       },
       "evidence": "系统队列生成器把 7 条 ELM 可观察 profile 写入运行时模块；真实 Coder 经 ELM327 与 MockAdapter 集成门禁导入该模块，覆盖普通队列执行、复合脚本和缺地址队列的未证边界。"
+    },
+    {
+      "generator": "tools/audit-protocol-security.py",
+      "artifact": "docs/audits/2026-12-24-item4-protocol-security-evidence.json",
+      "consumer": "gateCommand",
+      "check": {
+        "command": "node tools/verify-item4-protocol-security.mjs",
+        "expectExit": 0,
+        "expectLine": "ITEM4_PROTOCOL_SECURITY_PASS count=21 ecu=805 routes=721 providers=204"
+      },
+      "evidence": "原始 SYS_DATA/GAG/原生密码库字节重算 805 ECU 路由、comm、会话与 204 provider 账本；门禁消费账本并调用真实 bind-plan、会话和 provider 运行时，注入缺键、错地址、无会话与错 key 反例。"
     }
   ],
   "externalExpected": 3,

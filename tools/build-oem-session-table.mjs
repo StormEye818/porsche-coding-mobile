@@ -79,7 +79,7 @@ const body = `/**
  *
  * 每个 sysId 的原厂进模块会话与命令序列，来自 SYS_DATA comm 子表 + 参考诊断仪导出 解帧。
  * 会话帧 flag=1 → 原厂要求正响应；flag=0 → 尽力而为（与协议层容错分级一致）。
- * 查不到会话号的 sysId 保持「未证」，调用方回退主会话 10 89，绝不猜。
+ * 查不到会话号的 sysId 保持「未证」，oemSessionFor 返回 null，由调用方 fail-closed，绝不猜 10 89。
  */
 ${emit('OEM_SESSION_BY_SYSID', sessionMap)}
 ${emit('OEM_ENTER_SEQ_BY_SYSID', seqMap)}
@@ -107,6 +107,6 @@ export function oemEnterSeqFor(sysId) {
 
 fs.writeFileSync(OUT, body, 'utf8');
 console.log(`写出 src/oem-session-table.js：${Object.keys(sessionMap).length} 个会话 / `
-  + `${Object.keys(seqMap).length} 条序列 / ${noSession} 个 sysId 无会话（未证回退）`);
+  + `${Object.keys(seqMap).length} 条序列 / ${noSession} 个 sysId 无会话（未证，调用方 fail-closed）`);
 console.log('会话分布：', JSON.stringify(sessionDist));
 console.log('产物大小：', (fs.statSync(OUT).size / 1024).toFixed(1) + 'KB');

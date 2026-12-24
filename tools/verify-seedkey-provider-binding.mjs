@@ -288,6 +288,17 @@ const cloneManifest = () => JSON.parse(JSON.stringify(manifest));
   check('篡改 bindingDigest 被 manifest 自检拒绝', !manifestClaimsHold(bad, so));
 }
 
+const item4 = JSON.parse(readFileSync(join(
+  ROOT, 'docs', 'audits', '2026-12-24-item4-protocol-security-evidence.json'), 'utf8'));
+check('item-4 协议/安全账本逐 provider 登记且摘要一致',
+  item4.summary.providers === manifest.providers.length
+    && item4.summary.providerVectors === manifest.providers.reduce((n, p) => n + p.vectors.length, 0)
+    && item4.manifestBindingDigest === manifest.bindingDigest
+    && item4.providers.every((p, i) => p.id === manifest.providers[i].id
+      && p.vectorCount === manifest.providers[i].vectors.length
+      && p.verified === manifest.providers[i].verified),
+  `providers=${item4.summary.providers} vectors=${item4.summary.providerVectors}`);
+
 const summary = `===== seed/key provider 字节绑定：${passed} 通过 / ${failures.length} 失败 =====`;
 if (failures.length) {
   console.error(summary);
