@@ -42,6 +42,10 @@ import { timeoutFor, KEEPALIVE_MS, MAX_PENDING_MS } from './comm-timeouts.js';
 import { needsSegmentation } from './isotp-tx.js';
 import { assertDrivableRoutine } from './routine-gate.js';
 import { selectDtcReadRequest, selectDtcClearRequest } from './dtc-request.js';
+import {
+  ElmVehicleVinRuntime, createElmSystemDispatcher, extractElmPolicyVin,
+} from './elm-vehicle-vin-runtime.js';
+import { VEHICLE_IDENTITY_SYSTEM_PROFILES } from './vehicle-identity-system-profiles.js';
 
 // ═══════════════════════════════════════════════════════════════
 //  7F <sid> 78（responsePending）的默认边界与实验续等参数
@@ -1382,6 +1386,19 @@ export class Coder {
       out.nameSrc = '';
     }
     return out;
+  }
+
+  /**
+   * Explicit ELM327 policy path. It uses only actual AT acknowledgements and
+   * diagnostic replies, restores the previous ECU address, and never guesses
+   * a dispatcher status when no executable profile exists.
+   */
+  async readVehicleVinByElmPolicy({ timeoutMs = timeoutFor('LINK_RESET'), systemProfiles = VEHICLE_IDENTITY_SYSTEM_PROFILES } = {}) {
+    const runtime = new ElmVehicleVinRuntime(this, { timeoutMs });
+    runtime.systemDispatcher = createElmSystemDispatcher(runtime, systemProfiles);
+    const result = await runtime.runPolicy();
+    const vin = extractElmPolicyVin(result);
+    return { ...result, vin, vinSrc: vin ? result.source : '' };
   }
 
   /**

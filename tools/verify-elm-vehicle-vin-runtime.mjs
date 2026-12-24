@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ELM_VIN_ROUTES, ElmVehicleVinRuntime, VehicleVinRuntimeUnproven, createElmSystemDispatcher,
+  extractElmPolicyVin,
 } from '../src/elm-vehicle-vin-runtime.js';
 import { runVehicleVinPolicy } from '../src/vehicle-identity-policy.js';
 
@@ -112,6 +113,20 @@ ok('CAN routes decode to ELM-observable addresses',
   ok('compound script profile is not flattened into guessed ELM frames', true);
   await assert.rejects(() => rt.dispatch(0x0101), (e) => e instanceof VehicleVinRuntimeUnproven);
   ok('flat profile without an ELM address remains unproven', true);
+}
+{
+  const bytes = [...'WP0AB29830K190083'].map((c) => c.charCodeAt(0));
+  bytes[6] = 0;
+  const uds = { source: 'can-service22-vin', outputs: [{ body: [0x62, 0xf1, 0x90, ...bytes] }] };
+  const obd = { source: 'can-obd-vin', outputs: [{ body: [0x49, 0x02, 0x01, ...bytes] }] };
+  const kwp = { source: 'dispatcher-55-kwp-name-vin', outputs: [{ body: [0x61, 0x51, ...bytes] }] };
+  ok('ELM policy VIN extraction preserves 17 raw bytes including embedded NUL',
+    extractElmPolicyVin(uds) === 'WP0AB2\0' + '830K190083'
+      && extractElmPolicyVin(obd) === 'WP0AB2\0' + '830K190083'
+      && extractElmPolicyVin(kwp) === 'WP0AB2\0' + '830K190083');
+  ok('wrong response header or short payload never produces VIN',
+    extractElmPolicyVin({ source: 'can-service22-vin', outputs: [{ body: [0x62, 0xf1, 0x91, ...bytes] }] }) === ''
+      && extractElmPolicyVin({ source: 'dispatcher-aa-1a90', outputs: [{ body: [0x5a, 0x90, ...bytes.slice(0, 16)] }] }) === '');
 }
 
 console.log(`\nELM_VEHICLE_VIN_RUNTIME_PASS count=${pass}`);

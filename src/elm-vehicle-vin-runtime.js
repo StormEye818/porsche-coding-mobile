@@ -158,3 +158,39 @@ export function createElmSystemDispatcher(runtime, profiles = []) {
     );
   };
 }
+
+const VIN_HEADERS = Object.freeze({
+  'can-service22-vin': [0x62, 0xf1, 0x90],
+  'dispatcher-55-kwp-name-vin': [0x61, 0x51],
+  'dispatcher-aa-1a90': [0x5a, 0x90],
+  'dispatcher-other-system608-1a90': [0x5a, 0x90],
+  'dispatcher-101-1a9a-then-1a90': [0x5a, 0x90],
+});
+
+/** Extract exactly 17 raw bytes from an already verified response body. */
+export function extractElmPolicyVin(result) {
+  const outputs = result?.outputs || [];
+  for (let index = outputs.length - 1; index >= 0; index -= 1) {
+    const body = Array.from(outputs[index].body || []);
+    let offset = -1;
+    let length = 0;
+    if (result.source === 'can-obd-vin') {
+      const p = body.findIndex((b, i) => b === 0x49 && body[i + 1] === 0x02);
+      if (p >= 0 && body.length - p - 2 >= 17) {
+        offset = p + 2;
+        if (body.length - offset >= 18) offset += 1; // OBD VIN frame count
+        length = 17;
+      }
+    } else {
+      const header = VIN_HEADERS[result.source];
+      if (header && header.every((b, i) => body[i] === b) && body.length - header.length >= 17) {
+        offset = header.length;
+        length = 17;
+      }
+    }
+    if (offset >= 0 && length === 17 && body.length - offset >= 17) {
+      return body.slice(offset, offset + 17).map((b) => String.fromCharCode(b & 0xff)).join('');
+    }
+  }
+  return '';
+}
