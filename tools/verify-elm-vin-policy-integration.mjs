@@ -25,11 +25,11 @@ const ok = (name, condition, detail = '') => {
   pass += 1;
   console.log('  ok   ' + name + (detail ? ' — ' + detail : ''));
 };
-const make = async (replay) => {
+const make = async (replay, coderOpts = {}) => {
   const adapter = new MockAdapter({ latencyMs: 0, replay });
   const elm = new Elm327(adapter, { timeoutMs: 1000 });
   await elm.init({ protocol: 6 });
-  const coder = new Coder(elm, { tx: 0x7e0, rx: 0x7e8, ecuName: 'DME', verbose: false });
+  const coder = new Coder(elm, { tx: 0x7e0, rx: 0x7e8, ecuName: 'DME', verbose: false, ...coderOpts });
   return { adapter, coder };
 };
 const norm = (s) => String(s).replace(/\s+/g, '').toUpperCase();
@@ -66,6 +66,23 @@ const norm = (s) => String(s).replace(/\s+/g, '').toUpperCase();
   ok('service-22 branch extracts VIN and restores original ECU context',
     result.vin === VIN && result.vinSrc === 'can-service22-vin'
       && coder.tx === 0x7e0 && coder.rx === 0x7e8 && coder.protocol === 6);
+}
+
+{
+  const obd = [0x49, 0x02, 0x01, ...ascii];
+  const { adapter, coder } = await make([
+    { req: '0900', resp: '7E8 03 49 00 01' },
+    { req: '0902', resp: isoResponse('7E8', obd) },
+    { req: '221102', resp: '7E8 07 62 11 02 53 44 49 39' },
+  ], { vehicleVinPolicy: 'elm-first' });
+  const result = await coder.readVehicleIdentity('uds');
+  ok('elm-first mode feeds policy VIN into existing identity result with provenance',
+    result.vin === VIN && result.vinSrc === 'elm-policy:can-obd-vin'
+      && coder._lastVehicleVinPolicy?.used === true
+      && result.name === 'SDI9' && result.nameSrc === '221102', `${result.vinSrc}/${result.nameSrc}`);
+  ok('elm-first mode still restores ECU address before name lookup',
+    coder.tx === 0x7e0 && coder.rx === 0x7e8
+      && adapter.txLog.map(norm).includes('ATSH7E0') && adapter.txLog.map(norm).includes('221102'));
 }
 
 console.log(`\nELM_VEHICLE_VIN_INTEGRATION_PASS count=${pass}`);

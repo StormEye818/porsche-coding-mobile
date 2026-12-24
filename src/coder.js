@@ -690,7 +690,7 @@ export class Coder {
    * @param {Elm327} elm   已锁定协议的 ELM327
    * @param {object} opts  { tx, rx, ecuName }
    */
-  constructor(elm, { tx, rx, ecuName = 'ECU', verbose = true, family = null, identRequests = null } = {}) {
+  constructor(elm, { tx, rx, ecuName = 'ECU', verbose = true, family = null, identRequests = null, vehicleVinPolicy = 'conservative' } = {}) {
     this.elm = elm;
     this.tx = tx;
     this.rx = rx;
@@ -724,6 +724,13 @@ export class Coder {
     // ★ 会话流家族（RE-FLOWSPEC §6/§7 + 任务清单⑤）：KWP 流=10 89 直接建会话（不发 10 03），
     //   UDS 流=10 03。分派键=编码记录 SID 对/ECU 模板（非识别串）。null=家族未证（按规格未覆盖）。
     this.family = family;         // 'kwp' | 'uds' | null
+    // Explicit opt-in: 'elm-first' tries the evidence-backed ELM327 policy and
+    // records fallback; 'conservative' preserves the existing default.
+    if (!['conservative', 'elm-first'].includes(vehicleVinPolicy)) {
+      throw new CodingError(`未知 vehicleVinPolicy：${String(vehicleVinPolicy)}`);
+    }
+    this.vehicleVinPolicy = vehicleVinPolicy;
+    this._lastVehicleVinPolicy = null;
     // ★ 2026-11-13 T03-f：删除 `mock ? {verified:true} : ...` 无条件放行。
     //   构造期一律 `verified:false`；模拟与真车同走 app.writeProfileFor 授予。
     //   用同一对象引用作「未被显式赋值」哨兵：任何 `c.diagProfile = {...}` 显式
@@ -1311,6 +1318,18 @@ export class Coder {
    */
   async readVehicleIdentity(family = this.family, preflight = null) {
     const out = { name: '', vin: preflight?.vin || '', nameSrc: '', vinSrc: preflight?.vinSrc || '', steps: [...(preflight?.steps || [])] };
+    if (this.vehicleVinPolicy === 'elm-first' && !out.vin) {
+      try {
+        const policy = await this.readVehicleVinByElmPolicy();
+        this._lastVehicleVinPolicy = { source: policy.source, used: policy.vin !== '', fallback: policy.vin === '' };
+        out.steps.push(`ELM327 policy ${policy.source}：${policy.requests.join(' → ')}`);
+        if (policy.vin) { out.vin = policy.vin; out.vinSrc = `elm-policy:${policy.source}`; }
+      } catch (error) {
+        if (error?.code === 'TRANSPORT_CLOSED') throw error;
+        this._lastVehicleVinPolicy = { source: 'unproven', used: false, fallback: true, reason: error?.code || error?.message || String(error) };
+        out.steps.push(`ELM327 policy 未证：${this._lastVehicleVinPolicy.reason}；继续现有链`);
+      }
+    }
     const asciiOf = (body, skip) => Array.from(body || [])
       .slice(skip)
       .filter((c) => c >= 0x20 && c < 0x7f)
