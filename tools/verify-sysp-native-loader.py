@@ -24,18 +24,18 @@ def main() -> int:
 
     # Defined ABS32 targets must receive the load bias in addition to the
     # link-time symbol/addend value. The old generic oracle ignored type 2.
-    assert u32(loader.read(0x66008, 4)) == BASE + 0x44009
-    assert u32(loader.read(0x6493c, 4)) == BASE + 0x64844
+    assert u32(loader.read(BASE + 0x66008, 4)) == BASE + 0x44009
+    assert u32(loader.read(BASE + 0x6493c, 4)) == BASE + 0x64844
 
     # GLOB_DAT imports that are data objects must address the mapped object,
     # not a bx-lr trampoline. token is a pointer variable at SYSP:0x66020.
-    assert u32(loader.read(0x64abc, 4)) == BASE + 0x66020
+    assert u32(loader.read(BASE + 0x64abc, 4)) == BASE + 0x66020
 
     counts = loader.relocation_counts()
     assert counts == {"ABS32": 85, "GLOB_DAT": 817, "JUMP_SLOT": 530, "RELATIVE": 276}, counts
 
     # Every type-2 target must now be nonzero and inside a mapped runtime range.
-    missing = [hex(va) for va in loader.abs32_sites if u32(loader.read(va, 4)) == 0]
+    missing = [hex(va) for va in loader.abs32_sites if u32(loader.read(BASE + va, 4)) == 0]
     assert not missing, missing
 
     print("SYSP_NATIVE_LOADER_PASS relocations=" + ",".join(f"{k}={v}" for k, v in counts.items()))

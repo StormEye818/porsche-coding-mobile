@@ -1,0 +1,4568 @@
+{
+  "artifact": {
+    "bytes": 415272,
+    "name": "libPORSCHE_SYSP.so",
+    "sha256": "a1e81fe9ade6f9a016d997988568253d92f778e9b0a43822da8e98b1af6082ca"
+  },
+  "callSiteCoverage": {
+    "0x22244": {
+      "changed": true,
+      "distinctObservations": 8,
+      "vectors": [
+        "rvin-first-55",
+        "rvin-first-aa",
+        "rvin-second-55",
+        "rvin-second-aa",
+        "rvin-third-55",
+        "rvin-third-aa",
+        "rvin-all-fail",
+        "rvin-nonzero-1"
+      ]
+    },
+    "0x222f8": {
+      "changed": true,
+      "distinctObservations": 8,
+      "vectors": [
+        "rvin-first-55",
+        "rvin-first-aa",
+        "rvin-second-55",
+        "rvin-second-aa",
+        "rvin-third-55",
+        "rvin-third-aa",
+        "rvin-all-fail",
+        "rvin-nonzero-1"
+      ]
+    },
+    "0x22346": {
+      "changed": true,
+      "distinctObservations": 8,
+      "vectors": [
+        "rvin-first-55",
+        "rvin-first-aa",
+        "rvin-second-55",
+        "rvin-second-aa",
+        "rvin-third-55",
+        "rvin-third-aa",
+        "rvin-all-fail",
+        "rvin-nonzero-1"
+      ]
+    },
+    "0x2585e": {
+      "changed": true,
+      "distinctObservations": 11,
+      "vectors": [
+        "vino-first-55",
+        "vino-after-55-second-55",
+        "vino-after-55-second-aa",
+        "vino-first-aa",
+        "vino-after-aa-second-55",
+        "vino-after-aa-second-aa",
+        "vino-second-55",
+        "vino-second-aa",
+        "vino-third-55",
+        "vino-third-aa",
+        "vino-all-fail"
+      ]
+    },
+    "0x258dc": {
+      "changed": true,
+      "distinctObservations": 3,
+      "vectors": [
+        "vino-first-aa",
+        "vino-after-aa-second-55",
+        "vino-after-aa-second-aa"
+      ]
+    },
+    "0x2595a": {
+      "changed": true,
+      "distinctObservations": 3,
+      "vectors": [
+        "vino-first-55",
+        "vino-after-55-second-55",
+        "vino-after-55-second-aa"
+      ]
+    },
+    "0x25a4a": {
+      "changed": true,
+      "distinctObservations": 5,
+      "vectors": [
+        "vino-second-55",
+        "vino-second-aa",
+        "vino-third-55",
+        "vino-third-aa",
+        "vino-all-fail"
+      ]
+    },
+    "0x25afe": {
+      "changed": true,
+      "distinctObservations": 3,
+      "vectors": [
+        "vino-third-55",
+        "vino-third-aa",
+        "vino-all-fail"
+      ]
+    },
+    "0x25b76": {
+      "changed": true,
+      "distinctObservations": 2,
+      "vectors": [
+        "vino-third-55",
+        "vino-third-aa"
+      ]
+    },
+    "0x2a68a": {
+      "changed": true,
+      "distinctObservations": 5,
+      "vectors": [
+        "rvv-kwp-55",
+        "rvv-can-aa",
+        "rvv-second-1",
+        "rvv-third-1",
+        "rvv-all-fail"
+      ]
+    },
+    "0x2a776": {
+      "changed": true,
+      "distinctObservations": 3,
+      "vectors": [
+        "rvv-second-1",
+        "rvv-third-1",
+        "rvv-all-fail"
+      ]
+    },
+    "0x2a7ee": {
+      "changed": true,
+      "distinctObservations": 2,
+      "vectors": [
+        "rvv-third-1",
+        "rvv-all-fail"
+      ]
+    }
+  },
+  "functions": [
+    {
+      "directCallSites": [
+        "0x22244",
+        "0x222f8",
+        "0x22346"
+      ],
+      "name": "PorscheReadVIN",
+      "sha256": "16d2fb892b3d25c6ee4ab4d869510bf787a0cf637162486273d7f7aebed4b636",
+      "size": 696,
+      "va": "0x2210c"
+    },
+    {
+      "directCallSites": [
+        "0x2585e",
+        "0x258dc",
+        "0x2595a",
+        "0x25a4a",
+        "0x25afe",
+        "0x25b76"
+      ],
+      "name": "PorscheGetVinAndOdo",
+      "sha256": "a0b199a5d7dde007608dabeca914ff92398861282c001d41882df4475e79a180",
+      "size": 984,
+      "va": "0x25650"
+    },
+    {
+      "directCallSites": [
+        "0x2a68a",
+        "0x2a776",
+        "0x2a7ee"
+      ],
+      "name": "PorscheReadVehicleVin",
+      "sha256": "6e6adf936a4355026aec444755bed78a3e1bf9d84cddf2814b5b64b1957a2c29",
+      "size": 672,
+      "va": "0x2a4b4"
+    },
+    {
+      "directCallSites": [],
+      "name": "FUN_00022450",
+      "sha256": "0939f750bbeed5a2f309e894fa57a833b9c9103468800ce4e73d89034b70fca1",
+      "size": 878,
+      "va": "0x22450"
+    }
+  ],
+  "schemaVersion": 1,
+  "scope": {
+    "controlledInputs": [
+      "host API slots filled from dlsym hooks",
+      "dispatch return values for caller vectors",
+      "protocol callback returns for dispatcher vectors"
+    ],
+    "notAnEcuCapture": true,
+    "observationClass": "instrumented-native-replay"
+  },
+  "summary": {
+    "callerVectors": 24,
+    "directCallSites": 12,
+    "directCallSitesCovered": 12,
+    "dispatcherVectors": 15
+  },
+  "vectors": [
+    {
+      "caller": "PorscheReadVehicleVin",
+      "callerVa": "0x2a4b4",
+      "id": "rvv-kwp-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00066a7d",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9b",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a82",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022150",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a87",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022151",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVehicleVin",
+      "callerVa": "0x2a4b4",
+      "id": "rvv-can-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVehicleVin",
+      "callerVa": "0x2a4b4",
+      "id": "rvv-second-1",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          1
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0600",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a776",
+          "op": "dispatch",
+          "return": 1,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVehicleVin",
+      "callerVa": "0x2a4b4",
+      "id": "rvv-third-1",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          1
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0100",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a776",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a7ee",
+          "op": "dispatch",
+          "return": 1,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x00066a8c",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9a",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVehicleVin",
+      "callerVa": "0x2a4b4",
+      "id": "rvv-all-fail",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          -1
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0100",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a68a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a776",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2a7ee",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0f1fdf30"
+          ],
+          "name": "OBD_ReadVIN",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-first-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00066a78",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a87",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a7d",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9b",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a82",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022150",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a87",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022151",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0101"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-first-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0101"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-second-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0101"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-second-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0101"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-third-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x00066a8c",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9a",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-third-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x00066a8c",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9a",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-all-fail",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          -1
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0101"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheReadVIN",
+      "callerVa": "0x2210c",
+      "id": "rvin-nonzero-1",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          1,
+          1,
+          1
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 1,
+      "tokenAfter": {
+        "0x024": "0003",
+        "0x030": "03000000",
+        "0x63c": "10",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22244",
+          "op": "dispatch",
+          "return": 1,
+          "systemId": "0x0309"
+        },
+        {
+          "callSiteVa": "0x222f8",
+          "op": "dispatch",
+          "return": 1,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x22346",
+          "op": "dispatch",
+          "return": 1,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x00066a8c",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9a",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf78"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0d080000",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-first-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2595a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0308"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-after-55-second-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          85,
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2595a",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0308"
+        },
+        {
+          "args": [
+            "0x00066a7d",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9b",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a82",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022150",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066c5b",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022102",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a87",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022151",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-after-55-second-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          85,
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2595a",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0308"
+        },
+        {
+          "args": [
+            "0x00066a7d",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9b",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a82",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022150",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066c5b",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022102",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a87",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022151",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-first-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x258dc",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0308"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-after-aa-second-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          170,
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x258dc",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0308"
+        },
+        {
+          "args": [
+            "0x00066c5b",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022102",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-after-aa-second-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          170,
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0300",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x258dc",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0308"
+        },
+        {
+          "args": [
+            "0x00066c5b",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022102",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-second-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          85
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0600",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25a4a",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066c60",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022140",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-second-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0600",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25a4a",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066c60",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022140",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-third-55",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          85,
+          -1
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0100",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25a4a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25afe",
+          "op": "dispatch",
+          "return": 85,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x00066a8c",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9a",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25b76",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0108"
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-third-aa",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          170,
+          170
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0100",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25a4a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25afe",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x00066a8c",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9a",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000000000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25b76",
+          "op": "dispatch",
+          "return": 170,
+          "systemId": "0x0108"
+        },
+        {
+          "args": [
+            "0x00066c65",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9f",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066c6a",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a9e",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a73",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021a90",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066c6f",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01022110",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheSetLinkKeep",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "PorscheGetVinAndOdo",
+      "callerVa": "0x25650",
+      "id": "vino-all-fail",
+      "inputs": {
+        "controlledInput": "0x22450 return values are supplied by the harness",
+        "dispatchReturns": [
+          -1,
+          -1,
+          -1
+        ],
+        "hostReturns": {}
+      },
+      "kind": "caller-branch",
+      "outputHex": "0000000000000000000000000000000000",
+      "return": 0,
+      "tokenAfter": {
+        "0x024": "0100",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "00",
+        "0x65c": "40ef00e2",
+        "0x754": "00",
+        "0x755": "03"
+      },
+      "trace": [
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [],
+          "name": "GetToken",
+          "op": "host-call",
+          "return": 483364
+        },
+        {
+          "args": [
+            "0x0e002141"
+          ],
+          "name": "Connector_Identify",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001408",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00066a68",
+            "0x00000004",
+            "0x0f1fdf70"
+          ],
+          "name": "PorscheSendCommandByIDEX",
+          "op": "host-call",
+          "requestHex": "01021003",
+          "return": 0
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x2585e",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0309"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25a4a",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0608"
+        },
+        {
+          "args": [
+            "0xff001407",
+            "0xff001409",
+            "0x00000005"
+          ],
+          "name": "ShowMessageBoxID",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "callSiteVa": "0x25afe",
+          "op": "dispatch",
+          "return": -1,
+          "systemId": "0x0101"
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0f1fdf30"
+          ],
+          "name": "OBD_ReadVIN",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000011"
+          ],
+          "dataHex": "0000010000000000000000000000000000",
+          "name": "SetVin",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-kwp-mode1",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x01",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": 85,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "01",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "01",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheKwpInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorschePswCalc",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-kwp-mode2",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x02",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": 85,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "02",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "02",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheKwpInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorschePswCalc",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-can-mode10",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x10",
+        "retry": 1,
+        "rows": 1
+      },
+      "kind": "dispatcher",
+      "return": 170,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00000000"
+          ],
+          "name": "UpdateCanFilterId",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorschePswCalc",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-can-mode20",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x20",
+        "retry": 1,
+        "rows": 1
+      },
+      "kind": "dispatcher",
+      "return": 170,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "20",
+        "0x64e": "01",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00000000"
+          ],
+          "name": "UpdateCanFilterId",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorschePswCalc",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-unknown-mode",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x03",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "03",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-retry-zero",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x01",
+        "retry": 0,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "01",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-getcomm-negative",
+      "inputs": {
+        "callbackReturns": {
+          "GetCommData": -1
+        },
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x01",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "01",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": -1
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-kwp-no-queue",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 0,
+        "mode": "0x01",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "01",
+        "0x64e": "00",
+        "0x654": "00",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheKwpInitialize",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-can-no-queue",
+      "inputs": {
+        "callbackReturns": {},
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 0,
+        "mode": "0x10",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "00",
+        "0x654": "00",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-kwp-init-negative",
+      "inputs": {
+        "callbackReturns": {
+          "PorscheKwpInitialize": -1
+        },
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x01",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "01",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheKwpInitialize",
+          "op": "host-call",
+          "return": -1
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-can-init-negative",
+      "inputs": {
+        "callbackReturns": {
+          "PorscheCanInitialize": -1
+        },
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x10",
+        "retry": 1,
+        "rows": 1
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": -1
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-kwp-comm-negative",
+      "inputs": {
+        "callbackReturns": {
+          "PorscheCommunicationPro": -1
+        },
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x01",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "01",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "01",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheKwpInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": -1
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-can-comm-negative",
+      "inputs": {
+        "callbackReturns": {
+          "PorscheCommunicationPro": -1
+        },
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x10",
+        "retry": 1,
+        "rows": 1
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00000000"
+          ],
+          "name": "UpdateCanFilterId",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": -1
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-kwp-psw-negative",
+      "inputs": {
+        "callbackReturns": {
+          "PorschePswCalc": -1
+        },
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x01",
+        "retry": 1,
+        "rows": 0
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "01",
+        "0x64e": "00",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "01",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheKwpInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorschePswCalc",
+          "op": "host-call",
+          "return": -1
+        }
+      ]
+    },
+    {
+      "caller": "FUN_00022450",
+      "callerVa": "0x22450",
+      "id": "dispatch-can-psw-negative",
+      "inputs": {
+        "callbackReturns": {
+          "PorschePswCalc": -1
+        },
+        "controlledInput": "host API and protocol callbacks are deterministic stubs",
+        "entriesPerRow": 1,
+        "mode": "0x10",
+        "retry": 1,
+        "rows": 1
+      },
+      "kind": "dispatcher",
+      "return": -1,
+      "systemId": "0x0309",
+      "tokenAfter": {
+        "0x024": "0903",
+        "0x030": "00000000",
+        "0x63c": "00",
+        "0x63d": "10",
+        "0x64e": "01",
+        "0x654": "01",
+        "0x65c": "00000000",
+        "0x754": "00",
+        "0x755": "00"
+      },
+      "trace": [
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "GetTryCommTimes",
+          "op": "host-call",
+          "return": 1
+        },
+        {
+          "args": [
+            "0x00076024",
+            "0x00000000"
+          ],
+          "name": "GetCommData",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0007697b",
+            "0x00000200",
+            "0x0d070000"
+          ],
+          "name": "FromCmdIdToCmdBuff",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorscheCanInitialize",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00000000"
+          ],
+          "name": "UpdateCanFilterId",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076660"
+          ],
+          "name": "PorscheCommunicationPro",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x0006bed1",
+            "0x0006beda",
+            "0x00000000"
+          ],
+          "name": "GetPrivateProFileInt",
+          "op": "host-call",
+          "return": 0
+        },
+        {
+          "args": [
+            "0x00076024"
+          ],
+          "name": "PorschePswCalc",
+          "op": "host-call",
+          "return": -1
+        }
+      ]
+    }
+  ]
+}
