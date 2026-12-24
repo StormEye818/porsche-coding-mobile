@@ -85,4 +85,25 @@ const norm = (s) => String(s).replace(/\s+/g, '').toUpperCase();
       && adapter.txLog.map(norm).includes('ATSH7E0') && adapter.txLog.map(norm).includes('221102'));
 }
 
+{
+  const uds = [0x62, 0xf1, 0x90, ...ascii];
+  const { coder } = await make([
+    { req: '0900', resp: 'NO DATA' },
+    { req: '0902', resp: 'NO DATA' },
+    { req: '1003', resp: 'NO DATA' },
+    { req: '221102', resp: '7E8 07 62 11 02 53 44 49 39' },
+    { req: '1003', resp: '7E8 02 50 03' },
+    { req: '22F190', resp: isoResponse('7E8', uds) },
+  ], { vehicleVinPolicy: 'elm-first' });
+  const result = await coder.readVehicleIdentity('uds', {
+    family: 'uds', vin: '', vinSrc: '', steps: [],
+  });
+  ok('unproven policy falls back to existing chain and records why',
+    coder._lastVehicleVinPolicy?.fallback === true
+      && coder._lastVehicleVinPolicy?.used === false
+      && /UNPROVEN/.test(coder._lastVehicleVinPolicy?.reason || '')
+      && result.vin === VIN && result.vinSrc === '22F190'
+      && result.name === 'SDI9', coder._lastVehicleVinPolicy?.reason);
+}
+
 console.log(`\nELM_VEHICLE_VIN_INTEGRATION_PASS count=${pass}`);
