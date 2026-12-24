@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "targetFile": "docs/realcar/2026-12-24-981-boxster-issue6-ondemand-read.txt",
+  "redacted": true,
+  "ruleId": "VIN_MID10_ASCII_STAR_V1",
+  "replacement": {
+    "vinByteIndices": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "textByte": 42,
+    "canFrameByte": 42
+  },
+  "sourceExtraction": "Selected [PC] business lines from the live Boxster capture; VIN-bearing reply frames and bare continuation lines are omitted from the repository excerpt. Full raw capture remains outside Git.",
+  "traces": [
+    "aeff6597"
+  ],
+  "vinMatches": 0,
+  "omittedVinBearingResponseLines": 4,
+  "omittedRequests": [
+    "22F190",
+    "22F180",
+    "22F190",
+    "22F180"
+  ],
+  "originalSha256": "e22e8fcb9f03be474357d5624f5f2b994a6653c6aa5db52374f4688d69cdd5f3",
+  "redactedSha256": "91d3f9b9304665504d8556fb016829ee897253c42e5e4b782bbb131f14e4ec35"
+}

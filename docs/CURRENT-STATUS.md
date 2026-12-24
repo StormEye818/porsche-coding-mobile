@@ -1,5 +1,14 @@
 # 当前状态与待办
 
+> **2026-12-24 981 Boxster #6 按需只读复核完成实车采集**：手动选择 `Boxster（981）` /
+> `9X1`，BCM_hinten 实际命中 `BCM_hinten_9x1_VR12`，BCM_vorne 命中
+> `BCM_vorne_9x1_Basis_VR12`。Boxster 的 `0x04B2` 软顶编码、`0x04A5/04A8/04A9/04AB/
+> 04AC` 均只读成功；`0x04B6/0623/0635/0550/0551/060A` 等仍按 NRC22/NRC33 明确失败。
+> BCM_hinten 版本信息 16/32 可用（13×NRC22、3×NRC72），BCM_vorne 21/36 可用
+> （3×NRC22、12×NRC33），后者与 Cayman 一致。另发现失败分组仍把默认值显示为确定值，
+> 需纳入 #6 的失败提示/UI 修复。#6 保持 open。记录见
+> [981 Boxster #6 按需读取只读复核](./realcar/2026-12-24-981-boxster-issue6-ondemand-read.md)。
+
 > **2026-12-24 #35 故障码语义映射已实现（待新 APK 实车复验）**：`data/dtc.json` 升
 > schemaVersion 3，在 50,870 条原文上加入 `PORSCHEDTCMAP.BIN` 的 156 条精确原始码→
 > 文本 ID 映射和 `TCODES_CN.GAG` 的 48 条故障类型。`C12002 → 0x80000177`（与发动机

@@ -16,6 +16,9 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-12-24-981-boxster-issue6-ondemand-read.md` | 981 Boxster #6 按需只读复核 | Boxster 实际 VR12：软顶 `0x04B2` 与车顶控制台/后视镜/VTS 编码可读；`0623/0635/04B6/0550/0551/060A` 明确 NRC；BCM_vorne 21/36 与 Cayman 一致；发现失败分组仍显示默认值，issue #6 保持 open |
+| `docs/realcar/2026-12-24-981-boxster-issue6-ondemand-read.txt` | 实车业务日志脱敏摘录 | trace `aeff6597`，317 行 `[PC]`；含 `22F190/22F180` 响应省略规则 |
+| `docs/realcar/2026-12-24-981-boxster-issue6-ondemand-read.redaction.json` | 脱敏清单 | 规则 ID、省略的 VIN 响应请求、原始/脱敏后 SHA-256 |
 | `docs/realcar/2026-12-24-981-audit-readonly-coverage.md` | 审计修复项只读覆盖补充 | 981 Cayman / `9X1`、schemaVersion 5 APK：F-01 VIN 策略路线、DME 版本 17/17 与数据流 `2110` 76 项、EPS 绑定和 UDS 读码 2 码；车主确认本车 14 向记忆座椅，驾驶员侧发帧前 fail-closed 是真实缺口 #36；倒车摄像头无应答因本车未装备而符合配置预期，不记作已绑定；无写类请求 |
 | `docs/realcar/2026-12-24-981-audit-readonly-coverage.txt` | 实车业务日志脱敏摘录 | trace `76a295e8` / `152d71ce`，278 行 `[PC]`；文本 VIN 4 处打码，含 VIN 响应 5 条按 ADR-0005 省略；原始/脱敏后摘要见清单 |
 | `docs/realcar/2026-12-24-981-audit-readonly-coverage.redaction.json` | 脱敏清单 | 规则 ID、省略请求、原始/脱敏后 SHA-256；原始捕获只在仓库外 |
