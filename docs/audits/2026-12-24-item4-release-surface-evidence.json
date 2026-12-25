@@ -48,7 +48,7 @@
   ],
   "sourceArtifacts": {
     "scripts/sync.mjs": "7c21930be0bf6904899126ae2050594e2933f157f94e291d85bb6ce867e51af2",
-    "src/app.js": "1c349abdc5957c160ef33359882148936fe03db7a56a87b55e4742983640d3b2",
+    "src/app.js": "8aad771723736fd7284896a8e4a01b1d425c97541bf35c0a22911f24243a603b",
     "src/special-catalog.js": "0093030bf60ca49d7d02fb9d30e9445bc36ced42c1e24819d64c4115ec6a91e9",
     "tools/generator-consumer-contracts.json": "08861451a7ba25f64bade80a0fbad3dc981b2c4561334b5a49cd9835ec4935a0"
   },
@@ -244,14 +244,14 @@
       "byteIdentical": true,
       "category": "app-fetched",
       "consumer": "src/app.js:fetch",
-      "dataSha256": "34beb32e36e06abc561a8458ee899218e20bd095232f27093a97e907453fb3ec",
+      "dataSha256": "b10d5c857e00fcf5064e98860789e9fca29f5928e84289338f5eed545bff044b",
       "generators": [
         "tools/export-dtc-table.py"
       ],
       "name": "dtc.json",
       "reason": "故障码表",
       "uiDesignCountedAsReferenceBehavior": false,
-      "wwwSha256": "34beb32e36e06abc561a8458ee899218e20bd095232f27093a97e907453fb3ec"
+      "wwwSha256": "b10d5c857e00fcf5064e98860789e9fca29f5928e84289338f5eed545bff044b"
     },
     {
       "byteIdentical": true,

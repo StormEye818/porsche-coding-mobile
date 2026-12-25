@@ -328,3 +328,76 @@ export function parseDtcPayload(body, descriptor = null, protocolHint = null) {
 
   return unknown(false, 'descriptor-missing');
 }
+
+function invalidDtcResponse(protocol, wire, reason, parsed = null) {
+  return {
+    ...(parsed || { protocol: protocol === 'uds' || protocol === 'kwp' ? protocol : 'unknown' }),
+    protocol: protocol === 'uds' || protocol === 'kwp' ? protocol : 'unknown',
+    dtcs: [], records: parsed?.records || [], raw: wire, wireBody: wire,
+    decoded: false, responseValid: false, reason,
+  };
+}
+
+/**
+ * 校验完整的 DTC 正响应并解码。与 parseDtcPayload 只接收已归一化记录不同，
+ * 这里必须确认 59/58 协议头和 KWP 声明数量，才能把零条记录认作“明确无故障码”。
+ * NRC、空响应、错协议头、声明数量与长度不符都保持失败，不猜无故障。
+ */
+export function decodeDtcResponse(body, descriptor = null, protocolHint = null) {
+  const wire = Array.from(body || []);
+  const requested = String(protocolHint || '').toLowerCase();
+  const protocol = requested === 'uds' || requested === 'kwp'
+    ? requested : (wire[0] === 0x59 ? 'uds' : wire[0] === 0x58 ? 'kwp' : 'unknown');
+  if (!wire.length) return invalidDtcResponse(protocol, wire, 'empty-response');
+  if (wire[0] === 0x7f) return invalidDtcResponse(protocol, wire, 'negative-response');
+
+  if (protocol === 'uds') {
+    if (wire.length < 3 || wire[0] !== 0x59 || wire[1] !== 0x02) {
+      return invalidDtcResponse(protocol, wire, 'uds-header-invalid');
+    }
+    const normalized = wire.slice(3);
+    if (!normalized.length) {
+      return {
+        protocol: 'uds', dtcs: [], records: [], raw: [], wireBody: wire,
+        descriptorUsed: descriptor != null,
+        decoded: true, responseValid: true, declaredCount: null, truncated: false,
+        reason: null,
+      };
+    }
+    const parsed = parseDtcPayload(normalized, descriptor, 'uds');
+    const result = { ...parsed, wireBody: wire, responseValid: parsed.decoded };
+    return parsed.decoded ? result : invalidDtcResponse('uds', wire, parsed.reason || 'uds-body-invalid', parsed);
+  }
+
+  if (protocol === 'kwp') {
+    if (wire.length < 2 || wire[0] !== 0x58) {
+      return invalidDtcResponse(protocol, wire, 'kwp-header-invalid');
+    }
+    const declaredCount = wire[1];
+    const normalized = wire.slice(2);
+    if (declaredCount === 0) {
+      if (normalized.length) return invalidDtcResponse('kwp', wire, 'kwp-zero-count-with-records');
+      return {
+        protocol: 'kwp', dtcs: [], records: [], raw: [], wireBody: wire,
+        descriptorUsed: descriptor != null,
+        decoded: true, responseValid: true, declaredCount: 0, truncated: false,
+        reason: null,
+      };
+    }
+    const parsed = parseDtcPayload(normalized, descriptor, 'kwp');
+    if (!parsed.decoded) {
+      return invalidDtcResponse('kwp', wire, parsed.reason || 'kwp-body-invalid', parsed);
+    }
+    const entryLen = Number(descriptor?.entryLen || 0);
+    if (!Number.isInteger(entryLen) || normalized.length !== declaredCount * entryLen
+        || parsed.records.length !== declaredCount) {
+      return invalidDtcResponse('kwp', wire, 'kwp-count-length-mismatch', parsed);
+    }
+    return {
+      ...parsed, wireBody: wire, responseValid: true,
+      declaredCount, truncated: false,
+    };
+  }
+
+  return invalidDtcResponse('unknown', wire, 'protocol-unproven');
+}

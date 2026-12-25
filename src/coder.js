@@ -2528,10 +2528,9 @@ async function readDtc(subFunc = 0x02, mask = 0x89, timeoutMs = 10000) {
   } catch (e) {
     throw new CodingError(e.message);
   }
-  const options = request.family === 'kwp' ? { allowEmpty: true } : undefined;
-  const r = options
-    ? await this.uds(request.hex, timeoutMs, options)
-    : await this.uds(request.hex, timeoutMs);
+  // A DTC read needs a real positive response. Empty transport data is not a
+  // zero-fault result and must not be converted into success for KWP.
+  const r = await this.uds(request.hex, timeoutMs);
   this._recordPositiveService(request.hex, r?.body || []);
   return { ...r, dtcProtocol: request.family, dtcRequest: request };
 }

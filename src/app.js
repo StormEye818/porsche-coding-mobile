@@ -399,7 +399,7 @@ const sysIdForModules = (modules) => {
 import { LinkDoctor } from './link-doctor.js';
 import { forgetBtDevice } from './bt-port.js';
 import {
-  parseDtcPayload, buildDtcSemanticIndex, resolveDtcSemantics,
+  decodeDtcResponse, buildDtcSemanticIndex, resolveDtcSemantics,
 } from './dtc.js';
 import { descriptorFromTable, selectDtcDescriptor } from './dtc-descriptor.js';
 import { MockAdapter } from './mock-adapter.js';
@@ -6039,15 +6039,11 @@ async function showSysExtra(f) {
           ? descriptorFromTable(window.__dtcDescriptors, sidD, selectedD)
           : null;
         if (!descriptor) descriptor = selectDtcDescriptor(window.__dtcDescriptors, sidD, '');
-        // 原厂参考仪在进入 DTCF 之前已剥掉 59<sub><mask> / 58<count> 协议头；
-        // 包内 descriptor.headerLen=0 表示接收的是归一化后的 DTC 记录区。
         const wireBody = Array.from(r.body || []);
         const dtcProtocol = r.dtcProtocol || (wireBody[0] === 0x59 ? 'uds' : wireBody[0] === 0x58 ? 'kwp' : null);
-        const normalized = dtcProtocol === 'uds' && wireBody[0] === 0x59 && wireBody[1] === 0x02 && wireBody.length >= 3
-          ? wireBody.slice(3)
-          : dtcProtocol === 'kwp' && wireBody[0] === 0x58 && wireBody.length >= 2
-            ? wireBody.slice(2) : wireBody;
-        const parsed = parseDtcPayload(normalized, descriptor, dtcProtocol);
+        // 协议头与 KWP 声明数量先校验；只有明确的 58 00 或完整 UDS 空记录区
+        // 才能进入“无故障码”，空传输、NRC 和数量/长度不符都保持失败。
+        const parsed = decodeDtcResponse(wireBody, descriptor, dtcProtocol);
         const dtcs = parsed.dtcs;
         const escD = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
         if (!parsed.decoded) {
@@ -6057,9 +6053,11 @@ async function showSysExtra(f) {
             `<div class="dtcItem"><div class="dtcCode">记录 ${x.index + 1}</div>`
             + `<div class="dtcDesc">${escD(x.hex)} · 应答偏移 ${x.offset}</div></div>`
           )).join('');
-          const why = descriptor
-            ? `包内 descriptor 已读取，format=${descriptor.format}；当前只按 entryLen/headerLen 展示原始记录`
-            : `未找到当前 sysId 的包内 descriptor（${parsed.reason || 'descriptor-missing'}），不做固定 3B 猜测`;
+          const why = parsed.responseValid === false
+            ? `DTC 正响应校验未通过（${parsed.reason || 'response-invalid'}）；不显示无故障码，不把残片当完整结果`
+            : descriptor
+              ? `包内 descriptor 已读取，format=${descriptor.format}；当前只按 entryLen/headerLen 展示原始记录`
+              : `未找到当前 sysId 的包内 descriptor（${parsed.reason || 'descriptor-missing'}），不做固定 3B 猜测`;
           if (el) el.innerHTML = recordHtml
             || `<div class="dtcItem"><div class="dtcCode">原始应答</div>`
               + `<div class="dtcDesc">${rawHex || '(空)'} —— ${escD(why)}</div></div>`;

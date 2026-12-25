@@ -238,8 +238,7 @@ same('DTC_FALLBACK_KWP_FLAG', fallbackKwp.descriptorUsed, false);
 
 record('DTC_CALLSITE_DESCRIPTOR',
   /descriptorFromTable|selectDtcDescriptor/.test(appSrc)
-  && /const normalized\s*=\s*dtcProtocol === 'uds'/.test(appSrc)
-  && /parseDtcPayload\(normalized,\s*descriptor,\s*dtcProtocol\)/.test(appSrc)
+  && /decodeDtcResponse\(wireBody,\s*descriptor,\s*dtcProtocol\)/.test(appSrc)
   && !/entryLen:\s*3/.test(appSrc));
 record('DTC_CALLSITE_HONESTY',
   appSrc.includes('缺少包内 DTC descriptor') && appSrc.includes('不做固定 3B 猜测'));

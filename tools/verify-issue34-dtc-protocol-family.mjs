@@ -8,7 +8,9 @@
  * and response parsing only; they are not a new real-car observation.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { Coder } from '../src/coder.js';
+import { decodeDtcResponse } from '../src/dtc.js';
 import {
   resolveDtcFamily,
   selectDtcReadRequest,
@@ -41,6 +43,8 @@ const fakeElm = (responses) => {
 const makeCoder = (tx, rx, responses) => new Coder(fakeElm(responses), {
   tx, rx, ecuName: '回放 ECU', verbose: false,
 });
+const descriptors = JSON.parse(readFileSync(new URL('../data/dtc-descriptors.json', import.meta.url), 'utf8'));
+const dmeDescriptor = descriptors.bySysId['0x0e01'].byVariant.SDI9_1_981_3_4L_EU5;
 
 let passed = 0;
 function ok(name, condition, detail = '') {
@@ -99,6 +103,58 @@ ok('读码选择器消费累计正响应证据',
     r.dtcProtocol === 'kwp' && r.dtcRequest.hex === '18004000'
       && r.dtcRequest.source === 'gag-command-family-default',
     JSON.stringify(r.dtcRequest));
+  const zero = decodeDtcResponse(r.body, dmeDescriptor, r.dtcProtocol);
+  ok('DME 明确 KWP 58 00 正响应解析为零故障码',
+    Array.from(r.body).map((x) => x.toString(16).padStart(2, '0')).join(' ') === '58 00'
+      && zero.decoded && zero.responseValid
+      && zero.protocol === 'kwp' && zero.declaredCount === 0 && zero.dtcs.length === 0,
+    JSON.stringify(zero));
+}
+
+// A protocol-choice repair must not turn transport failure or an NRC into a
+// zero-fault result or silently retry the other protocol's request.
+for (const [name, response] of [
+  ['NO DATA', 'NO DATA'],
+  ['KWP NRC', frame('7E8', [0x7F, 0x18, 0x11])],
+]) {
+  const c = makeCoder(0x7e0, 0x7e8, { '1A9F': frame('7E8', [0x5A, 0x9F, ...ascii('P200')]),
+    '18004000': response });
+  c._recordPositiveService('1A9F', [0x5A, 0x9F]);
+  const start = c.elm.calls.length;
+  let error = null;
+  try { await c.readDtc(0x02, 0x89); } catch (e) { error = e; }
+  const sent = c.elm.calls.slice(start).filter((x) => !String(x).startsWith('AT'));
+  ok(`${name} 保持读码失败且不自动改发 190289`,
+    Boolean(error) && sent.length === 1 && sent[0] === '18004000'
+      && !sent.includes('190289'), error?.message || JSON.stringify(sent));
+}
+
+ok('KWP 声明数量与记录长度一致时按 descriptor 解码',
+  (() => {
+    const d = decodeDtcResponse([0x58, 0x01, 0x01, 0x23, 0x08], dmeDescriptor, 'kwp');
+    return d.decoded && d.responseValid && d.declaredCount === 1 && d.dtcs.length === 1
+      && d.dtcs[0].rawCodeHex === '0123' && d.dtcs[0].status === 0x08;
+  })());
+ok('KWP 58 00 后携带记录时不冒充零故障码',
+  (() => {
+    const d = decodeDtcResponse([0x58, 0x00, 0x01, 0x23, 0x08], dmeDescriptor, 'kwp');
+    return !d.decoded && !d.responseValid && d.reason === 'kwp-zero-count-with-records';
+  })());
+ok('KWP 声明两条但只收到一条时拒绝半包',
+  (() => {
+    const d = decodeDtcResponse([0x58, 0x02, 0x01, 0x23, 0x08], dmeDescriptor, 'kwp');
+    return !d.decoded && !d.responseValid && d.reason === 'kwp-count-length-mismatch'
+      && d.dtcs.length === 0;
+  })());
+ok('空响应与 NRC 均不能解码为零故障码',
+  !decodeDtcResponse([], dmeDescriptor, 'kwp').decoded
+    && !decodeDtcResponse([0x7F, 0x18, 0x11], dmeDescriptor, 'kwp').decoded);
+{
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  ok('界面先校验完整 DTC 响应，再决定是否显示无故障码',
+    app.includes('decodeDtcResponse(wireBody, descriptor, dtcProtocol)')
+      && app.includes("parsed.responseValid === false")
+      && app.includes('不显示无故障码'));
 }
 
 // 981 EPS replay: only 22 answers positively, then its real 190289 response is
