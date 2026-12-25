@@ -713,6 +713,11 @@ export class Coder {
     this.protocol = 6;             // CAN 11bit/500k（保时捷实证）。link-doctor 锁定后可覆盖
     this.backups = [];
     this.lastIdent = '';          // 1A 9F/1A 94/1A 92 的 ASCII 识别串（自动选变体用）
+    // Request SIDs that received a matching positive response from the ECU at
+    // the current address. This survives later OEM sequences for the same
+    // module: the 981 DME proves 1A->5A first, then also answers 22->62; that
+    // later shared service must not erase the KWP-only evidence.
+    this.observedPositiveSids = [];
     this.identByCmd = {};         // ★ 2026-11-09 逐识别命令应答文本（识别串注册表精确键查找用）
     // ★ 附加识别请求 = DSN.BIN 身份记录 SID/ID 集（data/ident-registry.json moduleIdent 的
     //   request 字段；KWP 族=1A 9F 已在基础链，UDS 族=22 F1 A2）。可经 opts.identRequests 覆盖。
@@ -762,6 +767,20 @@ export class Coder {
   _say(m) {
     this.log.push(m);
     if (this.onProgress) this.onProgress(m);
+  }
+
+  /**
+   * Record only a matching positive reply to a service that carries
+   * protocol-family evidence. This is called after an actual OEM exchange has
+   * been parsed, never from static request candidates or failed responses.
+   */
+  _recordPositiveService(hex, body) {
+    const sid = Number.parseInt(String(hex || '').slice(0, 2), 16);
+    if (!Number.isInteger(sid) || !Array.isArray(body) || !body.length) return;
+    if (body[0] !== ((sid + 0x40) & 0xff)) return;
+    if (![0x18, 0x19, 0x1a, 0x21, 0x22].includes(sid)) return;
+    if (!Array.isArray(this.observedPositiveSids)) this.observedPositiveSids = [];
+    if (!this.observedPositiveSids.includes(sid)) this.observedPositiveSids.push(sid);
   }
 
   /**
@@ -824,6 +843,7 @@ export class Coder {
    */
   setOemContext(sysId, tx = null) {
     const key = sysId == null ? null : String(sysId).toLowerCase();
+    if (this.oemSysId && key && this.oemSysId !== key) this.observedPositiveSids = [];
     let hit = oemSessionFor(sysId);
     // 防错代护栏：comm 表的 type 必须等于 sysId 高字节（全表 805 条只有 2 条跨代别名，
     // 运行时实际用到的 468 个 sysId 零错配）。不一致就当无证据，绝不拿别代会话来发帧。
@@ -1049,6 +1069,7 @@ export class Coder {
         const r = await this.uds(f.hex, timeoutFor('SHORT'),
           { allowEmpty: soft || sid === 0x3e });
         sent++;
+        this._recordPositiveService(f.hex, r?.body || []);
         // T03-b：身份四帧的原始应答留证（app 层裁决复用，不二次发帧）。
         if (this.oemIdentityResponses && this.oemIdentityFrames.includes(String(f.hex).toUpperCase())) {
           this.oemIdentityResponses[String(f.hex).toUpperCase()] = String(r?.raw ?? '');
@@ -1238,6 +1259,7 @@ export class Coder {
     for (const cmd of identChain) {
       try {
         const id = await this.uds(cmd, timeoutFor('SHORT'), { allowEmpty: true });
+        this._recordPositiveService(cmd, id?.body || []);
         let b = Array.from(id.body || []);
         if (b[0] === 0x5a) b = b.slice(2);           // 5A 9F / 5A 94 / 5A 92
         else if (b[0] === 0x62) { b = b.slice(3); sawUdsIdent = true; }   // 62 F1 A2（UDS 族识别，DSN.BIN 身份记录）
@@ -1529,6 +1551,7 @@ export class Coder {
     this._addressReady = false;
     this.lastReadSid = null;   // 换模块后不能沿用上一个模块的读服务
     if (changed) {
+      this.observedPositiveSids = [];
       // 地址/模块变化后，旧算法与旧身份证据全部失效。此前只清 lastReadSid，
       // 会把 A 模块 provider/lastIdent 用到 B 模块，可能算错 key。
       this.seedKeyProvider = null;
@@ -2500,6 +2523,7 @@ async function readDtc(subFunc = 0x02, mask = 0x89, timeoutMs = 10000) {
   try {
     request = selectDtcReadRequest({
       sysId: this.oemSysId, family: this.family, lastReadSid: this.lastReadSid,
+      observedPositiveSids: this.observedPositiveSids,
     });
   } catch (e) {
     throw new CodingError(e.message);
@@ -2508,6 +2532,7 @@ async function readDtc(subFunc = 0x02, mask = 0x89, timeoutMs = 10000) {
   const r = options
     ? await this.uds(request.hex, timeoutMs, options)
     : await this.uds(request.hex, timeoutMs);
+  this._recordPositiveService(request.hex, r?.body || []);
   return { ...r, dtcProtocol: request.family, dtcRequest: request };
 }
 
@@ -2518,6 +2543,7 @@ async function clearDtc(group = 0xFF00, timeoutMs = 15000) {
   try {
     request = selectDtcClearRequest({
       sysId: this.oemSysId, family: this.family, lastReadSid: this.lastReadSid, group,
+      observedPositiveSids: this.observedPositiveSids,
     });
   } catch (e) {
     throw new CodingError(e.message);

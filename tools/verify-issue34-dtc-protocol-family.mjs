@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/**
+ * Issue #34: keep protocol-family evidence from the current ECU when a later
+ * OEM sequence uses the shared 0x22 service.
+ *
+ * The 981 frames below are offline replay inputs from the read-only sessions
+ * recorded in issue #34. They prove this implementation's request selection
+ * and response parsing only; they are not a new real-car observation.
+ */
+import assert from 'node:assert/strict';
+import { Coder } from '../src/coder.js';
+import {
+  resolveDtcFamily,
+  selectDtcReadRequest,
+} from '../src/dtc-request.js';
+
+const ascii = (s) => [...String(s)].map((ch) => ch.charCodeAt(0) & 0xff);
+const hex = (bytes) => bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+const isoTp = (can, payload) => {
+  const b = Array.from(payload);
+  if (b.length <= 7) return `${can} ${b.length.toString(16).toUpperCase().padStart(2, '0')} ${hex(b)}`;
+  const out = [`${can} 10 ${b.length.toString(16).toUpperCase().padStart(2, '0')} ${hex(b.slice(0, 4))}`];
+  for (let i = 4, seq = 1; i < b.length; i += 7, seq += 1) {
+    out.push(`${can} ${(0x20 | seq).toString(16).toUpperCase().padStart(2, '0')} ${hex(b.slice(i, i + 7))}`);
+  }
+  return out.join('\r');
+};
+const frame = (can, ...body) => isoTp(can, body.flat());
+const fakeElm = (responses) => {
+  const calls = [];
+  return {
+    mock: true,
+    calls,
+    async cmd(req) {
+      calls.push(req);
+      if (responses[req] !== undefined) return responses[req];
+      return /^AT/i.test(req) ? 'OK' : 'NO DATA';
+    },
+  };
+};
+const makeCoder = (tx, rx, responses) => new Coder(fakeElm(responses), {
+  tx, rx, ecuName: '回放 ECU', verbose: false,
+});
+
+let passed = 0;
+function ok(name, condition, detail = '') {
+  assert.ok(condition, `${name}${detail ? ` — ${detail}` : ''}`);
+  passed += 1;
+  console.log(`  ok   ${name}${detail ? ` — ${detail}` : ''}`);
+}
+
+// Priority and fail-closed rules at the pure request-selection seam.
+ok('KWP 专有正响应优先于后来收到的共享 22 正响应',
+  resolveDtcFamily({ observedPositiveSids: [0x1a, 0x22], lastReadSid: 0x22 }) === 'kwp');
+ok('21 正响应同样形成 KWP 专有证据',
+  resolveDtcFamily({ observedPositiveSids: [0x21, 0x22] }) === 'kwp');
+ok('只有共享 22 正响应时仍回落 UDS，保留 EPS 路径',
+  resolveDtcFamily({ observedPositiveSids: [0x22], lastReadSid: 0x22 }) === 'uds');
+ok('实际成功的 KWP 读码正响应形成直接证据',
+  resolveDtcFamily({ observedPositiveSids: [0x18, 0x22] }) === 'kwp');
+ok('实际成功的 UDS 读码正响应形成直接证据',
+  resolveDtcFamily({ observedPositiveSids: [0x19, 0x1a] }) === 'uds');
+ok('显式协议族仍由调用方决定',
+  resolveDtcFamily({ family: 'uds', observedPositiveSids: [0x1a] }) === 'uds');
+ok('没有正响应证据时不猜测协议族',
+  resolveDtcFamily({ observedPositiveSids: [] }) === null);
+ok('非正响应不会进入证据集合',
+  resolveDtcFamily({ observedPositiveSids: [0x7f, -1, 0x10, 'not-a-sid'] }) === null);
+ok('读码选择器消费累计正响应证据',
+  selectDtcReadRequest({ sysId: '0x0e01', lastReadSid: 0x22, observedPositiveSids: [0x1a, 0x22] }).hex
+    === '18004000');
+
+// 981 DME replay: coding sequence proves 1A, then the ident sequence answers
+// 22. The later shared service must not overwrite the KWP-only evidence.
+{
+  const c = makeCoder(0x7e0, 0x7e8, {
+    '1089': frame('7E8', [0x50, 0x89]),
+    '1A9F': frame('7E8', [0x5A, 0x9F, ...ascii('P200')]),
+    '3E00': 'NO DATA',
+    '22F19E': frame('7E8', [0x62, 0xF1, 0x9E, ...ascii('BDE_SVDO')]),
+    '22F1A2': frame('7E8', [0x7F, 0x22, 0x12]),
+    '1003': frame('7E8', [0x7F, 0x10, 0x12]),
+    '18004000': frame('7E8', [0x58, 0x00]),
+  });
+  c.setOemContext('0x0e01', 0x7e0);
+  await c.enterSession(undefined, { family: null, oemSequence: true });
+  await c.enterSessionFor('ident');
+  ok('DME 跨原厂序列保留 1A 正响应，同时记录后来成功的 22',
+    c.observedPositiveSids.includes(0x1a) && c.observedPositiveSids.includes(0x22)
+      && c.lastReadSid === 0x22,
+    JSON.stringify({ evidence: c.observedPositiveSids, lastReadSid: c.lastReadSid }));
+
+  const start = c.elm.calls.length;
+  const r = await c.readDtc(0x02, 0x89);
+  const sent = c.elm.calls.slice(start).filter((x) => !String(x).startsWith('AT'));
+  ok('981 DME 回放不再发送被拒的 190289',
+    !sent.includes('190289') && sent.includes('18004000'), JSON.stringify(sent));
+  ok('981 DME 回放选择 KWP 证据请求并返回来源',
+    r.dtcProtocol === 'kwp' && r.dtcRequest.hex === '18004000'
+      && r.dtcRequest.source === 'gag-command-family-default',
+    JSON.stringify(r.dtcRequest));
+}
+
+// 981 EPS replay: only 22 answers positively, then its real 190289 response is
+// a positive UDS payload. This keeps the already-working UDS path intact.
+{
+  const epsBody = [0x59, 0x02, 0xff, 0xc1, 0x20, 0x02, 0x28, 0xc1, 0x20, 0x85, 0x28];
+  const c = makeCoder(0x712, 0x77c, {
+    '3E00': 'NO DATA',
+    '22F1A2': frame('77C', [0x62, 0xF1, 0xA2, ...ascii('EPS_A2_3')]),
+    '22F19E': frame('77C', [0x62, 0xF1, 0x9E, ...ascii('EPS')]),
+    '22F1DF': frame('77C', [0x62, 0xF1, 0xDF, ...ascii('EPS')]),
+    '1003': frame('77C', [0x50, 0x03]),
+    '190289': frame('77C', epsBody),
+  });
+  c.setOemContext('0x0e45', 0x712);
+  await c.enterSession(undefined, { family: null, oemSequence: true });
+  const before = c.elm.calls.length;
+  const r = await c.readDtc(0x02, 0x89);
+  const sent = c.elm.calls.slice(before).filter((x) => !String(x).startsWith('AT'));
+  ok('EPS 回放只凭 22 正响应进入 UDS 分支',
+    c.lastReadSid === 0x22 && !c.observedPositiveSids.includes(0x1a));
+  ok('EPS 回放继续发送 190289 并解析回传载荷',
+    sent.includes('190289') && !sent.includes('18004000')
+      && r.dtcProtocol === 'uds' && r.dtcRequest.hex === '190289'
+      && JSON.stringify(Array.from(r.body)) === JSON.stringify(epsBody),
+    JSON.stringify({ sent, request: r.dtcRequest }));
+  ok('EPS 成功的 19 正响应被记为直接协议证据',
+    c.observedPositiveSids.includes(0x19), JSON.stringify(c.observedPositiveSids));
+}
+
+// The recorder requires the response SID to match request SID + 0x40.
+{
+  const c = makeCoder(0x7e0, 0x7e8, {});
+  c._recordPositiveService('1A9F', [0x7f, 0x1a, 0x11]);
+  c._recordPositiveService('22F19E', [0x5a, 0x9e, 0x00]);
+  c._recordPositiveService('22F19E', []);
+  ok('负响应、错配正响应与空响应均不污染协议证据',
+    c.observedPositiveSids.length === 0, JSON.stringify(c.observedPositiveSids));
+  c._recordPositiveService('1A9F', [0x5a, 0x9f, 0x00]);
+  c.setOemContext('0x0e01', 0x7e0);
+  c.setOemContext('0x0e45', 0x712);
+  ok('切换到另一 sysId 会清空上一 ECU 的协议证据',
+    c.observedPositiveSids.length === 0, JSON.stringify(c.observedPositiveSids));
+}
+
+console.log(`\n===== Issue #34 DTC protocol family: ${passed} passed / 0 failed =====`);
+console.log('ISSUE34_DTC_PROTOCOL_FAMILY_PASS');

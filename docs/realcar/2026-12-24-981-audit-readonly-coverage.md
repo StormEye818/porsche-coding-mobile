@@ -30,6 +30,10 @@ dispatcher 仍保持 `adapter-owned` fail-closed，本轮未发送猜测帧。
 
 ## #34：DME 读故障码失败，EPS 的 UDS 读码成功
 
+本节保留 2026-12-24 原始只读观察。后续协议族证据覆盖修复及离线反例见
+[#34：DTC 协议族证据优先级](../evidence/issue34-dtc-protocol-family.md)；DME 接收
+`18004000` 的实际结果仍待新 APK 只读复验。
+
 手动选择 `Cayman（981）` 后进入 DME（sysId `0x0e01`，`0x7E0/0x7E8`）。同一 ECU 对
 `1089 → 50 89`、`1A9F → 5A 9F 50 32 30 30「P200」` 给出正响应；点击只读的
 “读故障码”后，App 发送 `190289`，ECU 返回 `7F 19 11`（NRC `0x11`，服务不支持），
