@@ -107,10 +107,10 @@ console.log('\n[3] app 接线：n==0、多候选、发布闸与连接失效');
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   const plan = JSON.parse(readFileSync(new URL('../data/bind-plan.json', import.meta.url), 'utf8'));
   const runtimeRows = Object.values(plan.ecu || {}).flatMap((entry) => bindPlanRuntimeRows(entry));
-  ok('全部 runtime bind-plan 行都带包内 e0Coord 与 truth/commCat10 来源',
+  ok('全部 runtime bind-plan 行都带包内 e0Coord 与静态记录来源',
     runtimeRows.length > 0
       && runtimeRows.every((row) => String(row.e0Coord || '').trim().length > 0
-        && ['truth', 'commCat10'].includes(row.source)),
+        && ['truth', 'commCat10', 'commCat30-enterPair'].includes(row.source)),
     `rows=${runtimeRows.length}`);
   const declaredRows = runtimeRows.filter((row) => row.requestKey != null);
   const nullKeyRows = runtimeRows.length - declaredRows.length;

@@ -39,6 +39,16 @@
 > 验证：`verify-issue35-dtc-semantics` 21 项通过，覆盖 EPS 实车回传载荷、原生路由、
 > format 1/2 同块键宽、状态文案文本 ID、描述缺失原因、UDS/KWP 状态与 UI 接线。
 
+> **2026-12-25 #36 座椅 CAN 探针候选接入（待新 APK 只读实车复验）**：纠正
+> “参考包没有座椅路由”的上一结论。`0x0e4c` 的 SYS_DATA comm `cat=0x30` 子记录
+> `0x12E30` 同时携带 `22F1A2/22F189/22F1DF` 与 `1089`，其 A/C 字段复算为
+> `0x0519/0x0302`；乘客侧 `0x0e4e` 为 `0x04EF/0x0303`。生产生成器现只接纳同一
+> `cat=0x30` 子记录内含 `0x10` 会话帧的地址组，39 个缺少 `cat=0x10` 的 ECU 因此
+> 获得记录级探针候选。候选保持 `bindDirect=false`，必须由 ELM327 实发 `221409`、
+> 收到候选应答 ID 的实际回帧后才建立 adapter roundtrip；跨代推导仍隔离在
+> `bind-plan-derived.json`。界面现区分“无权威路由，未发帧”与“已发帧但无有效应答”。
+> 新 APK 上的驾驶员侧只读绑定、身份和至少一项版本读取仍待实车，#36 保持 open。
+
 > **2026-12-24 #6 失败编码字段 UI 修复（待新 APK 实车复验）**：按需编码块失败后清除
 > 未成功字段的 `currentValue`；枚举显示禁用的“未读（不可用）”，数值输入为空并禁用，
 > 整组不可用时禁用批量写入。即使绕过控件，`collectRuleBatchChanges` 也拒绝基于未读默认值
@@ -85,7 +95,7 @@
 > `0x85` 未查到，必须保留原值并区分各类缺失原因。本轮只登记、不改代码；详见
 > [#35](https://github.com/StormEye818/porsche-coding-mobile/issues/35)。
 
-> **2026-12-24 实车配置确认：座椅记忆为真实缺口，登记 #36**：车主确认本车 14 向座椅
+> **2026-12-24 实车配置确认：座椅记忆为真实缺口，登记 #36（历史观察；探针候选接入见顶部）**：车主确认本车 14 向座椅
 > 带座椅记忆。驾驶员侧 `0x0e4c` 实车尝试却在任何 CAN 帧之前
 > `LIVE_MAP_NO_NATIVE_REPORT` fail-closed；生产绑定计划为 `mode=0x1002、n=0`、
 > `cands/pairs/truth=[]`，只有 9 个请求键，没有 ELM327 可执行的权威 CAN 路由。
@@ -112,7 +122,7 @@
 
 > **2026-12-24 执行项 4：读取/测量/编码字段账本闭合**：独立审计器从 14 平台原始 `ALLDATA.BIN` 重算 818,723 条 coding、66,197 条 identity、369,057 个唯一键和 572,514 条测量记录；与 4,363 个运行时模型文件逐字段、逐偏移对账。新增门禁 12 项，实跑测量分组、Coder 读取帧、五种公式族编解码及不可逆公式拒写；全部静态记录保持 `canWrite=false`。证据见 [执行项 4：读取、测量与编码字段账本](./evidence/item4-read-measure-coding.md)。
 
-> **2026-12-24 执行项 4：协议/安全独立账本闭合**：`tools/audit-protocol-security.py` 从原始 `SYS_DATA`、GAG 和原生密码库重算 721 条路由/110 owner、805 comm ECU、874 条 comm 记录、506 个唯一 cat10 pair、625 个 bind-plan ECU、418/412 静态 pair 及 204 provider/1,208 向量。新增 `verify-item4-protocol-security` 21 项，并把账本交叉断言接入 bind-plan、会话和 provider 三个既有门禁；缺 requestKey、错地址、无会话、伪造 verified、错向量、错 seed 宽度和未知 0x1D state 均 fail-closed。证据见 [执行项 4：路由、会话与 seed/key 独立账本](./evidence/item4-protocol-security.md)。
+> **2026-12-24 执行项 4：协议/安全独立账本闭合**：`tools/audit-protocol-security.py` 从原始 `SYS_DATA`、GAG 和原生密码库重算 721 条路由/110 owner、805 comm ECU、874 条 comm 记录、506 个唯一 cat10 pair、45 个含会话帧的 cat30 探针 pair、625 个 bind-plan ECU、457/451 静态 pair 及 204 provider/1,208 向量。新增 `verify-item4-protocol-security` 22 项，并把账本交叉断言接入 bind-plan、会话和 provider 三个既有门禁；缺 requestKey、错地址、无会话、伪造 verified、错向量、错 seed 宽度和未知 0x1D state 均 fail-closed。证据见 [执行项 4：路由、会话与 seed/key 独立账本](./evidence/item4-protocol-security.md)。
 
 > **2026-12-24 ELM327 车辆识别策略接入**：真实连接创建的 Coder 启用显式 `elm-first`：优先经真实 ELM327 地址设置与诊断收发执行恢复出的 VIN 选择树，成功时 VIN 来源记为 `elm-policy:<分支>`；未证或失败时记录原因并继续现有保守链。两条 CAN 路线、固定 17 字节与中间 NUL、原地址恢复、成功来源和未证回退均有门禁；39 条原生向量、23 条线上帧、406 条平台 profile 与五组生成器消费者契约已登记，完整 `npm test` 退出码 0。复合脚本队列和缺地址旧式队列保持未证，脱敏捕获只证明结构和长度。审计执行项 2 按 ELM327 可证范围收口；未证队列的保守回退标为 `adapter-owned` fail-closed，不宣称全部参考行为等价。详见 [ELM327 车辆识别策略与运行时边界](./evidence/vehicle-identity-elm-policy.md)。
 

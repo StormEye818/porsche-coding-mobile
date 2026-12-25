@@ -235,10 +235,11 @@ const desc = (formula, layout = {}) => ({
   const derived = readJson('data/bind-plan-derived.json');
   const pairs = Object.values(plan.ecu || {}).flatMap((e) => e.pairs || []);
   const prov = Object.values(plan.ecu || {}).flatMap((e) => e.provenance || []);
-  ok('P1-03 runtime bind-plan 仅含 commCat10 static pair；derived 独立 notForRuntime',
+  const runtimeSources = ['commCat10', 'commCat30-enterPair'];
+  ok('P1-03 runtime bind-plan 仅含记录级 static pair；derived 独立 notForRuntime',
     derived.notForRuntime === true
-      && pairs.length > 0 && pairs.every((p) => p.provable === 'static' && p.rxSource === 'commCat10')
-      && prov.every((p) => p.prov === undefined && p.provenance === 'commCat10')
+      && pairs.length > 0 && pairs.every((p) => p.provable === 'static' && runtimeSources.includes(p.rxSource))
+      && prov.every((p) => p.prov === undefined && runtimeSources.includes(p.provenance))
       && Object.values(derived.ecu || {}).every((e) => e.kind === 'engineering-derived'
         && e.notForRuntime === true && !(e.provable === 'static')),
     `runtimePairs=${pairs.length} derivedRows=${Object.keys(derived.ecu || {}).length}`);

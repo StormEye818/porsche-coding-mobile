@@ -3,7 +3,7 @@
 
 证据口径（docs/evidence/431-linkmap-20261120.md E-06/E-10/E-11/E-18 与
 docs/evidence/431-static-allmodels-20261120.md E11/§7）：
-  · CAN 空间只来自 PORSCHE_SYS_DATA.BIN comm cat=0x10 记录的 A>>5 / C>>5，
+  · CAN 空间只来自 PORSCHE_SYS_DATA.BIN comm 记录 A>>5 / C>>5，
     或 SYS_DATA 16B 路由记录的 u32 can 字段（均为 11 位诊断CAN）。
   · 请求键空间 0x0030xxxx / 0xFF60xxxx（DRIVELINKS bindKey = flags<<16|internal）
     与路由 internal（16B 记录 m 字段）都**不是 CAN**。旧版把 bindKey/record.candidates
@@ -19,6 +19,9 @@ docs/evidence/431-static-allmodels-20261120.md E11/§7）：
   S5 commCat10  ★本版起对**所有**有 cat=0x10 真值的代生效（不再限 gen>=0x14）：
                 本 sysId 的本代 tx/rx 作为首选候选插入，rx=记录 C 原值；
                 gen<0x14 的 172 个此前缺失 sysId 由此补齐（172→0）。
+  对没有 cat=0x10 记录、但 cat=0x30 子记录同时携带 0x10 会话帧的 ECU，
+  把该子记录的 A>>5/C>>5 作为记录级探针候选（commCat30-enterPair）；只按候选
+  发送 221409 并以实际回帧确认，绝不免探针直绑。
   tierA 空 → S4 → 按代完整 cat=0x10 地址表 family-default → 空（fail-closed）。
   全部候选仍需探针验证，绝不免探针直绑（E-01）。
 
@@ -144,11 +147,39 @@ def main():
     #   tx=A>>5 / rx=C>>5 从记录 raw 独立复算：raw='0x'+A(4hex)+C(4hex)。
     #   同一 sysId 可有多条记录（如 0x0b57 两条），逐条保留，rx 用 C 原值。
     comm_pairs = {}
+    comm_cat30_enter = {}
     truth_by_sid = {}
     truth_rule_by_sid = {}
     truth_coord_by_sid = {}
     for sid, e in (comm_doc.get('ecu') or {}).items():
+        cat30_groups = {}
         for blk in e.get('blocks') or []:
+            if blk.get('cat') == 0x30:
+                frame_pos = 0
+                for sub in blk.get('subs') or []:
+                    m = int(sub.get('m') or 0)
+                    sub_frames = (blk.get('frames') or [])[frame_pos:frame_pos + m]
+                    frame_pos += m
+                    if not isinstance(sub.get('tx'), int) or not isinstance(sub.get('rx'), int):
+                        continue
+                    raw = str(sub.get('raw') or '')
+                    if len(raw) == 10:
+                        raw_tx = int(raw[2:6], 16) >> 5
+                        raw_rx = int(raw[6:10], 16) >> 5
+                        if (raw_tx, raw_rx) != (sub['tx'], sub['rx']):
+                            raise SystemExit(
+                                f"{sid} cat=0x30: raw A/C 与 tx/rx 不一致 "
+                                f"({raw} → {hx(raw_tx)}/{hx(raw_rx)} vs "
+                                f"{hx(sub['tx'])}/{hx(sub['rx'])})"
+                            )
+                    key = (sub['tx'], sub['rx'])
+                    group = cat30_groups.setdefault(key, {'coords': [], 'hasSession': False})
+                    if isinstance(sub.get('decodedOffset'), int):
+                        group['coords'].append(f"PORSCHE_SYS_DATA.BIN:0x{sub['decodedOffset']:X}")
+                    for fr in sub_frames:
+                        if (isinstance(fr, list) and len(fr) >= 3 and fr[0] != 3
+                                and fr[2] == 0x10):
+                            group['hasSession'] = True
             if blk.get('cat') != 0x10:
                 continue
             coord_base = f"PORSCHE_SYS_DATA.BIN:{blk.get('commOff') or 'unknown'}"
@@ -178,6 +209,23 @@ def main():
                     truth_by_sid.setdefault(key, set()).add((tx, rx, rx_rule_of(tx, rx)))
                     truth_rule_by_sid.setdefault(key, {})[tx] = rx_rule_of(tx, rx)
                     truth_coord_by_sid.setdefault(key, {})[tx] = coord
+
+        # Category 0x30 contains several transport-specific groups.  A group is
+        # a production ELM probe candidate only when the same original subrecord
+        # carries a 0x10 session-control frame; this excludes shared helper
+        # channels whose evidence contains only vendor-specific 0x26/0xA0 frames.
+        # The selected group is still probe-only: no direct bind is permitted.
+        eligible = [(txrx, g) for txrx, g in cat30_groups.items() if g['hasSession']]
+        for (tx, rx), g in eligible:
+            if not (0 < tx <= REQ_HI and 0 < rx <= 0x7FF):
+                continue
+            if tx in comm_cat30_enter.setdefault(sid.lower(), {}):
+                raise SystemExit(f'{sid}: conflicting cat=0x30 session pairs for tx 0x{tx:X}')
+            comm_cat30_enter[sid.lower()][tx] = {
+                'rx': rx,
+                'rxRule': 'rx<tx(原厂记录值)' if rx < tx else rx_rule_of(tx, rx),
+                'e0Coord': sorted(set(g['coords']))[0],
+            }
 
     def family_default_pairs(sid):
         """按代输出「完整」cat=0x10 地址表（静态分派规则，非逐 sysId 唯一地址）。
@@ -634,6 +682,26 @@ def main():
                     else:
                         stats['fakeKeyFallbackRelabelled'] += 1
 
+        cat30_here = comm_cat30_enter.get(sid) or {}
+        if cat30_here and not truth_rows:
+            # The cat=0x30 session subrecord supersedes a generic cat=0x10
+            # family fallback (if one was selected above), but the raw fallback
+            # count remains available as the historical 120-ECU denominator.
+            if any('commCat10-family-default' in json.dumps(p, ensure_ascii=False)
+                   for p in prov):
+                stats['commFamilyDefaultSupersededByCat30'] += 1
+            cp = {}
+            ordered = sorted(cat30_here) + [c for c in ordered if c not in cat30_here]
+            prov = ([{'can': hx(c), 'rx': hx(cat30_here[c]['rx']),
+                      'rxRule': cat30_here[c]['rxRule'],
+                      'sources': ['commCat30-enterPair'],
+                      'provenance': 'commCat30-enterPair', 'provable': 'static',
+                      'e0Coord': cat30_here[c]['e0Coord'],
+                      'note': ('SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；'
+                               'A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定')}
+                     for c in sorted(cat30_here)] + prov)
+            stats['commCat30EnterPair'] += 1
+
         pairs, rejected_pairs = [], []
         for c in ordered:
             tx_s = f'0x{c:04X}'
@@ -649,10 +717,14 @@ def main():
                 continue
             # 本代 comm 记录自带 rx（A/C 编码），优先于「tx+8」默认推导。
             cp_rx = (cp or {}).get(c)
+            cat30_rx = (cat30_here or {}).get(c)
             if cp_rx is not None:
                 rx = f'0x{cp_rx:04X}'
                 rx_source = ('commCat10' if c in truth_rule_by_sid.get(sid, {})
                              else 'commCat10-family-default')
+            elif cat30_rx is not None:
+                rx = f'0x{cat30_rx["rx"]:04X}'
+                rx_source = 'commCat30-enterPair'
             else:
                 rx, rx_source = rx_for(sid, c)
             if rx is None:
@@ -669,6 +741,10 @@ def main():
                 pair_rule = truth_rule_by_sid[sid][c]
                 pair_coord = truth_coord_by_sid[sid][c]
                 stats['rxFromRecordC'] += 1
+            elif rx_source == 'commCat30-enterPair':
+                pair_rule = cat30_here[c]['rxRule']
+                pair_coord = cat30_here[c]['e0Coord']
+                stats['rxFromCat30RecordC'] += 1
             elif rx_source.startswith('tableA') or rx_source == 'commCat10-family-default':
                 pair_rule = rx_rule_of(c, int(rx, 16))
                 pair_coord = f"data/sysdata-comm.json#{sid}.blocks"
@@ -684,7 +760,7 @@ def main():
         #   参考诊断仪做法是「候选循环 + 应答即绑」，静态地址表是候选集而非逐 sysId
         #   唯一实测地址；n=0 也不能拿首项冒充唯一地址。
         bind_direct = bool(rows) and not n_mixed and n_value == 0 and len(pairs) == 1 \
-            and not newly_sourced
+            and not newly_sourced and not cat30_here
         # 每条候选带 provable + E0 坐标；请求键只作绑定入参，绝不写进 cands。
         default_coord = (truth_coord_by_sid.get(sid) or {}).get(
             min(cp) if cp else -1, f'data/drivelinks-v3.json#{sid}')
@@ -701,7 +777,7 @@ def main():
             'bindDirect': bind_direct,
             'cands': [p[0] for p in pairs],
             'pairs': [{'tx': t, 'rx': r, 'rxRule': rule, 'rxSource': src,
-                       'provable': 'static' if src == 'commCat10' else 'derived',
+                       'provable': 'static' if src in ('commCat10', 'commCat30-enterPair') else 'derived',
                        'e0Coord': coord}
                       for t, r, rule, src, coord in pairs],
             'firstRead': (first_read_of(sid) or {}).get('frame'),
@@ -742,6 +818,9 @@ def main():
             rec['bindUnresolved'] = ('候选来自 SYS_DATA comm 静态补源（本 ECU 地址对或按代完整 '
                                      'cat=0x10 地址表）；参考诊断仪做法为候选循环 + 应答即绑，'
                                      '静态地址表是候选集 → 一律禁止免探针直绑')
+        if cat30_here:
+            rec['bindUnresolved'] = ('cat=0x30 会话子记录给出 ELM 探针候选；'
+                                     '必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑')
         if prov:
             rec['provenance'] = prov
         if sid in notes:
@@ -780,7 +859,8 @@ def main():
         stats['duplicateDirectUnbound'] += len(sids)
 
     # ── P1-03：静态记录证据与工程推理严格分家 ─────────────────────────────
-    # 真车只消费本 ECU 的 SYS_DATA comm cat=0x10 记录（A>>5/C>>5 可逐字节复算）。
+    # 真车只消费本 ECU 的 SYS_DATA comm 记录：优先 cat=0x10，缺失时仅接受同一
+    # 子记录携带 0x10 会话帧的 cat=0x30 探针地址对（A>>5/C>>5 均可逐字节复算）。
     # 路由集合、跨代交集、按代 family-default、+8/+0x6A 推导全部进独立文件，
     # 运行时模块不会读取；任何 pair/provenance 自相矛盾直接拒绝出库。
     raw_out = out
@@ -789,7 +869,8 @@ def main():
     for sid, rec in raw_out.items():
         pairs = list(rec.get('pairs') or [])
         static_pairs = [p for p in pairs
-                        if p.get('provable') == 'static' and p.get('rxSource') == 'commCat10']
+                        if p.get('provable') == 'static'
+                        and p.get('rxSource') in ('commCat10', 'commCat30-enterPair')]
         derived_pairs = [p for p in pairs if p not in static_pairs]
         provs = list(rec.get('provenance') or [])
         truth = list(rec.get('truth') or [])
@@ -808,7 +889,12 @@ def main():
         for pv in provs:
             is_static_pv = (
                 pv.get('provable') == 'static'
-                and pv.get('provenance') == 'commCat10'
+                and (
+                    (pv.get('provenance') == 'commCat10'
+                     and any(p.get('rxSource') == 'commCat10' for p in static_pairs))
+                    or (pv.get('provenance') == 'commCat30-enterPair'
+                        and any(p.get('rxSource') == 'commCat30-enterPair' for p in static_pairs))
+                )
                 and (pv.get('can'), pv.get('rx')) in truth_pairs
             )
             (static_provs if is_static_pv else derived_provs).append(pv)
@@ -890,13 +976,15 @@ def main():
     doc = {
         'schemaVersion': 6,
         'source': ('drivelinks-v3(请求键/addrBlock) + sysdata-routing(路由表 u32 can/根表22type) '
-                   '+ sysdata-comm(cat=0x10 本代真值 A>>5/C>>5) '
+                   '+ sysdata-comm(cat=0x10 本代真值及 cat=0x30 会话子记录 A>>5/C>>5) '
                    '+ comm-addr-table(完整 cat=0x10 地址表/ownerSysId/rx 规则) '
                    '+ all-model-sysids(全车型换表) + variant-sysids(变体实解析 sysId) '
                    '+ ecu-addresses(表A/跨代) + data/models(平台/变体首参数/族)'),
-        'rule': ('T02 全代真值注入：CAN 只来自 SYS_DATA comm cat=0x10 的 A>>5/C>>5 与路由表 u32 can；'
+        'rule': ('T02 全代真值注入：CAN 来自 SYS_DATA comm cat=0x10 的 A>>5/C>>5、'
+                 '无 cat=0x10 时同一 cat=0x30 子记录携带 0x10 会话帧的 A>>5/C>>5，以及路由表 u32 can；'
                  'DRIVELINKS bindKey/internal（0x0030xxxx / 0xFF60xxxx）与 record.candidates 低 16 位'
                  '是请求键，只写 requestKeys 作绑定入参，绝不进 cands（v3key/v3cand/v3candRx 路径数=0）。'
+                 '无 cat=0x10 时，同一 cat=0x30 子记录含 0x10 会话帧的 A>>5/C>>5 只作探针候选；'
                  'gen=sysId>>8；对每个有 cat=0x10 本代真值的 sysId（全代，不再限 gen>=0x14）'
                  '把 tx/rx 作为首选候选注入，rx 取记录 C 原值；gen<0x14 此前缺真值的 172 个 sysId 归零。'
                  'tierA=路由表(owner==sysId)∪DME 路由组∪跨代已证 tx；空则同系统跨代表A候选∩路由表 can；'
@@ -963,8 +1051,9 @@ def main():
 
     # ---- P1-03 验收：静态文件只含逐记录证据，推导项不泄漏 ----
     checks = []
-    checks.append(('静态 bind-plan 只含 commCat10/static pair', all(
-        p.get('provable') == 'static' and p.get('rxSource') == 'commCat10'
+    checks.append(('静态 bind-plan 只含 commCat10/static 或 cat30 会话探针 pair', all(
+        p.get('provable') == 'static'
+        and p.get('rxSource') in ('commCat10', 'commCat30-enterPair')
         for rec in out.values() for p in (rec.get('pairs') or [])
     )))
     checks.append(('静态 bind-plan 不再含 family-default/crossgen/tableA 候选', all(

@@ -59,9 +59,9 @@ ok('五个消费产物的落盘哈希与账本一致', Object.keys(evidence.cons
 
 /* Raw table totals and classifications. */
 const summary = evidence.summary;
-ok('路由 721 条/110 owner 且静态地址 418 对/412 ECU',
+ok('路由 721 条/110 owner 且静态地址 457 对/451 ECU',
   summary.routeRecords === 721 && summary.routeOwners === 110
-    && summary.bindStaticPairs === 418 && summary.bindStaticPairEcu === 412,
+    && summary.bindStaticPairs === 457 && summary.bindStaticPairEcu === 451,
   JSON.stringify(summary.classification));
 ok('comm 805 ECU/874 记录/3350 命令与 506 唯一 cat10 对闭合',
   summary.commEcu === 805 && summary.commBlocks === 874
@@ -72,8 +72,13 @@ ok('bind-plan 625 ECU 全部进入逐 ECU 账本',
     && evidence.ledger.length === 805);
 ok('逐 ECU 分类仅含 verified/placeholder/unproven',
   evidence.ledger.every((row) => ['verified', 'placeholder', 'unproven'].includes(row.classification))
-    && summary.classification.verified === 412
-    && summary.classification.placeholder + summary.classification.unproven === 393);
+    && summary.classification.verified === 451
+    && summary.classification.placeholder + summary.classification.unproven === 354);
+ok('仅含 0x10 会话帧的 cat=0x30 子记录提供 45 条探针地址对，其中 39 条无 cat10 替代项',
+  summary.cat30EnterPairsUnique === 45 && summary.cat30EnterEcu === 45
+    && new Set(evidence.cat30EnterPairs.map((p) => `${p.sysId}:${p.tx}/${p.rx}`)).size === 45
+    && Object.values(bind.ecu || {}).filter((e) => (e.provenance || []).some(
+      (p) => p.provenance === 'commCat30-enterPair')).length === 39);
 
 /* Routing JSON consumer is byte-equivalent to the independent raw scan. */
 const evRoutes = evidence.routing.records.map((r) => ({
@@ -136,9 +141,14 @@ ok('代表 ECU 按地址与会话选择不同原厂序列',
   dmeCoding?.frames.map((f) => f.hex).join(',') === '1089,1A9F,1089'
     && dmeIdent?.frames.map((f) => f.hex).join(',') === '3E00,22F19E,22F1A2,1003');
 
-/* Static bind-plan pairs must exist as exact raw cat10 pairs. */
+/* Static bind-plan pairs must exist as exact raw cat10 or cat30 session pairs. */
 const rawBySid = new Map();
 for (const pair of evidence.cat10Pairs) {
+  const key = pair.sysId;
+  if (!rawBySid.has(key)) rawBySid.set(key, new Set());
+  rawBySid.get(key).add(`${pair.tx}:${pair.rx}`);
+}
+for (const pair of evidence.cat30EnterPairs) {
   const key = pair.sysId;
   if (!rawBySid.has(key)) rawBySid.set(key, new Set());
   rawBySid.get(key).add(`${pair.tx}:${pair.rx}`);
@@ -159,8 +169,8 @@ for (const row of evidence.ledger) {
       `${row.sysId} raw cat10 pair missing ${pair.tx}/${pair.rx}`);
   }
 }
-ok('412 ECU 的 418 个静态 pair 均命中原始 cat10，运行时首轮只从这些 pair 选择',
-  staticPairsChecked === 418 && runtimePairEcus === 412);
+ok('451 ECU 的 457 个静态 pair 均命中原始 comm 记录，运行时首轮只从这些 pair 选择',
+  staticPairsChecked === 457 && runtimePairEcus === 451);
 
 /* In-memory counterexamples: deleting the request key yields zero rows; a
  * wrong pair is detected by the raw ledger lookup before it reaches runtime. */

@@ -602,7 +602,7 @@
       "check": {
         "command": "node tools/verify-item4-protocol-security.mjs",
         "expectExit": 0,
-        "expectLine": "ITEM4_PROTOCOL_SECURITY_PASS count=21 ecu=805 routes=721 providers=204"
+        "expectLine": "ITEM4_PROTOCOL_SECURITY_PASS count=22 ecu=805 routes=721 providers=204"
       },
       "evidence": "原始 SYS_DATA/GAG/原生密码库字节重算 805 ECU 路由、comm、会话与 204 provider 账本；门禁消费账本并调用真实 bind-plan、会话和 provider 运行时，注入缺键、错地址、无会话与错 key 反例。"
     },

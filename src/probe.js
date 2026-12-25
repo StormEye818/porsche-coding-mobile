@@ -537,3 +537,40 @@ export function adjudicateFourTuple(texts, expect, opts = {}) {
     partNumber: pn || null,
   };
 }
+
+/**
+ * 将探测失败原因转成用户可核对的提示，明确区分“尚未发帧”与“已发帧无应答”。
+ * 只消费 app 侧实际记录的结构化失败对象，不根据日志文案反推状态。
+ */
+export function describeProbeFailure(failure, label = '该模块') {
+  const code = String(failure?.code || '');
+  if (code === 'NO_AUTHORITATIVE_ROUTE') {
+    return {
+      code,
+      title: `${label} 缺少权威 CAN 路由`,
+      detail: '未发送 221409 或其它 CAN 诊断帧；包内没有可用于该模块的探针地址。不能据此判定 ECU 无应答或模块未装备。',
+    };
+  }
+  if (code === 'REQUEST_KEY_MISSING') {
+    return {
+      code,
+      title: `${label} 缺少请求键绑定证据`,
+      detail: '未发送 221409；包内候选没有请求键，不能判定 ECU 无应答或模块未装备。',
+    };
+  }
+  if (code === 'PROBES_NO_RESPONSE') {
+    const pairs = Array.isArray(failure?.candidates)
+      ? failure.candidates.map((x) => `0x${Number(x.tx).toString(16).toUpperCase()}/0x${Number(x.rx).toString(16).toUpperCase()}`).join('、')
+      : '';
+    return {
+      code,
+      title: `${label} 已发帧但无有效应答`,
+      detail: `已发送 221409 探针${pairs ? `至 ${pairs}` : ''}；没有收到来自候选应答 ID 的有效回帧。请检查车辆配置、供电与总线链路。`,
+    };
+  }
+  return {
+    code: code || 'PROBE_UNCLASSIFIED',
+    title: `${label} 通讯失败`,
+    detail: '1. 请检查车辆电压是否在合理范围内；2. 请检查适配器与设备连接是否正常；3. 请确认该模块是否在车上。',
+  };
+}

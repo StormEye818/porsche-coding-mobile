@@ -406,7 +406,7 @@ import { MockAdapter } from './mock-adapter.js';
 import { Elm327 } from './elm327.js';
 import { isTransportClosedError } from './port-channel.js';
 import { identMatch, identityAdjudicate, twinKeysFor,
-  identityPhaseFrames, identityKeysFromModuleIdent } from './probe.js';
+  identityPhaseFrames, identityKeysFromModuleIdent, describeProbeFailure } from './probe.js';
 import { sweepPlan, classifyProbe, moduleFromIdent, identityFromNameAndPart,
   buildModuleMap, cacheFresh } from './sweep.js';
 import { failClosed, observeProbeCandidate, confirmAdapterRequestKey, nativeReporter,
@@ -715,6 +715,10 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
     const lm = await ensureLiveMap(state.vin || '', menu).catch(() => null);
     // R 级上报缺失 → fail-closed，不用静态 CAN 兜底、不把 NO DATA 当成功。
     if (lm && lm.state && !['bound', 'observed'].includes(lm.state)) {
+      lastProbeFailure = {
+        label, code: 'NO_AUTHORITATIVE_ROUTE', count: 0,
+        liveMapCode: lm.code || null,
+      };
       log(`  ${label} live map fail-closed（${lm.code || lm.reason}）：${lm.nextCarrier || ''}`, 'warn');
       return null;
     }
@@ -725,9 +729,11 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
       log(`  ${label} 无静态候选 → 用枚举结果 0x${hx(hit.tx)}/0x${hx(hit.rx)}`
         + (hit.ident ? `（识别串「${hit.ident.slice(0, 16)}」）` : ''), 'ok');
     } else if (hits.length > 1) {
+      lastProbeFailure = { label, code: 'NO_AUTHORITATIVE_ROUTE', count: 0, reason: 'ambiguous-live-map' };
       log(`  ${label} 枚举命中多个候选模块（${hits.map((x) => x.module).join('/')}），身份不唯一，不取首`, 'warn');
       return null;
     } else {
+      lastProbeFailure = { label, code: 'NO_AUTHORITATIVE_ROUTE', count: 0, reason: 'no-route' };
       log(`  ${label} 无静态候选，枚举表里也没有识别到该模块（需人工映射）`, 'warn');
       return null;
     }
@@ -876,6 +882,15 @@ async function probeAddressFor(label, probeCmd, opts = {}) {
       };
       log(`  · 候选 ${all.length} 个均缺少包内请求键；未发送 221409，不能判为 ECU 无应答`, 'warn');
     } else {
+      const seenPairs = new Set();
+      const candidates = [];
+      for (const row of all) {
+        const key = `${row.tx}/${row.rx}`;
+        if (seenPairs.has(key)) continue;
+        seenPairs.add(key);
+        candidates.push({ tx: row.tx, rx: row.rx });
+      }
+      lastProbeFailure = { label, code: 'PROBES_NO_RESPONSE', count: all.length, candidates };
       log(`  · 候选 ${all.length} 个全部无应答（来源 ${plan ? 'bind-plan' : '表 A 行'}`
         + `${bindDirect ? ' · n=0 直绑' : ''}），通讯失败`, 'warn');
     }
@@ -3637,18 +3652,11 @@ async function enterSystem(sys) {
         log(`  ✅ ${sys.label} → 0x${probed.tx.toString(16).toUpperCase()}/0x${probed.rx.toString(16).toUpperCase()}`
           + (probed.ident ? `（识别串「${probed.ident}」）` : ''), 'ok');
       } else {
-        if (lastProbeFailure?.code === 'REQUEST_KEY_MISSING'
-          && lastProbeFailure.label === sys.label) {
-          hideLoading();
-          toast('err', `${sys.label} 缺少请求键绑定证据`,
-            `参考诊断仪包内该模块候选没有请求键，未发送 221409；不能判定 ECU 无应答或模块未装备。`);
-          log(`  ${sys.label} 进入中止：请求键绑定证据缺失，未发探针`, 'warn');
-          return false;
-        }
-        // ★ 物理下限终态（对齐 参考诊断仪「通讯失败」文案族，TEXT_CN 实证）：无地址无通道，不手工救
+        const failure = describeProbeFailure(
+          lastProbeFailure?.label === sys.label ? lastProbeFailure : null, sys.label);
         hideLoading();
-        toast('err', `${sys.label} 通讯失败`,
-          '1. 请检查车辆电压是否在合理范围内；2. 请检查VCI与设备连接是否正常；3. 请确认该模块是否在车上');
+        toast('err', failure.title, failure.detail);
+        log(`  ${sys.label} 进入中止：[${failure.code}] ${failure.detail}`, 'warn');
         return false;
       }
     }

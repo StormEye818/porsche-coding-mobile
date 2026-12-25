@@ -9,7 +9,8 @@
  *
  * 本模块只做**候选行选取**，不生成、不推断绑定：
  *   - 一个 row = 一个静态候选 CAN + 一个请求键（或无请求键时的显式 null）；
- *   - 真车路径只消费 `truth` 与 `pairs` 中 commCat10/static；其它 pair 即
+ *   - 真车路径只消费 `truth` 与 `pairs` 中 commCat10/static，或同一 cat=0x30
+ *     子记录携带 0x10 会话帧的 commCat30-enterPair 探针候选；其它 pair 即
  *     derived 工程推理，默认零输出，只能由离线门禁显式请求；
  *   - 请求键只作绑定入参，**绝不**把低 16 位当 CAN；
  *   - 绑定真值仍由 `nativeProbeForRow()` 的真实回帧 + `bindByRequestKey()` 产生；
@@ -102,15 +103,18 @@ function canCandidatesOf(entry, { includeDerived = false } = {}) {
     if (item?.provable !== 'static') continue;
     push(item, 'truth', 'static', item.e0Coord);
   }
-  // ② pairs 中明确标为 commCat10/static 的地址对。
+  // ② pairs 中明确标为记录级静态证据的地址对。cat30 候选只用于探针，
+  //   仍由真实回帧产生运行时绑定，不能免探针直绑。
   for (const pair of pairs) {
-    if (pair?.provable !== 'static' || pair.rxSource !== 'commCat10') continue;
-    push(pair, 'commCat10', 'static', pair.e0Coord);
+    if (pair?.provable !== 'static'
+        || !['commCat10', 'commCat30-enterPair'].includes(pair.rxSource)) continue;
+    push(pair, pair.rxSource, 'static', pair.e0Coord);
   }
   // ③ 工程推理候选与真实记录候选有协议边界：真车路径永远不消费。
   if (includeDerived) {
     for (const pair of pairs) {
-      if (pair?.provable === 'static' && pair.rxSource === 'commCat10') continue;
+      if (pair?.provable === 'static'
+          && ['commCat10', 'commCat30-enterPair'].includes(pair.rxSource)) continue;
       const rxSource = String(pair?.rxSource || '');
       const source = rxSource.startsWith('tableA') ? 'tableA' : 'derived';
       push(pair, source, 'derived', pair?.e0Coord);

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindPlanRuntimeRows } from '../src/bind-plan-rows.js';
 import { canonicalRequestKey } from '../src/live-map.js';
+import { describeProbeFailure } from '../src/probe.js';
 import { referenceFile } from './reference-paths.mjs';
 
 let pass = 0;
@@ -101,10 +102,13 @@ console.log('\n[2] 导出生产数据与运行时行');
   ok('无请求键的 0x1408 仍保留 requestKey=null 的 fail-closed 行',
     control.length === 1 && control[0].requestKey === null);
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const missing = describeProbeFailure({ code: 'REQUEST_KEY_MISSING' }, '测试模块');
   ok('请求键缺失不再归并为普通通讯失败',
     /lastProbeFailure\s*=\s*\{[\s\S]{0,180}REQUEST_KEY_MISSING/.test(app)
-      && /缺少请求键绑定证据/.test(app)
-      && /未发送 221409；不能判定 ECU 无应答或模块未装备/.test(app));
+      && app.includes('describeProbeFailure(')
+      && missing.title === '测试模块 缺少请求键绑定证据'
+      && missing.detail.includes('未发送 221409')
+      && missing.detail.includes('不能判定 ECU 无应答或模块未装备'));
 }
 
 console.log(`\n===== PDK DRIVELINKS 0x0102 块门禁：${pass} 通过 / 0 失败 =====`);

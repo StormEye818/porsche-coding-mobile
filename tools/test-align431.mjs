@@ -131,8 +131,8 @@ console.log('\n[C] 绑定计划（data/bind-plan.json）—— T02 全代真值'
   const lowSeg = Object.entries(plan.ecu).flatMap(([sid, e]) => (e.cands || [])
     .filter((c) => parseInt(c, 16) < 0x600)
     .map((c) => ({ sid, prov: JSON.stringify(e.provenance || []) })));
-  ok('非 UDS 段候选 (<0x600) 全部来自旧代 comm 地址证据',
-    lowSeg.every((x) => (parseInt(x.sid, 16) >> 8) <= 0x0f && /commCat10/.test(x.prov)),
+  ok('非 UDS 段候选 (<0x600) 全部来自 comm 记录地址证据',
+    lowSeg.every((x) => /commCat(?:10|30-enterPair)/.test(x.prov)),
     `低段候选 ${lowSeg.length} 条`);
   // ★ T02 真值：pairs 首枚必须是 0x0714/0x077E，rx=tx+0x6A（来自 comm cat=0x10 原值），
   //   0x7F1/0x7F9 退居 derived 保留位，不再当首选/唯一真值。

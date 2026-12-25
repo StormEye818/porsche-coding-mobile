@@ -166,7 +166,7 @@ console.log('\n[D] 步骤3 绑定计划（全代多源）');
     Object.values(plan.coverage || {}).reduce((a, c) => a + (c.static || 0), 0) >= 300);
   // ★ 2026-11-12：旧代 KWP 的 comm cat=0x10 地址对确实落在 0x05xx/0x06xx（如
   //   0x05F1→0x06F1），不是 UDS 的 0x600-0x7FF 段。原「一刀切 ≥0x600」把包内精确
-  //   证据误判成脏数据。改为更严格的双闸：全部合法 11 位 + 低段必须有 comm 证据且属旧代。
+  //   证据误判成脏数据。低段只接受带原始 A/C 坐标的 cat10 或 cat30 会话探针候选。
   ok('全部地址对合法 11 位请求/应答（0<tx≤0x7F7, 0<rx≤0x7FF）',
     Object.values(plan.ecu).every((e) => (e.pairs || []).every((p) => {
       const tx = parseInt(p.tx, 16), rx = parseInt(p.rx, 16);
@@ -175,9 +175,8 @@ console.log('\n[D] 步骤3 绑定计划（全代多源）');
   const lowSeg = Object.entries(plan.ecu).flatMap(([sid, e]) => (e.cands || [])
     .filter((c) => parseInt(c, 16) < 0x600)
     .map((c) => ({ sid, c, prov: JSON.stringify(e.provenance || []) })));
-  ok('非 UDS 段候选 (<0x600) 全部来自旧代 comm 地址证据且带 rx',
-    lowSeg.every((x) => (parseInt(x.sid, 16) >> 8) <= 0x0f
-      && /commCat10/.test(x.prov)),
+  ok('非 UDS 段候选 (<0x600) 全部来自 comm 记录地址证据且带 rx',
+    lowSeg.every((x) => /commCat(?:10|30-enterPair)/.test(x.prov)),
     `低段候选 ${lowSeg.length} 条 / 涉及 ${new Set(lowSeg.map((x) => x.sid)).size} 个 sysId`);
 }
 
