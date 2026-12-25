@@ -299,7 +299,7 @@ ok('BCM_hinten_9x1_GT4 并集 65 块拆为编码 29 / 身份版本 36',
     /currentCodingReadBlocks/.test(readItemsBody)
       && /scopeSources: \[READ_SOURCE_CODING\]/.test(readItemsBody)
       && /pendingReadTargets\(/.test(readItemsBody)
-      && /coder\.readBlock\(target\.did, target\.sid\)/.test(readItemsBody));
+      && /coder\.readBlock\(did, sid\)/.test(readItemsBody));
   ok('身份/版本页按需消费 identityReadBlocks 并复用 currentBlocks 缓存',
     /blocks: currentIdentityReadBlocks/.test(ensureBody)
       && /scopeSources: \[READ_SOURCE_IDENTITY\]/.test(ensureBody)
@@ -327,17 +327,17 @@ ok('BCM_hinten_9x1_GT4 并集 65 块拆为编码 29 / 身份版本 36',
   ok('连接变化后版本信息页拒绝旧缓存并要求重新进入模块',
     /if \(moduleReadInvalidated\)[\s\S]{0,220}请退出并重新进入模块/.test(app));
   ok('身份/版本页失败结果保留在本会话，重新打开不自动重试',
-    /!retryMissing && currentIdentityOutcomes\.has\(key\)/.test(ensureBody)
-      && /currentIdentityOutcomes\.set\(blockKey\(target\.sid,\s*target\.did\),\s*outcome\)/.test(ensureBody)
-      && /else if \(cachedOutcomes\.has\(key\)\) results\[index\] = currentIdentityOutcomes\.get\(key\)/.test(ensureBody));
+    /!retryMissing && currentReadFailures\.has\(key\)/.test(ensureBody)
+      && /currentReadFailures\.set\(blockKey\(target\.sid,\s*target\.did\),\s*outcome\)/.test(ensureBody)
+      && /else if \(cachedOutcomes\.has\(key\)\) results\[index\] = currentReadFailures\.get\(key\)/.test(ensureBody));
   ok('只有“重试未完成块”按钮显式请求重试失败块',
     /renderIdentity\(sys,\s*\{\s*retryMissing:\s*true\s*\}\)/.test(app)
       && /retryMissing:\s*opts\.retryMissing === true/.test(app)
       && /ensureCurrentIdentityBlocksLoaded\(\{\s*retryMissing = false\s*\} = \{\}\)/.test(app));
   ok('退出模块/连接失效及写入失效会清空身份失败结果',
-    /function resetModuleReadSessionState[\s\S]*?currentIdentityOutcomes\.clear\(\)/.test(app)
-      && /function invalidateBlock\(lid\)[\s\S]*?currentIdentityOutcomes\.delete\(k\)/.test(app)
-      && /currentBlocks = \{\};\s*currentIdentityOutcomes\.clear\(\);/.test(app));
+    /function resetModuleReadSessionState[\s\S]*?currentReadFailures\.clear\(\)/.test(app)
+      && /function invalidateBlock\(lid\)[\s\S]*?currentReadFailures\.delete\(k\)/.test(app)
+      && /currentBlocks = \{\};\s*currentReadFailures\.clear\(\);/.test(app));
 }
 
 console.log(`\n===== Issue #22 read-plan split: ${passed} passed / 0 failed =====`);

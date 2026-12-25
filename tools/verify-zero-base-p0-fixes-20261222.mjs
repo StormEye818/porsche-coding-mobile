@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { Coder } from '../src/coder.js';
+import { attestBackupRead } from '../src/coding-backup-integrity.js';
 import { MockAdapter } from '../src/mock-adapter.js';
 import { Elm327 } from '../src/elm327.js';
 import { canWrite, featureFramesFor } from '../src/schema.js';
@@ -53,13 +54,13 @@ async function restoreStub() {
 console.log('\n[1] 9X7 restore LID encoding');
 {
   const a = await restoreStub();
-  await a.c._restore({ raw: 'AABB', lid: 0x0A, readSid: 0x21, writeSid: 0x3B,
-    platform: '9X7', session: 0x89, tx: 0x700, rx: 0x708 });
+  await a.c._restore(attestBackupRead({ raw: 'AABB', lid: 0x0A, readSid: 0x21, writeSid: 0x3B,
+    platform: '9X7', session: 0x89, tx: 0x700, rx: 0x708 }));
   ok('9X7 0x3B + LID 0x0A 写线上 LID 0x04', a.frames.includes('3B04AABB'), a.frames.join(' / '));
 
   const b = await restoreStub();
-  await b.c._restore({ raw: 'AABB', lid: 0x0101, readSid: 0x21, writeSid: 0x3B,
-    platform: '9X7', session: 0x89, tx: 0x700, rx: 0x708 });
+  await b.c._restore(attestBackupRead({ raw: 'AABB', lid: 0x0101, readSid: 0x21, writeSid: 0x3B,
+    platform: '9X7', session: 0x89, tx: 0x700, rx: 0x708 }));
   ok('9X7 0x3B + LID >= 0x100 写两字节 LID', b.frames.includes('3B0101AABB'), b.frames.join(' / '));
 
   const c = await restoreStub();

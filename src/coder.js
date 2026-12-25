@@ -30,6 +30,7 @@
  */
 
 import { extractField, injectField, decodeValue, encodeValue, canWrite, READ_SIDS, WRITE_SIDS, writeLidBytes, SAFETY } from './schema.js';
+import { attestBackupRead, backupRestoreRejection } from './coding-backup-integrity.js';
 import { runtimeVariantProofError } from './ownership.js';
 import { mergeMaskedRaw } from './value-codec.js';
 import { validateCodingTarget } from './coding-value.js';
@@ -2156,7 +2157,7 @@ export class Coder {
       await this.enterSession(sess, { skipIdent: true, strictSession: true });
     }
     const before = await this.readBlock(lid, readSid);
-    this.backups.push({
+    this.backups.push(attestBackupRead({
       id: p.id, lid, readSid, writeSid, session: sess,
       // 记录写入时该 ECU 是否「原厂不建 UDS 会话」，供恢复路径在上下文被清空后仍能判断。
       sessionless: this.oemSessionless === true,
@@ -2169,7 +2170,7 @@ export class Coder {
       tx: this.tx, rx: this.rx,
       raw: before.map((b) => b.toString(16).padStart(2, '0')).join(''),
       name: p.name,
-    });
+    }));
     this._say(`  原值: ${before.map((b) => b.toString(16).padStart(2, '0')).join(' ')}`);
     const oldField = extractField(before, p);
     this._say(`  原字段值: ${decodeValue(p, oldField)}`);
@@ -2290,22 +2291,11 @@ export class Coder {
   async _restore(bk) {
     // ⚠️ 恢复也要走完整写入序列（审计 #18）：进会话 + 安全访问 + 回读校验。
     this.assertWriteRelease('restore', null, WRITE_DOMAIN.CODING);
-    if (!bk || typeof bk.raw !== 'string' || !bk.raw.length
-        || bk.raw.length % 2 || !/^[0-9a-fA-F]+$/.test(bk.raw)) {
-      throw new CodingError('备份原始块为空或不是偶数位十六进制，无法恢复');
-    }
-    if (!Number.isInteger(bk.lid) || bk.lid < 0) throw new CodingError('备份缺合法 LID/DID，拒绝恢复');
-    if (!WRITE_SIDS.includes(bk.writeSid)) throw new CodingError('备份无 3B/2E 写服务，拒绝恢复');
-    if (!READ_SIDS.includes(bk.readSid)) throw new CodingError('备份无实际读服务，拒绝恢复');
-    if (bk.tx != null && bk.rx != null && (bk.tx !== this.tx || bk.rx !== this.rx)) {
-      throw new CodingError(`备份属于其他地址 0x${bk.tx.toString(16)}/0x${bk.rx.toString(16)}，拒绝跨 ECU 恢复`);
-    }
+    const rejected = backupRestoreRejection(bk, { tx: this.tx, rx: this.rx });
+    if (rejected) throw new CodingError(rejected);
     const bytes = bk.raw.match(/.{2}/g).map((h) => parseInt(h, 16));
     const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
     const sid = bk.writeSid.toString(16).toUpperCase().padStart(2, '0');
-    if (bk.writeSid === 0x3B && !bk.platform && (bk.lid === 0x0A || bk.lid >= 0x100)) {
-      throw new CodingError('旧备份缺平台证据，无法判定 9X7 特殊 0x3B LID 编码；拒绝恢复');
-    }
     const lidEnc = writeLidBytes(bk.lid, bk.writeSid, bk.platform);
     const idHex = lidEnc.hex;
     // ★ 2026-11-12 全量审计修 bug：老代 KWP 备份恢复不能沿用写入时的 0x89 回退值。

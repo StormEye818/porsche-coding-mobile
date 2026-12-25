@@ -13,6 +13,7 @@ import { Coder } from './coder.js';
 import { Elm327 } from './elm327.js';
 import { MockAdapter } from './mock-adapter.js';
 import { extractField, injectField } from './schema.js';
+import { attestBackupRead } from './coding-backup-integrity.js';
 import { mintBoundProvider } from './seedkey.js';
 import { resolveKey } from './seedkey-resolver.js';
 
@@ -2574,7 +2575,7 @@ async function captureRecordCase(name, spec) {
   for (const item of spec.items || []) {
     const rec = item.record;
     if (spec.kind === 'restore') {
-      await coder._restore({
+      await coder._restore(attestBackupRead({
         id: rec.item.id,
         lid: Number(rec.item.lid),
         readSid: Number(rec.item.readSid),
@@ -2586,7 +2587,7 @@ async function captureRecordCase(name, spec) {
         tx: 0x7e0,
         rx: 0x7e8,
         name: rec.item.name,
-      });
+      }));
     } else {
       await coder.applyChange(recordProofParam(rec), item.fieldTarget, { dryRun: false });
     }

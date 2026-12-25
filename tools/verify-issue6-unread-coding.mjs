@@ -59,8 +59,10 @@ ok('即使绕过禁用控件，未读字段也禁止写入',
   JSON.stringify({ changes, rejected }));
 
 const app = readFileSync(join(ROOT, 'src/app.js'), 'utf8');
-ok('按需读取失败会清除字段当前值并禁用整组不可用写入',
-  app.includes('} else p.currentValue = undefined;')
+ok('按需读取失败会清空字段投影，并提供显式重试和整组不可用写入闸',
+  app.includes("import { applyCodingFieldValues, readCodingBlocks } from './coding-read-session.js';")
+    && app.includes('applyCodingFieldValues(items,')
+    && app.includes("await readBlocksForItems(items, { retryMissing: true });")
     && app.includes('const unreadCount = controls.filter((control) => control.unread).length;')
     && app.includes("unreadCount === controls.length ? ' disabled' : ''"), 'app.js');
 

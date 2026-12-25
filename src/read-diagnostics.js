@@ -13,6 +13,40 @@ export const READ_SOURCE_LABELS = Object.freeze({
   [READ_SOURCE_UNKNOWN]: '来源未知读块',
 });
 
+/**
+ * 读取失败的展示边界。这里只解释 NRC 能证明的事实，不推断装备或车辆配置。
+ * NRC 数值本身继续由原始回包保留。
+ */
+export const READ_FAILURE_GUIDANCE = Object.freeze({
+  0x22: Object.freeze({
+    label: 'ECU 条件不满足，未读取',
+    detail: '装备未装/条件限制无法仅凭 NRC 区分',
+  }),
+  0x33: Object.freeze({
+    label: '受安全访问保护或条件拒绝',
+    detail: '只读路径不自动解锁',
+  }),
+  0x72: Object.freeze({
+    label: '通用编程失败/未读取',
+    detail: '不能据此判定装备未装',
+  }),
+});
+
+export function readFailureGuidance(nrc) {
+  const code = integer(nrc);
+  return code != null && READ_FAILURE_GUIDANCE[code] ? READ_FAILURE_GUIDANCE[code] : null;
+}
+
+/** 为读取摘要或日志生成稳定的 NRC 解释行。 */
+export function formatNrcGuidanceLines(nrcCounts = {}) {
+  return Object.entries(nrcCounts || []).flatMap(([code, count]) => {
+    const parsed = Number.parseInt(String(code), 16);
+    const guidance = readFailureGuidance(parsed);
+    if (!guidance) return [];
+    return [`NRC ${code} × ${count}：${guidance.label}；${guidance.detail}`];
+  });
+}
+
 export const READ_OUTCOMES = Object.freeze([
   'ok',
   'rejected',
@@ -485,7 +519,9 @@ export function formatReadBlockFailureEvent(event) {
         : event.outcome === 'protocol_error' ? '响应协议错误'
           : event.outcome === 'local_validation' ? '请求校验失败'
             : '读取失败';
-  return `  ❌ ${kind} ${idText(event.sid, event.did)}${nameText(event)}${action}：${event.message}`;
+  const guidance = readFailureGuidance(event.nrc);
+  const boundary = guidance ? `；${guidance.label}：${guidance.detail}` : '';
+  return `  ❌ ${kind} ${idText(event.sid, event.did)}${nameText(event)}${action}：${event.message}${boundary}`;
 }
 
 export function formatRecordDecodeFailureEvent(event) {

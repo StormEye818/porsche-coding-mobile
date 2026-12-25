@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/generate-issue6-variant-did-requests.mjs",
+  "evidenceKind": "static-request-manifest",
+  "note": "只列当前变体编码记录引用且进入 readBlocks 计划的唯一读块；不据静态引用断言装备或读取成功。",
+  "variants": [
+    {
+      "source": "data/models/9X1/BCM_hinten__BCM_hinten_9x1_VR12.json",
+      "platform": "9X1",
+      "module": "BCM_hinten",
+      "variant": "BCM_hinten_9x1_VR12",
+      "referencedUniqueBlocks": 28,
+      "requestedUniqueBlocks": 28,
+      "codingRecords": 356,
+      "groups": [
+        {
+          "name": "启动网络能源管理",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 61936,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "一般参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1187,
+              "codingRecords": 20
+            }
+          ]
+        },
+        {
+          "name": "外部照明数据",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1184,
+              "codingRecords": 17
+            }
+          ]
+        },
+        {
+          "name": "基本锁止参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1199,
+              "codingRecords": 4
+            }
+          ]
+        },
+        {
+          "name": "车顶控制台编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1192,
+              "codingRecords": 6
+            }
+          ]
+        },
+        {
+          "name": "内部后视镜编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1189,
+              "codingRecords": 2
+            }
+          ]
+        },
+        {
+          "name": "后雨刮器特征",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1197,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "扩展/全景天窗编码（MD1）",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1571,
+              "codingRecords": 15
+            }
+          ]
+        },
+        {
+          "name": "内部照明参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1190,
+              "codingRecords": 14
+            }
+          ]
+        },
+        {
+          "name": "冷却液预警参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1204,
+              "codingRecords": 5
+            }
+          ]
+        },
+        {
+          "name": "定位元素参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1191,
+              "codingRecords": 14
+            }
+          ]
+        },
+        {
+          "name": "VTS编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1195,
+              "codingRecords": 9
+            }
+          ]
+        },
+        {
+          "name": "编码值",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1536,
+              "codingRecords": 76
+            }
+          ]
+        },
+        {
+          "name": "车顶控制台参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1196,
+              "codingRecords": 20
+            }
+          ]
+        },
+        {
+          "name": "防盗报警系统参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1186,
+              "codingRecords": 13
+            }
+          ]
+        },
+        {
+          "name": "EBD参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1188,
+              "codingRecords": 8
+            }
+          ]
+        },
+        {
+          "name": "电控后视镜参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1193,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "真参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1205,
+              "codingRecords": 12
+            }
+          ]
+        },
+        {
+          "name": "冷却液参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1200,
+              "codingRecords": 2
+            }
+          ]
+        },
+        {
+          "name": "生产模式",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1278,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "遮阳帘（车顶）编码（MD2）",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1589,
+              "codingRecords": 15
+            }
+          ]
+        },
+        {
+          "name": "扰流器编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1194,
+              "codingRecords": 15
+            }
+          ]
+        },
+        {
+          "name": "扰流器参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1185,
+              "codingRecords": 48
+            }
+          ]
+        },
+        {
+          "name": "VTS（车辆定位跟踪系统）安装编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1206,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "软顶编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1202,
+              "codingRecords": 10
+            }
+          ]
+        },
+        {
+          "name": "软顶参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1203,
+              "codingRecords": 14
+            }
+          ]
+        },
+        {
+          "name": "扩展设备",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1209,
+              "codingRecords": 3
+            }
+          ]
+        },
+        {
+          "name": "扩展扰流器参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1201,
+              "codingRecords": 9
+            }
+          ]
+        }
+      ],
+      "missingFromReadBlocks": []
+    },
+    {
+      "source": "data/models/9X1/BCM_vorne__BCM_vorne_9x1_Basis_VR12.json",
+      "platform": "9X1",
+      "module": "BCM_vorne",
+      "variant": "BCM_vorne_9x1_Basis_VR12",
+      "referencedUniqueBlocks": 23,
+      "requestedUniqueBlocks": 23,
+      "codingRecords": 398,
+      "groups": [
+        {
+          "name": "启动网络能源管理",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 61936,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "VIN调节激活",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1216,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "一般参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1193,
+              "codingRecords": 12
+            }
+          ]
+        },
+        {
+          "name": "外部照明数据",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1184,
+              "codingRecords": 84
+            }
+          ]
+        },
+        {
+          "name": "编码值",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1536,
+              "codingRecords": 135
+            }
+          ]
+        },
+        {
+          "name": "ESL（电子转向锁）参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1189,
+              "codingRecords": 7
+            }
+          ]
+        },
+        {
+          "name": "后车窗参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1220,
+              "codingRecords": 2
+            }
+          ]
+        },
+        {
+          "name": "端子控制参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1191,
+              "codingRecords": 19
+            }
+          ]
+        },
+        {
+          "name": "舒适功能参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1192,
+              "codingRecords": 4
+            }
+          ]
+        },
+        {
+          "name": "LV编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1197,
+              "codingRecords": 9
+            }
+          ]
+        },
+        {
+          "name": "国家代码UGDO",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1546,
+              "codingRecords": 4
+            }
+          ]
+        },
+        {
+          "name": "生产模式",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1278,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "RLS（雨量和阳光传感器）编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1200,
+              "codingRecords": 9
+            }
+          ]
+        },
+        {
+          "name": "钥匙参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1185,
+              "codingRecords": 43
+            }
+          ]
+        },
+        {
+          "name": "定位元素参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1188,
+              "codingRecords": 8
+            }
+          ]
+        },
+        {
+          "name": "UHF接收器编程",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1360,
+              "codingRecords": 6
+            }
+          ]
+        },
+        {
+          "name": "UHF驱动配置",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1361,
+              "codingRecords": 12
+            }
+          ]
+        },
+        {
+          "name": "WWS编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1201,
+              "codingRecords": 17
+            }
+          ]
+        },
+        {
+          "name": "WWS 上反向点位置",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1218,
+              "codingRecords": 1
+            }
+          ]
+        },
+        {
+          "name": "雨刮器/清洗器参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1190,
+              "codingRecords": 7
+            }
+          ]
+        },
+        {
+          "name": "进一步编码",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1203,
+              "codingRecords": 5
+            }
+          ]
+        },
+        {
+          "name": "扩展外部照明参数",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1204,
+              "codingRecords": 10
+            }
+          ]
+        },
+        {
+          "name": "WWS保养位置",
+          "requests": [
+            {
+              "sid": 34,
+              "did": 1219,
+              "codingRecords": 1
+            }
+          ]
+        }
+      ],
+      "missingFromReadBlocks": []
+    }
+  ]
+}

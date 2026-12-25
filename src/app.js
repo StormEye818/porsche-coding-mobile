@@ -21,6 +21,8 @@ import { canWrite, riskLabel, extractField, decodeValue, validateParam, hasReadS
 import { auditCommandSequence, sequenceExecutable } from './function-sequence.js';
 import { rawFieldBytes } from './value-codec.js';
 import { buildCodingControl, collectRuleBatchChanges, renderCodingControl } from './rule-batch-edit.js';
+import { applyCodingFieldValues, readCodingBlocks } from './coding-read-session.js';
+import { attestBackupRead, selectRestorableBackups } from './coding-backup-integrity.js';
 import { describeCodingValue, validateCodingInput, validateCodingTarget } from './coding-value.js';
 import {
   READ_OUTCOMES,
@@ -32,6 +34,7 @@ import {
   createReadBlockFailureEvent,
   createRecordDecodeFailureEvent,
   codingComponentLabel,
+  formatNrcGuidanceLines,
   formatRejectedComponentLines,
   formatReadBlockFailureEvent,
   formatRecordDecodeFailureEvent,
@@ -1161,6 +1164,7 @@ function renderReadSummary(summary) {
       details.push(`${stats.succeededBlocks}/${stats.totalBlocks} 个读块可用`);
       const failures = summaryFailureDetail(stats);
       if (failures.length) details.push(failures.join('，'));
+      details.push(...formatNrcGuidanceLines(stats.nrcCounts));
       if (stats.decodeFailedRecords) details.push(`字段解码失败 ${stats.decodeFailedRecords} 条`);
       if (stats.unavailableRecords) details.push(`不可用记录 ${stats.unavailableRecords}`);
     } else {
@@ -3141,6 +3145,7 @@ function showRuleBatchEdit(title, items) {
         ${rows}
       </div>
       <div class="acts" style="margin-top:16px">
+        ${unreadCount ? '<button id="ruleRetryMissing">重试未读取项</button>' : ''}
         <button id="ruleBatchWrite" class="primary"${unreadCount === controls.length ? ' disabled' : ''}>批量写入</button>
       </div>
     </div>`;
@@ -3163,6 +3168,13 @@ function showRuleBatchEdit(title, items) {
     el.addEventListener('input', update);
     el.addEventListener('change', update);
   });
+
+  const retryMissing = $('ruleRetryMissing');
+  if (retryMissing) retryMissing.onclick = async () => {
+    retryMissing.disabled = true;
+    await readBlocksForItems(items, { retryMissing: true });
+    showRuleBatchEdit(title, items);
+  };
 
   $('ruleBatchWrite').onclick = async () => {
     const entries = Array.from($('navList').querySelectorAll('.ruleVal')).map((el) => ({
@@ -3212,7 +3224,7 @@ function showRuleBatchEdit(title, items) {
 }
 
 
-async function readBlocksForItems(items) {
+async function readBlocksForItems(items, { retryMissing = false } = {}) {
   if (!moduleReadContextValid()) {
     toast('warn', '连接已变化', '请退出并重新进入模块后再读取编码');
     return;
@@ -3235,58 +3247,66 @@ async function readBlocksForItems(items) {
     scopeSources: [READ_SOURCE_CODING],
   });
   if (!plan.targets.length) return;
-  const results = new Array(plan.targets.length);
-  const cached = new Set();
+  const targetKey = (target) => blockKey(target.sid, target.did);
   const pending = pendingReadTargets(plan, (target) => {
-    const hit = Object.prototype.hasOwnProperty.call(currentBlocks, blockKey(target.sid, target.did));
-    if (hit) cached.add(`${target.sid}:${target.did}`);
-    return hit;
-  });
-  plan.targets.forEach((target, index) => {
-    if (cached.has(`${target.sid}:${target.did}`)) results[index] = okReadOutcome();
+    const key = targetKey(target);
+    return Object.prototype.hasOwnProperty.call(currentBlocks, key)
+      || (!retryMissing && currentReadFailures.has(key));
   });
   if (pending.length) {
     showLoading('正在读取数据', `0/${pending.length} 个编码块…`);
-    let done = 0;
-    for (const { target, index } of pending) {
-      done++;
-      updateLoading('正在读取数据', `${done}/${pending.length} · SID 0x${target.sid.toString(16)} · LID 0x${target.did.toString(16)}`);
-      try {
-        cacheBlock(target.sid, target.did, await coder.readBlock(target.did, target.sid));
-        results[index] = okReadOutcome();
-      } catch (error) {
-        const outcome = readFailureOutcome(error);
-        results[index] = outcome;
-        const event = createReadBlockFailureEvent(currentModuleReadName, target, outcome);
-        log(formatReadBlockFailureEvent(event), 'err');
-        logEvent('err', event);
-      }
-    }
-    hideLoading();
   }
-  for (const p of items) {
-    const block = cachedBlock(items, p);
-    if (block) {
-      try { p.currentValue = extractField(block, p); } catch { p.currentValue = undefined; }
-    } else p.currentValue = undefined;
+  const { results, attemptedTargets } = await readCodingBlocks({
+    targets: plan.targets,
+    retryMissing,
+    readBlock: (did, sid) => coder.readBlock(did, sid),
+    getBlock: (target) => {
+      const key = targetKey(target);
+      return Object.prototype.hasOwnProperty.call(currentBlocks, key) ? currentBlocks[key] : undefined;
+    },
+    setBlock: (target, block) => cacheBlock(target.sid, target.did, block),
+    getFailure: (target) => currentReadFailures.get(targetKey(target)),
+    setFailure: (target, outcome) => currentReadFailures.set(targetKey(target), outcome),
+    clearFailure: (target) => currentReadFailures.delete(targetKey(target)),
+    onAttempt: ({ target, attempt, total }) => updateLoading(
+      '正在读取数据',
+      `${attempt}/${total} · SID 0x${target.sid.toString(16)} · LID 0x${target.did.toString(16)}`,
+    ),
+  });
+  if (pending.length) hideLoading();
+  applyCodingFieldValues(items, {
+    blockFor: (p) => cachedBlock(items, p),
+    extract: extractField,
+  });
+  for (const { target, index } of attemptedTargets) {
+    const outcome = results[index];
+    if (outcome.outcome === 'ok') continue;
+    const event = createReadBlockFailureEvent(currentModuleReadName, target, outcome);
+    log(formatReadBlockFailureEvent(event), 'err');
+    logEvent('err', event);
   }
+  const summary = summarizeReadAttempt({
+    module: currentModuleReadName,
+    plan,
+    results,
+  });
+  renderReadSummary(summary);
   if (pending.length) {
-    const summary = summarizeReadAttempt({
-      module: currentModuleReadName,
-      plan,
-      results,
-    });
-    renderReadSummary(summary);
     log(`  ${summary.complete ? '' : '⚠ '}${readSummaryLogText('编码块', summary)}`,
       summary.complete ? 'ok' : 'warn');
     logEvent(summary.complete ? 'ok' : 'warn', summary);
     notifyReadSummary('编码块', summary);
-    for (const line of formatRejectedComponentLines(
-      summary.sources?.[READ_SOURCE_CODING]?.rejectedComponents || [],
-      { label: '负响应编码分组' },
-    )) {
-      log(`  · ${line}`, 'warn');
-    }
+  } else {
+    log(`  编码块 ${summary.uniqueBlocks} 个复用本会话结果（成功 ${summary.counts.succeeded} / 失败 ${summary.counts.failed}），本次未发帧`, 'info');
+  }
+  for (const line of formatRejectedComponentLines(
+    summary.sources?.[READ_SOURCE_CODING]?.rejectedComponents || [],
+    { label: '负响应编码分组' },
+  )) {
+    log(`  · ${line}`, 'warn');
+  }
+  for (const line of formatNrcGuidanceLines(summary.sources?.[READ_SOURCE_CODING]?.nrcCounts || {})) {
+    log(`  · ${line}`, 'warn');
   }
 }
 
@@ -3310,7 +3330,7 @@ function exitSystem() {
 }
 
 let currentBlocks = {};
-const currentIdentityOutcomes = new Map();
+const currentReadFailures = new Map();
 let currentModuleReadName = '';
 let currentCodingRecordRefs = [];
 let currentCodingReadBlocks = [];
@@ -3323,7 +3343,7 @@ let moduleReadInvalidated = false;
 
 function resetModuleReadSessionState({ invalidate = false } = {}) {
   currentBlocks = {};
-  currentIdentityOutcomes.clear();
+  currentReadFailures.clear();
   currentModuleReadName = '';
   currentCodingRecordRefs = [];
   currentCodingReadBlocks = [];
@@ -3380,8 +3400,8 @@ function invalidateBlock(lid) {
   if (lid == null) return;
   const suffix = `:${Number(lid).toString(16)}`;
   for (const k of Object.keys(currentBlocks)) if (k.endsWith(suffix)) delete currentBlocks[k];
-  for (const k of Array.from(currentIdentityOutcomes.keys())) {
-    if (k.endsWith(suffix)) currentIdentityOutcomes.delete(k);
+  for (const k of Array.from(currentReadFailures.keys())) {
+    if (k.endsWith(suffix)) currentReadFailures.delete(k);
   }
 }
 
@@ -3429,7 +3449,7 @@ async function ensureCurrentIdentityBlocksLoaded({ retryMissing = false } = {}) 
     const key = blockKey(target.sid, target.did);
     const hit = Object.prototype.hasOwnProperty.call(currentBlocks, key);
     if (hit) { cached.add(key); return true; }
-    if (!retryMissing && currentIdentityOutcomes.has(key)) {
+    if (!retryMissing && currentReadFailures.has(key)) {
       cachedOutcomes.add(key);
       return true;
     }
@@ -3438,7 +3458,7 @@ async function ensureCurrentIdentityBlocksLoaded({ retryMissing = false } = {}) 
   plan.targets.forEach((target, index) => {
     const key = blockKey(target.sid, target.did);
     if (cached.has(key)) results[index] = okReadOutcome();
-    else if (cachedOutcomes.has(key)) results[index] = currentIdentityOutcomes.get(key);
+    else if (cachedOutcomes.has(key)) results[index] = currentReadFailures.get(key);
   });
   if (pending.length) {
     let abort = false;
@@ -3453,12 +3473,12 @@ async function ensureCurrentIdentityBlocksLoaded({ retryMissing = false } = {}) 
       updateLoading('正在读取版本信息', `${done}/${pending.length} 个身份/版本块…`, () => { abort = true; });
       try {
         cacheBlock(target.sid, target.did, await coder.readBlock(target.did, target.sid));
-        currentIdentityOutcomes.delete(blockKey(target.sid, target.did));
+        currentReadFailures.delete(blockKey(target.sid, target.did));
         results[index] = okReadOutcome();
       } catch (error) {
         const outcome = readFailureOutcome(error);
         results[index] = outcome;
-        currentIdentityOutcomes.set(blockKey(target.sid, target.did), outcome);
+        currentReadFailures.set(blockKey(target.sid, target.did), outcome);
         const event = createReadBlockFailureEvent(currentModuleReadName, target, outcome);
         log(formatReadBlockFailureEvent(event), 'err');
         logEvent('err', event);
@@ -3483,6 +3503,9 @@ async function ensureCurrentIdentityBlocksLoaded({ retryMissing = false } = {}) 
   for (const line of formatRejectedComponentLines(
     summary.sources?.[READ_SOURCE_IDENTITY]?.rejectedComponents || [],
   )) {
+    log(`  · ${line}`, 'warn');
+  }
+  for (const line of formatNrcGuidanceLines(summary.sources?.[READ_SOURCE_IDENTITY]?.nrcCounts || {})) {
     log(`  · ${line}`, 'warn');
   }
   return { plan, results, summary, pendingCount: pending.length };
@@ -4273,7 +4296,7 @@ async function enterSystem(sys) {
   // ★ 原厂核心时序：进入模块只做地址、会话、身份和变体裁决，不预读 codingReadBlocks。
   //   编码块留到用户进入具体设码分组/功能时由 readBlocksForItems() 按组读取。
   currentBlocks = {};
-  currentIdentityOutcomes.clear();
+  currentReadFailures.clear();
   if (codingReadBlocks.length) {
     log(`  · 编码块按需读取：进入具体设码分组/功能时再读（${codingReadBlocks.length} 个候选块）`, 'info');
   }
@@ -5152,7 +5175,7 @@ async function backupAllCoding(allItems, sysLabel) {
       try {
         const actualReadSid = blockReadSidOf(null, p);
         const block = await coder.readBlock(lid, actualReadSid);
-        coder.backups.push({
+        coder.backups.push(attestBackupRead({
           id: 'backup', lid, readSid: actualReadSid, blockReadSid: actualReadSid,
           writeSid: p.writeSid, session: coder.resolveSession(),
           sessionless: coder.oemSessionless === true,
@@ -5162,7 +5185,7 @@ async function backupAllCoding(allItems, sysLabel) {
           time: new Date().toISOString(),
           raw: block.map((b) => b.toString(16).padStart(2, '0')).join(''),
           name: `${sysLabel || ''} LID 0x${lid.toString(16).toUpperCase()}`,
-        });
+        }));
         done++;
       } catch (e) {
         log(`  备份 LID 0x${lid.toString(16).toUpperCase()} 失败：${e.message}`, 'warn');
@@ -5188,14 +5211,20 @@ async function restoreCoding(sysLabel) {
     toast('err', '拒绝恢复', e.message);
     return;
   }
-  const all = (coder?.backups || []).filter((b) => b && b.raw && b.lid != null);
-  const list = all.filter((b) =>
-    Number.isInteger(b.tx) && Number.isInteger(b.rx)
-    && b.tx === coder.tx && b.rx === coder.rx
-    && (!b.model || b.model === currentModel)
-    && (!sysLabel || b.sysLabel === sysLabel));
-  const skipped = all.length - list.length;
+  const all = (coder?.backups || []).filter((b) => b && typeof b === 'object');
+  const selection = selectRestorableBackups(all, {
+    tx: coder.tx, rx: coder.rx, model: currentModel, sysLabel,
+  });
+  const list = selection.restorable;
+  const skipped = selection.rejected.filter((row) => row.reason.includes('跨 ECU')).length;
+  const integrityRejected = selection.rejected.length - skipped;
+  for (const row of selection.rejected.filter((entry) => !entry.reason.includes('跨 ECU'))) {
+    log(`  已拒绝备份：${row.reason}`, 'warn');
+  }
   if (skipped) log(`  已拒绝 ${skipped} 份其他车型/模块/地址的备份，禁止跨 ECU 恢复`, 'warn');
+  if (integrityRejected) {
+    log(`  已拒绝 ${integrityRejected} 份没有成功读取凭据或内容已变化的备份`, 'warn');
+  }
   if (!list.length) { toast('warn', '无当前 ECU 的备份', '只能恢复同车型、同系统、同地址的备份；请先重新备份'); return; }
   const okR = confirm('警告:请再次确认是否需要编此编码\n\n'
     + `恢复 ${list.length} 个编码块（从备份写回${sysLabel ? ' · ' + sysLabel : ''}）\n\n请确认信息后写入新编码值。`);
@@ -5283,7 +5312,7 @@ $('btnBackup').onclick = async () => {;
     await coder.enterSession();
     const actualReadSid = blockReadSidOf(null, p);
     const block = await coder.readBlock(lid, actualReadSid);
-    coder.backups.push({
+    coder.backups.push(attestBackupRead({
       id: 'backup', lid, readSid: actualReadSid, blockReadSid: actualReadSid,
       writeSid: p.writeSid, session: coder.resolveSession(),
       sessionless: coder.oemSessionless === true,
@@ -5293,7 +5322,7 @@ $('btnBackup').onclick = async () => {;
       time: new Date().toISOString(),
       raw: block.map((b) => b.toString(16).padStart(2, '0')).join(''),
       name: p.name,
-    });
+    }));
     toast('ok', '备份完成', `${p.name} · ${block.length} 字节 · 共 ${coder.backups.length} 份`);
   } catch (e) {
     toast('err', '备份失败', e.message);
