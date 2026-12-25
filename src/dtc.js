@@ -49,14 +49,22 @@ function dtcCodeFromWidth(bytes) {
 
 /** UDS 19 02 status byte 的标准位定义；只用于 UDS，不能套到 KWP status。 */
 export const UDS_DTC_STATUS_BITS = Object.freeze([
-  Object.freeze({ bit: 0, mask: 0x01, key: 'testFailed', label: '测试失败' }),
-  Object.freeze({ bit: 1, mask: 0x02, key: 'testFailedThisOperationCycle', label: '当前操作循环测试失败' }),
-  Object.freeze({ bit: 2, mask: 0x04, key: 'pendingDTC', label: '待定 DTC' }),
-  Object.freeze({ bit: 3, mask: 0x08, key: 'confirmedDTC', label: '已确认的 DTC' }),
-  Object.freeze({ bit: 4, mask: 0x10, key: 'testNotCompletedSinceLastClear', label: '自最后一次清除后测试未完成' }),
-  Object.freeze({ bit: 5, mask: 0x20, key: 'testFailedSinceLastClear', label: '最后一次清除后测试失败' }),
-  Object.freeze({ bit: 6, mask: 0x40, key: 'testNotCompletedThisOperationCycle', label: '当前操作循环测试未完成' }),
-  Object.freeze({ bit: 7, mask: 0x80, key: 'warningIndicatorRequested', label: '请求点亮警告指示灯' }),
+  Object.freeze({ bit: 0, mask: 0x01, key: 'testFailed', label: '测试失败',
+    textId: null, labelSource: 'protocol-standard' }),
+  Object.freeze({ bit: 1, mask: 0x02, key: 'testFailedThisOperationCycle', label: '当前操作循环测试失败',
+    textId: null, labelSource: 'protocol-standard' }),
+  Object.freeze({ bit: 2, mask: 0x04, key: 'pendingDTC', label: '未决诊断故障码',
+    textId: '0xF0004184', labelSource: 'package-text-cn' }),
+  Object.freeze({ bit: 3, mask: 0x08, key: 'confirmedDTC', label: '已确认的 DTC',
+    textId: '0xF0004185', labelSource: 'package-text-cn' }),
+  Object.freeze({ bit: 4, mask: 0x10, key: 'testNotCompletedSinceLastClear', label: '最后一次清除后测试无法完成',
+    textId: '0xF0004186', labelSource: 'package-text-cn' }),
+  Object.freeze({ bit: 5, mask: 0x20, key: 'testFailedSinceLastClear', label: '最后一次清除后测试失败',
+    textId: '0xF0004187', labelSource: 'package-text-cn' }),
+  Object.freeze({ bit: 6, mask: 0x40, key: 'testNotCompletedThisOperationCycle', label: '当前操作循环测试未完成',
+    textId: null, labelSource: 'protocol-standard' }),
+  Object.freeze({ bit: 7, mask: 0x80, key: 'warningIndicatorRequested', label: '请求点亮警告指示灯',
+    textId: null, labelSource: 'protocol-standard' }),
 ]);
 
 // KWP2000 0x58 carries the same eight status-of-DTC flags.  Keep a separate

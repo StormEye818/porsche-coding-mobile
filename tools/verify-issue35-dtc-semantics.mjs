@@ -28,8 +28,9 @@ const stats = catalogue.semantics.stats;
 ok('目录 schemaVersion 4 保留 50,870 条 TCODE 原文',
   catalogue.schemaVersion === 4 && catalogue.count === 50_870 && catalogue.codes.length === 50_870);
 ok('生成器导出全部 descriptor 可达的上下文映射',
-  stats.contexts === 151 && stats.blocks === 120 && stats.entries === 31_091
-    && stats.routeEntries === 39_224 && stats.unresolvedContexts === 0 && stats.conflicts === 0,
+  stats.contexts === 151 && stats.blocks === 120 && stats.entries === 50_320
+    && stats.routeEntries === 39_224 && stats.unresolvedContexts === 0 && stats.conflicts === 0
+    && stats.unresolvedEntryTextIds === 0,
   JSON.stringify(stats));
 ok('同一原始码可路由到不同文本，不做全局 preferred 覆盖',
   index.routes.get('0B:01') === '196B' && index.routes.get('0E:53') === '2F89B'
@@ -73,7 +74,15 @@ const status = decodeUdsDtcStatus(0x28);
 ok('UDS 状态 0x28 解为 confirmedDTC + testFailedSinceLastClear',
   status.valid && status.mappingKnown && status.mapping === 'uds-standard-bits'
     && status.bits.map((x) => x.key).join(',') === 'confirmedDTC,testFailedSinceLastClear'
-    && status.bits.map((x) => x.label).join('、') === '已确认的 DTC、最后一次清除后测试失败');
+    && status.bits.map((x) => x.label).join('、') === '已确认的 DTC、最后一次清除后测试失败'
+    && status.bits.map((x) => x.textId).join(',') === '0xF0004185,0xF0004187'
+    && status.bits.every((x) => x.labelSource === 'package-text-cn'));
+ok('状态文案来自 TEXT_CN 的精确文本 ID',
+  catalogue.semantics.statusTexts.confirmedDTC.textId === '0xF0004185'
+    && catalogue.semantics.statusTexts.confirmedDTC.text === '已确认的 DTC'
+    && catalogue.semantics.statusTexts.testFailedSinceLastClear.textId === '0xF0004187'
+    && catalogue.semantics.statusTexts.testFailedSinceLastClear.text === '最后一次清除后测试失败'
+    && catalogue.semantics.statusTexts.pendingDTC.text === '未决诊断故障码');
 const kwpStatus = decodeKwpDtcStatus(0x28);
 ok('KWP 状态 0x28 使用独立的 KWP 标准位映射',
   kwpStatus.valid && kwpStatus.mappingKnown && kwpStatus.mapping === 'kwp-standard-bits'
@@ -92,6 +101,30 @@ ok('format 1 的 2 字节码按变体映射为 P0001 与精确中文描述',
   parsed1.decoded && parsed1.dtcs[0].code === 'P0001' && parsed1.dtcs[0].rawCodeHex === '0001'
     && sem1.descriptionStatus === 'resolved' && sem1.textId === '0x80003246'
     && sem1.description === '基本设置缺失或错误', JSON.stringify(sem1));
+
+// A leading zero is part of a 3-byte identifier.  Inferring width from the
+// numeric value used to turn 00 80 04 into the format-1 key 8004.
+const compass = descriptors.bySysId['0x0b49'].byVariant.Kompass_A2;
+const parsedLeadingZero = parseDtcPayload([0x00, 0x80, 0x04, 0x28], compass, 'uds');
+const leadingZero = resolveDtcSemantics(parsedLeadingZero.dtcs[0], index, 'uds', {
+  sysId: '0x0b49', variant: 'Kompass_A2', descriptor: compass,
+});
+ok('format 2 首字节 00 保留在映射键中，008004 精确解析为“旋转环，故障”',
+  parsedLeadingZero.decoded && parsedLeadingZero.dtcs[0].rawCodeHex === '008004'
+    && leadingZero.descriptionStatus === 'resolved'
+    && leadingZero.textId === '0x80000C87'
+    && leadingZero.description === '旋转环，故障'
+    && index.blocks.get('11733').entries.has('008004')
+    && index.blocks.get('11733').entries.get('008004').textId === '0x80000C87',
+  JSON.stringify(leadingZero));
+ok('映射同时保留 format 2 的六位键与可表示的 format 1 四位别名',
+  index.blocks.get('57423').entries.has('0001')
+    && index.blocks.get('57423').entries.has('000001')
+    && [...index.blocks.values()].every((block) => [...block.entries.keys()].every((key) =>
+      block.recordType === 3 ? [4, 6].includes(key.length) : key.length === 4))
+    && stats.twoByteIdentifiers === 19_733
+    && stats.threeByteIdentifiers === 30_587,
+  JSON.stringify(stats));
 
 ok('无当前 sysId/descriptor 时不跨模块猜描述',
   resolveDtcSemantics(parsed.dtcs[0], index, 'uds').descriptionStatus === 'no-module-mapping');

@@ -17,12 +17,22 @@ import json
 import struct
 from pathlib import Path
 
-from package_ir import LANG, gag_payload_origin
+from package_ir import LANG, gag_payload_origin, text_by_id
 from reference_paths import reference_file
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "dtc.json"
 DESCRIPTORS = ROOT / "data" / "dtc-descriptors.json"
+
+# Exact TEXT_CN labels for the four status flags with a package translation.
+# Other status flags remain protocol-defined translations until a matching
+# package text id and native consumption path are both proven.
+STATUS_TEXT_BINDINGS = {
+    "pendingDTC": 0xF0004184,
+    "confirmedDTC": 0xF0004185,
+    "testNotCompletedSinceLastClear": 0xF0004186,
+    "testFailedSinceLastClear": 0xF0004187,
+}
 
 
 def sha256(path: Path) -> str:
@@ -97,6 +107,20 @@ def failure_type_table() -> dict:
     return out
 
 
+def status_text_table() -> dict:
+    out = {}
+    for key, text_id in STATUS_TEXT_BINDINGS.items():
+        row = text_by_id(text_id)
+        if not row or not row.get("text"):
+            raise ValueError(f"missing TEXT_CN status label 0x{text_id:08X}")
+        out[key] = {
+            "textId": f"0x{text_id:08X}",
+            "text": row["text"],
+            "origin": row["origin"],
+        }
+    return out
+
+
 def read_u32(blob: bytes, offset: int) -> int:
     if offset < 0 or offset + 4 > len(blob):
         raise ValueError(f"u32 outside map: 0x{offset:X}")
@@ -126,8 +150,14 @@ def semantic_context_maps(blob: bytes, descriptors: dict) -> tuple[dict, dict]:
     tables from the sysId high byte.  Each route table maps the descriptor
     selector at header byte 4 to a typed block.  Type 3 blocks contain a
     reversed 3-byte identifier; type 2 blocks contain a reversed 2-byte
-    identifier in the first two bytes.  Byte 3 repeats the selector low byte.
-    Every row ends in a little-endian TCODE id.
+    identifier in the first two bytes and a zero pad byte.  Byte 3 repeats the
+    selector low byte.  Every row ends in a little-endian TCODE id.  Type 3
+    rows are three-byte identifiers, so bytes ``04 80 00`` must retain the
+    six-digit key ``008004``.  A type 3 row whose third byte is zero is also a
+    valid format 1 value and receives the four-digit alias (for example
+    ``01 00 00`` -> ``0001``).  One block can serve format 1 and format 2
+    descriptors, so keeping both width keys avoids making the route choose a
+    single interpretation from the numeric magnitude.
     """
     root_count_offset = 9
     root_count = blob[root_count_offset]
@@ -171,24 +201,33 @@ def semantic_context_maps(blob: bytes, descriptors: dict) -> tuple[dict, dict]:
             stats["unresolvedContexts"] += 1
             continue
         entries = {}
+        format1_aliases = 0
         conflicts = False
         for index in range(count):
             row = offset + 8 + index * 8
-            # The first three bytes are a little-endian numeric identifier.
-            # Two-byte identifiers use the low 16 bits and carry a leading
-            # zero byte (for example 01 00 00 is numeric 0001).
-            value = int.from_bytes(blob[row:row + 3], "little")
-            raw = f"{value:04X}" if value <= 0xFFFF else f"{value:06X}"
+            # Type 2 stores a two-byte identifier followed by a zero pad.  Type
+            # 3 stores all three bytes.  Add the format 1 alias only when the
+            # canonical three-byte row can also be represented by two bytes.
+            width = 3 if record_type == 3 else 2
+            value = int.from_bytes(blob[row:row + width], "little")
+            keys = [f"{value:0{width * 2}X}"]
+            if record_type == 3 and value <= 0xFFFF:
+                keys.append(f"{value:04X}")
             marker = blob[row + 3]
             if marker != (key & 0xff):
                 conflicts = True
                 break
             text_id = read_u32(blob, row + 4)
-            old = entries.get(raw)
-            if old is not None and old != text_id:
-                conflicts = True
+            for raw in keys:
+                old = entries.get(raw)
+                if old is not None and old != text_id:
+                    conflicts = True
+                    break
+                entries[raw] = text_id
+            if conflicts:
                 break
-            entries[raw] = text_id
+            if len(keys) == 2:
+                format1_aliases += 1
         if conflicts:
             stats["conflicts"] += 1
             stats["unresolvedContexts"] += 1
@@ -202,6 +241,7 @@ def semantic_context_maps(blob: bytes, descriptors: dict) -> tuple[dict, dict]:
         routes[f"{root:02X}:{key:02X}"] = block_id
         stats["contexts"] += 1
         stats["routeEntries"] += count
+        stats["format1Aliases"] = stats.get("format1Aliases", 0) + format1_aliases
         type_key = str(record_type)
         stats["routeEntriesByRecordType"][type_key] = (
             stats["routeEntriesByRecordType"].get(type_key, 0) + count
@@ -241,6 +281,21 @@ def main() -> None:
     descriptor_path = DESCRIPTORS
     descriptors = json.loads(descriptor_path.read_text(encoding="utf-8"))
     semantic_maps, context_stats = semantic_context_maps(map_path.read_bytes(), descriptors)
+    valid_text_ids = {int(row["id"], 16) for row in rows}
+    mapped_text_ids = {
+        int(text_id, 16)
+        for block in semantic_maps["blocks"].values()
+        for text_id in block["entries"].values()
+    }
+    mapped_six_digit = {
+        raw for block in semantic_maps["blocks"].values()
+        for raw in block["entries"] if len(raw) == 6
+    }
+    catalogue_six_digit = {row["code"] for row in rows if len(row["code"]) == 6}
+    context_stats["unresolvedEntryTextIds"] = len(mapped_text_ids - valid_text_ids)
+    context_stats["catalogueSixDigitCodes"] = len(catalogue_six_digit)
+    context_stats["catalogueSixDigitMapped"] = len(catalogue_six_digit & mapped_six_digit)
+    context_stats["catalogueSixDigitUnmapped"] = len(catalogue_six_digit - mapped_six_digit)
     failure_types = failure_type_table()
     doc = {
         "schemaVersion": 4,
@@ -256,6 +311,7 @@ def main() -> None:
             "schemaVersion": 1,
             "contextMaps": semantic_maps,
             "failureTypes": failure_types,
+            "statusTexts": status_text_table(),
             "mapArtifact": {
                 "member": "PORSCHEDTCMAP.BIN",
                 "sha256": sha256(map_path),
@@ -268,6 +324,7 @@ def main() -> None:
                 "legacyUnscopedConflicts": len(map_stats["rawCodeConflicts"]),
                 **context_stats,
                 "failureTypes": len(failure_types),
+                "statusTexts": len(STATUS_TEXT_BINDINGS),
             },
         },
         "codes": rows,
