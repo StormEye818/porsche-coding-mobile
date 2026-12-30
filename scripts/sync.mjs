@@ -129,7 +129,7 @@ if (!process.argv.includes('--refill')) {
     '  if (typeof enumeratePages !== "function" || typeof featureFramesFor !== "function")',
     '    throw new Error("app 运行时缺 __pcEnumeratePages/__pcFeatureFramesFor");',
     //   真的枚举全量分组并挂到 window，不是只 fetch 完就放着。
-    //   measure 73344（UI 过滤后分页）/ actuator 2505，差集=0。
+    //   measure 73699（UI 过滤后分页）/ actuator 2505，差集=0。
     '  const measure = enumeratePages(catalog.sources["measure.json"], "params");',
     '  const actuator = enumeratePages(catalog.sources["actuator.json"], "items");',
     '  window.__featureCatalog = catalog;',

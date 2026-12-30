@@ -9,7 +9,14 @@ Sources:
 
 The output keeps all observed frames so runtime can reject an invented
 sub-function or clear group.  It also names the three observed defaults used
-when a sysId has no exact comm record: KWP 18004000, UDS 190289, clear 14FF00.
+  when a sysId has no exact comm record: KWP 1800FF00, UDS 190289, clear 14FF00.
+
+The former first-row fallback 18004000 is retained only as an observed GAG frame.
+It has no DME-specific ownership evidence and was rejected by the 981 DME with
+NRC 0x12.  The KWP default is 1800FF00: GAG_COMMAND record #932 contains it, and
+libPORSCHE_SPEC_DME.so:0x1a8d2..0x1a8e8 sends the six-byte command record at
+VA 0x6d7ac (05 04 18 00 ff 00) from the DME fault-memory flow.  This is reference
+control-flow evidence, not a claim that the 981 ECU has accepted it on-car.
 """
 from __future__ import annotations
 
@@ -71,7 +78,7 @@ def main() -> None:
     observed_clear = {row["hex"]: row for row in gag_rows if row["sid"] == "0x14"}
 
     defaults = {
-        "kwpRead": "18004000",
+        "kwpRead": "1800FF00",
         "udsRead": "190289",
         "clear": "14FF00",
     }

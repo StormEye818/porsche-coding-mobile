@@ -335,8 +335,7 @@ export async function observeProbeCandidate(requestKey, sendFn) {
  *
  * ELM/serial cannot call the native analyzer's `send(0x100359,A,2)`. This
  * proof is accepted only as a separately named adapter roundtrip: the
- * request-key row must come from runtime bind-plan truth/commCat10 or the
- * cat=0x30 session-subrecord probe source, ATSH and
+ * request-key row must come from runtime bind-plan truth/commCat10, ATSH and
  * ATCRA must both acknowledge, the single 22 14 09 probe must be observed, and
  * its real frame ID must equal the row's rx. It never writes the native table.
  */
@@ -359,8 +358,7 @@ export function confirmAdapterRequestKey(rawRequestKey, evidence = {}) {
   // 证据行本身来自包内 runtime bind-plan；低 16 位补零形式在这里显式声明为请求键。
   const rowKey = canonicalRequestKey({ kind: 'request-key', value: evidence.rowRequestKey });
   const planSource = String(evidence.planSource || '');
-  const allowedPlanSources = ['truth', 'commCat10', 'commCat30-enterPair'];
-  if (!rowKey || rowKey !== key || !allowedPlanSources.includes(planSource)
+  if (!rowKey || rowKey !== key || !['truth', 'commCat10'].includes(planSource)
       || !String(evidence.e0Coord || '').trim()) {
     return failClosed(FAIL_CLOSED_REASON.REQUEST_KEY_REQUIRED,
       { requestKey: key, rowRequestKey: rowKey, planSource });

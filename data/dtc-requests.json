@@ -16,11 +16,11 @@
  },
  "defaults": {
   "kwpRead": {
-   "hex": "18004000",
+   "hex": "1800FF00",
    "sid": "0x18",
-   "gagRecordIndex": 4,
-   "commandId": "0xFF7F0006",
-   "bodyHex": "01 04 18 00 40 00"
+   "gagRecordIndex": 932,
+   "commandId": "0x00000504",
+   "bodyHex": "01 04 18 00 FF 00"
   },
   "udsRead": {
    "hex": "190289",

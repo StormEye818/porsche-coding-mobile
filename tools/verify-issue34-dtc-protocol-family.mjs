@@ -8,6 +8,7 @@
  * and response parsing only; they are not a new real-car observation.
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Coder } from '../src/coder.js';
 import { decodeDtcResponse } from '../src/dtc.js';
@@ -15,6 +16,7 @@ import {
   resolveDtcFamily,
   selectDtcReadRequest,
 } from '../src/dtc-request.js';
+import { referenceFile } from './reference-paths.mjs';
 
 const ascii = (s) => [...String(s)].map((ch) => ch.charCodeAt(0) & 0xff);
 const hex = (bytes) => bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
@@ -53,6 +55,16 @@ function ok(name, condition, detail = '') {
   console.log(`  ok   ${name}${detail ? ` — ${detail}` : ''}`);
 }
 
+const dmeNative = readFileSync(referenceFile('porche-v24.58', 'V24.58', 'libPORSCHE_SPEC_DME.so'));
+ok('DME 专用库证据字节绑定到固定原件',
+  createHash('sha256').update(dmeNative).digest('hex')
+    === 'ea8df9c2e661ad2443b9e197d43d473752d2bb18e998345408455bec35475d8e'
+    && dmeNative.subarray(0x6d7ac, 0x6d7b8).toString('hex') === '05041800ff0000040314ff00'
+    && dmeNative.subarray(0x6d7b3, 0x6d7b8).toString('hex') === '040314ff00'
+    && dmeNative.subarray(0x1a8d2, 0x1a8ea).toString('hex')
+      === '4846ff21f9f74ceb1c980368dff8400406214a4678449847',
+  '0x1a8d2 发送缓冲清理/绑定指令，0x6d7ac 为 KWP 读全码、0x6d7b3 为清码模板');
+
 // Priority and fail-closed rules at the pure request-selection seam.
 ok('KWP 专有正响应优先于后来收到的共享 22 正响应',
   resolveDtcFamily({ observedPositiveSids: [0x1a, 0x22], lastReadSid: 0x22 }) === 'kwp');
@@ -72,7 +84,7 @@ ok('非正响应不会进入证据集合',
   resolveDtcFamily({ observedPositiveSids: [0x7f, -1, 0x10, 'not-a-sid'] }) === null);
 ok('读码选择器消费累计正响应证据',
   selectDtcReadRequest({ sysId: '0x0e01', lastReadSid: 0x22, observedPositiveSids: [0x1a, 0x22] }).hex
-    === '18004000');
+    === '1800FF00');
 
 // 981 DME replay: coding sequence proves 1A, then the ident sequence answers
 // 22. The later shared service must not overwrite the KWP-only evidence.
@@ -84,7 +96,7 @@ ok('读码选择器消费累计正响应证据',
     '22F19E': frame('7E8', [0x62, 0xF1, 0x9E, ...ascii('BDE_SVDO')]),
     '22F1A2': frame('7E8', [0x7F, 0x22, 0x12]),
     '1003': frame('7E8', [0x7F, 0x10, 0x12]),
-    '18004000': frame('7E8', [0x58, 0x00]),
+    '1800FF00': frame('7E8', [0x58, 0x00]),
   });
   c.setOemContext('0x0e01', 0x7e0);
   await c.enterSession(undefined, { family: null, oemSequence: true });
@@ -98,9 +110,9 @@ ok('读码选择器消费累计正响应证据',
   const r = await c.readDtc(0x02, 0x89);
   const sent = c.elm.calls.slice(start).filter((x) => !String(x).startsWith('AT'));
   ok('981 DME 回放不再发送被拒的 190289',
-    !sent.includes('190289') && sent.includes('18004000'), JSON.stringify(sent));
+    !sent.includes('190289') && sent.includes('1800FF00'), JSON.stringify(sent));
   ok('981 DME 回放选择 KWP 证据请求并返回来源',
-    r.dtcProtocol === 'kwp' && r.dtcRequest.hex === '18004000'
+    r.dtcProtocol === 'kwp' && r.dtcRequest.hex === '1800FF00'
       && r.dtcRequest.source === 'gag-command-family-default',
     JSON.stringify(r.dtcRequest));
   const zero = decodeDtcResponse(r.body, dmeDescriptor, r.dtcProtocol);
@@ -116,16 +128,17 @@ ok('读码选择器消费累计正响应证据',
 for (const [name, response] of [
   ['NO DATA', 'NO DATA'],
   ['KWP NRC', frame('7E8', [0x7F, 0x18, 0x11])],
+  ['KWP NRC 0x12', frame('7E8', [0x7F, 0x18, 0x12])],
 ]) {
   const c = makeCoder(0x7e0, 0x7e8, { '1A9F': frame('7E8', [0x5A, 0x9F, ...ascii('P200')]),
-    '18004000': response });
+    '1800FF00': response });
   c._recordPositiveService('1A9F', [0x5A, 0x9F]);
   const start = c.elm.calls.length;
   let error = null;
   try { await c.readDtc(0x02, 0x89); } catch (e) { error = e; }
   const sent = c.elm.calls.slice(start).filter((x) => !String(x).startsWith('AT'));
   ok(`${name} 保持读码失败且不自动改发 190289`,
-    Boolean(error) && sent.length === 1 && sent[0] === '18004000'
+    Boolean(error) && sent.length === 1 && sent[0] === '1800FF00'
       && !sent.includes('190289'), error?.message || JSON.stringify(sent));
 }
 
@@ -177,7 +190,7 @@ ok('空响应与 NRC 均不能解码为零故障码',
   ok('EPS 回放只凭 22 正响应进入 UDS 分支',
     c.lastReadSid === 0x22 && !c.observedPositiveSids.includes(0x1a));
   ok('EPS 回放继续发送 190289 并解析回传载荷',
-    sent.includes('190289') && !sent.includes('18004000')
+    sent.includes('190289') && !sent.includes('1800FF00')
       && r.dtcProtocol === 'uds' && r.dtcRequest.hex === '190289'
       && JSON.stringify(Array.from(r.body)) === JSON.stringify(epsBody),
     JSON.stringify({ sent, request: r.dtcRequest }));

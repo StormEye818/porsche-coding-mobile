@@ -781,10 +781,10 @@ console.log('\n[7] 修复②：绑定后身份裁决（22F19E/1A9B + identMatch�
       && Object.values(smap.maps || {}).every((m) =>
         (m.impls || []).every((impl) => impl.cmdCount === 0 && (impl.rids || []).length === 0)),
     `functions=${fq.functions.length}/${fq.count} executable=${fq.executable} mapped=${smap.mapped}`);
-  // ★ v0.8.5 ALLDATA 重建（a6535002）：measure 49370 → 73344，与 e2e-flow / smoke-fixes /
-  //   verify-p1-p2-reset-fixes 同步新口径；本条上次漏同步导致旧数假红。
-  ok('FEATURE_SET_MEASURE measure 73344 条全量可枚举且不再由数据层截断',
-    mEnum.total === measure.params.length && mEnum.total === 73344
+  // ★ v0.8.5 ALLDATA 重建（a6535002）：measure 49370 → 73344；issue #38 补齐池尾记录后 → 73699。
+  //   与 e2e-flow / smoke-fixes / verify-p1-p2-reset-fixes 同步新口径。
+  ok('FEATURE_SET_MEASURE measure 73699 条全量可枚举且不再由数据层截断',
+    mEnum.total === measure.params.length && mEnum.total === 73699
       && mEnum.items.length === mEnum.total && mEnum.diff === 0
       && measure.view.groupCap === 0 && (measure.view.pages || []).length === 0,
     `${mEnum.items.length}/${mEnum.total} 条 / ${mEnum.pages} 页`);

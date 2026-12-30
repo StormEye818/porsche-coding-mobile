@@ -419,7 +419,7 @@
   },
   {
    "name": "measure 全量条目数",
-   "value": 73344,
+   "value": 73699,
    "sourceCmd": "node -e \"console.log(require('./data/measure.json').params.length)\"",
    "scope": "P2-02 全量数据；页面筛选后稳定分页，不在数据层截断",
    "note": ""
@@ -7899,7 +7899,7 @@
    "rowId": "AD-FEATURE-MEASURE",
    "originalText": "measure.json 49370 条全量保留，UI 过滤后稳定分页不截断",
    "verdict": "A",
-   "evidence431": "data/measure.json:params=73344",
+   "evidence431": "data/measure.json:params=73699",
    "codePath": "src/schema.js:enumeratePages",
    "diffCmd": "node tools/audit-align431.mjs | grep -F 'AD-FEATURE-MEASURE'",
    "nextCarrier": "T03：UI 入口 → 调用链（文件:符号序列）→ elm.cmd 实发帧 + e2e-flow.mjs 逐帧断言",

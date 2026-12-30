@@ -4,8 +4,7 @@
  * ★ 2026-11-20 按 ARCH §9 T03 重写（E-01 / E-02 / E-05 / E-13 / E-14 / E-19 / E-20）：
  *   - **删除**自创 `0x700–0x7FF` 全段枚举与 `rxFor(tx) = tx + 8`（D 级我方设计，
  *     E0 证据包内无该实现，且本代真值 302 对里 281 对 rx≠+8）。
- *   - 候选行只来自 DRIVELINKS addrBlock 的静态选行 + SYS_DATA comm cat=0x10 真值表，
- *     或缺少 cat=0x10 时同一 cat=0x30 子记录带 0x10 会话帧的探针候选
+ *   - 候选行只来自 DRIVELINKS addrBlock 的静态选行 + SYS_DATA comm cat=0x10 真值表
  *     （rx 取记录 C>>5 / rxRule 原样，不在运行时推导）。
  *   - 每个候选仅 1 帧 `22 14 09`；n==0 跳过探针；绑定入参为**请求键**；
  *     「哪条 CAN 应答」只由 src/live-map.js 的原生上报产生，缺失即 fail-closed。

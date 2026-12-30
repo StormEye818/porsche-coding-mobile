@@ -1,5 +1,12 @@
 #!/usr/bin/env node
-/** Issue #36：座椅模块的 cat=0x30 会话子记录 → ELM 探针候选与失败提示。 */
+/**
+ * Issue #36: keep SYS_DATA cat=0x30 family-default pairs out of runtime.
+ *
+ * The 2026-12-28 real-car session sent 221409 to 0x0519/0x0302 nine times and
+ * received NO DATA for every probe. The independent SYS_DATA exporter already
+ * documents A>>5/C>>5 as family defaults rather than per-vehicle routes, so
+ * these pairs remain offline evidence and never become executable candidates.
+ */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,23 +30,18 @@ function ok(name, condition, detail = '') {
 }
 
 const expected = {
-  '0x0e4c': { tx: 0x0519, rx: 0x0302, offset: 0x12e30 },
-  '0x0e4e': { tx: 0x04ef, rx: 0x0303, offset: 0x12f51 },
+  '0x0e4c': { tx: 0x0519, rx: 0x0302, offsets: [0x12e30, 0x12e3e] },
+  '0x0e4e': { tx: 0x04ef, rx: 0x0303, offsets: [0x12f51, 0x12f5f] },
 };
 
 for (const [sid, want] of Object.entries(expected)) {
   const entry = plan.ecu[sid];
-  const pair = entry?.pairs?.[0];
-  ok(`${sid} 从 cat=0x30 会话子记录取得唯一探针地址`,
+  ok(`${sid} 保留请求键但生产计划不输出 cat=0x30 地址`,
     entry?.mode === '0x1002' && entry?.n === 0 && entry?.bindDirect === false
-      && entry.pairs.length === 1 && pair.tx.toLowerCase() === `0x${want.tx.toString(16).padStart(4, '0')}`
-      && pair.rx.toLowerCase() === `0x${want.rx.toString(16).padStart(4, '0')}`
-      && pair.rxSource === 'commCat30-enterPair' && pair.provable === 'static'
-      && pair.e0Coord === `PORSCHE_SYS_DATA.BIN:0x${want.offset.toString(16).toUpperCase()}`,
-    JSON.stringify(pair));
-  ok(`${sid} 保留 9 个请求键且不把请求键低 16 位当 CAN`,
-    entry.requestKeys.length === 9 && entry.requestKeys.every((x) => /^0x001003[78][0-9A-F]$/.test(x))
-      && entry.cands.length === 1 && entry.requestKeys.every((x) => !entry.cands.includes(x)));
+      && entry.requestKeys.length === 9
+      && entry.requestKeys.every((x) => /^0x001003[78][0-9A-F]$/.test(x))
+      && entry.pairs.length === 0 && entry.cands.length === 0,
+    JSON.stringify({ pairs: entry?.pairs, cands: entry?.cands }));
 
   const block = comm.ecu[sid].blocks.find((b) => b.cat === 0x30);
   const groups = [];
@@ -49,58 +51,55 @@ for (const [sid, want] of Object.entries(expected)) {
     pos += sub.m;
     if (sub.tx === want.tx && sub.rx === want.rx) groups.push({ sub, frames });
   }
-  ok(`${sid} 的候选地址与进模块帧处于同一原始子记录组`,
-    groups.length === 2 && groups.some((g) => g.frames.some((f) => f[2] === 0x22))
-      && groups.some((g) => g.frames.some((f) => f[2] === 0x10 && f[3] === 0x89))
-      && groups.some((g) => g.sub.decodedOffset === want.offset), JSON.stringify(groups));
+  ok(`${sid} 的原始 A/C 仍只作为带会话帧的家族默认记录保留`,
+    groups.length === 2
+      && groups.every((g) => want.offsets.includes(g.sub.decodedOffset))
+      && groups.some((g) => g.frames.some((f) => f[2] === 0x22))
+      && groups.some((g) => g.frames.some((f) => f[2] === 0x10 && f[3] === 0x89)),
+    JSON.stringify(groups));
 
-  const rows = selectAddrRows(plan, [sid]);
-  ok(`${sid} 进入真实运行时行，仅生成 221409 探针候选`,
-    rows.length === 9 && new Set(rows.map((r) => `${r.tx}/${r.rx}`)).size === 1
-      && rows.every((r) => r.tx === want.tx && r.rx === want.rx
-        && r.source === 'commCat30-enterPair' && r.provable === 'static'
-        && r.requestKey && r.e0Coord === pair.e0Coord), `rows=${rows.length}`);
+  ok(`${sid} 运行时零候选，保持未发帧 fail-closed`,
+    selectAddrRows(plan, [sid]).length === 0
+      && bindPlanRuntimeRows(entry, { sysId: sid }).length === 0);
 
-  const removed = JSON.parse(JSON.stringify(plan));
-  delete removed.ecu[sid].requestKeys;
-  ok(`${sid} 删除请求键后运行时零行（保持 fail-closed）`,
-    bindPlanRuntimeRows(removed.ecu[sid], { sysId: sid }).length === 0);
+  const injected = JSON.parse(JSON.stringify(plan));
+  injected.ecu[sid].pairs.push({
+    tx: `0x${want.tx.toString(16).padStart(4, '0')}`,
+    rx: `0x${want.rx.toString(16).padStart(4, '0')}`,
+    rxRule: 'family-default', rxSource: 'commCat30-enterPair', provable: 'static',
+    e0Coord: `PORSCHE_SYS_DATA.BIN:0x${want.offsets[0].toString(16).toUpperCase()}`,
+  });
+  injected.ecu[sid].cands = [`0x${want.tx.toString(16).padStart(4, '0')}`];
+  ok(`${sid} 即使离线记录被重新标成静态来源，运行时仍拒绝消费`,
+    selectAddrRows(injected, [sid]).length === 0);
 
-  const relabelled = JSON.parse(JSON.stringify(plan));
-  relabelled.ecu[sid].pairs[0].rxSource = 'crossgen';
-  ok(`${sid} 把来源伪装成跨代推导后运行时零行`,
-    selectAddrRows(relabelled, [sid]).length === 0);
-
-  ok(`${sid} 的跨代工程候选仍隔离在 derived 文件`,
+  ok(`${sid} 的跨代工程候选继续隔离在 derived 文件`,
     derived.notForRuntime === true && derived.ecu[sid]?.pairs?.some(
-      (p) => p.provable === 'derived') === true
-      && selectAddrRows(plan, [sid]).every((r) => r.provable === 'static'));
+      (p) => p.provable === 'derived') === true);
 }
 
-ok('生产 cat=0x30 候选只在同一子记录出现 0x10 会话帧时导出',
-  Object.entries(plan.ecu).flatMap(([sid, e]) => (e.provenance || [])
-    .filter((p) => p.provenance === 'commCat30-enterPair').map((p) => ({ sid, p })))
-    .every(({ sid, p }) => (comm.ecu[sid].blocks || []).some((b) => b.cat === 0x30
-      && (b.subs || []).some((s) => s.tx === Number.parseInt(p.can, 16)
-        && s.rx === Number.parseInt(p.rx, 16)))));
+ok('生产 bind-plan 不再把 cat=0x30 家族默认写成可执行 pair',
+  Object.values(plan.ecu).every((entry) => (entry.pairs || []).every(
+    (p) => p.rxSource !== 'commCat30-enterPair')
+    && (entry.provenance || []).every((p) => p.provenance !== 'commCat30-enterPair')));
 
 const noRoute = describeProbeFailure(
   { code: 'NO_AUTHORITATIVE_ROUTE', label: '驾驶员侧座椅存储器' }, '驾驶员侧座椅存储器');
-ok('未发帧的无权威路由与通讯失败分开提示',
+ok('无权威路由明确表示未发送 221409',
   noRoute.title === '驾驶员侧座椅存储器 缺少权威 CAN 路由'
     && noRoute.detail.includes('未发送 221409') && !noRoute.title.includes('通讯失败'));
 const noResponse = describeProbeFailure({
   code: 'PROBES_NO_RESPONSE', label: '驾驶员侧座椅存储器',
   candidates: [{ tx: 0x0519, rx: 0x0302 }],
 }, '驾驶员侧座椅存储器');
-ok('已发帧无有效回帧单独提示并列出实际候选',
+ok('已发帧无有效回帧继续与实际候选和 NO DATA 分开提示',
   noResponse.title === '驾驶员侧座椅存储器 已发帧但无有效应答'
     && noResponse.detail.includes('已发送 221409') && noResponse.detail.includes('0x519/0x302'));
 const app = read('src/app.js');
-ok('应用接线在入口保留结构化失败原因并交给统一提示器',
+ok('应用接线保留结构化失败原因并交给统一提示器',
   app.includes("code: 'NO_AUTHORITATIVE_ROUTE'") && app.includes("code: 'PROBES_NO_RESPONSE'")
     && app.includes('describeProbeFailure(') && app.includes('lastProbeFailure?.label === sys.label'));
 
 console.log(`\n===== Issue #36 seat routing: ${passed} passed / 0 failed =====`);
-assert.ok(passed >= 18);
+assert.ok(passed >= 11);
 console.log('ISSUE36_SEAT_ROUTING_PASS');

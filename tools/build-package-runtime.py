@@ -977,6 +977,15 @@ def expand_dstream_name(dsid: int, depth: int = 0, seen: set[int] | None = None)
     return {"expanded": True, "parts": parts, "sourceIds": ids, "origins": origins}
 
 
+def measure_record_range(pool_len: int, base: int) -> range:
+    """Aligned 16-byte record starts whose complete record fits in the pool.
+
+    ``i + 16 <= pool_len``; the previous ``range(base, pool_len - 16, 16)``
+    treated the end as exclusive and dropped the final complete record.
+    """
+    return range(base, pool_len - 15, 16)
+
+
 def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sha: str,
                        name_origins=None):
     modules = parse_modules(blob)
@@ -995,11 +1004,12 @@ def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sh
             if not mb:
                 continue
             mp, ce = mb
+            pool_len = ce - mp
             best_base = 0
             best_ok = -1
             for base in range(16):
                 okc = 0
-                for i in range(base, ce - mp - 16, 16):
+                for i in measure_record_range(pool_len, base):
                     r = blob[mp + i:mp + i + 16]
                     dsid = struct.unpack_from("<I", r, 5)[0]
                     boff = struct.unpack_from("<H", r, 9)[0]
@@ -1017,7 +1027,7 @@ def parse_measure_rows(platform: str, blob: bytes, original_sha: str, decoded_sh
             if best_ok < 1:
                 continue
             seen = set()
-            for i in range(best_base, ce - mp - 16, 16):
+            for i in measure_record_range(pool_len, best_base):
                 off = mp + i
                 r = blob[off:off + 16]
                 sid = r[0]

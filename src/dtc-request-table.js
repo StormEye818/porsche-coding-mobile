@@ -3,7 +3,7 @@
  * Sources: GAG_COMMAND observed frames + SYS_DATA per-sysId comm frames.
  */
 export const DTC_REQUEST_TABLE = Object.freeze({
-  familyDefaults: Object.freeze({"kwp": "18004000", "uds": "190289"}),
+  familyDefaults: Object.freeze({"kwp": "1800FF00", "uds": "190289"}),
   clearDefault: "14FF00",
   observedClear: Object.freeze(["14", "140000", "140001", "14000322F187", "1401", "144000", "14C014", "14FF00"]),
   observedRead: Object.freeze(["18000000", "18001800", "18004000", "1800FF00", "1800FF04", "1802FF00", "18C00010010301", "18C00010080301", "18FFFF01", "18FFFF02", "190289", "1902AD", "1906000000FF", "19C019", "19C0A0"]),

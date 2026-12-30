@@ -203,6 +203,11 @@ def pool_bounds(pools: tuple[int, ...], index: int, variant_ptr: int, limit: int
     return start, min(later) if later else limit
 
 
+def measure_record_range(pool_len: int, base: int):
+    """Aligned 16-byte record starts whose complete record fits in the pool."""
+    return range(base, pool_len - 15, 16)
+
+
 def scan_measure(platform: str, blob: bytes) -> list[dict]:
     _, variants, _ = variant_inventory(blob)
     rows = []
@@ -213,10 +218,11 @@ def scan_measure(platform: str, blob: bytes) -> list[dict]:
         if not bounds:
             continue
         start, end = bounds
+        pool_len = end - start
         best_base, best_ok = 0, -1
         for base in range(16):
             ok = 0
-            for i in range(base, end - start - 16, 16):
+            for i in measure_record_range(pool_len, base):
                 r = blob[start + i:start + i + 16]
                 dsid = struct.unpack_from("<I", r, 5)[0]
                 boff = struct.unpack_from("<H", r, 9)[0]
@@ -233,7 +239,7 @@ def scan_measure(platform: str, blob: bytes) -> list[dict]:
         if best_ok < 1:
             continue
         seen = set()
-        for i in range(best_base, end - start - 16, 16):
+        for i in measure_record_range(pool_len, best_base):
             off = start + i
             r = blob[off:off + 16]
             sid = r[0]

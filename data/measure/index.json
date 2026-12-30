@@ -5,9 +5,9 @@
  "platforms": {
   "918S": {
    "file": "data/measure/918S.json",
-   "count": 28018,
-   "codecSupported": 28005,
-   "compoundExpanded": 21846,
+   "count": 28180,
+   "codecSupported": 28164,
+   "compoundExpanded": 21893,
    "artifacts": {
     "member": "918S_ALLDATA.BIN",
     "rawSha256": "c080fd371062faf0a20c2c3ccb294157a44747f296d62c23602cc10d40d935d8",
@@ -19,9 +19,9 @@
   },
   "992": {
    "file": "data/measure/992.json",
-   "count": 35324,
-   "codecSupported": 35321,
-   "compoundExpanded": 21769,
+   "count": 35599,
+   "codecSupported": 35596,
+   "compoundExpanded": 21900,
    "artifacts": {
     "member": "992_ALLDATA.BIN",
     "rawSha256": "56a48a3a82bf38ea1fd7628ae6ef72cfe782828d7d8eb8d99f271e85eb5293ba",
@@ -33,9 +33,9 @@
   },
   "9X1": {
    "file": "data/measure.json",
-   "count": 73344,
-   "codecSupported": 73309,
-   "compoundExpanded": 40875,
+   "count": 73699,
+   "codecSupported": 73657,
+   "compoundExpanded": 40982,
    "artifacts": {
     "member": "9X1_ALLDATA.BIN",
     "rawSha256": "25ef4a564577f6711f4c195c544a45ea2fc203244728747218c66c72c4d99b0d",
@@ -47,8 +47,8 @@
   },
   "9X6": {
    "file": "data/measure/9X6.json",
-   "count": 18518,
-   "codecSupported": 14772,
+   "count": 18533,
+   "codecSupported": 14786,
    "compoundExpanded": 5987,
    "artifacts": {
     "member": "9X6_ALLDATA.BIN",
@@ -75,9 +75,9 @@
   },
   "CAJUN": {
    "file": "data/measure/CAJUN.json",
-   "count": 48919,
-   "codecSupported": 48649,
-   "compoundExpanded": 38467,
+   "count": 49171,
+   "codecSupported": 48892,
+   "compoundExpanded": 38580,
    "artifacts": {
     "member": "CAJUN_ALLDATA.BIN",
     "rawSha256": "cb2f94bf02f1cd0180dd5134feeb6a0d3fe5a3901f93e7431c661c88bd49f702",
@@ -89,9 +89,9 @@
   },
   "CS1": {
    "file": "data/measure/CS1.json",
-   "count": 67788,
-   "codecSupported": 67775,
-   "compoundExpanded": 38584,
+   "count": 67991,
+   "codecSupported": 67975,
+   "compoundExpanded": 38634,
    "artifacts": {
     "member": "CS1_ALLDATA.BIN",
     "rawSha256": "dea07322386ec377fb69874be63d7e641846a0507fc5dda00c5a78fbfb0300c2",
@@ -117,9 +117,9 @@
   },
   "E2": {
    "file": "data/measure/E2.json",
-   "count": 44101,
-   "codecSupported": 43945,
-   "compoundExpanded": 25014,
+   "count": 44386,
+   "codecSupported": 44218,
+   "compoundExpanded": 25104,
    "artifacts": {
     "member": "E2_ALLDATA.BIN",
     "rawSha256": "a1b52e2b89eca30332ead9a1782dc8a0c2264ae15335db7878109d87ab72e288",
@@ -131,9 +131,9 @@
   },
   "E3": {
    "file": "data/measure/E3.json",
-   "count": 38349,
-   "codecSupported": 38337,
-   "compoundExpanded": 24558,
+   "count": 38661,
+   "codecSupported": 38649,
+   "compoundExpanded": 24712,
    "artifacts": {
     "member": "E3_ALLDATA.BIN",
     "rawSha256": "b760d10ad0d477110ce885cddd8fc40550e976f8c39edd8d63e095c551190b1d",
@@ -145,9 +145,9 @@
   },
   "G1": {
    "file": "data/measure/G1.json",
-   "count": 41472,
-   "codecSupported": 41327,
-   "compoundExpanded": 21798,
+   "count": 41730,
+   "codecSupported": 41578,
+   "compoundExpanded": 21853,
    "artifacts": {
     "member": "G1_ALLDATA.BIN",
     "rawSha256": "717216f2b2aababbaf71b127d9d7600d499a401c93f61ad6ad3b03ba8d76c523",
@@ -159,9 +159,9 @@
   },
   "G2": {
    "file": "data/measure/G2.json",
-   "count": 41016,
-   "codecSupported": 41013,
-   "compoundExpanded": 22928,
+   "count": 41303,
+   "codecSupported": 41300,
+   "compoundExpanded": 23046,
    "artifacts": {
     "member": "G2_ALLDATA.BIN",
     "rawSha256": "3f670f1b221dd540a8819056343b2314f608009d5bdc321e1c9066247c166101",
@@ -173,9 +173,9 @@
   },
   "G3": {
    "file": "data/measure/G3.json",
-   "count": 43135,
-   "codecSupported": 43122,
-   "compoundExpanded": 25135,
+   "count": 43443,
+   "codecSupported": 43430,
+   "compoundExpanded": 25249,
    "artifacts": {
     "member": "G3_ALLDATA.BIN",
     "rawSha256": "0fe0eae2c3e1ece526c6969984800c775b8f11e99be3e39cd224a92e04edb96b",
@@ -187,9 +187,9 @@
   },
   "J1": {
    "file": "data/measure/J1.json",
-   "count": 37016,
-   "codecSupported": 36988,
-   "compoundExpanded": 33718,
+   "count": 37283,
+   "codecSupported": 37255,
+   "compoundExpanded": 33912,
    "artifacts": {
     "member": "J1_ALLDATA.BIN",
     "rawSha256": "280156e8c196fa9030354096ad84b81ab2b04d463b63a28a2f428abfbfc79744",

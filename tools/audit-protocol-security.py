@@ -382,35 +382,6 @@ def main() -> int:
     for sid, tx, rx in cat10_unique:
         cat10_by_sys.setdefault(sid, set()).add((tx, rx))
 
-    # A cat=0x30 subrecord is a record-specific ELM probe route only when the
-    # same subrecord contains a 0x10 session-control frame.  This mirrors the
-    # bind-plan producer and keeps vendor-only 0x26/0xA0 helper channels out.
-    cat30_enter_by_sys: dict[str, set[tuple[int, int]]] = {}
-    cat30_enter_pairs = []
-    for sid, entry in raw_comm.items():
-        for block in entry["blocks"]:
-            if block["cat"] != 0x30:
-                continue
-            groups: dict[tuple[int, int], dict] = {}
-            pos = 0
-            for sub in block.get("subs") or []:
-                frames = (block.get("frames") or [])[pos:pos + sub["m"]]
-                pos += sub["m"]
-                key = (sub["tx"], sub["rx"])
-                group = groups.setdefault(key, {"hasSession": False, "offsets": []})
-                group["offsets"].append(sub["decodedOffset"])
-                if any(isinstance(f, list) and len(f) >= 3 and f[0] != 3 and f[2] == 0x10
-                       for f in frames):
-                    group["hasSession"] = True
-            for (tx, rx), group in groups.items():
-                if not group["hasSession"]:
-                    continue
-                cat30_enter_by_sys.setdefault(sid, set()).add((tx, rx))
-                cat30_enter_pairs.append({
-                    "sysId": sid, "tx": tx, "rx": rx,
-                    "offsets": sorted(set(group["offsets"])),
-                })
-
     bind_ecus = bind_doc.get("ecu") or {}
     static_pairs = []
     static_pair_ecus = 0
@@ -422,8 +393,8 @@ def main() -> int:
             pair = (int(cand["tx"], 0), int(cand["rx"], 0))
             static_pairs.append({"sysId": sid, "tx": pair[0], "rx": pair[1],
                                  "rxRule": cand.get("rxRule"), "provable": cand.get("provable")})
-            if pair not in cat10_by_sys.get(sid, set()) and pair not in cat30_enter_by_sys.get(sid, set()):
-                raise AssertionError(f"static bind-plan pair lacks raw comm truth: {sid} {pair}")
+            if pair not in cat10_by_sys.get(sid, set()):
+                raise AssertionError(f"static bind-plan pair lacks raw cat10 truth: {sid} {pair}")
 
     ledger = []
     all_ids = sorted(set(raw_comm) | set(bind_ecus))
@@ -433,12 +404,9 @@ def main() -> int:
         sequences, sessions = sequences_for(entry) if entry["blocks"] else ([], [])
         bind = bind_ecus.get(sid) or {}
         pairs = sorted(cat10_by_sys.get(sid, set()))
-        cat30_pairs = sorted(cat30_enter_by_sys.get(sid, set()))
-        bound_pairs = {(int(c["tx"], 0), int(c["rx"], 0)) for c in bind.get("pairs") or []}
-        cat30_bound = bool(bound_pairs & set(cat30_pairs))
         request_keys = list(bind.get("requestKeys") or [])
         route_cans = sorted(set(route_by_owner.get(numeric, [])))
-        if (pairs or cat30_bound) and (bind.get("pairs") or []):
+        if pairs and (bind.get("pairs") or []):
             classification = "verified"
         elif route_cans or request_keys or sessions:
             classification = "placeholder"
@@ -450,11 +418,6 @@ def main() -> int:
             "requestKeys": request_keys,
             "staticCat10Pairs": [
                 {"tx": tx, "rx": rx} for tx, rx in pairs
-            ],
-            "staticCat30EnterPairs": [
-                {"tx": tx, "rx": rx}
-                for tx, rx in sorted(cat30_enter_by_sys.get(sid, set()))
-                if (tx, rx) in {(int(c["tx"], 0), int(c["rx"], 0)) for c in bind.get("pairs") or []}
             ],
             "rawRouteCans": [f"0x{x:03X}" for x in route_cans],
             "bindStaticPairs": [
@@ -521,8 +484,6 @@ def main() -> int:
         "commCommandHits": comm_stats.get("commandHits", 0),
         "cat10PairsRaw": len(cat10_pairs), "cat10PairsUnique": len(cat10_unique),
         "cat10Ecu": len(cat10_by_sys),
-        "cat30EnterPairsUnique": len({(p["sysId"], p["tx"], p["rx"]) for p in cat30_enter_pairs}),
-        "cat30EnterEcu": len(cat30_enter_by_sys),
         "bindPlanEcu": len(bind_ecus), "bindStaticPairEcu": static_pair_ecus,
         "bindStaticPairs": len(static_pairs), "ledgerEcu": len(ledger),
         "sessionEcu": session_count, "classification": dict(sorted(classification_counts.items())),
@@ -535,7 +496,7 @@ def main() -> int:
         "comm805": len(raw_comm) == 805,
         "cat10Unique506": len(cat10_unique) == 506,
         "bind625": len(bind_ecus) == 625,
-        "staticPairs457Across451": len(static_pairs) == 457 and static_pair_ecus == 451,
+        "staticPairs418Across412": len(static_pairs) == 418 and static_pair_ecus == 412,
         "providers204Vectors1208": len(provider_ledger) == 204
             and summary["providerVectors"] == 1208,
         "allStaticPairsRawMatched": True,
@@ -570,7 +531,6 @@ def main() -> int:
                         for r in routes],
         },
         "cat10Pairs": cat10_pairs,
-        "cat30EnterPairs": cat30_enter_pairs,
         "bindStaticPairs": static_pairs,
         "ledger": ledger,
         "providers": provider_ledger,

@@ -157,7 +157,7 @@ const ledgerPairs = item4.ledger.flatMap((row) => row.bindStaticPairs || []);
 const planPairs = Object.values(plan.ecu).flatMap((row) => row.pairs || []);
 ck('ITEM4_PROTOCOL_LEDGER_BINDS_EVERY_PAIR',
   item4.summary.bindPlanEcu === ecuCount && ledgerPairs.length === planPairs.length
-    && ledgerPairs.length === 457 && item4.summary.bindStaticPairEcu === 451,
+    && ledgerPairs.length === 418 && item4.summary.bindStaticPairEcu === 412,
   `ledger=${ledgerPairs.length} plan=${planPairs.length}`);
 
 const failed = results.filter((r) => !r.ok).length;

@@ -1,26 +1,23 @@
 {
  "schemaVersion": 6,
- "source": "drivelinks-v3(请求键/addrBlock) + sysdata-routing(路由表 u32 can/根表22type) + sysdata-comm(cat=0x10 本代真值及 cat=0x30 会话子记录 A>>5/C>>5) + comm-addr-table(完整 cat=0x10 地址表/ownerSysId/rx 规则) + all-model-sysids(全车型换表) + variant-sysids(变体实解析 sysId) + ecu-addresses(表A/跨代) + data/models(平台/变体首参数/族)",
- "rule": "T02 全代真值注入：CAN 来自 SYS_DATA comm cat=0x10 的 A>>5/C>>5、无 cat=0x10 时同一 cat=0x30 子记录携带 0x10 会话帧的 A>>5/C>>5，以及路由表 u32 can；DRIVELINKS bindKey/internal（0x0030xxxx / 0xFF60xxxx）与 record.candidates 低 16 位是请求键，只写 requestKeys 作绑定入参，绝不进 cands（v3key/v3cand/v3candRx 路径数=0）。无 cat=0x10 时，同一 cat=0x30 子记录含 0x10 会话帧的 A>>5/C>>5 只作探针候选；gen=sysId>>8；对每个有 cat=0x10 本代真值的 sysId（全代，不再限 gen>=0x14）把 tx/rx 作为首选候选注入，rx 取记录 C 原值；gen<0x14 此前缺真值的 172 个 sysId 归零。tierA=路由表(owner==sysId)∪DME 路由组∪跨代已证 tx；空则同系统跨代表A候选∩路由表 can；再空则按代取完整 cat=0x10 地址表 family-default；候选仍需探针验证，绝不免探针直绑。rx 规则原样保留 +0x6A/+0x100/+8/rx<tx；无 cat=0x10 记录时才按 tx≤0x7F7 → +8 派生；tx/rx 超 11 位进 rejectedPairs，绝不 &0x7FF 回绕、不把 +0x6A 全局常量化。0x0f4d 四元对象按名字串+件号裁决，0x0e5f/0x0e60 是异名同功能 sysId（raw 相同不合并）；Macan 后端电子设备 0x0f23/0x0f34 blockOff 不同 → 分别绑定。",
+ "source": "drivelinks-v3(请求键/addrBlock) + sysdata-routing(路由表 u32 can/根表22type) + sysdata-comm(cat=0x10 本代真值 A>>5/C>>5) + comm-addr-table(完整 cat=0x10 地址表/ownerSysId/rx 规则) + all-model-sysids(全车型换表) + variant-sysids(变体实解析 sysId) + ecu-addresses(表A/跨代) + data/models(平台/变体首参数/族)",
+ "rule": "T02 全代真值注入：CAN 只来自 SYS_DATA comm cat=0x10 的 A>>5/C>>5 与路由表 u32 can；DRIVELINKS bindKey/internal（0x0030xxxx / 0xFF60xxxx）与 record.candidates 低 16 位是请求键，只写 requestKeys 作绑定入参，绝不进 cands（v3key/v3cand/v3candRx 路径数=0）。gen=sysId>>8；对每个有 cat=0x10 本代真值的 sysId（全代，不再限 gen>=0x14）把 tx/rx 作为首选候选注入，rx 取记录 C 原值；gen<0x14 此前缺真值的 172 个 sysId 归零。tierA=路由表(owner==sysId)∪DME 路由组∪跨代已证 tx；空则同系统跨代表A候选∩路由表 can；再空则按代取完整 cat=0x10 地址表 family-default；候选仍需探针验证，绝不免探针直绑。rx 规则原样保留 +0x6A/+0x100/+8/rx<tx；无 cat=0x10 记录时才按 tx≤0x7F7 → +8 派生；tx/rx 超 11 位进 rejectedPairs，绝不 &0x7FF 回绕、不把 +0x6A 全局常量化。0x0f4d 四元对象按名字串+件号裁决，0x0e5f/0x0e60 是异名同功能 sysId（raw 相同不合并）；Macan 后端电子设备 0x0f23/0x0f34 blockOff 不同 → 分别绑定。",
  "stats": {
   "legacy": 211,
   "rawTruthMissingBeforeInjection": 291,
   "commCat10": 412,
   "genBelow14TruthPresentAfter": 300,
   "rxFromRecordC": 418,
-  "rxPreserved": 5624,
-  "commCat30EnterPair": 39,
-  "rxFromCat30RecordC": 39,
+  "rxPreserved": 5878,
   "rxRejected": 2,
   "crossgen": 169,
   "tierA": 46,
-  "rxDefaultPlus8": 299,
+  "rxDefaultPlus8": 45,
   "enumeration": 199,
   "fakeKeyFallbackRelabelled": 3,
   "commFamilyDefault": 120,
-  "commFamilyDefaultSupersededByCat30": 14,
   "genRoutingStaticTable": 12,
-  "duplicateDirectUnbound": 10,
+  "duplicateDirectUnbound": 12,
   "runtimeDerivedDropped": 5923,
   "mismatchFixed": 0,
   "truncationFixed": 0,
@@ -30,7 +27,7 @@
  "coverage": {
   "918S": {
    "modules": 28,
-   "static": 27,
+   "static": 26,
    "gen": "0x10",
    "confidence": "high"
   },
@@ -42,7 +39,7 @@
   },
   "9X1": {
    "modules": 48,
-   "static": 47,
+   "static": 44,
    "gen": "0x0e",
    "confidence": "high"
   },
@@ -60,7 +57,7 @@
   },
   "CAJUN": {
    "modules": 55,
-   "static": 53,
+   "static": 48,
    "gen": "0x0f",
    "confidence": "high"
   },
@@ -78,7 +75,7 @@
   },
   "E2": {
    "modules": 59,
-   "static": 58,
+   "static": 53,
    "gen": "0x0b",
    "confidence": "high"
   },
@@ -90,7 +87,7 @@
   },
   "G1": {
    "modules": 46,
-   "static": 45,
+   "static": 39,
    "gen": "0x0c",
    "confidence": "high"
   },
@@ -5048,19 +5045,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x9BB2"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "22F1A0",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b1e",
@@ -5083,41 +5069,17 @@
     "0x1e62"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x9BB2",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0b1f": {
    "mode": "0x1001",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C3"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C3",
-     "rx": "0x0305",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x9CB7"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b1f",
@@ -5140,22 +5102,9 @@
     "0x1f62"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C3",
-     "rx": "0x0305",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x9CB7",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0b20": {
    "mode": "0x1010",
@@ -6429,19 +6378,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x0519"
-   ],
-   "pairs": [
-    {
-     "tx": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x9DBC"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "2202CB",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b4c",
@@ -6465,21 +6403,8 @@
     "0x4c62"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x9DBC",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0b4d": {
@@ -6515,7 +6440,6 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x9F92"
     }
    ],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
    "provenance": [
     {
      "can": "0x074E",
@@ -6537,19 +6461,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04EF"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA016"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b4e",
@@ -6573,21 +6486,8 @@
     "0x4e62"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA016",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0b4f": {
@@ -6595,19 +6495,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C4"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C4",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA135"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b4f",
@@ -6626,41 +6515,17 @@
     "0x4f62"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C4",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA135",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0b50": {
    "mode": "0x1001",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C5"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C5",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA23E"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b50",
@@ -6679,22 +6544,9 @@
     "0x5062"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C5",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA23E",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0b51": {
    "mode": null,
@@ -6729,7 +6581,6 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA421"
     }
    ],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
    "provenance": [
     {
      "can": "0x0769",
@@ -6751,19 +6602,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04AE"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04AE",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA594"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b53",
@@ -6771,21 +6611,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04AE",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA594",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0b54": {
@@ -6821,7 +6648,6 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA65F"
     }
    ],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
    "provenance": [
     {
      "can": "0x0747",
@@ -6843,19 +6669,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04E9"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04E9",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA7FD"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0b55",
@@ -6863,21 +6678,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04E9",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xA7FD",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0b57": {
@@ -8043,19 +7845,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xC442"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c1e",
@@ -8077,41 +7868,17 @@
     "0x1e64"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xC442",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0c1f": {
    "mode": "0x1001",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C3"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C3",
-     "rx": "0x0305",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xC547"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c1f",
@@ -8133,22 +7900,9 @@
     "0x1f64"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C3",
-     "rx": "0x0305",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xC547",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0c20": {
    "mode": "0x1010",
@@ -9380,19 +9134,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x0519"
-   ],
-   "pairs": [
-    {
-     "tx": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE654"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c4c",
@@ -9415,21 +9158,8 @@
     "0x4c65"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE654",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0c4d": {
@@ -9465,7 +9195,6 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE73D"
     }
    ],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
    "provenance": [
     {
      "can": "0x074E",
@@ -9487,19 +9216,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04EF"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE885"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c4e",
@@ -9522,21 +9240,8 @@
     "0x4e65"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE885",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0c4f": {
@@ -9544,19 +9249,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C4"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C4",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE97C"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c4f",
@@ -9576,41 +9270,17 @@
     "0x4f64"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C4",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xE97C",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0c50": {
    "mode": "0x1001",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C5"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C5",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xEA85"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c50",
@@ -9628,22 +9298,9 @@
     "0x5064"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C5",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xEA85",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0c51": {
    "mode": "0x1000",
@@ -9687,7 +9344,6 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0xEB80"
     }
    ],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
    "provenance": [
     {
      "can": "0x0769",
@@ -9709,19 +9365,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04AE"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04AE",
-     "rx": "0x0308",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xD4B1"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c53",
@@ -9729,21 +9374,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04AE",
-     "rx": "0x0308",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xD4B1",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0c54": {
@@ -9751,19 +9383,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04E9"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04E9",
-     "rx": "0x0300",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xD136"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c54",
@@ -9771,21 +9392,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04E9",
-     "rx": "0x0300",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xD136",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0c55": {
@@ -9793,19 +9401,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04E9"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04E9",
-     "rx": "0x030A",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xD218"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0c55",
@@ -9813,21 +9410,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04E9",
-     "rx": "0x030A",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0xD218",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0c58": {
@@ -10642,19 +10226,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x11075"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0d1e",
@@ -10676,21 +10249,8 @@
     "0x1e67"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x11075",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0d1f": {
@@ -10698,19 +10258,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C3"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C3",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x1117A"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0d1f",
@@ -10732,22 +10281,9 @@
     "0x1f67"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C3",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x1117A",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0d20": {
    "mode": "0x1010",
@@ -11787,19 +11323,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x0519"
-   ],
-   "pairs": [
-    {
-     "tx": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12E30"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0d4c",
@@ -11823,21 +11348,8 @@
     "0x4c69"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12E30",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0d4e": {
@@ -11845,19 +11357,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04EF"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12F51"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0d4e",
@@ -11881,21 +11382,8 @@
     "0x4e69"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12F51",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0d51": {
@@ -12700,19 +12188,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x11075"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0e1e",
@@ -12734,41 +12211,17 @@
     "0x1e67"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x11075",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0e1f": {
    "mode": "0x1001",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C3"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C3",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x1117A"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0e1f",
@@ -12790,22 +12243,9 @@
     "0x1f67"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C3",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x1117A",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0e20": {
    "mode": "0x1010",
@@ -13902,19 +13342,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x0519"
-   ],
-   "pairs": [
-    {
-     "tx": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12E30"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0e4c",
@@ -13938,21 +13367,8 @@
     "0x4c69"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x0519",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12E30",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0e4e": {
@@ -13960,19 +13376,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04EF"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12F51"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0e4e",
@@ -13996,21 +13401,8 @@
     "0x4e69"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04EF",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x12F51",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0e4f": {
@@ -14018,19 +13410,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04C4"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C4",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x13072"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0e4f",
@@ -14046,21 +13427,8 @@
     "0x4f67"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C4",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x13072",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "provenance": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "evidenceNamespace": "record-specific"
   },
   "0x0e50": {
@@ -14068,19 +13436,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04C5"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C5",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x1317B"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0e50",
@@ -14096,21 +13453,8 @@
     "0x5067"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C5",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x1317B",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "provenance": [],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
    "evidenceNamespace": "record-specific"
   },
   "0x0e51": {
@@ -15278,19 +14622,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37BC8"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f1e",
@@ -15312,41 +14645,17 @@
     "0x1e6e"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37BC8",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0f1f": {
    "mode": "0x1001",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C3"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C3",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37CCD"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f1f",
@@ -15368,21 +14677,8 @@
     "0x1f6e"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C3",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37CCD",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0f20": {
@@ -16307,19 +15603,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x0519"
-   ],
-   "pairs": [
-    {
-     "tx": "0x0519",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3798A"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f4c",
@@ -16343,21 +15628,8 @@
     "0x4c71"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x0519",
-     "rx": "0x0306",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3798A",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0f4d": {
@@ -16466,19 +15738,8 @@
    "n": 0,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04EF"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04EF",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37AA9"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f4e",
@@ -16502,21 +15763,8 @@
     "0x4e71"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04EF",
-     "rx": "0x0307",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37AA9",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0f4f": {
@@ -16524,19 +15772,8 @@
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C4"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C4",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37DD2"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f4f",
@@ -16556,41 +15793,17 @@
     "0x4f6e"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C4",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37DD2",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x0f50": {
    "mode": "0x1001",
    "n": null,
    "nMixed": true,
    "bindDirect": false,
-   "cands": [
-    "0x04C5"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C5",
-     "rx": "0x0305",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37EDB"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f50",
@@ -16610,21 +15823,8 @@
     "0x506e"
    ],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C5",
-     "rx": "0x0305",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x37EDB",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0f51": {
@@ -16688,19 +15888,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04AE"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04AE",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x383A7"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f53",
@@ -16708,21 +15897,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04AE",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x383A7",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0f54": {
@@ -16797,19 +15973,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04E9"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04E9",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3850D"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x0f55",
@@ -16817,21 +15982,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04E9",
-     "rx": "0x0301",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3850D",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x0f56": {
@@ -17561,19 +16713,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3F719"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": "220600",
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x101e",
@@ -17581,41 +16722,17 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0302",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3F719",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
-   "evidenceNamespace": "record-specific"
+   "provenance": [],
+   "evidenceNamespace": "record-specific",
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）"
   },
   "0x101f": {
    "mode": null,
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04C3"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C3",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3F83E"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x101f",
@@ -17623,21 +16740,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C3",
-     "rx": "0x0303",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x3F83E",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x1020": {
@@ -18573,7 +17677,6 @@
      "e0Coord": "PORSCHE_SYS_DATA.BIN:0x40650"
     }
    ],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
    "provenance": [
     {
      "can": "0x070C",
@@ -22033,19 +21136,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x53B27"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x131e",
@@ -22053,21 +21145,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x53B27",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x131f": {
@@ -22075,19 +21154,8 @@
    "n": null,
    "nMixed": false,
    "bindDirect": false,
-   "cands": [
-    "0x04C2"
-   ],
-   "pairs": [
-    {
-     "tx": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "rxSource": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x53C48"
-    }
-   ],
+   "cands": [],
+   "pairs": [],
    "firstRead": null,
    "provable": "static",
    "e0Coord": "data/drivelinks-v3.json#0x131f",
@@ -22095,21 +21163,8 @@
    "blockOff": [],
    "blockKeys": [],
    "truth": [],
-   "bindUnresolved": "cat=0x30 会话子记录给出 ELM 探针候选；必须用 221409 取得实际回帧后才能绑定，禁止免探针直绑",
-   "provenance": [
-    {
-     "can": "0x04C2",
-     "rx": "0x0304",
-     "rxRule": "rx<tx(原厂记录值)",
-     "sources": [
-      "commCat30-enterPair"
-     ],
-     "provenance": "commCat30-enterPair",
-     "provable": "static",
-     "e0Coord": "PORSCHE_SYS_DATA.BIN:0x53C48",
-     "note": "SYS_DATA comm cat=0x30 同一子记录含 0x10 会话帧；A>>5/C>>5 仅作 ELM 221409 探针候选，实际回帧后才绑定"
-    }
-   ],
+   "bindUnresolved": "无逐记录静态寻址证据（工程推导不进入真车路径）",
+   "provenance": [],
    "evidenceNamespace": "record-specific"
   },
   "0x1320": {

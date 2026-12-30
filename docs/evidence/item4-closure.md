@@ -5,7 +5,7 @@
 | 子域 | 证据 | 门禁 |
 |---|---|---|
 | 路由、会话、seed/key | [协议与安全账本](./item4-protocol-security.md) | 协议安全 21 项；bind-plan 28 项、会话 33 项、seed/key 30 项交叉校验 |
-| 读取、测量、编码 | [字段级账本](./item4-read-measure-coding.md) | 12 项；572,514 条测量、818,723 条 coding、66,197 条 identity、4,363 模型文件逐字段对账 |
+| 读取、测量、编码 | [字段级账本](./item4-read-measure-coding.md) | 12 项；575,493 条测量（issue #38 补齐池尾）、818,723 条 coding、66,197 条 identity、4,363 模型文件逐字段对账 |
 | 写、例程/特殊功能、编程 | [写边界账本](./item4-write-boundary.md) | 17 项；818,674 条写记录、8 条自有增强单列、1,595 特殊符号延期隔离、编程 IR 离线闭合 |
 | UI 与发布面 | [发布面账本](./item4-release-surface.md) | 9 项；47 个顶层来源、3 个动态目录族、4,432 个同步文件字节一致 |
 

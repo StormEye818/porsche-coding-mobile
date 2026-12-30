@@ -244,7 +244,7 @@ console.log('\n[7] DTC request evidence selection');
     exact.hex === '1800FF00' && exact.family === 'kwp' && exact.source === 'sysdata-comm-exact',
     JSON.stringify(exact));
   ok('KWP/UDS 家族默认都能追到 GAG 观测帧',
-    selectDtcReadRequest({ sysId: '0x0e01', family: 'kwp' }).hex === '18004000'
+    selectDtcReadRequest({ sysId: '0x0e01', family: 'kwp' }).hex === '1800FF00'
       && selectDtcReadRequest({ sysId: '0x0e13', family: 'uds' }).hex === '190289');
   let noFamily = false;
   try { selectDtcReadRequest({ sysId: '0x0e01', family: null, lastReadSid: null }); }

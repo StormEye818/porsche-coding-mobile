@@ -235,11 +235,10 @@ const desc = (formula, layout = {}) => ({
   const derived = readJson('data/bind-plan-derived.json');
   const pairs = Object.values(plan.ecu || {}).flatMap((e) => e.pairs || []);
   const prov = Object.values(plan.ecu || {}).flatMap((e) => e.provenance || []);
-  const runtimeSources = ['commCat10', 'commCat30-enterPair'];
-  ok('P1-03 runtime bind-plan 仅含记录级 static pair；derived 独立 notForRuntime',
+  ok('P1-03 runtime bind-plan 仅含 commCat10 static pair；derived 独立 notForRuntime',
     derived.notForRuntime === true
-      && pairs.length > 0 && pairs.every((p) => p.provable === 'static' && runtimeSources.includes(p.rxSource))
-      && prov.every((p) => p.prov === undefined && runtimeSources.includes(p.provenance))
+      && pairs.length > 0 && pairs.every((p) => p.provable === 'static' && p.rxSource === 'commCat10')
+      && prov.every((p) => p.prov === undefined && p.provenance === 'commCat10')
       && Object.values(derived.ecu || {}).every((e) => e.kind === 'engineering-derived'
         && e.notForRuntime === true && !(e.provable === 'static')),
     `runtimePairs=${pairs.length} derivedRows=${Object.keys(derived.ecu || {}).length}`);
@@ -363,10 +362,10 @@ print(json.dumps(out, sort_keys=True))
   for (const pg of pages) for (const row of pg.rows) seen.add(row.stableId);
   const actual = readJson('data/measure.json');
   const pActual = paginateMeasures(actual.params, 0, MEASURE_PAGE_SIZE);
-  ok('P2-02 过滤结果按 30 条稳定分页，全量 73344 条无截断/无 ID 丢失',
+  ok('P2-02 过滤结果按 30 条稳定分页，全量 73699 条无截断/无 ID 丢失',
     MEASURE_PAGE_SIZE === 30 && pages.map((p) => p.rows.length).join(',') === '30,30,5'
-      && seen.size === 65 && pActual.total === 73344
-      && pActual.pages === Math.ceil(73344 / 30)
+      && seen.size === 65 && pActual.total === 73699
+      && pActual.pages === Math.ceil(73699 / 30)
       && pActual.rows.every((r) => r.stableId === r.item.id));
   const grouped = paginateMeasureGroups(groupMeasuresByRead(actual.params), 0);
   const app = readFileSync(join(ROOT, 'src/app.js'), 'utf8');

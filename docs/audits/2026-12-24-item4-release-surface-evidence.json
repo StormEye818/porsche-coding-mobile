@@ -4,7 +4,7 @@
       "byteIdentical": true,
       "consumer": "src/app.js:fetch(data/measure/<platform>.json)",
       "count": 14,
-      "digest": "956410f53a25c38ae4431af7a3946f6cfc9abb9280518ffe48fbfb9eef89d2e6",
+      "digest": "7cb64603f3cd8d12ce1b64c1f00fbc7045f217624d4101a49ed42c5539c266b5",
       "generator": "tools/build-package-runtime.py",
       "id": "measure-platform",
       "pattern": "data/measure/*.json"
@@ -52,10 +52,10 @@
     "x431-tree-v2.json"
   ],
   "sourceArtifacts": {
-    "scripts/sync.mjs": "7c21930be0bf6904899126ae2050594e2933f157f94e291d85bb6ce867e51af2",
+    "scripts/sync.mjs": "4120b9ee552e3b55d37394f743cadd3db1e4c2401c3bb9092c89270e4a508ffb",
     "src/app.js": "9b2c7eeb962f3d7ab345c56c7c2cf89a1a6c2c30e1559e560157030f28bf9879",
     "src/special-catalog.js": "0093030bf60ca49d7d02fb9d30e9445bc36ced42c1e24819d64c4115ec6a91e9",
-    "tools/generator-consumer-contracts.json": "220d077c5ae9953388032b36e79bebed2ebc77611259cd05577525c38a56856e"
+    "tools/generator-consumer-contracts.json": "9dbd879698d2f93341ec153a47d6b4179cc785f110df953883e7db84a58f330e"
   },
   "sources": [
     {
@@ -114,14 +114,14 @@
       "byteIdentical": true,
       "category": "app-fetched",
       "consumer": "src/app.js:fetch",
-      "dataSha256": "49d28d3cfdc342390f8ae3a19b42a24f29ce37621d4c24699bcb873622753044",
+      "dataSha256": "a662f97e93ad894c1032b3f9c96de11a0d54a3604d1ad2ae611196dd046b1387",
       "generators": [
         "tools/export-bind-plan.py"
       ],
       "name": "bind-plan.json",
       "reason": "进模块绑定计划",
       "uiDesignCountedAsReferenceBehavior": false,
-      "wwwSha256": "49d28d3cfdc342390f8ae3a19b42a24f29ce37621d4c24699bcb873622753044"
+      "wwwSha256": "a662f97e93ad894c1032b3f9c96de11a0d54a3604d1ad2ae611196dd046b1387"
     },
     {
       "byteIdentical": true,
@@ -303,14 +303,14 @@
       "byteIdentical": true,
       "category": "app-fetched",
       "consumer": "src/app.js:fetch",
-      "dataSha256": "16dad5cf337eb38a5319a32497d7d5dd294c22f1de1058437b9070c465a3f1cf",
+      "dataSha256": "10039c59c6428a446b3356b1960b6ccafe66f1435c6108a44265296c223878c3",
       "generators": [
         "tools/build-package-runtime.py"
       ],
       "name": "express-formulas.json",
       "reason": "公式定义与原始字节坐标（app 运行时 fetch）",
       "uiDesignCountedAsReferenceBehavior": false,
-      "wwwSha256": "16dad5cf337eb38a5319a32497d7d5dd294c22f1de1058437b9070c465a3f1cf"
+      "wwwSha256": "10039c59c6428a446b3356b1960b6ccafe66f1435c6108a44265296c223878c3"
     },
     {
       "byteIdentical": true,
@@ -381,7 +381,7 @@
       "byteIdentical": true,
       "category": "app-fetched",
       "consumer": "src/app.js:fetch",
-      "dataSha256": "082b243d7943e794bab9a950531071922f589ba60a50195bf9b8ad88c97faf54",
+      "dataSha256": "e4b5608a88acaff599a1e3e4f5433071b26ce8c9bd0dd1788795bc1f1aa424e1",
       "generators": [
         "tools/audit-read-measure-coding.py",
         "tools/build-align431-rows.mjs",
@@ -391,7 +391,7 @@
       "name": "measure.json",
       "reason": "测量值目录",
       "uiDesignCountedAsReferenceBehavior": false,
-      "wwwSha256": "082b243d7943e794bab9a950531071922f589ba60a50195bf9b8ad88c97faf54"
+      "wwwSha256": "e4b5608a88acaff599a1e3e4f5433071b26ce8c9bd0dd1788795bc1f1aa424e1"
     },
     {
       "byteIdentical": true,

@@ -69,8 +69,8 @@ const collectRoundtrip = (item) => {
 
 if (domainArg === 'all' || domainArg === 'measure') {
   const measure = evidence.summary.measure;
-  ok('测量账本 14 平台/572514 记录与现测索引闭合',
-    measure.platforms === 14 && measure.records === 572514
+  ok('测量账本 14 平台/575493 记录与现测索引闭合',
+    measure.platforms === 14 && measure.records === 575493
       && Object.keys(measureIndex.platforms).length === 14,
     `supported=${measure.codecSupported} compound=${measure.compoundExpanded}`);
   for (const [platform, ev] of Object.entries(evidence.measurePlatforms)) {

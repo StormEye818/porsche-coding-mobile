@@ -16,6 +16,9 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-12-28-981-cayman-issues-34-35-36-6.md` | #34/#35/#36/#6 实车只读工作 | 手动选择 981 / `9X1`：DME 改发 `18004000` 后 NRC12；EPS 两条故障码文本与状态通过；座椅候选实发 9 次 `221409` 均无应答；`0550/0551/060A` 失败字段均未读且无自动 `27` |
+| `docs/realcar/2026-12-28-981-cayman-issues-34-35-36-6.txt` | 实车业务日志脱敏摘录 | trace `2523034f` / `27316fde`，222 行 `[PC]` + 8 行 ISO-TP 续行；手动选型，未请求 VIN；请求 SID 仅 `10/18/19/1A/22/3E` |
+| `docs/realcar/2026-12-28-981-cayman-issues-34-35-36-6.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；本轮 `vinMatches=0`，原始捕获只在仓库外 |
 | `docs/realcar/2026-12-24-981-boxster-issue6-ondemand-read.md` | 981 Boxster #6 按需只读复核 | Boxster 实际 VR12：软顶 `0x04B2` 与车顶控制台/后视镜/VTS 编码可读；`0623/0635/04B6/0550/0551/060A` 明确 NRC；BCM_vorne 21/36 与 Cayman 一致；发现失败分组仍显示默认值，issue #6 保持 open |
 | `docs/realcar/2026-12-24-981-boxster-issue6-ondemand-read.txt` | 实车业务日志脱敏摘录 | trace `aeff6597`，317 行 `[PC]`；含 `22F190/22F180` 响应省略规则 |
 | `docs/realcar/2026-12-24-981-boxster-issue6-ondemand-read.redaction.json` | 脱敏清单 | 规则 ID、省略的 VIN 响应请求、原始/脱敏后 SHA-256 |
