@@ -53,7 +53,7 @@
   ],
   "sourceArtifacts": {
     "scripts/sync.mjs": "4120b9ee552e3b55d37394f743cadd3db1e4c2401c3bb9092c89270e4a508ffb",
-    "src/app.js": "9b2c7eeb962f3d7ab345c56c7c2cf89a1a6c2c30e1559e560157030f28bf9879",
+    "src/app.js": "e29cd795ec3301b3e17f4cb0baad8398d69ee78e62fdbd920996460cec38154b",
     "src/special-catalog.js": "0093030bf60ca49d7d02fb9d30e9445bc36ced42c1e24819d64c4115ec6a91e9",
     "tools/generator-consumer-contracts.json": "9dbd879698d2f93341ec153a47d6b4179cc785f110df953883e7db84a58f330e"
   },

@@ -1,5 +1,29 @@
 # 当前状态与待办
 
+> **2026-12-31 Python 门禁环境可移植化（工程环境，不改产品行为）**：全链中的
+> python3 门禁此前依赖创建机的绝对路径 venv，交接包跨机同步后失效（曾致
+> `verify-programming-ir`、`verify-vehicle-identity-profiles` 因缺 capstone/unicorn
+> 报错）。`npm test` 链首现经 `scripts/ensure-python-venv.mjs` 探测仓库自带的
+> `.venv` 并自愈重建（capstone 5.0 系 + unicorn 2.1 系），再以
+> `PATH="$PWD/.venv/bin:$PATH"` 运行整条门禁链；全部路径相对仓库根解析，换机后
+> venv 失效会自动重建，无硬编码路径。主树与干净 clone（无 `.venv` 起步）全链均
+> 复现 exit 0。
+
+> **2026-12-31 #39 蓝牙断连重连后旧模块页与退出日志模块名修复（离线实现，未实车复验）**：
+> 复查 2026-12-30 实车记录后确认两处根因。其一，重连自检成功后新建的 `Coder` 默认
+> `ecuName='DME'` 且没有原厂会话证据，旧模块页却仍留在导航栈顶，点击“读故障码”走
+> `coder.enterSessionFor('ident')` 时因缺少会话字节证据 fail-closed；退出模块日志用
+> `coder.ecuName` 打出“已退出 DME”，与当时页面不一致。其二，断连与自检只使读取会话
+> 失效，没有清理失效的模块页。现已在 `src/app.js` 修复：`exitSystem` 优先取导航栈当前
+> `sys` 层标题（并以进入模块时记录的显示名作回退）；连接自检重建 `Coder` 后若
+> `moduleReadInvalidated` 成立，则将旧模块页退回系统列表并提示重新进入模块，不自动
+> 重进、不发退出会话帧、不伪造会话证据；读/清故障码前增加 `moduleReadContextValid()`
+> 检查，失效时提示退出并重新进入模块。新增
+> `node tools/verify-issue39-reconnect-module-context.mjs`（12 项）并接入 `npm test`，
+> 既有 `verify-issue22`、`verify-transport-close`、`verify-write-domain-gates` 通过。
+> 尚未构建新 APK 或做 981 实车复验，[#39](https://github.com/StormEye818/porsche-coding-mobile/issues/39)
+> 保持 open，等待实车确认重连后返回系统列表与退出日志模块名一致。
+
 > **2026-12-30 981 Cayman 实车只读验证：#34 读码生效、#38 右后高度恢复（实车观察）**：
 > 手动选择 `Cayman（981）` / `9X1`，ELM327 v1.4b（`ATSP6`，12.2 V），全程只读
 > （请求 SID 仅 `10/18/19/1A/22/3E`，写类 0）。DME 对 `1800FF00` 返回

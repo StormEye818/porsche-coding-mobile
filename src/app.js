@@ -1540,6 +1540,23 @@ function handleTransportClosed(err) {
   toast('err', '蓝牙连接已断开', err?.fix || '请返回首页重新执行「连接自检」。');
 }
 
+/**
+ * 连接自检重建后旧模块页上下文已失效：退回系统列表，要求重新进入模块。
+ * 不自动重进模块、不发退出会话帧，也不伪造会话证据。
+ */
+function leaveStaleModulePageAfterReconnect() {
+  const idx = stack.findIndex((s) => s.level === 'sys');
+  if (idx < 0) return;
+  const sysEntry = stack[idx];
+  stack = stack.slice(0, idx);
+  logModuleId = 'none';
+  try { $('secParam').style.display = 'none'; } catch {}
+  hideLoading();
+  log(`连接已重建：${sysEntry.title} 的旧模块上下文已失效，已返回系统列表，请重新进入模块`, 'warn');
+  toast('warn', '连接已重建', '旧模块页已失效，请重新进入模块');
+  renderNav();
+}
+
 // ---------- ① 连接 ----------
 $('btnDoctor').onclick = async () => {;
   beginLogTrace();
@@ -1604,6 +1621,7 @@ $('btnDoctor').onclick = async () => {;
         if (initialized.trueCarReady || Number.isFinite(r.adapterVoltage)) {
           adapterVoltageMonitor.start({ initial: r.adapterVoltage });
         }
+        if (moduleReadInvalidated) leaveStaleModulePageAfterReconnect();
       }
       const selfTestFailureText = r.fail > 0 ? `${r.fail} 层失败` : '必需层未完成';
       $('linkBadge').textContent = initialized.trueCarReady ? '已连接' : selfTestFailureText;
@@ -3313,7 +3331,8 @@ async function readBlocksForItems(items, { retryMissing = false } = {}) {
 
 /** 退出模块：回到系统列表（参考诊断仪的做法是断开模块会话） */
 function exitSystem() {
-  const name = coder?.ecuName || '模块';
+  const sysEntry = [...stack].reverse().find((s) => s.level === 'sys');
+  const name = sysEntry?.title || currentModuleLabel || coder?.ecuName || '模块';
   logModuleId = 'none';
   if (coder) {
     // 10 03 = 回默认会话；KWP 模块明确拒这个子功能（实车 7F 10 12）→ 不发，省一帧与一条 NRC。
@@ -3332,6 +3351,7 @@ function exitSystem() {
 let currentBlocks = {};
 const currentReadFailures = new Map();
 let currentModuleReadName = '';
+let currentModuleLabel = '';
 let currentCodingRecordRefs = [];
 let currentCodingReadBlocks = [];
 let currentIdentityRecords = [];
@@ -3345,6 +3365,7 @@ function resetModuleReadSessionState({ invalidate = false } = {}) {
   currentBlocks = {};
   currentReadFailures.clear();
   currentModuleReadName = '';
+  currentModuleLabel = '';
   currentCodingRecordRefs = [];
   currentCodingReadBlocks = [];
   currentIdentityRecords = [];
@@ -4278,6 +4299,7 @@ async function enterSystem(sys) {
     component: identityComponentLabel(r),
   })).filter((row) => row.sid != null && row.did != null);
   currentModuleReadName = activeMod || sys.label;
+  currentModuleLabel = sys.label || currentModuleReadName;
   currentCodingRecordRefs = codingRecordRefs;
   currentCodingReadBlocks = codingReadBlocks;
   currentIdentityRecords = identityRecords;
@@ -6059,6 +6081,10 @@ async function showSysExtra(f) {
   if (kind === 'dtc') {
     $('xReadDtc').onclick = async () => {
       if (!needLink()) return;
+      if (!moduleReadContextValid()) {
+        toast('warn', '连接已变化', '请退出并重新进入模块后再读取故障码');
+        return;
+      }
       showLoading('正在读取故障码', sys.label || '');
       try {
         await coder.enterSessionFor('ident');
@@ -6158,6 +6184,10 @@ async function showSysExtra(f) {
     };
     $('xClearDtc').onclick = async () => {
       if (!needLink()) return;
+      if (!moduleReadContextValid()) {
+        toast('warn', '连接已变化', '请退出并重新进入模块后再清除故障码');
+        return;
+      }
       showLoading('正在清除故障码', '');
       try {
         coder.assertWriteRelease('清除故障码', null, WRITE_DOMAIN.SPECIAL);
