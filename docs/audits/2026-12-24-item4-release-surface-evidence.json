@@ -37,19 +37,14 @@
   "skipped": [
     "actinfo-modules.json",
     "bind-plan-derived.json",
-    "coding-by-model.json",
-    "coding-models.json",
     "comm-timeouts-oem.json",
     "dtc-requests.json",
     "gag-actuators.json",
-    "menu-tree.json",
     "model-bindings.json",
     "module-family.json",
-    "platforms.json",
     "programming-ir.json",
     "sysdata-comm.json",
-    "vin-vehicle-map.json",
-    "x431-tree-v2.json"
+    "vin-vehicle-map.json"
   ],
   "sourceArtifacts": {
     "scripts/sync.mjs": "4120b9ee552e3b55d37394f743cadd3db1e4c2401c3bb9092c89270e4a508ffb",
@@ -194,20 +189,6 @@
       "byteIdentical": true,
       "category": "compiled-or-offline",
       "consumer": "compiled-into-src-or-offline-gate",
-      "dataSha256": "41713d6cffd703f71cc42061a24acad966fff30269e8aea3a1e4f679cfb9c610",
-      "generators": [
-        "tools/audit-coverage.py",
-        "tools/build-module-disposition.py"
-      ],
-      "name": "coverage-audit.json",
-      "reason": "覆盖率审计产物（tools/audit-coverage.py 输出）；本机生成·不入库",
-      "uiDesignCountedAsReferenceBehavior": false,
-      "wwwSha256": "41713d6cffd703f71cc42061a24acad966fff30269e8aea3a1e4f679cfb9c610"
-    },
-    {
-      "byteIdentical": true,
-      "category": "compiled-or-offline",
-      "consumer": "compiled-into-src-or-offline-gate",
       "dataSha256": "a3c31d918e865e07cf43880ce0e77c0d71e1d61266a7634b2060763fee946bcf",
       "generators": [
         "tools/export-drivelinks-v3.py"
@@ -291,7 +272,6 @@
       "consumer": "src/app.js:fetch",
       "dataSha256": "d1d75cbd6a32625932561defa76c934b6bf7d885c45a62e94afad854a2adbe7e",
       "generators": [
-        "tools/audit-coverage.py",
         "tools/build-acceptance-981.py"
       ],
       "name": "ecu-part-map.json",
@@ -384,6 +364,7 @@
       "dataSha256": "e4b5608a88acaff599a1e3e4f5433071b26ce8c9bd0dd1788795bc1f1aa424e1",
       "generators": [
         "tools/audit-read-measure-coding.py",
+        "tools/audit-release-surface.py",
         "tools/build-align431-rows.mjs",
         "tools/build-package-runtime.py",
         "tools/build-routines-verified.py"
@@ -414,7 +395,6 @@
       "generators": [
         "tools/build-acceptance-981.py",
         "tools/build-align431-rows.mjs",
-        "tools/build-module-disposition.py",
         "tools/build-routines-verified.py"
       ],
       "name": "menu-tree-v3.json",
@@ -461,19 +441,6 @@
       "reason": "车型/变体目录（含 models/ 子路径）",
       "uiDesignCountedAsReferenceBehavior": false,
       "wwwSha256": "d1fa08e344914c1a5c6b5ad6aa999f2f0223a4bba894153ef1f05a569ae1c48e"
-    },
-    {
-      "byteIdentical": true,
-      "category": "compiled-or-offline",
-      "consumer": "compiled-into-src-or-offline-gate",
-      "dataSha256": "15ea4729a628279fff650f20f20ac7992f815931486faa2651a572c6b74b6f3b",
-      "generators": [
-        "tools/build-module-disposition.py"
-      ],
-      "name": "module-disposition-252.json",
-      "reason": "252 条目处置表（tools/build-module-disposition.py 产物）；本机生成·不入库",
-      "uiDesignCountedAsReferenceBehavior": false,
-      "wwwSha256": "15ea4729a628279fff650f20f20ac7992f815931486faa2651a572c6b74b6f3b"
     },
     {
       "byteIdentical": true,
@@ -560,8 +527,7 @@
       "dataSha256": "ec175a95edebd8be1c6823f53d82800798d09a66af5bd0e2c64ebce5c062707d",
       "generators": [
         "tools/build-actuators.py",
-        "tools/build-align431-rows.mjs",
-        "tools/build-special-catalog.py"
+        "tools/build-align431-rows.mjs"
       ],
       "name": "routines.json",
       "reason": "例程目录",
@@ -724,21 +690,21 @@
   ],
   "summary": {
     "appFetched": 19,
-    "compiledOrOffline": 22,
+    "compiledOrOffline": 20,
     "differing": 0,
     "extra": 0,
     "ghost": 0,
-    "identical": 4434,
-    "localOnlyAbsent": 0,
+    "identical": 4432,
+    "localOnlyAbsent": 2,
     "missing": 0,
     "ownDesignInventory": 8,
     "runtimeReachable": 12,
-    "skipped": 15,
-    "syncFiles": 4434,
-    "topJson": 49,
+    "skipped": 10,
+    "syncFiles": 4432,
+    "topJson": 47,
     "uiDesignCountedAsReferenceBehavior": 0,
     "unregistered": 0,
     "viaCatalog": 8,
-    "wwwFiles": 4434
+    "wwwFiles": 4432
   }
 }

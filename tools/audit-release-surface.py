@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -59,10 +60,48 @@ def walk_json(root: Path):
     return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.json") if p.is_file())
 
 
+def shipped_data_filter():
+    """Return predicate(rel) for the *shippable* data surface.
+
+    A top-level data/*.json counts only when it is git-tracked or restored from a
+    tracked compressed source (data/<name>.json.gz, e.g. measure.json).  Local
+    ignored generators (coverage-audit.json, module-disposition-252.json, ...)
+    are machine-local artefacts: counting them made the evidence snapshot depend
+    on whether a developer machine had run those offline tools, so a clean clone
+    could never match the stored ledger.  Excluding them keeps the ledger equal
+    on both the main tree and a clean clone.
+    """
+    tracked = tracked_paths("data")
+
+    def shipped(rel: str) -> bool:
+        if f"data/{rel}" in tracked:
+            return True
+        gz = DATA / f"{rel}.gz"
+        return f"data/{rel}.gz" in tracked and gz.is_file()
+
+    return shipped
+
+
+def tracked_paths(prefix: str) -> set[str]:
+    """Git-tracked files under prefix (repo-relative posix). Empty set if git is unavailable."""
+    try:
+        raw = subprocess.run(
+            ["git", "ls-files", "-z", "--", prefix],
+            cwd=ROOT, capture_output=True, check=True,
+        ).stdout.decode("utf-8")
+        return {entry for entry in raw.split("\0") if entry}
+    except Exception:
+        return set()
+
+
 def generator_candidates(name: str):
     hits = []
+    tracked_tools = tracked_paths("tools")
     for path in sorted((ROOT / "tools").glob("*")):
         if not path.is_file() or path.name.startswith(("verify-", "test-")):
+            continue
+        # 只认入库生成器：本机 ignored 的离线取证脚本不应让快照随机器漂移。
+        if tracked_tools and f"tools/{path.name}" not in tracked_tools:
             continue
         if not path.name.startswith(("build-", "export-", "audit-")):
             continue
@@ -110,11 +149,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if not WWW_DATA.is_dir():
         raise AssertionError("www/data missing: run sync first")
+    shipped = shipped_data_filter()
     data_rel = walk_json(DATA)
-    www_rel = walk_json(WWW_DATA)
+    www_rel = [rel for rel in walk_json(WWW_DATA) if shipped(rel)]
     skip_fn = lambda base: base in skip or re.match(r"^x[0-9][0-9][0-9]-tree", base) is not None
-    sync_rel = [rel for rel in data_rel if not skip_fn(Path(rel).name)]
-    skipped_rel = [rel for rel in data_rel if skip_fn(Path(rel).name)]
+    shipped_rel = [rel for rel in data_rel if shipped(rel)]
+    sync_rel = [rel for rel in shipped_rel if not skip_fn(Path(rel).name)]
+    skipped_rel = [rel for rel in shipped_rel if skip_fn(Path(rel).name)]
     missing, differing, identical = [], [], 0
     for rel in sync_rel:
         other = WWW_DATA / rel
@@ -152,8 +193,8 @@ def main(argv: list[str] | None = None) -> int:
         category[name] = "compiled-or-offline"
         reason[name] = why
 
-    top_actual = sorted(p.name for p in DATA.glob("*.json") if not skip_fn(p.name))
-    expected_present = {name for name in category if (DATA / name).is_file()}
+    top_actual = sorted(p.name for p in DATA.glob("*.json") if not skip_fn(p.name) and shipped(p.name))
+    expected_present = {name for name in category if (DATA / name).is_file() and shipped(name)}
     if set(top_actual) != expected_present:
         raise AssertionError(f"top-level bucket mismatch actual={set(top_actual)^expected_present}")
 
@@ -209,8 +250,10 @@ def main(argv: list[str] | None = None) -> int:
         "summary": {
             "topJson": len(top_actual),
             "appFetched": len(app_fetched), "viaCatalog": len(via_catalog),
-            "compiledOrOffline": len(compiled) - sum(1 for name, _ in compiled if not (DATA / name).exists()),
-            "localOnlyAbsent": sum(1 for name, _ in compiled if not (DATA / name).exists()),
+            "compiledOrOffline": len(compiled) - sum(
+                1 for name, _ in compiled if not (DATA / name).is_file() or not shipped(name)),
+            "localOnlyAbsent": sum(
+                1 for name, _ in compiled if not (DATA / name).is_file() or not shipped(name)),
             "unregistered": 0, "ghost": 0,
             "syncFiles": len(sync_rel), "identical": identical,
             "missing": 0, "differing": 0, "extra": 0,

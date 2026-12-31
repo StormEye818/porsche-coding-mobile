@@ -31,15 +31,18 @@ ok('同步脚本、App、功能目录和生成器契约哈希可复算',
   Object.entries(evidence.sourceArtifacts).every(([rel, digest]) => sha(read(rel)) === digest));
 
 const s = evidence.summary;
-ok('顶层账本 49/19/8/22，未登记 0、幽灵 0',
-  s.topJson === 49 && s.appFetched === 19 && s.viaCatalog === 8
-    && s.compiledOrOffline === 22 && s.localOnlyAbsent === 0
+// 账本口径 = 可发布面（git 跟踪的 data 或可由跟踪压缩源还原的 data）；
+// 机器本地 ignored 离线产物（coverage-audit / module-disposition-252 等 2 项）
+// 计入 localOnlyAbsent，不使快照随本机是否生成过离线中间件而漂移。
+ok('顶层账本 47/19/8/20（本地产物未生成 2），未登记 0、幽灵 0',
+  s.topJson === 47 && s.appFetched === 19 && s.viaCatalog === 8
+    && s.compiledOrOffline === 20 && s.localOnlyAbsent === 2
     && s.unregistered === 0 && s.ghost === 0);
-ok('data 与 www/data 的 4434 个 JSON 逐字节一致',
-  s.syncFiles === 4434 && s.identical === 4434 && s.missing === 0
-    && s.differing === 0 && s.extra === 0 && s.wwwFiles === 4434);
+ok('data 与 www/data 的 4432 个 JSON 逐字节一致',
+  s.syncFiles === 4432 && s.identical === 4432 && s.missing === 0
+    && s.differing === 0 && s.extra === 0 && s.wwwFiles === 4432);
 ok('每条运行时来源均有消费者、生成器/入库来源和双端相同哈希',
-  evidence.sources.length === 49 && evidence.sources.every((row) =>
+  evidence.sources.length === 47 && evidence.sources.every((row) =>
     row.byteIdentical === true && row.dataSha256 === row.wwwSha256
       && row.consumer && Array.isArray(row.generators) && row.generators.length > 0
       && row.uiDesignCountedAsReferenceBehavior === false));
