@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "targetFile": "docs/realcar/2026-12-30-981-cayman-issue34-38-readonly.txt",
+  "redacted": true,
+  "ruleId": "VIN_MID10_ASCII_STAR_V1",
+  "replacement": {
+    "vinByteIndices": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "textByte": 42,
+    "canFrameByte": 42
+  },
+  "sourceExtraction": "Selected all [PC] business lines (INFO/WARN/ERROR) and their 17 bare Capacitor/Console ISO-TP continuation lines from the full logcat for traces 2f597ec2 and 6cb38410. This run used manual model selection and did not request or observe VIN. The full raw capture remains outside Git.",
+  "vinMatches": 0,
+  "omittedVinBearingResponseLines": 0,
+  "omittedRequests": [],
+  "originalSha256": "de77b28a7e030bdf52db4f02b1dda47e59c95b88ec60bb18f20972a18fb33cfa",
+  "redactedSha256": "edb39eb49defc369a9fd463db3910ff405c53cf8747518dcf647d3501a2c2c91"
+}

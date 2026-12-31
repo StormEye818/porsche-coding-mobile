@@ -16,6 +16,9 @@
 
 | 文件 | 类型 | 用途 |
 |---|---|---|
+| `docs/realcar/2026-12-30-981-cayman-issue34-38-readonly.md` | #34/#38 实车只读验证 | 手动选择 981 / `9X1`：DME `1800FF00 → 7E8 05 58 01 C4 18 21` 返回 1 码 `U0418`；PASM `220000` 5 项含右后高度 `-1.75 mm`；EPS 两码回归一致；重连旧模块页 fail-closed 观察 |
+| `docs/realcar/2026-12-30-981-cayman-issue34-38-readonly.txt` | 实车业务日志脱敏摘录 | trace `2f597ec2` / `6cb38410`，232 行 `[PC]` + 17 行 ISO-TP 续行；手动选型，未请求 VIN；请求 SID 仅 `10/18/19/1A/22/3E` |
+| `docs/realcar/2026-12-30-981-cayman-issue34-38-readonly.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；本轮 `vinMatches=0`，原始捕获只在仓库外 |
 | `docs/realcar/2026-12-28-981-cayman-issues-34-35-36-6.md` | #34/#35/#36/#6 实车只读工作 | 手动选择 981 / `9X1`：DME 改发 `18004000` 后 NRC12；EPS 两条故障码文本与状态通过；座椅候选实发 9 次 `221409` 均无应答；`0550/0551/060A` 失败字段均未读且无自动 `27` |
 | `docs/realcar/2026-12-28-981-cayman-issues-34-35-36-6.txt` | 实车业务日志脱敏摘录 | trace `2523034f` / `27316fde`，222 行 `[PC]` + 8 行 ISO-TP 续行；手动选型，未请求 VIN；请求 SID 仅 `10/18/19/1A/22/3E` |
 | `docs/realcar/2026-12-28-981-cayman-issues-34-35-36-6.redaction.json` | 脱敏清单 | 规则 ID、原始/脱敏后 SHA-256；本轮 `vinMatches=0`，原始捕获只在仓库外 |
