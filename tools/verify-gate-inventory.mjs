@@ -43,18 +43,54 @@ if (steps.length === 0) fail('步骤表为空');
 if (!cmds.some((c) => c.includes('npm run sync'))) fail('步骤表缺少 npm run sync');
 if (!cmds.some((c) => c.includes('audit:align431'))) fail('步骤表缺少 audit:align431');
 
-/* ─────────── 2. 组装引用池 ─────────── */
-const poolFiles = ['package.json', 'scripts/gate-steps.json'];
+/*
+ * 只在增不减的步数下限与关键 id 基线：防止步骤被静默删除/整体缩表。
+ * 新增门禁时把 MIN_STEPS 上调到新的总数；关键 id 只允许增加。
+ */
+const MIN_STEPS = 107;
+const REQUIRED_STEP_IDS = [
+  'ensure-python-venv', 'sync', 'verify-acceptance-mode', 'verify-realcar-redaction',
+  'verify-release-surface-words', 'verify-commit-wording', 'verify-gate-inventory',
+  'audit-release-surface-check', 'verify-reference-paths', 'verify-www-data-identical',
+  'test-align431', 'verify-align431-static-truth', 'npm-audit-align431',
+  'verify-align431-evidence-registry', 'verify-align431-replay-vectors',
+  'verify-align431-p0-runtime', 'verify-align431-qa', 'verify-runtime-safety',
+  'verify-elm-vehicle-vin-runtime', 'verify-bindplan-runtime-contract',
+  'verify-issue39-reconnect-module-context', 'verify-sysp-native-loader',
+];
+if (steps.length < MIN_STEPS) fail(`STEPS_BELOW_BASELINE steps=${steps.length} min=${MIN_STEPS}`);
+for (const id of REQUIRED_STEP_IDS) {
+  if (!ids.has(id)) fail(`REQUIRED_STEP_MISSING id=${id}`);
+}
+
+/* ─────────── 2. 组装引用池 ───────────
+ * 引用池只收「会真正被执行」的登记面：
+ *   - scripts/gate-steps.json（步骤表，第一登记面）
+ *   - package.json scripts
+ *   - tools/generator-consumer-contracts.json（契约门逐项 spawn 的门禁清单）
+ *   - 非 verify-* 的可执行脚本（如 audit-align431.mjs 运行期 spawn 的门禁），并剥离注释，
+ *     避免「在注释里提一句文件名」就算已登记。
+ */
+const poolFiles = ['package.json', 'scripts/gate-steps.json', 'tools/generator-consumer-contracts.json'];
 for (const dir of ['scripts', 'tools']) {
   for (const name of readdirSync(join(ROOT, dir))) {
     if (dir === 'tools' && /^verify-/.test(name)) continue; // verify-* 自身不算引用
-    if (!/\.(mjs|js|json|py|sh)$/.test(name)) continue;
+    if (!/\.(mjs|js)$/.test(name)) continue;
     poolFiles.push(`${dir}/${name}`);
   }
 }
+const stripComments = (text) => text
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .split('\n')
+  .filter((line) => !/^\s*(\/\/|#)/.test(line))
+  .map((line) => line.replace(/(^|[\s;({,])#.*$/, '$1'))
+  .join('\n');
 const pool = poolFiles
   .filter((rel) => existsSync(join(ROOT, rel)))
-  .map((rel) => ({ rel, text: readFileSync(join(ROOT, rel), 'utf8') }));
+  .map((rel) => ({
+    rel,
+    text: /\.(mjs|js)$/.test(rel) ? stripComments(readFileSync(join(ROOT, rel), 'utf8')) : readFileSync(join(ROOT, rel), 'utf8'),
+  }));
 
 const verifyFiles = readdirSync(join(ROOT, 'tools'))
   .filter((n) => /^verify-.*\.(mjs|js|py)$/.test(n))
@@ -74,7 +110,7 @@ for (const name of unbound) fail(`UNBOUND_GATE 孤儿门禁未被任何登记表
 
 const bound = verifyFiles.length - unbound.length;
 console.log(`GATE_INVENTORY verifyScripts=${verifyFiles.length} bound=${bound} unbound=${unbound.length}`
-  + ` steps=${steps.length} poolFiles=${pool.length}`);
+  + ` steps=${steps.length} min_steps=${MIN_STEPS} required_ids=${REQUIRED_STEP_IDS.length} poolFiles=${pool.length}`);
 if (failures.length) {
   console.log(`GATE_INVENTORY_FAIL failed=${failures.length}`);
   process.exit(1);

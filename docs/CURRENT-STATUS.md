@@ -16,6 +16,11 @@
 > ⑤ `audit-release-surface.py --check` 入链（快照不符列 DIFF 退出 1）；独立 QA 留痕规范写入工程规范 §8，
 > 本批验收记录 `docs/audits/2026-12-31-qa-mechanism-hardening-acceptance.md`。
 > 全链 `npm test` 与独立 QA 结果见该验收记录；未 push、未发版。
+> ⑥ 独立 QA 复核（提交 `95cbaac7`）发现并已修：两档不一致（`verify-reference-paths.mjs` 在
+> `E0_ABSENT` 非严格档误判红 → 已修，缺席非严格 exit 0 / 严格 exit 1）；`verify-gate-inventory.mjs`
+> 引用池过宽与无步数基线（注释即算登记、删步骤不红 → 已收窄 + `MIN_STEPS=107` 与关键 id 基线）；
+> `run-gates.mjs` 子集输出标 `scope=subset` 且 `--only` 缺参退出 1；脱敏门禁补
+> `originalSha256==redactedSha256` 且文件含 VIN 形态的不自洽判红（VIN 缺席的无操作脱敏仍放行）。
 
 > **2026-12-31 Python 门禁环境可移植化（工程环境，不改产品行为）**：全链中的
 > python3 门禁此前依赖创建机的绝对路径 venv，交接包跨机同步后失效（曾致

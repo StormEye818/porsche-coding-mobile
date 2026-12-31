@@ -141,6 +141,12 @@ for (const rel of texts) {
       if (!Array.isArray(idx) || JSON.stringify(idx) !== JSON.stringify(VIN_INDICES)) problems.push('vinByteIndices!=3..12');
       if (!/^[0-9a-f]{64}$/.test(String(sc.originalSha256 || ''))) problems.push('originalSha256 invalid');
       if (!/^[0-9a-f]{64}$/.test(String(sc.redactedSha256 || ''))) problems.push('redactedSha256 invalid');
+      // originalSha256==redactedSha256 仅允许「捕获本身没有 VIN 形态」的无操作脱敏；
+      // 文件里出现掩码/未掩码 VIN 形态却声称脱敏前后一致 ⇒ sidecar 与文件不自洽。
+      if (sc.originalSha256 === sc.redactedSha256 && (textHits.length || hexHits.length
+        || /WP0[A-Z0-9*]{14}/.test(text))) {
+        problems.push('originalSha256==redactedSha256 但文件含 VIN 形态（sidecar 与文件不自洽）');
+      }
       if (sc.redactedSha256 !== actualSha) {
         problems.push(`sha256 mismatch actual=${actualSha.slice(0, 12)} declared=${String(sc.redactedSha256 || '').slice(0, 12)}`);
       }

@@ -42,11 +42,19 @@ if (argv.includes('--list')) {
   process.exit(0);
 }
 let steps = allSteps;
+let onlyNeedle = null;
 if (argv.includes('--only')) {
-  const needle = String(argv[argv.indexOf('--only') + 1] || '');
+  const at = argv.indexOf('--only');
+  const needle = String(argv[at + 1] || '');
+  if (!needle || needle.startsWith('--')) {
+    console.log('FAIL --only 缺少步骤 id 子串（不退化为跑全部步骤）');
+    process.exit(1);
+  }
+  onlyNeedle = needle;
   steps = allSteps.filter((s) => s.id.includes(needle));
   if (steps.length === 0) { console.log(`FAIL --only ${needle} 未匹配任何步骤`); process.exit(1); }
 }
+const scope = onlyNeedle === null ? 'full' : 'subset';
 
 // 参考包两档检测：E0_FULL = 参考根存在且 decoded/ALL_ACTINFO.BIN 可读；否则 E0_ABSENT。
 const refRoot = resolveReferenceRoot();
@@ -60,9 +68,13 @@ const env = {
   PATH: existsSync(venvBin) ? `${venvBin}${delimiter}${basePath}` : basePath,
 };
 
-console.log(`GATES_START steps=${steps.length} total_declared=${allSteps.length}`
+console.log(`GATES_START steps=${steps.length} total_declared=${allSteps.length} scope=${scope}`
+  + ` only=${onlyNeedle === null ? '-' : onlyNeedle}`
   + ` acceptance_mode=${acceptanceMode} strict=${STRICT ? 1 : 0}`
   + ` byte_checks=${e0Present ? 'enabled' : 'not_verified'} steps_file=scripts/gate-steps.json`);
+if (scope !== 'full') {
+  console.log(`GATES_SCOPE subset：仅执行 ${steps.length}/${allSteps.length} 步，输出不得当作全链验收结论`);
+}
 
 const started = Date.now();
 const results = [];
@@ -93,7 +105,9 @@ const totalMs = Date.now() - started;
 const failed = results.filter((r) => r.status === 'FAIL');
 const skipped = results.filter((r) => r.status === 'SKIP');
 const passed = results.filter((r) => r.status === 'PASS');
-console.log(`GATES_SUMMARY total=${results.length} passed=${passed.length} failed=${failed.length}`
+console.log(`GATES_SUMMARY total=${results.length} total_declared=${allSteps.length} scope=${scope}`
+  + ` only=${onlyNeedle === null ? '-' : onlyNeedle}`
+  + ` passed=${passed.length} failed=${failed.length}`
   + ` skipped=${skipped.length} duration_ms=${totalMs} acceptance_mode=${acceptanceMode} strict=${STRICT ? 1 : 0}`
   + ` byte_checks=${e0Present ? 'enabled' : 'not_verified'}`);
 if (failed.length) console.log(`GATES_FAILED ${failed.map((r) => r.id).join(',')}`);

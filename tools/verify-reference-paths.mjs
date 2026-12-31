@@ -83,9 +83,13 @@ const pyRoot = pyProbe.stdout.trim();
 check('RESOLVER_JS_EXIT', jsProbe.status === 0, jsProbe.stderr.trim());
 check('RESOLVER_PY_EXIT', pyProbe.status === 0, pyProbe.stderr.trim());
 const hasE0 = Boolean(jsRoot);
-check('RESOLVER_JS_PY_AGREE', jsRoot === pyRoot && (hasE0 || jsRoot === ''), `js=${jsRoot} py=${pyRoot}`);
-check('RESOLVER_ALIGN431_JS_AGREE', jsRoot === alignProbe.stdout.trim() && (hasE0 || jsRoot === ''),
-  `js=${jsRoot} align=${alignProbe.stdout.trim()}`);
+// 无参考包档：align431-eval 的 resolveE0Root 在候选都不存在时返回一个不存在的占位路径，
+// 占位路径不算「解析到参考包」。只比较「实际存在的根」，缺席档要求两边都为空口径。
+const alignRaw = alignProbe.stdout.trim();
+const alignResolved = alignRaw && existsSync(alignRaw) ? alignRaw : '';
+check('RESOLVER_JS_PY_AGREE', jsRoot === pyRoot && (hasE0 || jsRoot === ''), `js=${jsRoot || '(absent)'} py=${pyRoot || '(absent)'}`);
+check('RESOLVER_ALIGN431_JS_AGREE', jsRoot === alignResolved,
+  `js=${jsRoot || '(absent)'} align=${alignResolved || '(absent)'} align_raw=${alignRaw || '(absent)'}`);
 if (hasE0) {
   check('RESOLVER_SELECTS_HANDOFF_REFERENCE', existsSync(join(jsRoot, 'decoded'))
     && existsSync(join(jsRoot, 'analysis')), jsRoot);
