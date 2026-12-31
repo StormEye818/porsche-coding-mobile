@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """用 v2 真值（含 b[2]!=0 形态）核对我方 data/models 的 (readSid, writeSid, lid)。
 
-用法: python3 tools/_xcheck_v2.py <truth.json>
+用法: python3 tools/xcheck-model-write-truth.py <truth.json>
+
+一次性对拍脚本，**不是门禁**（需要外部真值表 argv，不接入 npm test，不以 verify- 命名）。
 """
 import json, glob, collections, sys
 

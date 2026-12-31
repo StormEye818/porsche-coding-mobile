@@ -156,9 +156,12 @@ NODE_OPTIONS='' npm run sync
 NODE_OPTIONS='' npm test
 ```
 
-`npm test` 是日常回归链，`npm run test:full` 是缺少本地真值资产也必须判红的严格
-验收档。全链耗时较长，使用足够的前台超时或后台任务并保留完整输出；不要用中途
-摘要代替退出码。
+`npm test` 是日常回归链（由 `node scripts/run-gates.mjs` 按 `scripts/gate-steps.json`
+逐条执行并输出 `GATES_SUMMARY`），`npm run test:full` 是缺少本地真值资产也必须判红的严格
+验收档（`ALIGN431_REQUIRE_LOCAL_ASSETS=1`）。全链耗时较长，使用足够的前台超时或后台任务并保留完整输出；不要用中途
+摘要代替退出码。新增 `tools/verify-*` 必须登记到步骤表或被他处引用（`verify-gate-inventory` 判红）；
+发布面/提交信息/issue/评论的禁词统一用 `tools/wording-ban.mjs` 口径（issue/评论发前用
+`node tools/check-wording.mjs` 自检）；实车证据脱敏由 `verify-realcar-redaction` 把关。
 
 Android 必须使用 Java 21。优先设置 `JAVA21_HOME`：
 

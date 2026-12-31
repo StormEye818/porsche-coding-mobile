@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,7 +75,13 @@ def generator_candidates(name: str):
     return hits
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    check_mode = "--check" in args
+    unknown = [a for a in args if a != "--check"]
+    if unknown:
+        print(f"ITEM4_RELEASE_SURFACE_CHECK FAIL 未知参数 {unknown}")
+        return 2
     sync_text = (ROOT / "scripts" / "sync.mjs").read_text(encoding="utf-8")
     app_text = (ROOT / "src" / "app.js").read_text(encoding="utf-8")
     catalog_text = (ROOT / "src" / "special-catalog.js").read_text(encoding="utf-8")
@@ -219,8 +226,37 @@ def main() -> int:
             "runtimeFetch": "app 直接 fetch 集合来自真实 fetch('data/*.json') 字面量；目录/模型使用动态模式。",
         },
     }
+    rendered = json.dumps(evidence, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    if check_mode:
+        if not OUT.is_file():
+            print(f"ITEM4_RELEASE_SURFACE_CHECK FAIL 证据文件不存在 {OUT.relative_to(ROOT)}")
+            return 1
+        current = OUT.read_text(encoding="utf-8")
+        if current == rendered:
+            print(f"ITEM4_RELEASE_SURFACE_CHECK PASS sha256={sha_bytes(rendered.encode())}")
+            return 0
+        print("ITEM4_RELEASE_SURFACE_CHECK FAIL 证据快照与当前工作区不一致（需重新生成并说明性质为何仍成立）")
+        try:
+            stored = json.loads(current)
+        except Exception:
+            stored = {}
+        diffs: list[str] = []
+        for section in ("sourceArtifacts", "summary"):
+            a = stored.get(section) or {}
+            b = evidence.get(section) or {}
+            for key in sorted(set(a) | set(b)):
+                if a.get(key) != b.get(key):
+                    diffs.append(f"{section}.{key} stored={a.get(key)} current={b.get(key)}")
+        for section in ("sources", "dynamicSources", "skipped", "notes"):
+            if stored.get(section) != evidence.get(section):
+                diffs.append(f"{section} differs")
+        for line in diffs[:30]:
+            print(f"  DIFF {line}")
+        if len(diffs) > 30:
+            print(f"  DIFF ...(+{len(diffs) - 30})")
+        return 1
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(evidence, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(rendered, encoding="utf-8")
     print("ITEM4_RELEASE_SURFACE_LEDGER "
           + f"top={len(top_actual)} sync={len(sync_rel)} identical={identical} dynamic={len(dynamic)}")
     print(f"ITEM4_RELEASE_SURFACE_LEDGER_WRITTEN {OUT.relative_to(ROOT)} sha256={sha_bytes(OUT.read_bytes())}")

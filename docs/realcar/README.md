@@ -12,6 +12,13 @@
 对 VIN 脱敏：下标 `3..12` 共 10 字节替换为 ASCII `*`，CAN 帧对应字节同步写 `0x2A`，
 例如 `WP0**********0962`。原始捕获留在受控存储，并登记规则 ID 与原始/脱敏后摘要。
 
+## 脱敏门禁
+
+`tools/verify-realcar-redaction.mjs`（已接入 `npm test`）校验：有 sidecar 的入库 `*.txt` 必须满足
+sidecar 的 `redactedSha256` 等于文件当前 sha256、`ruleId=VIN_MID10_ASCII_STAR_V1`、
+`vinByteIndices=3..12`，且文件内不得残留未掩码 VIN 文本或 CAN 十六进制字节；
+合成 VIN 只能出现在门禁的显式白名单并逐字核对。
+
 ## 文件
 
 | 文件 | 类型 | 用途 |
@@ -66,7 +73,7 @@
 | `docs/realcar/2026-11-30-981-BCM-hinten-v084-vehicle.txt` | 修复版实车只读记录 | 定位 OBDLink 默认流控地址错误；`STCFCPA 70D, 777` 后取得 `050018` 并命中 GT4 |
 | `docs/realcar/2026-11-20-981-BCM-hinten-v080.txt` | 实车原始日志 | 2015 Boxster/Cayman 981，VIN `WP0**********0962`，进「后端电子设备」失败 |
 | `tools/vectors/realcar-981-bcm-20261120.json` | 实车结构化向量 | 从原始日志逐帧抽出，标 `grade:E1 / sampleOnly:true` |
-| `docs/realcar/2026-11-20-991-IC-sim-v080.txt` | 模拟原始日志 | 2016 911（991）模拟模式进 IC 失败 |
+| `docs/realcar/2026-11-20-991-IC-sim-v080.txt` | 模拟原始日志 | 2016 911（991）模拟模式进 IC 失败（VIN 为模拟模式固定合成值，不关联真实车辆；合成值已在 `tools/verify-realcar-redaction.mjs` 白名单显式登记） |
 | `tools/vectors/sim-991-ic-20261120.json` | 模拟结构化向量 | 模拟模式 VIN/车型识别成功、进 IC 失败的回放样本 |
 
 ## 观测到的共同失败

@@ -20,13 +20,8 @@ npx cap sync ios >/dev/null
 node scripts/sync.mjs --refill
 
 echo "── 2/5 发版面泄漏检查 ──"
-LEAK=$(grep -rnE "[Xx]43[0-9]|YZ[A-Z]{2}|DS[A-Z]{5}|Un[a-z]+rn|[Oo]racle|逆[向]|破[解]|libPORSC[HE]|flat-si[x]|0x1e2b0|0x1e348|[Rr]ijndael|反[汇]编|LFS[R]" \
-       ios/App/App/public/*.js ios/App/App/public/*.html 2>/dev/null || true)
-if [ -n "$LEAK" ]; then
-  echo "❌ 发版面有泄漏，中止："
-  echo "$LEAK" | head -5
-  exit 1
-fi
+# 规则单一真值在 tools/wording-ban.mjs；发布面（www + Android/iOS public）由共享门禁扫描。
+node tools/verify-release-surface-words.mjs
 echo "   ✅ 干净"
 
 echo "── 3/5 找设备 ──"

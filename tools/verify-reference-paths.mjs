@@ -19,7 +19,9 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+const STRICT = /^(1|true|yes)$/i.test(String(process.env.ALIGN431_REQUIRE_LOCAL_ASSETS || ''));
 const failures = [];
+const skippedChecks = [];
 let pass = 0;
 
 function check(name, condition, detail = '') {
@@ -30,6 +32,20 @@ function check(name, condition, detail = '') {
     failures.push(`${name}${detail ? `: ${detail}` : ''}`);
     console.log(`FAIL ${name}${detail ? ` ${detail}` : ''}`);
   }
+}
+
+/**
+ * 依赖参考包字节的检查：参考包缺席时非严格档记 SKIP（可见、计入 skipped），
+ * 严格档（ALIGN431_REQUIRE_LOCAL_ASSETS=1）仍判 FAIL。
+ */
+function e0Check(name, conditionFn, detail = '') {
+  if (hasE0) { check(name, conditionFn(), detail); return; }
+  if (STRICT) {
+    check(name, false, `严格档要求参考包存在：${detail}`);
+    return;
+  }
+  skippedChecks.push(name);
+  console.log(`SKIP ${name} — 参考包缺席（E0_ABSENT），非严格档跳过；严格档将判 FAIL`);
 }
 
 function* toolSources(directory = join(ROOT, 'tools')) {
@@ -66,11 +82,16 @@ const jsRoot = jsProbe.stdout.trim();
 const pyRoot = pyProbe.stdout.trim();
 check('RESOLVER_JS_EXIT', jsProbe.status === 0, jsProbe.stderr.trim());
 check('RESOLVER_PY_EXIT', pyProbe.status === 0, pyProbe.stderr.trim());
-check('RESOLVER_JS_PY_AGREE', Boolean(jsRoot) && jsRoot === pyRoot, `js=${jsRoot} py=${pyRoot}`);
-check('RESOLVER_ALIGN431_JS_AGREE', Boolean(jsRoot) && jsRoot === alignProbe.stdout.trim(),
+const hasE0 = Boolean(jsRoot);
+check('RESOLVER_JS_PY_AGREE', jsRoot === pyRoot && (hasE0 || jsRoot === ''), `js=${jsRoot} py=${pyRoot}`);
+check('RESOLVER_ALIGN431_JS_AGREE', jsRoot === alignProbe.stdout.trim() && (hasE0 || jsRoot === ''),
   `js=${jsRoot} align=${alignProbe.stdout.trim()}`);
-check('RESOLVER_SELECTS_HANDOFF_REFERENCE', existsSync(join(jsRoot, 'decoded'))
-  && existsSync(join(jsRoot, 'analysis')), jsRoot);
+if (hasE0) {
+  check('RESOLVER_SELECTS_HANDOFF_REFERENCE', existsSync(join(jsRoot, 'decoded'))
+    && existsSync(join(jsRoot, 'analysis')), jsRoot);
+} else {
+  e0Check('RESOLVER_SELECTS_HANDOFF_REFERENCE', () => true, '参考包根缺席');
+}
 
 const temporaryPackage = mkdtempSync(join(tmpdir(), 'porsche-handoff-paths-'));
 try {
@@ -112,11 +133,11 @@ const actinfoCases = [
 ];
 for (const [dir, expectedSha, expectedSize] of actinfoCases) {
   const file = join(jsRoot, dir, 'ALL_ACTINFO.BIN');
-  const actualSha = existsSync(file) ? sha256(file) : '';
-  const actualSize = existsSync(file) ? readFileSync(file).length : -1;
-  check(`ALL_ACTINFO_${dir.replaceAll('/', '_')}_PRESENT`, actualSize === expectedSize,
+  const actualSha = hasE0 && existsSync(file) ? sha256(file) : '';
+  const actualSize = hasE0 && existsSync(file) ? readFileSync(file).length : -1;
+  e0Check(`ALL_ACTINFO_${dir.replaceAll('/', '_')}_PRESENT`, () => actualSize === expectedSize,
     `size=${actualSize} expected=${expectedSize}`);
-  check(`ALL_ACTINFO_${dir.replaceAll('/', '_')}_SHA256`, actualSha === expectedSha, actualSha);
+  e0Check(`ALL_ACTINFO_${dir.replaceAll('/', '_')}_SHA256`, () => actualSha === expectedSha, actualSha);
 }
 
 const moduleMeta = JSON.parse(readFileSync(join(ROOT, 'data', 'actinfo-modules.json'), 'utf8'));
@@ -125,8 +146,9 @@ check('ACTINFO_METADATA_PORTABLE',
   && moduleMeta?.source?.dstream === 'ref/analysis',
   JSON.stringify(moduleMeta?.source || {}));
 
+const mode = hasE0 ? 'E0_FULL' : 'E0_ABSENT';
 if (failures.length) {
-  console.error(`REFERENCE_PATH_GATE_FAIL failed=${failures.length}`);
+  console.error(`REFERENCE_PATH_GATE_FAIL failed=${failures.length} skipped=${skippedChecks.length} mode=${mode} strict=${STRICT ? 1 : 0}`);
   process.exit(1);
 }
-console.log(`REFERENCE_PATH_GATE_PASS count=${pass} root=${jsRoot}`);
+console.log(`REFERENCE_PATH_GATE_PASS count=${pass} skipped=${skippedChecks.length} mode=${mode} strict=${STRICT ? 1 : 0} root=${jsRoot}`);

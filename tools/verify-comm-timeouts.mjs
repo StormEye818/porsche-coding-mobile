@@ -47,6 +47,8 @@ import { COMM_TIMEOUT, COMM_TIMEOUT_KINDS, COMM_TIMEOUT_ROLE, timeoutFor, commTi
   from '../src/comm-timeouts.js';
 
 const NAME = 'COMM_TIMEOUT_431_STATIC';
+// 缺参考包时的 SKIP 统一服从严格开关：ALIGN431_REQUIRE_LOCAL_ASSETS=1 → SKIP 升级为 FAIL。
+const REQUIRE_LOCAL_ASSETS = /^(1|true|yes)$/i.test(String(process.env.ALIGN431_REQUIRE_LOCAL_ASSETS || ''));
 let pass = 0;
 let fail = 0;
 let skip = 0;
@@ -54,7 +56,15 @@ const ok = (n, c, x = '') => {
   if (c) { pass++; console.log(`  ok   ${n}${x ? ' —— ' + x : ''}`); }
   else { fail++; console.log(`  FAIL ${n}${x ? ' —— ' + x : ''}`); }
 };
-const skipped = (n, why) => { skip++; console.log(`  SKIP ${n} —— ${why}`); };
+const skipped = (n, why) => {
+  if (REQUIRE_LOCAL_ASSETS) {
+    fail++;
+    console.log(`  FAIL ${n} —— 严格模式 ALIGN431_REQUIRE_LOCAL_ASSETS=1：${why}`);
+    return;
+  }
+  skip++;
+  console.log(`  SKIP ${n} —— ${why}`);
+};
 
 const DATA_REL = 'data/comm-timeouts-oem.json';
 const decompileRel = 'ref/reverse/ghidra/libCOMM_ABSTRACT_LAYER.txt';
@@ -516,5 +526,9 @@ if (!hasRef) {
       : expectedKinds.map((k) => `${k}×${(kinds[k].occurrences.bytePatternHits || []).length}`).join(' / '));
 }
 
-console.log(`\n===== ${NAME}: ${pass} passed / ${fail} failed / ${skip} skipped =====`);
+console.log(`\n===== ${NAME}: ${pass} passed / ${fail} failed / ${skip} skipped strict=${REQUIRE_LOCAL_ASSETS ? 1 : 0} =====`);
+if (REQUIRE_LOCAL_ASSETS && skip !== 0) {
+  console.log(`FAIL 严格模式下 skipped 必须为 0（实际 ${skip}）`);
+  process.exit(1);
+}
 process.exit(fail ? 1 : 0);

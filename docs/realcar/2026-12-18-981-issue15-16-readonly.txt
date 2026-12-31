@@ -21,10 +21,10 @@
 12-18 12:13:31.320 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   << 7E8037F2112
 12-18 12:13:31.322 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   221102 → 服务 0x22 被拒（NRC 0x12 子功能不支持）
 12-18 12:13:31.323 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   221101 → 服务 0x22 被拒（NRC 0x12 子功能不支持）
-12-18 12:13:31.323 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   1A90 → 5a 90 57 50 30 41 42 32 39 38 31 46 4b 31 38 30 39 36 32
+12-18 12:13:31.323 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   1A90 → 5a 90 57 50 30 2A 2A 2A 2A 2A 2A 2A 2A 2A 2A 30 39 36 32
 12-18 12:13:31.324 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   2151 → 服务 0x21 被拒（NRC 0x12 子功能不支持）
-12-18 12:13:31.325 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae] VIN = WP0AB2981FK180962 —— 正在匹配车型年款 …
-12-18 12:13:31.327 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   VIN=WP0AB2981FK180962 · 年款码=F → 2015 年款 · 车型判断：Boxster（981） / Cayman（981）（参考诊断仪 分派 id=13 · 车型码 981 · 平台 9X1） · 应答名（无）
+12-18 12:13:31.325 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae] VIN = WP0**********0962 —— 正在匹配车型年款 …
+12-18 12:13:31.327 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   VIN=WP0**********0962 · 年款码=F → 2015 年款 · 车型判断：Boxster（981） / Cayman（981）（参考诊断仪 分派 id=13 · 车型码 981 · 平台 9X1） · 应答名（无）
 12-18 12:13:31.328 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=none][module=none][trace=3156adae]   候选车型数据集相同（Boxster（981） / Cayman（981））——合并单确认（双候选合并·链穷尽未获应答名）
 12-18 12:13:38.835 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=none][trace=3156adae] ✅ 已选 Boxster（981） —— （双候选合并·链穷尽未获应答名）
 12-18 12:13:55.697 I/Capacitor/Console(17240): File: https://localhost/app.bundle.js - Line 109 - Msg: [PC][INFO][model=platform/9X1][module=unknown][trace=3156adae]   后端电子设备 候选解析：按模块记录绑定（n=0 直绑 / n>0 单帧 22 14 09）…

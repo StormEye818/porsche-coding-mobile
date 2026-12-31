@@ -88,7 +88,15 @@ import {
 
 const ASSERTION = 'CATALOG_FRAME_BYTE_EQUAL_431';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const ACTINFO_BIN = referenceFile('decoded', 'ALL_ACTINFO.BIN');
+// 缺参考包时的 SKIP_ACTINFO 统一服从严格开关：ALIGN431_REQUIRE_LOCAL_ASSETS=1 → 升级为 FAIL。
+const REQUIRE_LOCAL_ASSETS = /^(1|true|yes)$/i.test(String(process.env.ALIGN431_REQUIRE_LOCAL_ASSETS || ''));
+let ACTINFO_BIN = '';
+let actinfoResolveError = '';
+try {
+  ACTINFO_BIN = referenceFile('decoded', 'ALL_ACTINFO.BIN');
+} catch (err) {
+  actinfoResolveError = String(err && err.message ? err.message : err);
+}
 
 let pass = 0;
 let fail = 0;
@@ -301,6 +309,7 @@ function parseActinfo(buf) {
 
 let actinfo = null;
 try {
+  if (actinfoResolveError) throw Object.assign(new Error(actinfoResolveError), { code: 'ENOREF' });
   actinfo = parseActinfo(readFileSync(ACTINFO_BIN));
   console.log(`BIN 复算：${ACTINFO_BIN} → 记录 ${actinfo.count} 条 · 平台块 ${actinfo.blocks.length} 个`
     + `（${actinfo.blocks.map((b) => b.name).join('/')}）`);
@@ -310,8 +319,13 @@ try {
   }
 } catch (err) {
   actinfo = null;
-  console.log(`SKIP_ACTINFO: 解码副本不可达（${ACTINFO_BIN}）：${err.code || err.message}`);
+  console.log(`SKIP_ACTINFO: 解码副本不可达（${ACTINFO_BIN || '参考包缺席'}）：${err.code || err.message}`);
   console.log('SKIP_ACTINFO: 「原始记录 +6 复算」类断言本次跳过（不假装验过），其余断言照跑。');
+  if (REQUIRE_LOCAL_ASSETS) {
+    fail += 1;
+    failures.push(`SKIP_ACTINFO_STRICT 严格模式 ALIGN431_REQUIRE_LOCAL_ASSETS=1 要求参考字节复算可用：${actinfoResolveError || err.message}`);
+    console.log('SKIP_ACTINFO_STRICT: 严格模式下 SKIP 升级为 FAIL。');
+  }
 }
 
 /**

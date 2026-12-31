@@ -1,5 +1,22 @@
 # 当前状态与待办
 
+> **2026-12-31 QA/审计机制加固（工程环境与门禁，不改产品行为）**：
+> ① 实车脱敏：恢复 `docs/realcar/2026-12-18-981-issue15-16-readonly.txt` 的脱敏字节
+> （`33590fee` 数据重生成时误覆盖回原始 VIN；修复后 sha256 = `c43c1c39…` 与 sidecar 一致，不改写历史提交），
+> 新增 `tools/verify-realcar-redaction.mjs`（sidecar 双 sha + 未掩码 VIN 文本/hex 扫描 + 合成 VIN 白名单逐字核对）入链。
+> ② 禁词多渠：规则收敛到 `tools/wording-ban.mjs`；`verify-release-surface-words.mjs` 扫发布面与
+> `--artifact` 工件（`build-android.sh`/`install-device.sh` 改为调用它，去掉内联 `grep || true`）；
+> `verify-commit-wording.mjs` 查 HEAD + 未推送提交；`tools/check-wording.mjs` 供 issue/评论发布前自检。
+> ③ `npm test` 改由 `scripts/run-gates.mjs` 驱动（`scripts/gate-steps.json` 步骤表，失败继续 + `GATES_SUMMARY`），
+> 新增 `verify-gate-inventory.mjs`（孤儿门禁判红），孤儿脚本 `verify-write-truth-alignment.py` 更名 `xcheck-model-write-truth.py`，
+> `verify-sysp-native-loader.py` 入表。
+> ④ SKIP 统一严格开关：`verify-comm-timeouts` / `verify-catalog-frame-bytes` 的 SKIP 在
+> `ALIGN431_REQUIRE_LOCAL_ASSETS=1` 下升级为 FAIL；`verify-acceptance-mode.mjs` 输出 `ACCEPTANCE_MODE=E0_FULL|E0_ABSENT`
+> 两档机器行（缺席档 `byte_checks=not_verified`，不得声称字节核对通过）；`HANDOFF-V085` 删除机器路径约定。
+> ⑤ `audit-release-surface.py --check` 入链（快照不符列 DIFF 退出 1）；独立 QA 留痕规范写入工程规范 §8，
+> 本批验收记录 `docs/audits/2026-12-31-qa-mechanism-hardening-acceptance.md`。
+> 全链 `npm test` 与独立 QA 结果见该验收记录；未 push、未发版。
+
 > **2026-12-31 Python 门禁环境可移植化（工程环境，不改产品行为）**：全链中的
 > python3 门禁此前依赖创建机的绝对路径 venv，交接包跨机同步后失效（曾致
 > `verify-programming-ir`、`verify-vehicle-identity-profiles` 因缺 capstone/unicorn

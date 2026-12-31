@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "id": "ensure-python-venv",
+      "cmd": "node scripts/ensure-python-venv.mjs"
+    },
+    {
+      "id": "sync",
+      "cmd": "npm run sync"
+    },
+    {
+      "id": "verify-acceptance-mode",
+      "cmd": "node tools/verify-acceptance-mode.mjs"
+    },
+    {
+      "id": "verify-realcar-redaction",
+      "cmd": "node tools/verify-realcar-redaction.mjs"
+    },
+    {
+      "id": "verify-release-surface-words",
+      "cmd": "node tools/verify-release-surface-words.mjs"
+    },
+    {
+      "id": "verify-commit-wording",
+      "cmd": "node tools/verify-commit-wording.mjs"
+    },
+    {
+      "id": "verify-gate-inventory",
+      "cmd": "node tools/verify-gate-inventory.mjs"
+    },
+    {
+      "id": "audit-release-surface-check",
+      "cmd": "python3 tools/audit-release-surface.py --check"
+    },
+    {
+      "id": "verify-reference-paths",
+      "cmd": "node tools/verify-reference-paths.mjs"
+    },
+    {
+      "id": "verify-www-data-identical",
+      "cmd": "node tools/verify-www-data-identical.mjs"
+    },
+    {
+      "id": "check-bundle",
+      "cmd": "node tools/check-bundle.mjs"
+    },
+    {
+      "id": "verify-adapter-voltage",
+      "cmd": "node tools/verify-adapter-voltage.mjs"
+    },
+    {
+      "id": "verify-audit-fixes-v084",
+      "cmd": "node tools/verify-audit-fixes-v084.mjs"
+    },
+    {
+      "id": "test-align431",
+      "cmd": "node tools/test-align431.mjs"
+    },
+    {
+      "id": "smoke-fixes",
+      "cmd": "node smoke-fixes.mjs"
+    },
+    {
+      "id": "boot-smoke",
+      "cmd": "node tools/boot-smoke.mjs"
+    },
+    {
+      "id": "e2e-flow",
+      "cmd": "node e2e-flow.mjs"
+    },
+    {
+      "id": "verify-pending",
+      "cmd": "node tools/verify-pending.mjs"
+    },
+    {
+      "id": "walkthrough",
+      "cmd": "node tools/walkthrough.mjs"
+    },
+    {
+      "id": "name-map-coverage",
+      "cmd": "node tools/name-map-coverage.mjs"
+    },
+    {
+      "id": "verify-all-models",
+      "cmd": "node tools/verify-all-models.mjs"
+    },
+    {
+      "id": "verify-p0-reset-fixes",
+      "cmd": "node tools/verify-p0-reset-fixes.mjs"
+    },
+    {
+      "id": "verify-p1-p2-reset-fixes",
+      "cmd": "node tools/verify-p1-p2-reset-fixes.mjs"
+    },
+    {
+      "id": "verify-issue34-dtc-protocol-family",
+      "cmd": "node tools/verify-issue34-dtc-protocol-family.mjs"
+    },
+    {
+      "id": "verify-issue35-dtc-semantics",
+      "cmd": "node tools/verify-issue35-dtc-semantics.mjs"
+    },
+    {
+      "id": "verify-issue36-seat-routing",
+      "cmd": "node tools/verify-issue36-seat-routing.mjs"
+    },
+    {
+      "id": "verify-issue6-unread-coding",
+      "cmd": "node tools/verify-issue6-unread-coding.mjs"
+    },
+    {
+      "id": "verify-issue6-lifecycle",
+      "cmd": "node tools/verify-issue6-lifecycle.mjs"
+    },
+    {
+      "id": "generate-issue6-variant-did-requests",
+      "cmd": "node tools/generate-issue6-variant-did-requests.mjs --check"
+    },
+    {
+      "id": "verify-item4-read-measure-coding",
+      "cmd": "node tools/verify-item4-read-measure-coding.mjs --all"
+    },
+    {
+      "id": "verify-item4-write-boundary",
+      "cmd": "node tools/verify-item4-write-boundary.mjs --all"
+    },
+    {
+      "id": "verify-item4-release-surface",
+      "cmd": "node tools/verify-item4-release-surface.mjs"
+    },
+    {
+      "id": "verify-measure-group-read",
+      "cmd": "node tools/verify-measure-group-read.mjs"
+    },
+    {
+      "id": "verify-issue38-measure-pool-bounds",
+      "cmd": "python3 tools/verify-issue38-measure-pool-bounds.py"
+    },
+    {
+      "id": "verify-issue13-rules",
+      "cmd": "node tools/verify-issue13-rules.mjs"
+    },
+    {
+      "id": "calc_formula_vm",
+      "cmd": "python3 tools/calc_formula_vm.py --self-test"
+    },
+    {
+      "id": "verify-calc-formula-vm",
+      "cmd": "node tools/verify-calc-formula-vm.mjs"
+    },
+    {
+      "id": "verify-issue33-pdk-identity",
+      "cmd": "node tools/verify-issue33-pdk-identity.mjs"
+    },
+    {
+      "id": "verify-vin-fixed17",
+      "cmd": "node tools/verify-vin-fixed17.mjs"
+    },
+    {
+      "id": "verify-elm-vehicle-vin-runtime",
+      "cmd": "node tools/verify-elm-vehicle-vin-runtime.mjs"
+    },
+    {
+      "id": "verify-elm-vin-policy-integration",
+      "cmd": "node tools/verify-elm-vin-policy-integration.mjs"
+    },
+    {
+      "id": "verify-issues13-14",
+      "cmd": "node tools/verify-issues13-14.mjs"
+    },
+    {
+      "id": "verify-issue15-16",
+      "cmd": "node tools/verify-issue15-16.mjs"
+    },
+    {
+      "id": "verify-issue12",
+      "cmd": "node tools/verify-issue12.mjs"
+    },
+    {
+      "id": "verify-issue19",
+      "cmd": "node tools/verify-issue19.mjs"
+    },
+    {
+      "id": "verify-issue22",
+      "cmd": "node tools/verify-issue22.mjs"
+    },
+    {
+      "id": "verify-model-split",
+      "cmd": "node tools/verify-model-split.mjs"
+    },
+    {
+      "id": "verify-model-variant-relations",
+      "cmd": "node tools/verify-model-variant-relations.mjs"
+    },
+    {
+      "id": "verify-runtime-safety",
+      "cmd": "node tools/verify-runtime-safety.mjs"
+    },
+    {
+      "id": "verify-channel-gate",
+      "cmd": "node tools/verify-channel-gate.mjs"
+    },
+    {
+      "id": "verify-drive-disabled-gate",
+      "cmd": "node tools/verify-drive-disabled-gate.mjs"
+    },
+    {
+      "id": "verify-sysdata-comm",
+      "cmd": "node tools/verify-sysdata-comm.mjs"
+    },
+    {
+      "id": "verify-oem-session",
+      "cmd": "node tools/verify-oem-session.mjs"
+    },
+    {
+      "id": "verify-oem-frames",
+      "cmd": "node tools/verify-oem-frames.mjs"
+    },
+    {
+      "id": "verify-fullchain",
+      "cmd": "node tools/verify-fullchain.mjs"
+    },
+    {
+      "id": "verify-catalog-frame-bytes",
+      "cmd": "node tools/verify-catalog-frame-bytes.mjs"
+    },
+    {
+      "id": "verify-isotp-tx",
+      "cmd": "node tools/verify-isotp-tx.mjs"
+    },
+    {
+      "id": "verify-isotp-truncation",
+      "cmd": "node tools/verify-isotp-truncation.mjs"
+    },
+    {
+      "id": "verify-nrc-bind-failclosed",
+      "cmd": "node tools/verify-nrc-bind-failclosed.mjs"
+    },
+    {
+      "id": "verify-identity-dsn-gate",
+      "cmd": "node tools/verify-identity-dsn-gate.mjs"
+    },
+    {
+      "id": "verify-identity-e2e-positive",
+      "cmd": "node tools/verify-identity-e2e-positive.mjs"
+    },
+    {
+      "id": "verify-keepalive-78",
+      "cmd": "node tools/verify-keepalive-78.mjs"
+    },
+    {
+      "id": "verify-comm-timeouts",
+      "cmd": "node tools/verify-comm-timeouts.mjs"
+    },
+    {
+      "id": "verify-write-gate",
+      "cmd": "node tools/verify-write-gate.mjs"
+    },
+    {
+      "id": "verify-write-proof-binding",
+      "cmd": "node tools/verify-write-proof-binding.mjs"
+    },
+    {
+      "id": "verify-write-proof-prewarm",
+      "cmd": "node tools/verify-write-proof-prewarm.mjs"
+    },
+    {
+      "id": "verify-zero-base-p0-fixes-20261222",
+      "cmd": "node tools/verify-zero-base-p0-fixes-20261222.mjs"
+    },
+    {
+      "id": "verify-fullchain-audit",
+      "cmd": "node tools/verify-fullchain-audit.mjs"
+    },
+    {
+      "id": "verify-forbidden-words",
+      "cmd": "node tools/verify-forbidden-words.mjs"
+    },
+    {
+      "id": "verify-u1-triple",
+      "cmd": "node tools/verify-u1-triple.mjs"
+    },
+    {
+      "id": "verify-u2-numbers",
+      "cmd": "node tools/verify-u2-numbers.mjs"
+    },
+    {
+      "id": "verify-coding-did-integrity",
+      "cmd": "node tools/verify-coding-did-integrity.mjs"
+    },
+    {
+      "id": "verify-hb1",
+      "cmd": "node tools/verify-hb1.mjs"
+    },
+    {
+      "id": "verify-oem-probe-diff",
+      "cmd": "node tools/verify-oem-probe-diff.mjs"
+    },
+    {
+      "id": "verify-d3-id-union",
+      "cmd": "python3 tools/verify-d3-id-union.py"
+    },
+    {
+      "id": "verify-d3-id-union-2",
+      "cmd": "node tools/verify-d3-id-union.mjs"
+    },
+    {
+      "id": "verify-menu-tree-no-truncation",
+      "cmd": "node tools/verify-menu-tree-no-truncation.mjs"
+    },
+    {
+      "id": "build-routines-verified",
+      "cmd": "python3 tools/build-routines-verified.py --verify"
+    },
+    {
+      "id": "verify-ui-text-gag",
+      "cmd": "node tools/verify-ui-text-gag.mjs"
+    },
+    {
+      "id": "verify-item4-protocol-security",
+      "cmd": "node tools/verify-item4-protocol-security.mjs"
+    },
+    {
+      "id": "verify-bindplan-runtime-contract",
+      "cmd": "node tools/verify-bindplan-runtime-contract.mjs"
+    },
+    {
+      "id": "verify-pdk-drivelinks-blocks",
+      "cmd": "node tools/verify-pdk-drivelinks-blocks.mjs"
+    },
+    {
+      "id": "verify-drivelinks-v3-completeness",
+      "cmd": "python3 tools/verify-drivelinks-v3-completeness.py"
+    },
+    {
+      "id": "verify-native-report-honesty",
+      "cmd": "node tools/verify-native-report-honesty.mjs"
+    },
+    {
+      "id": "verify-request-key-binding",
+      "cmd": "node tools/verify-request-key-binding.mjs"
+    },
+    {
+      "id": "verify-own-design-boundary",
+      "cmd": "node tools/verify-own-design-boundary.mjs"
+    },
+    {
+      "id": "verify-write-domain-gates",
+      "cmd": "node tools/verify-write-domain-gates.mjs"
+    },
+    {
+      "id": "verify-live-map-failclosed",
+      "cmd": "node tools/verify-live-map-failclosed.mjs"
+    },
+    {
+      "id": "verify-align431-static-truth",
+      "cmd": "node tools/verify-align431-static-truth.mjs"
+    },
+    {
+      "id": "npm-audit-align431",
+      "cmd": "npm run audit:align431"
+    },
+    {
+      "id": "verify-align431-evidence-registry",
+      "cmd": "node tools/verify-align431-evidence-registry.mjs"
+    },
+    {
+      "id": "verify-align431-replay-vectors",
+      "cmd": "node tools/verify-align431-replay-vectors.mjs"
+    },
+    {
+      "id": "verify-align431-p0-runtime",
+      "cmd": "node tools/verify-align431-p0-runtime.mjs"
+    },
+    {
+      "id": "verify-generator-consumer-contract",
+      "cmd": "node tools/verify-generator-consumer-contract.mjs"
+    },
+    {
+      "id": "verify-align431-qa",
+      "cmd": "node tools/verify-align431-qa.mjs"
+    },
+    {
+      "id": "verify-models-did-integrity",
+      "cmd": "node tools/verify-models-did-integrity.mjs"
+    },
+    {
+      "id": "verify-identity-failclosed-write",
+      "cmd": "node tools/verify-identity-failclosed-write.mjs"
+    },
+    {
+      "id": "verify-session-27-failclosed",
+      "cmd": "node tools/verify-session-27-failclosed.mjs"
+    },
+    {
+      "id": "verify-oem-enter-vs-refdiag",
+      "cmd": "node tools/verify-oem-enter-vs-refdiag.mjs"
+    },
+    {
+      "id": "verify-logcat-sink",
+      "cmd": "node tools/verify-logcat-sink.mjs"
+    },
+    {
+      "id": "verify-mock-identity",
+      "cmd": "node tools/verify-mock-identity.mjs"
+    },
+    {
+      "id": "verify-obd-init-gate",
+      "cmd": "node tools/verify-obd-init-gate.mjs"
+    },
+    {
+      "id": "verify-transport-close",
+      "cmd": "node tools/verify-transport-close.mjs"
+    },
+    {
+      "id": "verify-issue39-reconnect-module-context",
+      "cmd": "node tools/verify-issue39-reconnect-module-context.mjs"
+    },
+    {
+      "id": "verify-programming-ir",
+      "cmd": "node tools/verify-programming-ir.mjs"
+    },
+    {
+      "id": "verify-coding-did-v2-evidence",
+      "cmd": "node tools/verify-coding-did-v2-evidence.mjs"
+    },
+    {
+      "id": "verify-sysp-native-loader",
+      "cmd": "python3 tools/verify-sysp-native-loader.py",
+      "requires": "e0"
+    }
+  ]
+}
