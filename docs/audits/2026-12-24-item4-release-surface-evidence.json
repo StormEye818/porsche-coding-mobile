@@ -364,7 +364,6 @@
       "dataSha256": "e4b5608a88acaff599a1e3e4f5433071b26ce8c9bd0dd1788795bc1f1aa424e1",
       "generators": [
         "tools/audit-read-measure-coding.py",
-        "tools/audit-release-surface.py",
         "tools/build-align431-rows.mjs",
         "tools/build-package-runtime.py",
         "tools/build-routines-verified.py"

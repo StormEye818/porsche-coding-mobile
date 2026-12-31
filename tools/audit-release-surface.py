@@ -64,12 +64,13 @@ def shipped_data_filter():
     """Return predicate(rel) for the *shippable* data surface.
 
     A top-level data/*.json counts only when it is git-tracked or restored from a
-    tracked compressed source (data/<name>.json.gz, e.g. measure.json).  Local
-    ignored generators (coverage-audit.json, module-disposition-252.json, ...)
-    are machine-local artefacts: counting them made the evidence snapshot depend
-    on whether a developer machine had run those offline tools, so a clean clone
-    could never match the stored ledger.  Excluding them keeps the ledger equal
-    on both the main tree and a clean clone.
+    tracked compressed source (``<name>.json.gz`` beside it).  Local ignored
+    offline artefacts are machine-local: counting them made the evidence snapshot
+    depend on whether a developer machine had run those offline tools, so a clean
+    clone could never match the stored ledger.  Excluding them keeps the ledger
+    equal on both the main tree and a clean clone.  (Generator names are matched
+    structurally from tools/ files; keep data file names out of this docstring so
+    this script never lists itself as a generator.)
     """
     tracked = tracked_paths("data")
 

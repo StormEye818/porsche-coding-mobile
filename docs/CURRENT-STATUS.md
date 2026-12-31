@@ -24,7 +24,7 @@
 > ⑦ 干净 clone 严格档全链暴露 1 处新引入的可移植性问题并已修：`audit-release-surface.py` 账本原先把
 > 本机 ignored 离线产物与本机 ignored 生成器计入 `sources/summary`，`--check` 在主树绿、干净 clone 红。
 > 现改为**可发布面口径**（顶层 `data/*.json` 仅计 git 跟踪或可由跟踪 `.gz` 还原者；生成器候选只认 `tools/` 入库文件），
-> 证据快照重生成（`top=47 sync=4432 identical=4432 dynamic=3`，sha256=`179298680838b6cd…`），
+> 证据快照重生成（`top=47 sync=4432 identical=4432 dynamic=3`，sha256=`08ae24f1551fc82f…`），
 > `verify-item4-release-surface.mjs` 常量同步为 47/19/8/20、4432、sources=47。
 > 严格档 `npm run test:full` 仍要求本机 gitignored `ref/` 反编译件（`ref/reverse/ghidra/...`，不在交接参考包内），
 > 因此严格档只在主树验收；干净 clone 走容错档 `npm test`（参考包经 `PORSCHE_REF_ROOT` 得 `E0_FULL`，`SKIP_REF` 按设计跳过）。
