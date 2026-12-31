@@ -20,7 +20,9 @@ const ROOT = fileURLToPath(dirname(dirname(import.meta.url)));
 const IS_WIN = process.platform === 'win32';
 const VENV_DIR = join(ROOT, '.venv');
 const VENV_PY = IS_WIN ? join(VENV_DIR, 'Scripts', 'python.exe') : join(VENV_DIR, 'bin', 'python3');
-// 版本口径：ARCH-全链路真实对齐-20261120.md 记录 capstone 5.0；unicorn 2.1.x。
+// 版本口径：以仓库根 pyproject.toml 为单一事实来源（capstone>=5.0,<6、
+// unicorn>=2.1,<3、requires-python>=3.12）；有 uv 时走 uv sync（生成 uv.lock
+// 锁定精确版本）。REQS 仅为无 uv 时的 pip 回退镜像，改动依赖时两处同步。
 const REQS = ['capstone>=5.0,<6', 'unicorn>=2.1,<3'];
 const PROBE_SNIPPET = 'import capstone, unicorn';
 
@@ -55,10 +57,12 @@ if (!created) {
 }
 if (!created) fail('venv 创建失败');
 
-// 安装依赖：uv 优先，其次 venv 内 pip（必要时先 ensurepip）。
+// 安装依赖：有 uv 时优先 uv sync（读 pyproject.toml，生成 uv.lock）；
+// 无 uv 时回退 venv 内 pip（必要时先 ensurepip）。
 let installed = false;
 if (run('uv', ['--version']).ok) {
-  installed = run('uv', ['pip', 'install', '--python', VENV_PY, ...REQS]).ok;
+  installed = run('uv', ['sync']).ok;
+  if (!installed) console.log('  uv sync 失败，回退 pip 安装');
 }
 if (!installed) {
   run(VENV_PY, ['-m', 'ensurepip', '--upgrade']);
